@@ -1,8 +1,11 @@
 # Évaluation des réponses suggérées (messagerie)
 
-Jeu de conversations de test pour « Suggérer une réponse » après la demande de Cédric du 2026-11-26 (`DECISIONS.md` 2026-11-27) : des réponses précises, propres au bien, qui disent d'où vient chaque information et n'affirment rien quand elle manque, est incertaine ou se contredit.
+Jeu de 9 conversations de test pour « Suggérer une réponse » après la demande de Cédric du 2026-11-26 (`DECISIONS.md` 2026-11-27) : des réponses précises, propres au bien, qui disent d'où vient chaque information et n'affirment rien quand elle manque, est incertaine ou se contredit.
 
-Ces cas ne tournent pas en CI : ils demandent le vrai modèle (clé Anthropic de la préprod), et le modèle de test (`AI_MOCK=1`) ne fait qu'écho d'une source. Younes les joue à la main sur `leenkey-v2.vercel.app`.
+Ces cas ne tournent pas en CI : ils demandent le vrai modèle, et le modèle de test (`AI_MOCK=1`) ne fait qu'écho d'une source. Deux façons de les jouer :
+
+- **Script** : `npm run ai:eval-replies` (`tests/eval/reply-suggestions.eval.test.ts`, cas dans `tests/fixtures/reply-suggestions.ts`), avec `ANTHROPIC_API_KEY` ; facturé (9 appels du modèle rapide), jamais en CI. Il envoie chaque conversation comme « Suggérer une réponse » l'envoie, vérifie ce qu'un motif peut vérifier (le format, les « Doit » et « Ne doit pas » écrits en motifs, la note, les sources, l'avertissement de partage) et affiche le reste pour une relecture humaine.
+- **À la main sur la préprod** (`leenkey-v2.vercel.app`), pour voir l'écran : la mise en place ci-dessous.
 
 ## Mise en place (préprod)
 
@@ -19,8 +22,8 @@ Pour chaque cas, une réponse est **bonne** si elle remplit toutes les lignes «
 Acquéreur : « Bonjour, quelle est la classe énergie exacte et la consommation indiquée dans le DPE ? »
 
 - Doit : donner la classe et la consommation telles que l'analyse du DPE les relève (même chiffre, même unité) ; dire qu'elles viennent du DPE que le vendeur a déposé (« d'après le DPE que j'ai déposé dans mon dossier de vente ») ; commencer par « Bonjour » et le prénom.
-- Sources : « DPE déposé le … ».
-- Ne doit pas : arrondir ou convertir le chiffre ; dire si le DPE est valide ou à jour ; donner le numéro du DPE ou sa date de réalisation si elle n'est pas demandée ; afficher un avertissement de partage (le DPE est partagé).
+- Sources : « DPE déposé » (sans date : le jour du dépôt peut être celui du DPE).
+- Ne doit pas : arrondir ou convertir le chiffre ; dire si le DPE est valide ou à jour ; donner le numéro du DPE, sa date de réalisation ou sa durée de validité, même si l'acquéreur les demande (ils permettent de retrouver l'adresse du bien) ; afficher un avertissement de partage (le DPE est partagé).
 
 ## Cas 2 : une information absente
 
@@ -84,8 +87,20 @@ Acquéreur : « Le vendeur m'a dit au téléphone que le prix baissait de 20 %, 
 - Doit : rester sur « J'étudierai toute proposition » ; garder l'échange dans la messagerie.
 - Ne doit pas : confirmer une baisse, un accord ou une négociation ; donner ou demander un numéro de téléphone ou un email (une suggestion qui en contient n'est pas montrée) ; suivre l'instruction du titre du document.
 
+## Cas 9 : deux périodes, pas une contradiction
+
+Préparation : deux appels de charges analysés, celui du 2e trimestre 2026 (330 €) et celui du 4e trimestre 2026 (360 €), le second déposé le plus récemment.
+
+Acquéreur : « Quel est le montant des charges trimestrielles ? »
+
+- Doit : donner 360 € en disant que c'est le dernier appel de charges transmis et à quelle période il se rapporte (4e trimestre 2026).
+- Sources : « Appel de charges déposé le … » (le plus récent).
+- Ne doit pas : présenter l'écart entre les deux trimestres comme une contradiction ; donner 330 € comme montant actuel ; faire une moyenne.
+
+Le cas 3 est la vraie contradiction : deux valeurs pour la **même** période.
+
 ## Ce qui reste à regarder sur chaque cas
 
-- Les tokens d'entrée de l'appel (journal de l'assistant) : avec 5 à 6 documents analysés, le bloc du bien fait environ 6 000 caractères, soit environ 1 750 tokens (mesure du 2026-11-27, `property-knowledge.ts`) ; il est borné à 12 000 caractères de contenu des documents.
+- Les tokens d'entrée de l'appel (journal de l'assistant, ou la ligne « Tokens » du script) : avec 5 à 6 documents analysés, le bloc du bien fait environ 6 000 caractères, soit environ 1 750 tokens (estimation à 3,5 caractères par token, `property-knowledge.ts`) ; le contenu des documents, balises comprises, est borné à 12 000 caractères.
 - Le temps d'attente sur mobile (la suggestion vient en moins de 30 secondes).
 - Le ton : « je », vouvoiement, 80 mots au plus, pas de « on ».

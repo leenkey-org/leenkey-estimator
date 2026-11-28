@@ -25,6 +25,7 @@ import {
 import { sellerKnowledgeDocuments } from "./property-knowledge-data";
 import { greetingLine, sellerWroteToday } from "./reply-greeting";
 import { parseReplyOutput } from "./reply-output";
+import { EMAIL, PHONE } from "./sensitive";
 import { sellerHasPaidPlan, sellerPropertyById } from "./seller-data";
 import type { SuggestionError, SuggestionResult } from "./types";
 
@@ -158,8 +159,7 @@ export type ReplyMessage = {
 
 /**
  * What the model writes a reply from: what is known of the property (its
- * own section, first: the same bytes for every reply about this property),
- * the FAQ, the conversation. Each message in its tag, its author and date in attributes
+ * own section, first), the FAQ, the conversation. Each message in its tag, its author and date in attributes
  * the text cannot hold: a message that claims to be the seller's stays the
  * buyer's (core/ai/prompts/reply-suggestion.md). After the conversation, one
  * line says whether the seller already wrote to this buyer today, computed
@@ -248,9 +248,6 @@ export function cleanSuggestion(text: string, max: number): string {
   const end = Math.max(...[". ", ".\n", "! ", "? "].map((mark) => kept.lastIndexOf(mark)));
   return (end > max / 2 ? kept.slice(0, end + 1) : kept).trim();
 }
-
-const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/;
-const PHONE = /(?:\+33\s*|\b0)[1-9](?:[\s.-]*\d{2}){4}\b/;
 
 /**
  * A text the prompt forbids, checked again in code: a phone number or an
@@ -352,6 +349,10 @@ async function write({
   }
   if (!generation.ok) return { ok: false, error: generation.error };
   const read = sources ? readReply(generation.text, sources) : null;
+  if (read && read.reply === "") {
+    console.error("[ai] reply format not followed", { user_id: profileId, kind });
+    return { ok: false, error: "unavailable" };
+  }
   const text = cleanSuggestion(read ? read.reply : generation.text, max);
   if (breaksRules(text)) {
     console.error("[ai] suggestion left out", { user_id: profileId, kind });

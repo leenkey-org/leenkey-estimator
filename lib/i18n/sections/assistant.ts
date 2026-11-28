@@ -187,6 +187,9 @@ export const frAssistant = {
       labels.length === 1
         ? `Ce document n'est pas partagé avec cet acquéreur : ${labels[0]}.`
         : `Ces documents ne sont pas partagés avec cet acquéreur : ${labels.join(", ")}.`,
+    detailsLabel: "Sources et note de l'assistant",
+    givenNotShared: (labels: string) =>
+      `Cette suggestion peut reprendre des documents que vous n'avez pas partagés avec cet acquéreur : ${labels}.`,
     noteTitle: "À vérifier avant d'envoyer",
     noteHelp: "Cette note vous est destinée : elle n'est pas envoyée à l'acquéreur.",
   },

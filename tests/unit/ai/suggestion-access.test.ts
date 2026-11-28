@@ -232,18 +232,18 @@ beforeEach(() => {
   mocks.buyer = buyerId;
   mocks.asked = "";
   mocks.answerLogged = "ok";
-  mocks.modelText = "Bonjour, je vérifie ce point et je reviens vers vous.";
+  mocks.modelText =
+    "<reponse>Bonjour, je vérifie ce point et je reviens vers vous.</reponse>\n<sources></sources>";
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("a reply suggested", () => {
   it("for the seller of the conversation: counted first, then read, then written and logged", async () => {
-    // An answer in plain text, as before the tags: the message, no source, no note.
     expect(await suggestReply(seller, CONVERSATION)).toEqual({
       ok: true,
       data: {
         text: "Bonjour, je vérifie ce point et je reviens vers vous.",
-        sources: { labels: [], notShared: [] },
+        sources: { labels: [], notShared: [], givenNotShared: [] },
         note: null,
       },
     });
@@ -307,7 +307,7 @@ describe("a reply suggested", () => {
     it("the model reads the knowledge of the property; the sources shown are our labels", async () => {
       mocks.documents = { ok: true, data: [document({ sharedWith: [buyerId] })] };
       mocks.modelText =
-        "<reponse>Bonjour David, d'après l'appel de charges que j'ai déposé, elles sont de 450 € par trimestre.</reponse>\n<sources>D1, A, D9, <b>x</b></sources>";
+        "<reponse>Bonjour David, d'après l'appel de charges que j'ai déposé, elles sont de 450 € par trimestre.</reponse>\n<sources>D1, A, D9</sources>";
       const result = await suggestReply(seller, CONVERSATION);
       expect(mocks.asked.startsWith("<connaissance_du_bien>")).toBe(true);
       expect(mocks.asked).toContain('source="Appel de charges déposé le 12/11/2026"');
@@ -320,6 +320,7 @@ describe("a reply suggested", () => {
           sources: {
             labels: ["vos déclarations (annonce)", "Appel de charges déposé le 12/11/2026"],
             notShared: [],
+            givenNotShared: [],
           },
           note: null,
         },
@@ -334,11 +335,21 @@ describe("a reply suggested", () => {
       expect(result.ok && result.data.sources).toEqual({
         labels: ["Appel de charges déposé le 12/11/2026"],
         notShared: ["Appel de charges déposé le 12/11/2026"],
+        givenNotShared: ["Appel de charges déposé le 12/11/2026"],
+      });
+      // Not cited, its content given all the same: the seller is told.
+      mocks.modelText = "<reponse>Je vérifie ce point.</reponse><sources>A</sources>";
+      const uncited = await suggestReply(seller, CONVERSATION);
+      expect(uncited.ok && uncited.data.sources).toEqual({
+        labels: ["vos déclarations (annonce)"],
+        notShared: [],
+        givenNotShared: ["Appel de charges déposé le 12/11/2026"],
       });
       // The buyer of the conversation could not be read: no warning either way.
       mocks.buyer = null;
       const unknown = await suggestReply(seller, CONVERSATION);
       expect(unknown.ok && unknown.data.sources?.notShared).toEqual([]);
+      expect(unknown.ok && unknown.data.sources?.givenNotShared).toEqual([]);
     });
 
     it("the note for the seller comes apart: never in the text to send", async () => {
@@ -349,13 +360,16 @@ describe("a reply suggested", () => {
         ok: true,
         data: {
           text: "Bonjour David, je vérifie ce point et je reviens vers vous.",
-          sources: { labels: [], notShared: [] },
+          sources: { labels: [], notShared: [], givenNotShared: [] },
           note: "Le montant de la taxe foncière n'est ni dans votre annonce ni dans vos documents.",
         },
       });
       // A note inside the message: nothing is shown rather than a note sent to the buyer.
       mocks.modelText =
         "<reponse>Je vérifie. <note_vendeur>Vous n'avez pas ce document.</note_vendeur></reponse>";
+      expect(await suggestReply(seller, CONVERSATION)).toEqual({ ok: false, error: "unavailable" });
+      // In plain text, without the tags the prompt asks for: nothing either.
+      mocks.modelText = "Bonjour David, je vérifie ce point.";
       expect(await suggestReply(seller, CONVERSATION)).toEqual({ ok: false, error: "unavailable" });
     });
 

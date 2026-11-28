@@ -495,7 +495,7 @@ describe("the inputs and the texts", () => {
       "Modifier",
       "Ignorer",
     ]);
-    // The texts that take a value are read by assistant.test.ts.
+    // The texts that take a value are read by tests/unit/ai/assistant.test.ts (« nous », never « on »).
     for (const value of Object.values(t)) {
       if (typeof value === "string") expect(value).not.toMatch(/\bon\b/i);
     }

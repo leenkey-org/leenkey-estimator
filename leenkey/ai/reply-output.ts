@@ -9,10 +9,13 @@
 //   <note_vendeur>what is missing or contradictory</note_vendeur>
 //
 // Tags and not JSON: the message is prose with line breaks and quotes, which
-// a model escapes badly in a JSON string; and an answer without any tag is
-// simply the message, as before. The note is never part of the message: an
-// answer whose message still holds one of the tags is not shown at all.
-// Pure, unit-tested.
+// a model escapes badly in a JSON string. The prompt asks for the tags: an
+// answer that does not follow it is not shown at all (the seller reads
+// « indisponible » and may ask again) rather than risk a note, a reference
+// or words for the seller in a message for the buyer: no `<reponse>`, a
+// message that still holds a tag, a reference in brackets (« (D1) ») or a
+// part of the note. Sources that are not a plain list of references count
+// as none. Pure, unit-tested.
 
 /** A note for the seller, at most (two sentences). */
 export const SELLER_NOTE_MAX = 400;
@@ -27,6 +30,15 @@ export type ReplyOutput = {
 };
 
 type Tag = "reponse" | "sources" | "note_vendeur";
+
+/** The whole content of `<sources>`: references separated by commas or semicolons. */
+const REFERENCE_LIST = /^\s*(?:(?:A|D\d{1,2})\s*(?:[,;]\s*|$))*$/;
+
+/** A reference of the knowledge written in the message, in brackets: « (D1) », « [A] ». */
+const REFERENCE_IN_TEXT = /[([]\s*(?:A|D\d{1,2})\s*[)\]]/;
+
+/** Characters of the note that, found in the message, say it was copied there. */
+const NOTE_SPAN = 30;
 
 /** Any of the three tags, opening or closing, whatever its case or spaces. */
 const ANY_TAG = /<\s*\/?\s*(?:reponse|sources|note_vendeur)\b[^>]*>/gi;
@@ -59,12 +71,6 @@ function locate(text: string, tag: Tag): { from: number; to: number; content: st
 
 const section = (text: string, tag: Tag) => locate(text, tag)?.content ?? null;
 
-/** The text without a tag and what it holds. */
-function without(text: string, tag: Tag): string {
-  const found = locate(text, tag);
-  return found ? text.slice(0, found.from) + text.slice(found.to) : text;
-}
-
 /** One line of plain text within `max` characters, cut after a sentence when it can be. */
 function note(value: string | null): string | null {
   if (value === null) return null;
@@ -80,24 +86,40 @@ function note(value: string | null): string | null {
   return (end > SELLER_NOTE_MAX / 2 ? kept.slice(0, end + 1) : kept).trim();
 }
 
+/** Lower case, one space: two texts compared as words. */
+const plain = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
+
+/** The message holds a part of the note (NOTE_SPAN characters, or the whole of a shorter one). */
+export function holdsNote(reply: string, sellerNote: string | null): boolean {
+  if (!sellerNote) return false;
+  const text = plain(reply);
+  const from = plain(sellerNote);
+  if (from.length <= NOTE_SPAN) return from.length >= 12 && text.includes(from);
+  for (let at = 0; at + NOTE_SPAN <= from.length; at += 10) {
+    if (text.includes(from.slice(at, at + NOTE_SPAN))) return true;
+  }
+  return false;
+}
+
 /**
  * The answer of the model read as a reply, its references and its note.
- * Without `<reponse>`, the message is the whole text less the two other
- * tags: an answer in plain text, as the model wrote before, still gives its
- * reply. A message that still holds one of the tags (nested, repeated) is
- * read as empty: the caller shows nothing rather than a note in a message.
+ * The reply is empty (the caller shows nothing) when the answer does not
+ * follow the format: no `<reponse>`, a tag, a reference in brackets or a
+ * part of the note in the message.
  */
 export function parseReplyOutput(answer: string): ReplyOutput {
   const text = answer.replace(/\r\n?/g, "\n");
-  const tagged = section(text, "reponse");
-  const reply = (tagged ?? without(without(text, "sources"), "note_vendeur")).trim();
-  const refs = (section(text, "sources") ?? "")
-    .split(/[^A-Za-z0-9]+/)
-    .map((ref) => ref.toUpperCase())
-    .filter((ref) => /^(?:A|D\d{1,2})$/.test(ref));
+  const tagged = (section(text, "reponse") ?? "").trim();
+  const listed = section(text, "sources") ?? "";
+  const refs = REFERENCE_LIST.test(listed) ? (listed.match(/A|D\d{1,2}/g) ?? []) : [];
+  const sellerNote = note(section(text, "note_vendeur"));
+  const unsafe =
+    new RegExp(ANY_TAG.source, "i").test(tagged) ||
+    REFERENCE_IN_TEXT.test(tagged) ||
+    holdsNote(tagged, sellerNote);
   return {
-    reply: new RegExp(ANY_TAG.source, "i").test(reply) ? "" : reply,
+    reply: unsafe ? "" : tagged,
     refs: [...new Set(refs)],
-    note: note(section(text, "note_vendeur")),
+    note: sellerNote,
   };
 }
