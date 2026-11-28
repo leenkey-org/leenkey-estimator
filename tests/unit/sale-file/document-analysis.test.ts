@@ -294,7 +294,8 @@ describe("the rules given to the model", () => {
     expect(analysisPromptName("appel_charges")).toBe("appel_charges");
     expect(analysisPromptName("taxe_fonciere")).toBe("taxe_fonciere");
     expect(analysisPromptName("titre_propriete")).toBe("titre_propriete");
-    expect(analysisPromptName("facture_travaux")).toBe("generic");
+    expect(analysisPromptName("facture_travaux")).toBe("facture_travaux");
+    expect(analysisPromptName("audit_energetique")).toBe("audit_energetique");
     expect(analysisPromptName("autre")).toBe("generic");
     // A DDT is read as one document (level A, DECISIONS.md 2026-11-23).
     expect(analysisPromptName("ddt")).toBe("generic");

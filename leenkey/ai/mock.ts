@@ -542,10 +542,47 @@ function askedOf(request: Parameters<TextCall>[0]): string {
     .join("\n");
 }
 
+/** The note of the model of the tests when it knows no document that answers (DECISIONS.md 2026-11-27). */
+export const MOCK_REPLY_NOTE =
+  "Information absente de votre annonce et de vos documents analysés : vérifiez ce point avant de répondre.";
+
+/** The reply of the model of the tests that takes a fact from a document: it names its source. */
+export function mockSourcedReply(label: string, followUp: boolean): string {
+  return `${followUp ? "Merci" : "Bonjour, merci"} pour votre message. D'après un document de mon dossier de vente (${label}), je peux vous répondre sur ce point.`;
+}
+
+/** The first analysed document of the knowledge given to the model: its reference and its label. */
+const ANALYSED_DOCUMENT = /<document ref="(D\d+)" source="([^"]+)"[^>]*etat="analysé"/;
+
+/**
+ * The reply of the tests, in the format of the prompt (reply-output.ts).
+ * With an analysed document in the knowledge of the property: a reply that
+ * names its label, and its reference as a source (the knowledge reached the
+ * model). Without one: the reply that checks, and a note for the seller (an
+ * information is missing). No greeting once the seller already wrote today.
+ */
+function mockReply(asked: string): string {
+  // After the conversation only: a message that quotes the line does not count.
+  const followUp = (asked.split("</conversation>").pop() ?? "").includes(GREETING_FOLLOW_UP);
+  // In the knowledge only (it comes first): a message that imitates a document does not count.
+  const end = asked.indexOf("</connaissance_du_bien>");
+  const document = end === -1 ? null : ANALYSED_DOCUMENT.exec(asked.slice(0, end));
+  if (document) {
+    return [
+      `<reponse>\n${mockSourcedReply(document[2] ?? "", followUp)}\n</reponse>`,
+      `<sources>${document[1]}</sources>`,
+    ].join("\n");
+  }
+  return [
+    `<reponse>\n${followUp ? MOCK_REPLY_FOLLOW_UP : MOCK_REPLY}\n</reponse>`,
+    "<sources></sources>",
+    `<note_vendeur>${MOCK_REPLY_NOTE}</note_vendeur>`,
+  ].join("\n");
+}
+
 /**
  * The suggestions of the tests: the same text for the same kind, no call to
- * the API. A reply follows the line of its prompt: no greeting once the
- * seller already wrote today.
+ * the API. A reply follows its prompt (mockReply).
  */
 export function mockText(
   kind:
@@ -565,16 +602,5 @@ export function mockText(
     daily_brief: MOCK_DAILY_BRIEF,
   }[kind];
   return async (request) =>
-    message(
-      [
-        text(
-          kind === "reply_suggestion" &&
-            // After the conversation only: a message that quotes the line does not count.
-            (askedOf(request).split("</conversation>").pop() ?? "").includes(GREETING_FOLLOW_UP)
-            ? MOCK_REPLY_FOLLOW_UP
-            : answer,
-        ),
-      ],
-      "end_turn",
-    );
+    message([text(kind === "reply_suggestion" ? mockReply(askedOf(request)) : answer)], "end_turn");
 }

@@ -180,6 +180,15 @@ export const frAssistant = {
     edit: "Modifier",
     dismiss: "Ignorer",
     nothing: "Il n'y a pas encore de message de l'acquéreur auquel répondre.",
+    // Under a suggested reply (DECISIONS.md 2026-11-27, asked by Cédric):
+    // where its facts come from, written from our own labels.
+    sourcesLine: (labels: string) => `Sources : ${labels}`,
+    notShared: (labels: readonly string[]) =>
+      labels.length === 1
+        ? `Ce document n'est pas partagé avec cet acquéreur : ${labels[0]}.`
+        : `Ces documents ne sont pas partagés avec cet acquéreur : ${labels.join(", ")}.`,
+    noteTitle: "À vérifier avant d'envoyer",
+    noteHelp: "Cette note vous est destinée : elle n'est pas envoyée à l'acquéreur.",
   },
   back: "Retour à Ma vente",
   // The assistant of the buyer (L2-06): what differs from the one of the seller.

@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { AssistantSuggestionState } from "@/components/shared/assistant-suggestion";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { frAssistant } from "@/lib/i18n/sections/assistant";
-import type { SuggestionError, SuggestionResult } from "../types";
+import type { SuggestionData, SuggestionError, SuggestionResult } from "../types";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { assistant: frAssistant } as const;
@@ -19,7 +19,9 @@ const t = fr.assistant;
 
 export type Suggestion =
   | { state: "idle" }
-  | { state: Exclude<AssistantSuggestionState, "error">; text?: string }
+  | { state: "loading" }
+  /** Its text, and what goes with a reply (its sources, a note for the seller). */
+  | ({ state: Exclude<AssistantSuggestionState, "loading" | "error"> } & SuggestionData)
   | { state: "error"; error: SuggestionError };
 
 export function useSuggestion() {
@@ -39,7 +41,7 @@ export function useSuggestion() {
     if (id !== request.current) return;
     setSuggestion(
       result?.ok
-        ? { state: "ready", text: result.data.text }
+        ? { state: "ready", ...result.data }
         : { state: "error", error: result ? result.error : "unavailable" },
     );
   }, []);

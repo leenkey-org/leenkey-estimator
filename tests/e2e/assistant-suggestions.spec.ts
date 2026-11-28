@@ -39,6 +39,8 @@ const LK0004 = "5eed1000-0000-4000-8000-000000000004";
 /** The texts of the model of the tests (leenkey/ai/mock.ts). */
 const MOCK_REPLY =
   "Bonjour, merci pour votre message. Je vérifie ce point et je reviens vers vous rapidement avec une réponse précise.";
+const MOCK_REPLY_NOTE =
+  "Information absente de votre annonce et de vos documents analysés : vérifiez ce point avant de répondre.";
 const MOCK_DESCRIPTION_START = "Proposition de description de l'assistant de test.";
 
 type Account = "seller_a" | "seller_b" | "buyer_d";
@@ -116,6 +118,10 @@ test("le vendeur répond à l'acquéreur avec une réponse suggérée par l'assi
     const box = await ask(desktop, "Suggérer une réponse", region);
     await expect(box).toBeFocused();
     await expect(box.getByText(MOCK_REPLY)).toBeVisible();
+    // No analysed document in the seed: the note for the seller, outside the
+    // text (DECISIONS.md 2026-11-27); « Utiliser » never takes it (below).
+    await expect(box.getByText("À vérifier avant d'envoyer")).toBeVisible();
+    await expect(box.getByText(MOCK_REPLY_NOTE)).toBeVisible();
     await expectNoSeriousViolation(desktop);
     await box.getByRole("button", { name: "Ignorer" }).click();
     await expect(box).toHaveCount(0);

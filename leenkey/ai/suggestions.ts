@@ -16,7 +16,15 @@ import { asksCoOwnership } from "@/lib/validations/property";
 import { createClient } from "@/lib/supabase/server";
 import { consumeQuota } from "./assistant";
 import { mockText } from "./mock";
+import {
+  buildPropertyKnowledge,
+  citedSources,
+  type KnowledgeSource,
+  type SuggestionSources,
+} from "./property-knowledge";
+import { sellerKnowledgeDocuments } from "./property-knowledge-data";
 import { greetingLine, sellerWroteToday } from "./reply-greeting";
+import { parseReplyOutput } from "./reply-output";
 import { sellerHasPaidPlan, sellerPropertyById } from "./seller-data";
 import type { SuggestionError, SuggestionResult } from "./types";
 
@@ -29,6 +37,11 @@ const fr = { properties: frProperties, propertyType: frPropertyType } as const;
 // (core/ai/prompts/reply-suggestion.md, listing-description.md), written from
 // what the seller may read with their session (RLS). Nothing is written but
 // the log: the seller reads the text in an AssistantSuggestion and decides.
+// A reply is written from what the assistant knows of the property
+// (property-knowledge.ts: the declarations of the seller and the analysed
+// documents of the sale file, each with its source; DECISIONS.md 2026-11-27)
+// and comes back with its sources and, when an information is missing or
+// contradictory, a note for the seller that is never part of the message.
 // Each suggestion counts as a message of the assistant for the day (it calls
 // the model), once the access is checked and before anything costly, and is
 // logged with its tokens, under its own kind.
@@ -144,8 +157,9 @@ export type ReplyMessage = {
 };
 
 /**
- * What the model writes a reply from: the property, the FAQ, the
- * conversation. Each message in its tag, its author and date in attributes
+ * What the model writes a reply from: what is known of the property (its
+ * own section, first: the same bytes for every reply about this property),
+ * the FAQ, the conversation. Each message in its tag, its author and date in attributes
  * the text cannot hold: a message that claims to be the seller's stays the
  * buyer's (core/ai/prompts/reply-suggestion.md). After the conversation, one
  * line says whether the seller already wrote to this buyer today, computed
@@ -153,13 +167,14 @@ export type ReplyMessage = {
  * day (asked by Cédric on 2026-11-26).
  */
 export function replyPrompt({
-  facts,
+  knowledge,
   cards,
   messages,
   buyerFirstName,
   wroteToday,
 }: {
-  facts: string;
+  /** The block of buildPropertyKnowledge: `<connaissance_du_bien>…`. */
+  knowledge: string;
   cards: readonly { question: string; answer: string }[];
   messages: readonly ReplyMessage[];
   buyerFirstName: string | null;
@@ -168,7 +183,7 @@ export function replyPrompt({
 }): string {
   const buyer = buyerFirstName ? `acquéreur (${asAttribute(buyerFirstName, 60)})` : "acquéreur";
   const author = { seller: "vendeur", buyer, leenkey: "Leenkey" } as const;
-  const parts = ["<bien>", facts, "</bien>"];
+  const parts = [knowledge];
   if (cards.length > 0) {
     parts.push("", "<faq>");
     for (const card of cards) {
@@ -302,6 +317,7 @@ async function write({
   system,
   prompt,
   max,
+  sources,
 }: {
   supabase: Supabase;
   profileId: string;
@@ -310,6 +326,8 @@ async function write({
   system: string;
   prompt: string;
   max: number;
+  /** A reply: the sources given to the model; its answer is read as a reply, its sources, a note. */
+  sources?: readonly KnowledgeSource[];
 }): Promise<SuggestionResult> {
   const conversationId = await openConversation(supabase, profileId, "seller", propertyId, kind);
   if (!conversationId) return { ok: false, error: "unavailable" };
@@ -333,20 +351,45 @@ async function write({
     if (logged !== "ok") return { ok: false, error: "unavailable" };
   }
   if (!generation.ok) return { ok: false, error: generation.error };
-  const text = cleanSuggestion(generation.text, max);
+  const read = sources ? readReply(generation.text, sources) : null;
+  const text = cleanSuggestion(read ? read.reply : generation.text, max);
   if (breaksRules(text)) {
     console.error("[ai] suggestion left out", { user_id: profileId, kind });
     return { ok: false, error: "unavailable" };
   }
-  return text ? { ok: true, data: { text } } : { ok: false, error: "unavailable" };
+  if (!text) return { ok: false, error: "unavailable" };
+  return read
+    ? { ok: true, data: { text, sources: read.sources, note: read.note } }
+    : { ok: true, data: { text } };
+}
+
+/**
+ * The answer of the model for a reply (reply-output.ts): the message, the
+ * sources it names among those it was given (their labels are ours, never
+ * words of the model), and the note for the seller. A note that breaks the
+ * rules of a message (a phone number, an email) is left out; it is never
+ * part of the message.
+ */
+export function readReply(
+  answer: string,
+  sources: readonly KnowledgeSource[],
+): { reply: string; sources: SuggestionSources; note: string | null } {
+  const output = parseReplyOutput(answer);
+  return {
+    reply: output.reply,
+    sources: citedSources(sources, output.refs),
+    note: output.note !== null && !breaksRules(output.note) ? output.note : null,
+  };
 }
 
 /**
  * A reply to the buyer of a conversation (SPEC 8.6), for its seller only:
- * the last 10 messages, the property as its listing shows it, the cards of
- * the FAQ closest to the last message of the buyer, and whether the seller
- * already wrote to this buyer today (their last message, read apart: it may
- * be older than the last 10).
+ * the last 10 messages, what is known of the property (what its seller
+ * declared, as its listing shows it, and the analysed documents of its sale
+ * file, read with the session of the seller: property-knowledge.ts), the
+ * cards of the FAQ closest to the last message of the buyer, and whether the
+ * seller already wrote to this buyer today (their last message, read apart:
+ * it may be older than the last 10).
  */
 export async function suggestReply(
   profile: SessionProfile,
@@ -367,7 +410,7 @@ export async function suggestReply(
   const counted = await count(supabase, profile);
   if (!counted.ok) return counted;
 
-  const [rows, lastOwn, property] = await Promise.all([
+  const [rows, lastOwn, property, documents, parties] = await Promise.all([
     supabase
       .from("messages")
       .select("sender_id, body, kind, created_at")
@@ -385,6 +428,9 @@ export async function suggestReply(
       .order("created_at", { ascending: false })
       .limit(1),
     sellerPropertyById(profile.id, conversation.propertyId),
+    sellerKnowledgeDocuments(supabase, conversation.propertyId),
+    // The buyer of the conversation: which documents are shared with them.
+    supabase.from("conversations").select("buyer_id").eq("id", conversationId).maybeSingle(),
   ]);
   if (rows.error || lastOwn.error || !property.ok) {
     const failed = rows.error ?? lastOwn.error;
@@ -415,14 +461,30 @@ export async function suggestReply(
   if (!cards.ok) {
     console.error("[ai] reply cards unavailable", { user_id: profile.id, error: cards.error });
   }
+  if (parties.error) {
+    console.error("[ai] conversation read failed", {
+      user_id: profile.id,
+      entity_id: conversationId,
+      code: parties.error.code,
+    });
+  }
+  // Without the documents (they could not be read), the declarations alone:
+  // the reply says less, never something false.
+  const knowledge = buildPropertyKnowledge({
+    propertyId: property.data.id,
+    facts: propertyFacts(property.data, { withPrice: true }),
+    documents: documents.ok ? documents.data : [],
+    buyerId: parties.data?.buyer_id ?? null,
+  });
   return write({
     supabase,
     profileId: profile.id,
     kind: "reply_suggestion",
     propertyId: property.data.id,
     system,
+    sources: knowledge.sources,
     prompt: replyPrompt({
-      facts: propertyFacts(property.data, { withPrice: true }),
+      knowledge: knowledge.block,
       cards: cards.ok ? cards.data : [],
       messages,
       buyerFirstName: conversation.counterpartFirstName,

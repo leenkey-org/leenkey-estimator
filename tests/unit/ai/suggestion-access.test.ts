@@ -14,6 +14,8 @@ type Step =
   | "messages"
   | "own"
   | "property"
+  | "documents"
+  | "buyer"
   | "knowledge"
   | "open"
   | "log"
@@ -29,6 +31,10 @@ const mocks = vi.hoisted(() => ({
   rows: [] as { sender_id: string; body: string; kind: string; created_at: string }[],
   /** The last message the seller wrote themselves in the conversation. */
   own: [] as { created_at: string }[],
+  /** The documents of the sale file of the property, as its seller reads them. */
+  documents: { ok: true, data: [] } as { ok: true; data: unknown[] } | { ok: false },
+  /** The buyer of the conversation, as the seller reads it. */
+  buyer: "5eed0000-0000-4000-8000-00000000000d" as string | null,
   /** What the model was asked. */
   asked: "",
   answerLogged: "ok" as "ok" | "failed",
@@ -58,6 +64,12 @@ vi.mock("@/leenkey/ai/assistant", () => ({
   consumeQuota: async () => {
     mocks.steps.push("quota");
     return mocks.quota;
+  },
+}));
+vi.mock("@/leenkey/ai/property-knowledge-data", () => ({
+  sellerKnowledgeDocuments: async () => {
+    mocks.steps.push("documents");
+    return mocks.documents;
   },
 }));
 vi.mock("@/core/ai/knowledge", () => ({
@@ -113,6 +125,13 @@ vi.mock("@/lib/supabase/server", () => ({
           return chain;
         },
         order: () => chain,
+        // The buyer of the conversation (conversations.buyer_id).
+        maybeSingle: async () => {
+          mocks.steps.push("buyer");
+          return mocks.buyer
+            ? { data: { buyer_id: mocks.buyer }, error: null }
+            : { data: null, error: { code: "XX000" } };
+        },
         limit: async () => {
           mocks.steps.push(own ? "own" : "messages");
           return { data: own ? [...mocks.own] : [...mocks.rows], error: null };
@@ -209,6 +228,8 @@ beforeEach(() => {
     },
   ];
   mocks.own = [];
+  mocks.documents = { ok: true, data: [] };
+  mocks.buyer = buyerId;
   mocks.asked = "";
   mocks.answerLogged = "ok";
   mocks.modelText = "Bonjour, je vérifie ce point et je reviens vers vous.";
@@ -217,9 +238,14 @@ beforeEach(() => {
 
 describe("a reply suggested", () => {
   it("for the seller of the conversation: counted first, then read, then written and logged", async () => {
+    // An answer in plain text, as before the tags: the message, no source, no note.
     expect(await suggestReply(seller, CONVERSATION)).toEqual({
       ok: true,
-      data: { text: "Bonjour, je vérifie ce point et je reviens vers vous." },
+      data: {
+        text: "Bonjour, je vérifie ce point et je reviens vers vous.",
+        sources: { labels: [], notShared: [] },
+        note: null,
+      },
     });
     expect(steps()).toEqual([
       "conversation",
@@ -227,6 +253,8 @@ describe("a reply suggested", () => {
       "messages",
       "own",
       "property",
+      "documents",
+      "buyer",
       "knowledge",
       "open",
       "log",
@@ -248,6 +276,96 @@ describe("a reply suggested", () => {
     await suggestReply(seller, CONVERSATION);
     expect(mocks.asked).toContain(GREETING_FIRST);
     expect(mocks.asked).not.toContain(GREETING_FOLLOW_UP);
+  });
+
+  // Asked by Cédric on 2026-11-26 (DECISIONS.md 2026-11-27): the reply is
+  // written from what is known of the property, and says where it comes from.
+  describe("with the documents of the sale file", () => {
+    const analysis = {
+      type_detected: "appel_charges",
+      date: "2026-09-30",
+      key_facts: [{ label: "Montant appelé", value: "450 € par trimestre" }],
+      points_of_attention: [],
+      summary_seller: "Appel de charges du 4e trimestre 2026.",
+      summary_buyer: "Appel de charges du 4e trimestre 2026.",
+      public_facts: {},
+      quality: "ok",
+      quality_note: null,
+    };
+    const document = (over: Record<string, unknown> = {}) => ({
+      id: "d0c00000-0000-4000-8000-000000000001",
+      propertyId: PROPERTY,
+      type: "appel_charges",
+      title: "Appel T4",
+      createdAt: "2026-11-12T09:00:00Z",
+      covers: [],
+      sharedWith: [],
+      analysis,
+      ...over,
+    });
+
+    it("the model reads the knowledge of the property; the sources shown are our labels", async () => {
+      mocks.documents = { ok: true, data: [document({ sharedWith: [buyerId] })] };
+      mocks.modelText =
+        "<reponse>Bonjour David, d'après l'appel de charges que j'ai déposé, elles sont de 450 € par trimestre.</reponse>\n<sources>D1, A, D9, <b>x</b></sources>";
+      const result = await suggestReply(seller, CONVERSATION);
+      expect(mocks.asked.startsWith("<connaissance_du_bien>")).toBe(true);
+      expect(mocks.asked).toContain('source="Appel de charges déposé le 12/11/2026"');
+      expect(mocks.asked).toContain("Fait relevé : Montant appelé : 450 € par trimestre");
+      expect(result).toEqual({
+        ok: true,
+        data: {
+          text: "Bonjour David, d'après l'appel de charges que j'ai déposé, elles sont de 450 € par trimestre.",
+          // D9 is no source of this property; the labels are written here, in the order of the knowledge.
+          sources: {
+            labels: ["vos déclarations (annonce)", "Appel de charges déposé le 12/11/2026"],
+            notShared: [],
+          },
+          note: null,
+        },
+      });
+    });
+
+    it("a document the buyer cannot read is said so to the seller", async () => {
+      mocks.documents = { ok: true, data: [document()] };
+      mocks.modelText =
+        "<reponse>Elles sont de 450 € par trimestre.</reponse><sources>D1</sources>";
+      const result = await suggestReply(seller, CONVERSATION);
+      expect(result.ok && result.data.sources).toEqual({
+        labels: ["Appel de charges déposé le 12/11/2026"],
+        notShared: ["Appel de charges déposé le 12/11/2026"],
+      });
+      // The buyer of the conversation could not be read: no warning either way.
+      mocks.buyer = null;
+      const unknown = await suggestReply(seller, CONVERSATION);
+      expect(unknown.ok && unknown.data.sources?.notShared).toEqual([]);
+    });
+
+    it("the note for the seller comes apart: never in the text to send", async () => {
+      mocks.modelText =
+        "<reponse>Bonjour David, je vérifie ce point et je reviens vers vous.</reponse>\n<sources></sources>\n<note_vendeur>Le montant de la taxe foncière n'est ni dans votre annonce ni dans vos documents.</note_vendeur>";
+      const result = await suggestReply(seller, CONVERSATION);
+      expect(result).toEqual({
+        ok: true,
+        data: {
+          text: "Bonjour David, je vérifie ce point et je reviens vers vous.",
+          sources: { labels: [], notShared: [] },
+          note: "Le montant de la taxe foncière n'est ni dans votre annonce ni dans vos documents.",
+        },
+      });
+      // A note inside the message: nothing is shown rather than a note sent to the buyer.
+      mocks.modelText =
+        "<reponse>Je vérifie. <note_vendeur>Vous n'avez pas ce document.</note_vendeur></reponse>";
+      expect(await suggestReply(seller, CONVERSATION)).toEqual({ ok: false, error: "unavailable" });
+    });
+
+    it("documents that cannot be read: the declarations alone, the reply still comes", async () => {
+      mocks.documents = { ok: false };
+      const result = await suggestReply(seller, CONVERSATION);
+      expect(result.ok).toBe(true);
+      expect(mocks.asked).toContain("<declarations ");
+      expect(mocks.asked).not.toContain("<document ");
+    });
   });
 
   it("never for the buyer, a conversation of someone else or the adviser's: nothing counted", async () => {
