@@ -28,16 +28,21 @@ type UploadError = keyof typeof t.errors;
 export function UploadForm({
   propertyId,
   types,
+  heading = t.title,
 }: {
   propertyId: string;
   /** The types offered, the ones of the checklist first (never the DDT: it has its own deposit). */
   types: readonly DocumentType[];
+  /** Its title (« Déposer un document »). */
+  heading?: string;
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [type, setType] = useState<DocumentType | "">("");
-  const [title, setTitle] = useState("");
+  // One type offered (the report of the DPE before the sending): chosen already.
+  const only = types.length === 1 ? types[0] : null;
+  const [type, setType] = useState<DocumentType | "">(only ?? "");
+  const [title, setTitle] = useState(only ? fr.saleFile.types[only] : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<UploadError | null>(null);
   const [added, setAdded] = useState(false);
@@ -67,8 +72,8 @@ export function UploadForm({
       const filed = await fileDocument({ propertyId, path: sent.path, type, title });
       if (!filed.ok) return setError(filed.error);
       setFile(null);
-      setType("");
-      setTitle("");
+      setType(only ?? "");
+      setTitle(only ? fr.saleFile.types[only] : "");
       if (fileRef.current) fileRef.current.value = "";
       setAdded(true);
       router.refresh();
@@ -82,7 +87,7 @@ export function UploadForm({
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3">
-      <h3 className="text-lk-body font-semibold text-lk-ink">{t.title}</h3>
+      <h3 className="text-lk-body font-semibold text-lk-ink">{heading}</h3>
       <Input
         ref={fileRef}
         type="file"

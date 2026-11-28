@@ -7,10 +7,12 @@ import { Button } from "@/components/shared/button";
 import { FormActionBar } from "@/components/shared/form-action-bar";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { frProperties } from "@/lib/i18n/sections/properties";
+import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { submitListing, type SubmitListingResult } from "../listing-actions";
+import { DEPOSIT_ANCHOR } from "../deposit-anchor";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { properties: frProperties } as const;
+const fr = { properties: frProperties, saleFile: frSaleFile } as const;
 
 const t = fr.properties.preview;
 const common = fr.properties.creation;
@@ -24,6 +26,16 @@ function failure(refusal: Failure, propertyId: string): Refusal {
   const step = (name: string) => `/vendeur/biens/${propertyId}/${name}`;
   if (refusal.error === "dpe" && "issue" in refusal) {
     return { text: t.errors.dpe[refusal.issue], href: step("caracteristiques"), action: t.fixDpe };
+  }
+  // The diagnostics the rules ask before the sending (DECISIONS.md
+  // 2026-11-27): deposited on this page, above.
+  if (refusal.error === "diagnostics" && "missing" in refusal) {
+    const names = refusal.missing.map((type) => fr.saleFile.types[type]).join(", ");
+    return {
+      text: t.errors.diagnostics(names),
+      href: `${step("apercu")}#${DEPOSIT_ANCHOR}`,
+      action: t.fixDocument,
+    };
   }
   switch (refusal.error) {
     case "auth":
@@ -66,6 +78,8 @@ export function SubmitListing({ propertyId }: { propertyId: string }) {
       if (!result?.ok) {
         submitting.current = false;
         setError(failure(result ?? { error: "network" }, propertyId));
+        // A document removed meanwhile: the deposit shows on the page again.
+        if (result?.error === "diagnostics") router.refresh();
         return;
       }
       // In the transition: the button stays busy until the end screen shows.

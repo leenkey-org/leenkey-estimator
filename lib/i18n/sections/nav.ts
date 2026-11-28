@@ -42,6 +42,7 @@ export const frNav = {
     offers: "Offres",
     reports: "Signalements",
     refunds: "Remboursements",
+    diagnostics: "Diagnostics",
     messages: "Messages",
     assistant: "Assistant",
     role: "Administrateur",

@@ -37,6 +37,9 @@ type Props = { params: Promise<{ token: string }> };
 // A buyer who has not deposited an identity document (DECISIONS.md
 // 2026-11-23) deposits it here first, then chooses a slot: visit_book refuses
 // the booking otherwise; the check of the team is never waited for.
+// While the property has no DDT (DECISIONS.md 2026-11-27), no slot is
+// offered: the buyer reads that the seller is finalising the file, nothing
+// they could act on.
 export default async function BookVisitPage({ params }: Props) {
   const [{ token }, profile] = await Promise.all([params, requireProfile()]);
   const [result, identity] = await Promise.all([
@@ -55,7 +58,7 @@ export default async function BookVisitPage({ params }: Props) {
       </InlineAlert>,
     );
   }
-  if (result.data === "none" || result.data === "offline") {
+  if (result.data === "none" || result.data === "offline" || result.data === "notReady") {
     const state = t[result.data];
     return page(
       <EmptyState

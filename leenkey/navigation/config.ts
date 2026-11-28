@@ -133,6 +133,8 @@ export const ADMIN_NAV_ITEMS: readonly NavItem[] = [
   // The withdrawals to refund and their credit notes (DECISIONS.md 2026-11-25).
   { href: ROUTES.adminRefunds, label: admin.refunds, icon: "refund" },
   { href: ROUTES.adminReports, label: admin.reports, icon: "flag" },
+  // The rules of the diagnostics, versioned (DECISIONS.md 2026-11-27).
+  { href: ROUTES.adminDiagnostics, label: admin.diagnostics, icon: "clipboard-check" },
   { href: ROUTES.adminAssistant, label: admin.assistant, icon: "sparkles" },
 ];
 

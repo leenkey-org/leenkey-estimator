@@ -279,11 +279,32 @@ export const frProperties = {
         exemption_reason:
           "Indiquez pourquoi votre bien n'est pas soumis au DPE : complétez l'étape 2.",
       },
+      // DECISIONS.md 2026-11-27: what listing_submit refuses (LKD01), the
+      // diagnostics the rules ask before the sending (the DPE by default).
+      diagnostics: (names: string) =>
+        `Pour envoyer votre annonce, déposez d'abord : ${names}. Les informations saisies à l'étape 2 ne suffisent pas.`,
       notFound: "Cette annonce a déjà été envoyée, ou ne peut plus être modifiée.",
       unavailable: "L'envoi n'a pas pu se faire. Réessayez.",
     },
     fix: "Compléter",
     fixDpe: "Compléter le DPE",
+    fixDocument: "Déposer le document",
+    // The diagnostics to deposit before the sending, from the preview
+    // (Cédric, DECISIONS.md 2026-11-27): the report of the DPE, or the DDT.
+    document: {
+      title: "Les documents à déposer avant l'envoi",
+      intro: (names: string) =>
+        `Avant d'envoyer votre annonce, déposez : ${names}. Les informations saisies à l'étape 2 ne suffisent pas : nous avons besoin du rapport remis par votre diagnostiqueur. Il reste privé : vous choisissez ensuite avec quels acquéreurs le partager.`,
+      uploadTitle: "Déposer le rapport",
+      ddtTitle: "Vous avez déjà votre DDT ?",
+      ddtIntro:
+        "Déposez-le en une fois, à la place du rapport : il contient le DPE et vos autres diagnostics.",
+      whyTitle: "Pourquoi déposer votre DDT au plus tôt",
+      why: "Le diagnostiqueur réalise le plus souvent tous les diagnostics lors d'une même visite. Avec le dossier complet dès la mise en vente, vous connaissez l'état de votre bien avant les premiers échanges et vous évitez les mauvaises surprises en cours de vente. Le DDT est nécessaire avant la première visite.",
+      ddtLater:
+        "Pensez à déposer votre DDT dans l'onglet Documents de votre bien : il est nécessaire avant la première visite, et nous vous conseillons de l'avoir au plus tôt pour éviter les mauvaises surprises.",
+      ddtLaterAction: "Ouvrir l'onglet Documents",
+    },
     // A listing refused by Leenkey, corrected through the steps (L1-19).
     rejected: "Votre annonce est à corriger",
     rejectedNext: "Corrigez-la à l'étape qui convient, puis envoyez-la de nouveau.",

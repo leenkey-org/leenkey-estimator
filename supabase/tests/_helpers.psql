@@ -47,9 +47,33 @@ update public.profiles set roles = '{admin}' where id = tests.uid('admin');
 -- pgTAP keeps its state in temp tables created by plan(): call
 -- \ir _plan.psql right after select plan(n) so test roles can write them.
 
--- A valid DPE on the property of a listing (L1-65): what listing_submit asks
--- before a sending, for the tests that are not about the DPE itself
--- (rls_dpe_publication.sql is). Security definer: called under any role.
+-- The report of the DPE deposited on a property (DECISIONS.md 2026-11-27):
+-- what listing_submit asks besides the DPE typed at step 2. No file behind
+-- it. Security definer: called under any role.
+create or replace function tests.dpe_report(p_property uuid) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.documents (property_id, owner_id, type, title, storage_path, mime_type, size_bytes)
+  select p.id, p.owner_id, 'dpe', 'DPE', p.id::text || '/sale/' || gen_random_uuid()::text || '.pdf',
+         'application/pdf', 1000
+    from public.properties p
+   where p.id = p_property
+     and not exists (select 1 from public.documents d
+                      where d.property_id = p.id and d.type = 'dpe' and d.deleted_at is null);
+$$;
+grant execute on function tests.dpe_report(uuid) to anon, authenticated;
+
+-- The documents of a property taken away, for the tests that count the
+-- documents they file themselves (the report filed by tests.dpe is one more).
+create or replace function tests.documents_clear(p_property uuid) returns void
+language sql security definer set search_path = '' as $$
+  delete from public.documents where property_id = p_property;
+$$;
+grant execute on function tests.documents_clear(uuid) to anon, authenticated;
+
+-- A valid DPE on the property of a listing (L1-65) and its report deposited:
+-- what listing_submit asks before a sending, for the tests that are not
+-- about the DPE itself (rls_dpe_publication.sql and rls_diagnostic_rules.sql
+-- are). Security definer: called under any role.
 create or replace function tests.dpe(p_listing uuid) returns void
 language sql security definer set search_path = '' as $$
   update public.properties p
@@ -60,7 +84,28 @@ language sql security definer set search_path = '' as $$
          energy_kwh_m2_year = 215, ges_kg_m2_year = 40
     from public.listings l
    where l.id = p_listing and p.id = l.property_id;
+  select tests.dpe_report(l.property_id) from public.listings l where l.id = p_listing;
 $$;
+
+-- A DDT deposited on a property, holding every diagnostic (DECISIONS.md
+-- 2026-11-27): what visit_slot_add, visit_invite and visit_book ask before
+-- the first visit (diagnostic_rules), for the tests that are not about the
+-- rules themselves (rls_diagnostic_rules.sql is). No file behind it.
+-- Security definer: called under any role.
+create or replace function tests.ddt(p_property uuid) returns void
+language sql security definer set search_path = '' as $$
+  insert into public.documents (property_id, owner_id, type, title, storage_path, mime_type,
+                                size_bytes, covers)
+  select p.id, p.owner_id, 'ddt', 'DDT', p.id::text || '/sale/' || gen_random_uuid()::text || '.pdf',
+         'application/pdf', 1000,
+         array['dpe', 'amiante', 'plomb', 'electricite', 'gaz', 'termites', 'erp', 'assainissement',
+               'carrez']::public.document_type[]
+    from public.properties p
+   where p.id = p_property
+     and not exists (select 1 from public.documents d
+                      where d.property_id = p.id and d.type = 'ddt' and d.deleted_at is null);
+$$;
+grant execute on function tests.ddt(uuid) to anon, authenticated;
 grant usage on schema tests to anon, authenticated;
 grant execute on function tests.dpe(uuid) to anon, authenticated;
 

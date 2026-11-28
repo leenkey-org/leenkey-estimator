@@ -1,6 +1,7 @@
 import "server-only";
 import type { FinancingStatus } from "@/components/shared/financing-badge";
 import type { IdentityStatus } from "@/components/shared/identity-label";
+import { diagnosticsRefusal } from "@/leenkey/sale-file/diagnostic-refusal";
 import { createClient } from "@/lib/supabase/server";
 import { VISIT_TOKEN, type VisitInterest } from "@/lib/validations/visit";
 import type { Database } from "@/types/database";
@@ -158,12 +159,13 @@ export type Invitation = {
 /**
  * The invitation of the caller for this token and its free slots; `none` when
  * the token is not theirs, has expired, or was replaced by a new invitation;
- * `offline` when the listing left the site.
+ * `offline` when the listing left the site; `notReady` while the
+ * diagnostics of its DDT are missing (DECISIONS.md 2026-11-27): no slot is offered until then.
  */
 export async function invitationForBooking(
   token: string,
   profileId: string,
-): Promise<QueryResult<Invitation | "none" | "offline">> {
+): Promise<QueryResult<Invitation | "none" | "offline" | "notReady">> {
   if (!VISIT_TOKEN.test(token)) return { ok: true, data: "none" };
   const supabase = await createClient();
   const { data: invitation, error } = await supabase
@@ -192,6 +194,8 @@ export async function invitationForBooking(
       .limit(1),
   ]);
   if (slots.error) {
+    // LKD02: the diagnostics of the DDT are missing (DECISIONS.md 2026-11-27).
+    if (diagnosticsRefusal(slots.error, "first_visit")) return { ok: true, data: "notReady" };
     // 22023: the listing is no longer online.
     if (slots.error.code === "22023") return { ok: true, data: "offline" };
     console.error("[visits] open slots read failed", {

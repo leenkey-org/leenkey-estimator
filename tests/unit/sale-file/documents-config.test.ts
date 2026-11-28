@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  CO_OWNERSHIP_DOCUMENTS,
   coOwnershipOf,
   DIAGNOSTIC_TYPES,
   DOCUMENT_CATEGORIES,
@@ -8,21 +7,25 @@ import {
   DOCUMENT_ORDER,
   DOCUMENT_STAGE,
   DOCUMENT_STAGES,
-  ENERGY_AUDIT_CLASSES,
   ENERGY_AUDIT_TYPE,
-  energyAuditAsked,
   EXEMPTIBLE_DOCUMENTS,
   guessDocumentType,
-  inCoOwnership,
   NOTARY_FILE_STAGES,
-  offeredDocuments,
-  OPTIONAL_DOCUMENTS,
-  PROPERTY_DOCUMENTS,
-  requiredDocuments,
   SALE_FILE_EXTENSIONS,
   SALE_FILE_MAX_BYTES,
   type DocumentType,
 } from "@/lib/config/documents";
+// The lists of the rules of the origin (diagnostic_rules), as on 2026-11-26.
+import {
+  CO_OWNERSHIP_DOCUMENTS,
+  ENERGY_AUDIT_CLASSES,
+  energyAuditAsked,
+  inCoOwnership,
+  offeredDocuments,
+  OPTIONAL_DOCUMENTS,
+  PROPERTY_DOCUMENTS,
+  requiredDocuments,
+} from "./legacy-rules";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { Constants } from "@/types/database";
 

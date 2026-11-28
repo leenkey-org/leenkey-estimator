@@ -51,6 +51,12 @@ const state = { propertyId: "", reference: "", conversation: "" };
 const MOCK_REPLY =
   "Bonjour, merci pour votre message. Je vérifie ce point et je reviens vers vous rapidement avec une réponse précise.";
 
+/** The smallest PDF a reader opens: the report of the DPE deposited before the sending. */
+const PDF = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
+  "latin1",
+);
+
 function consentCookie(baseURL: string) {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
   return { name: "lk_consent", value: `v1.0.${day}`, url: baseURL };
@@ -181,6 +187,13 @@ test("parcours 1, vendeur : inscription, bien complet, validation par l'équipe,
     await page.getByRole("button", { name: "Continuer" }).click();
     await expect(page).toHaveURL(`/vendeur/biens/${state.propertyId}/apercu`);
     await expect(page.getByRole("heading", { level: 3, name: title })).toBeVisible();
+    // The report of the DPE, deposited before the sending (DECISIONS.md 2026-11-27).
+    const deposit = page.getByRole("region", { name: "Les documents à déposer avant l'envoi" });
+    await deposit
+      .getByLabel("Fichier", { exact: true })
+      .setInputFiles({ name: "DPE.pdf", mimeType: "application/pdf", buffer: PDF });
+    await deposit.getByRole("button", { name: "Déposer le document" }).click();
+    await expect(deposit).toHaveCount(0);
     await page.getByRole("button", { name: "Envoyer en validation" }).click();
     await expect(page).toHaveURL(`/vendeur/biens/${state.propertyId}/envoye`);
     await expect(page.getByRole("heading", { level: 1, name: "C'est envoyé." })).toBeVisible();

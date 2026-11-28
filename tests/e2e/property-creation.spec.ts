@@ -21,6 +21,12 @@ test.skip(
   "pile locale de seed requise (E2E_SEED=1, SEED_PASSWORD, E2E_MUTATE=1) : la spec ajoute un bien",
 );
 
+/** The smallest PDF a reader opens: the report of the DPE deposited before the sending. */
+const PDF = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
+  "latin1",
+);
+
 /** Signs seller_a in and lands on `path` (terms gate as in navigation.spec.ts). */
 async function signIn(page: Page, path: string) {
   await page.goto(`/connexion?next=${encodeURIComponent(path)}`);
@@ -388,6 +394,25 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
   await next.click();
   await expect(page).toHaveURL(`/vendeur/biens/${id}/apercu`);
   await expect(page.getByText(missing)).toHaveCount(0);
+  // The DPE typed is not enough: its report is deposited here, before the
+  // sending (DECISIONS.md 2026-11-27), with why the whole DDT is worth having early.
+  const deposit = page.getByRole("region", { name: "Les documents à déposer avant l'envoi" });
+  await expect(deposit).toContainText("déposez : DPE");
+  await expect(deposit.getByText("Pourquoi déposer votre DDT au plus tôt")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Faire relire votre annonce" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Envoyer en validation" }).click();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Pour envoyer votre annonce, déposez d'abord : DPE." }),
+  ).toBeVisible();
+  await expectNoSeriousViolation(page);
+  await expect(deposit.getByLabel("Type de document")).toHaveValue("dpe");
+  await deposit
+    .getByLabel("Fichier", { exact: true })
+    .setInputFiles({ name: "rapport.pdf", mimeType: "application/pdf", buffer: PDF });
+  await deposit.getByRole("button", { name: "Déposer le document" }).click();
+  await expect(deposit).toHaveCount(0);
   // Complete, under Autonomie: an adviser proposed before the sending, the button still there (L2-09).
   await expect(page.getByRole("region", { name: "Faire relire votre annonce" })).toContainText(
     "Votre annonce est prête.",

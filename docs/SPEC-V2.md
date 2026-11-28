@@ -285,6 +285,10 @@ create type document_type    as enum ('dpe','amiante','plomb','electricite','gaz
                                       -- audit énergétique (DECISIONS.md 2026-11-26) : demandé pour une maison ou un
                                       -- autre bien hors copropriété classé E, F ou G, facultatif sinon (configuration)
                                       'audit_energetique');
+-- Règles des diagnostics (DECISIONS.md 2026-11-27) : exigence d'une version, étape de la vente
+-- qu'un diagnostic obligatoire manquant bloque (dans cet ordre ; offer et agreement : aucun contrôle en phase 1)
+create type diagnostic_requirement as enum ('required','optional','not_applicable');
+create type diagnostic_stage as enum ('none','publication','first_visit','offer','agreement');
 create type notification_channel as enum ('in_app','email');
 ```
 
@@ -905,7 +909,47 @@ create table document_access_requests (
   created_at timestamptz not null default now(),
   unique (property_id, buyer_id)
 );
+
+-- Règles des diagnostics, données et non code (Cédric, DECISIONS.md 2026-11-27, phase 1).
+-- La référence : une ligne par type du dossier de vente (jamais 'ddt', le fichier qui en contient plusieurs).
+create table diagnostics (
+  code document_type primary key check (code <> 'ddt'),
+  label text not null,
+  description text not null,             -- pour le vendeur (lecture seule en phase 1)
+  part_of_ddt boolean not null,          -- = la liste de documents_covers
+  position smallint not null unique,     -- ordre de la liste
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+-- Les versions de la règle de chaque diagnostic, jamais modifiées : une nouvelle version clôt la
+-- précédente à sa date (effective_to), une version programmée (effective_from à venir) peut être
+-- annulée avant son entrée en vigueur. Écrites par diagnostic_rule_set / diagnostic_rule_cancel
+-- (équipe, audit_log) ; lues par l'équipe ; un vendeur lit ce qu'elles demandent de son bien par
+-- diagnostic_requirements(bien, date).
+create table diagnostic_rules (
+  id uuid primary key default gen_random_uuid(),
+  diagnostic document_type not null references diagnostics(code),
+  property_types property_type[] not null,        -- les autres types : non applicable (sans type : 'autre')
+  coownership boolean,                            -- conditions à champs fixes de properties, null = indifférent
+  dpe_classes text[],
+  dpe_kinds text[],
+  dpe_exempt boolean,
+  built_before smallint,
+  built_from smallint,
+  requirement diagnostic_requirement not null,    -- si toutes les conditions sont remplies
+  otherwise diagnostic_requirement not null default 'not_applicable',
+  blocking_stage diagnostic_stage not null default 'none', -- obligatoire et absent : bloque cette étape et les suivantes
+  validity_months smallint,                       -- depuis le dépôt ; indicatif, jamais bloquant
+  effective_from timestamptz not null,            -- '-infinity' pour la règle d'origine
+  effective_to timestamptz,
+  author_id uuid references profiles(id) on delete set null,
+  note text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
 ```
+
+Un diagnostic est « là » quand un document non supprimé de son type est déposé, ou un DDT dont `covers` le contient, ou qu'il est « Non concerné » (`document_exemptions`, ou pour le DPE un bien non soumis au DPE). `diagnostic_requirements(bien, date)` donne, par diagnostic, l'exigence, l'étape bloquante, la validité, déposé, non concerné, expiré (dépôt plus validité), satisfait ; `diagnostic_blocking(bien, étape, date)` ce qui bloque l'étape. Les règles d'origine (depuis l'origine) reproduisent la liste du 2026-11-26 ; celles de Cédric du 2026-11-27 (le DPE bloque l'envoi en validation, les autres diagnostics du DDT la première visite) s'appliquent à partir de la migration. Refus : SQLSTATE `LKD01` (envoi en validation), `LKD02` (première visite), `LKD03` et `LKD04` réservés (offre, compromis), la liste des diagnostics manquants en DETAIL.
 
 ### Alertes (lot 3)
 
@@ -1347,6 +1391,8 @@ DPE (L1-65, réponse de Cédric du 2026-11-09, `DECISIONS.md`) : à l'étape 2, 
 
 Reprise du DPE à l'ADEME (L1-66, réponses de Cédric du 2026-11-10) : le vendeur saisit le numéro du DPE (13 caractères, « N° ADEME ») ; « Récupérer les informations de mon DPE » interroge les données ouvertes de l'ADEME et remplit les classes, la date, la consommation (kWh/m²/an) et les émissions (kg CO₂/m²/an), qu'il vérifie ; il saisit la fourchette des dépenses et l'année des prix, que le registre ne donne pas. Numéro inconnu, registre injoignable, DPE enregistré pour un autre code postal : dit, sans bloquer la saisie. Pour un « Autre bien », le vendeur choisit le type de DPE : logement, ou tertiaire (local professionnel : ni dépenses ni année des prix, consommation et émissions recommandées). Ce qui est exigé pour l'envoi suit la règle du type de DPE (`dpe_rules`) : le numéro toujours ; pour un logement, la consommation, les émissions, les dépenses et l'année des prix. Les motifs d'exemption proposés viennent de `dpe_exemption_reasons`. Le cinquième caractère du numéro dit le type de DPE (T : tertiaire) : un numéro de l'autre type est refusé. Une fois l'annonce envoyée, le type de DPE, comme l'exemption, est déclaré par l'équipe.
 
+Documents avant l'envoi (Cédric, `DECISIONS.md` 2026-11-27) : « Envoyer en validation » demande aussi les diagnostics que les règles bloquent à l'envoi (`diagnostic_rules`, par défaut le rapport du DPE, ou un DDT qui le contient ; un bien non soumis au DPE et un terrain : rien). L'aperçu les nomme dans « Les documents à déposer avant l'envoi » et permet de les déposer sans quitter l'étape (le rapport, ou le DDT en une fois), avec « Pourquoi déposer votre DDT au plus tôt » ; sans eux, `listing_submit` refuse l'envoi (LKD01). Le DPE saisi à l'étape 2 reste exigé comme avant. Une annonce déjà envoyée ou en ligne n'est jamais retirée par une règle.
+
 Sauvegarde automatique à chaque étape (statut `draft`). Bouton « Enregistrer » explicite en haut.
 
 Fin : « Envoyer en validation » → statut `pending`, écran de fin sur `BrandPanel` : « C'est envoyé. Nous relisons votre annonce sous 24 h et vous prévenons par email. »
@@ -1622,6 +1668,8 @@ Tests : Stripe CLI (`npm run stripe:listen`) en local, cartes de test documenté
 ---
 
 ## 11 bis. Formules, droits et montée en gamme
+
+> **Blocages réglementaires, pas freemium (`DECISIONS.md` 2026-11-27).** Les règles des diagnostics (`diagnostic_rules`) peuvent bloquer l'envoi en validation ou la première visite tant qu'un document obligatoire manque : c'est une exigence réglementaire et de qualité, identique pour les trois formules ; aucune règle ne lit la formule, et le dépôt est ouvert à toutes.
 
 ### Contenu des formules (texte client, à charger dans `plans`)
 
@@ -1978,6 +2026,7 @@ Personne ne réserve une visite sans y avoir été invité par le vendeur. Le ve
 - Créneaux : ajout ponctuel uniquement (date, heure de début, durée 30 / 45 / 60 min). Pas de séries en V2 (V3). Capacité 1 par défaut.
 - Invitations : depuis une conversation (bouton calendrier) ou depuis la liste des contacts. Crée `visit_invitations` avec un jeton (validité 7 jours) et un message système dans la conversation avec le lien.
 - Liste des visites à venir et passées, avec `FinancingBadge`.
+- Avant la première visite (Cédric, `DECISIONS.md` 2026-11-27) : tant qu'un diagnostic que les règles bloquent à la première visite manque (par défaut, les diagnostics du DDT qui concernent le bien ; un terrain : son ERP), l'onglet les nomme avec « Déposer mes diagnostics » (onglet « Documents ») et ne propose ni créneau ni invitation ; `visit_slot_add`, `visit_invite`, `visit_open_slots` et `visit_book` refusent (LKD02) ; l'acquéreur invité lit « La réservation n'est pas encore ouverte ». Les créneaux déjà ouverts restent, une visite réservée n'est jamais annulée. Une fois une visite réservée ou faite (non annulée), plus rien n'est redemandé.
 - Après la visite (J+1) : demande de retour au vendeur et à l'acquéreur (formulaire court : intérêt 1 à 5, commentaire).
 
 ### Acquéreur : `/visites/reserver/[token]`
@@ -2039,6 +2088,9 @@ Onglet « Documents » de la fiche du bien :
 > **Copropriété et audit énergétique (`DECISIONS.md` 2026-11-26).** Les pièces de copropriété (mesurage Carrez, règlement, PV d'AG, fiche synthétique, carnet d'entretien, plan pluriannuel de travaux, charges, pré-état daté, état daté) sont demandées pour un appartement, et pour une maison ou un autre bien dont le vendeur répond « Oui » à « Ce bien est-il en copropriété ? » à l'étape 2 (`properties.is_coownership`) ; jamais sinon. À l'étape 2, « Non » (par défaut) retire les charges, les lots et la surface Carrez, qui ne sont pas conservés ; la taxe foncière reste. L'audit énergétique (`audit_energetique`) est une ligne des « Documents du bien », dès la mise en vente : demandée pour une maison ou un autre bien hors copropriété dont le DPE de logement est classé E, F ou G (règle proposée, à valider par Cédric), « Facultatif » sinon, absente pour un terrain ; « Non concerné » possible avec un motif ; elle ne bloque jamais la publication (section 11 bis).
 >
 > **DDT déposé en une fois, niveau A (demande de Cédric et go de Younes du 2026-11-23, `DECISIONS.md` 2026-11-23).** Dans « Documents du bien », les diagnostics forment un groupe « Diagnostics » dont la première action est « Déposer mon DDT (un seul fichier) » : le vendeur dépose une fois le fichier unique remis par son diagnostiqueur (type `ddt`, nommé « Dossier de diagnostics (DDT) ») et coche les diagnostics qu'il contient, parmi les lignes de diagnostic demandées pour ce bien (cochées au départ, sauf les lignes « Non concerné » ou un DPE dont le bien est dispensé ; une au moins). Chaque ligne cochée compte comme fournie (« Fourni dans votre DDT », avec le lien vers le fichier) dans tous les comptes : catégorie, étape, « Dossier notaire : x / y », tâche « Dossier notaire complet », proposition `file_incomplete`. Le DDT n'est jamais une ligne et ne change aucun total. Le vendeur peut toujours déposer un diagnostic seul sur sa ligne, modifier les diagnostics couverts (« Modifier les diagnostics couverts ») ou retirer le DDT : ses lignes reviennent à leur état d'avant (« À déposer » ou « Non concerné »). Un seul DDT par bien à la fois (index `documents_one_ddt`, refus clair de l'écran) : pour le remplacer, le vendeur le retire et dépose le nouveau. Un DDT entier déposé sur la ligne d'un seul diagnostic et reconnu comme tel par l'analyse est signalé « à vérifier », avec le renvoi vers « Déposer mon DDT ». Le groupe apparaît dès que le bien a au moins deux lignes de diagnostic. Données : `documents.covers document_type[]`, réservé au type `ddt` (contrainte `documents_covers`), écrit par `document_add` (au dépôt, mêmes contrôles qu'un dépôt) et `document_coverage_set` (vendeur du bien), jamais par un client ; l'export du compte (`account_export`) donne `covers` ; un document ne devient pas un DDT, ni l'inverse, par changement de type. Partage : le DDT est un seul document, partagé et demandé comme les autres (« Partager les diagnostics » le comprend) ; l'acquéreur le lit sous le nom « Dossier de diagnostics (DDT) » avec « Diagnostics indiqués par le vendeur : … » (c'est sa déclaration, non vérifiée ; `shared_documents().covers`, et la colonne `covers` lisible seulement pour un document partagé avec lui). Analyse : le DDT est lu comme un seul document avec les règles génériques (limites inchangées : 100 pages, taille, plafonds de la file ; un DDT plus long compte comme fourni mais n'a pas d'aide à la lecture) ; aucune lecture par diagnostic (niveau B, `BACKLOG-V3.md`). « À actualiser » ne s'applique pas à une ligne couverte par le seul DDT (la date lue est celle du dossier, pas de chaque diagnostic). Aucun fait public n'est tiré d'un DDT : rien ne s'affiche sur l'annonce à partir de lui (`document_public_facts_set` le refuse, `public_document_facts` l'écarte). Ouvert aux trois formules. Le coche des diagnostics est déclaratif : Leenkey ne vérifie pas ce que contient le fichier (Q102).
+
+>
+> **Règles des diagnostics (Cédric, `DECISIONS.md` 2026-11-27, phase 1).** Ce que la liste demande pour chaque bien (obligatoire, facultatif, non applicable), la validité (« À actualiser ») et l'étape qu'un document manquant bloque ne sont plus écrits dans le code : ils viennent de `diagnostic_requirements` (tables `diagnostics` et `diagnostic_rules`, section 4), modifiables par l'équipe dans `/admin/diagnostics` (section 17). L'onglet « Documents », l'aperçu, l'onglet « Visites » et la proposition de formule les lisent (`leenkey/sale-file/requirements.ts`). Les règles d'origine donnent exactement la liste ci-dessus.
 
 ### Analyse IA
 
@@ -2159,6 +2211,10 @@ Conversation signalée (lecture complète autorisée dans ce cadre, traçée), a
 Mise en œuvre (L1-30c, `DECISIONS.md` 2026-11-04) : la lecture de la conversation est écrite dans l'historique du signalement (une fois par admin et par demi-heure) ; l'avertissement n'est possible que tant que le signalement est ouvert ; « avertir » envoie un email à l'autre partie de la conversation (textes provisoires, Q74) et s'inscrit aussi dans l'historique de son compte ; « clore » garde la suite donnée ; un signalement reçu notifie chaque admin (application et email groupé de l'équipe).
 
 Version minimale retenue (décision du 2026-10-15, dossier juridique) : le motif est obligatoire à l'envoi d'un signalement ; quand une annonce est refusée ou suspendue, le motif est communiqué au vendeur par e-mail (section 17, Annonces) ; le vendeur conteste en écrivant au back office (conversation conseiller s'il en a une, sinon formulaire de contact), et la contestation est traitée par Cédric. Pas de procédure de recours plus formelle en V2.
+
+### Diagnostics `/admin/diagnostics`
+
+Règles des diagnostics (Cédric, `DECISIONS.md` 2026-11-27, phase 1). Liste : chaque type du dossier de vente, la règle en vigueur (exigence, types de biens et conditions, étape bloquante, validité) et la prochaine version programmée. Page d'un diagnostic : version en vigueur, version programmée (« Annuler cette version » avant son entrée en vigueur), nouvelle version (date d'entrée en vigueur aujourd'hui ou plus tard ; types de biens, copropriété, exemption, classes et type du DPE, année de construction ; exigence si les conditions sont remplies et sinon ; étape bloquante ; validité en mois ; note), « Voir l'impact » obligatoire avant « Enregistrer la version » (biens dont l'exigence change, biens qui seraient bloqués à leur prochaine étape, dont annonces en ligne et biens avec une visite à venir ; lecture seule), « Désactiver ce diagnostic » (une version non applicable datée), historique des versions. Admin seulement, chaque version dans `audit_log`. Un nouveau type de diagnostic demande encore une migration (phase 2, `BACKLOG-V3.md`).
 
 ### Assistant `/admin/assistant`
 

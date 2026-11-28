@@ -23,6 +23,7 @@ returning id as listing \gset
 \o /dev/null
 select tests.dpe(:'listing');
 select listing_submit(:'listing');
+select tests.documents_clear(:'prop');
 \o
 select :'prop' || '/sale/' || gen_random_uuid() || '.pdf' as path1,
        :'prop' || '/sale/' || gen_random_uuid() || '.pdf' as path2,

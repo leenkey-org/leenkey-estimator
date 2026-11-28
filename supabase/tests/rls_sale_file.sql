@@ -22,6 +22,7 @@ returning id as listing \gset
 \o /dev/null
 select tests.dpe(:'listing');
 select listing_submit(:'listing');
+select tests.documents_clear(:'prop');
 \o
 \set who admin
 \ir _as.psql

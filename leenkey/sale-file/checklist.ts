@@ -6,15 +6,10 @@ import {
   DOCUMENT_ORDER,
   DOCUMENT_STAGE,
   DOCUMENT_STAGES,
-  coOwnershipOf,
-  DOCUMENT_VALIDITY_MONTHS,
   documentToRefresh,
-  energyAuditAsked,
   EXEMPTIBLE_DOCUMENTS,
-  inCoOwnership,
   NOTARY_FILE_STAGES,
-  offeredDocuments,
-  requiredDocuments,
+  type DiagnosticRequirement,
   type DocumentCategory,
   type DocumentStage,
   type DocumentType,
@@ -22,8 +17,9 @@ import {
 } from "@/lib/config/documents";
 
 // The checklist of the sale file (L3-04, SPEC-V2 15), pure and unit-tested:
-// from the property (its type, whether it is in a co-ownership, whether its
-// energy audit is asked for: DECISIONS.md 2026-11-26), its
+// from what the rules ask of the property (diagnostic_requirements: required,
+// optional or not applicable, and the validity of each type; DECISIONS.md
+// 2026-11-27, the rules are data changed in /admin/diagnostics), its
 // documents and its « Non concerné », the lines by category (« Documents du
 // bien », « Documents de copropriété », « Documents pour le notaire »), each
 // with the stage it is needed for, the progress of each category and of each
@@ -53,44 +49,39 @@ export type FiledDocument = {
 };
 export type Exemption = { type: DocumentType; reason: string };
 
-/** The property of a checklist: a bare type reads « in a co-ownership when a flat ». */
-export type ChecklistProperty = {
-  type: PropertyType | null;
-  coOwnership: boolean;
-  /** The energy audit is asked for (energyAuditAsked); offered otherwise. */
-  energyAudit?: boolean;
+/** What the rules in force ask of a property for one type (diagnostic_requirements). */
+export type RequirementLine = {
+  type: DocumentType;
+  requirement: DiagnosticRequirement;
+  /** « À actualiser » after so many months; null: the type does not age. */
+  validityMonths: number | null;
 };
 
-/**
- * The property of a checklist, from its sheet: whether it is in a
- * co-ownership, as its seller says it (`coOwnership`, DECISIONS.md
- * 2026-11-26; from its lots for a reader that does not give it), and
- * whether its energy audit is asked for (its DPE; never without it).
- */
-export function checklistProperty(property: {
+/** The property of a checklist: its type, and what the rules ask of it. */
+export type ChecklistProperty = {
   type: PropertyType | null;
-  coproLots: number | null;
-  coOwnership?: boolean;
-  dpe?: string | null;
-  dpeExempt?: boolean;
-  dpeKind?: string;
-}): ChecklistProperty {
-  const coOwnership =
-    property.coOwnership === undefined
-      ? inCoOwnership(property.type, property.coproLots)
-      : coOwnershipOf(property.type, property.coOwnership);
-  return {
-    type: property.type,
-    coOwnership,
-    energyAudit: energyAuditAsked({
-      type: property.type,
-      coOwnership,
-      dpe: property.dpe ?? null,
-      dpeExempt: property.dpeExempt,
-      dpeKind: property.dpeKind,
-    }),
-  };
-}
+  requirements: readonly RequirementLine[];
+};
+
+/** The types of a requirement, in the order of the checklist. */
+const typesOf = (property: ChecklistProperty, requirement: DiagnosticRequirement) => {
+  const asked = new Set(
+    property.requirements
+      .filter((line) => line.requirement === requirement)
+      .map((line) => line.type),
+  );
+  return DOCUMENT_ORDER.filter((type) => asked.has(type));
+};
+
+/** The documents asked of the property (required), in the order of the checklist. */
+export const requiredTypes = (property: ChecklistProperty) => typesOf(property, "required");
+
+/**
+ * The diagnostics a DDT may cover on a property: its required diagnostic
+ * lines, in the order of the checklist.
+ */
+export const ddtDiagnostics = (property: ChecklistProperty) =>
+  requiredTypes(property).filter((type) => DIAGNOSTIC_TYPES.includes(type));
 
 export type ChecklistLine = {
   type: DocumentType;
@@ -145,22 +136,19 @@ export function checklistProgress(lines: readonly ChecklistLine[]): Progress {
 }
 
 export function buildChecklist(
-  property: PropertyType | null | ChecklistProperty,
+  property: ChecklistProperty,
   documents: readonly FiledDocument[],
   exemptions: readonly Exemption[],
   /** The property is not subject to the DPE (L1-65): its reason; the DPE counts as « Non concerné ». */
   dpeExemption: string | null = null,
   now: Date = new Date(),
 ): Checklist {
-  const required =
-    property !== null && typeof property === "object"
-      ? requiredDocuments(property.type, property.coOwnership, property.energyAudit)
-      : requiredDocuments(property);
-  const propertyType = property !== null && typeof property === "object" ? property.type : property;
+  const required = requiredTypes(property);
+  const monthsOf = new Map(property.requirements.map((line) => [line.type, line.validityMonths]));
   const reasonOf = new Map(exemptions.map((exemption) => [exemption.type, exemption.reason]));
-  // What is asked for, then what is always offered, then what the seller
-  // filed besides, each in the order of the checklist.
-  const offered = offeredDocuments(propertyType).filter((document) => !required.includes(document));
+  // What is asked for, then what is offered (« Facultatif »), then what the
+  // seller filed besides, each in the order of the checklist.
+  const offered = typesOf(property, "optional");
   const ddt = documents.filter((document) => document.type === DDT_TYPE);
   const filedTypes = new Set(documents.map((document) => document.type));
   const extra = DOCUMENT_ORDER.filter(
@@ -185,7 +173,7 @@ export function buildChecklist(
       .filter((date): date is string => date !== null)
       .sort()
       .at(-1);
-    const months = DOCUMENT_VALIDITY_MONTHS[type];
+    const months = monthsOf.get(type) ?? null;
     return {
       type,
       required: required.includes(type),
@@ -198,7 +186,7 @@ export function buildChecklist(
       coveredBy,
       reason,
       toRefresh:
-        latest !== undefined && months !== undefined && documentToRefresh(type, latest, now)
+        latest !== undefined && months !== null && documentToRefresh(months, latest, now)
           ? { date: latest, months }
           : null,
     };

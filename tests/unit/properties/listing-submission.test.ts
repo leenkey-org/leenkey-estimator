@@ -400,6 +400,25 @@ describe("submitListing (step 4)", () => {
     });
   });
 
+  it("reads the diagnostics missing from the refusal of listing_submit (LKD01)", async () => {
+    const { submitListing } = await import("@/leenkey/properties/listing-actions");
+    mocks.answers.push(draftRow, listingRow);
+    mocks.rpc.mockResolvedValue({
+      data: null,
+      error: {
+        code: "LKD01",
+        message: "diagnostics missing for publication",
+        details: "dpe,inconnu",
+      },
+    });
+    // Only the known types, in the order given (DECISIONS.md 2026-11-27).
+    expect(await submitListing({ propertyId })).toEqual({
+      ok: false,
+      error: "diagnostics",
+      missing: ["dpe"],
+    });
+  });
+
   it("reads a refused transition as a listing already sent", async () => {
     const { submitListing } = await import("@/leenkey/properties/listing-actions");
     mocks.answers.push(draftRow, listingRow);

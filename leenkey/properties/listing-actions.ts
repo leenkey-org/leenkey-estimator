@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import type { ZodIssue } from "zod";
 import { getProfile, getUser } from "@/core/auth/session";
+import { diagnosticsRefusal } from "@/leenkey/sale-file/diagnostic-refusal";
+import type { DocumentType } from "@/lib/config/documents";
 import { createClient } from "@/lib/supabase/server";
 import {
   listingDraftSchema,
@@ -157,6 +159,16 @@ export type SubmitListingResult =
       /** The DPE to complete at step 2 (L1-65): what is missing. */
       error: "dpe";
       issue: DpeIssue;
+    }
+  | {
+      ok: false;
+      /**
+       * The rules of the diagnostics hold the sending back (DECISIONS.md
+       * 2026-11-27, listing_submit refuses with LKD01): these to deposit,
+       * the report of the DPE (or a DDT that holds it) by default.
+       */
+      error: "diagnostics";
+      missing: DocumentType[];
     };
 
 const DPE_ISSUES: readonly DpeIssue[] = ["dpe_missing", "dpe_outdated", "exemption_reason"];
@@ -216,6 +228,9 @@ export async function submitListing(input: unknown): Promise<SubmitListingResult
       entity_id: listing.id,
       code: sent.error.code,
     });
+    // LKD01: a diagnostic the rules ask before the sending is missing.
+    const missing = diagnosticsRefusal(sent.error, "publication");
+    if (missing) return { ok: false, error: "diagnostics", missing };
     // 22023: the DPE changed meanwhile (« dpe: <issue> »), no longer a draft
     // (sent from another tab), or changed meanwhile.
     const late = DPE_ISSUES.find((value) => sent.error.message === `dpe: ${value}`);

@@ -363,3 +363,24 @@ values ('5eed6000-0000-4000-8000-000000000001'::uuid, '5eed2000-0000-4000-8000-0
         'Messages insistants : me demande mon numéro de téléphone à chaque message.',
         now() - interval '3 hours')
 on conflict (id) do nothing;
+
+-- The DDT of LK-0008 (DECISIONS.md 2026-11-27, « DDT obligatoire avant la
+-- première visite »): tests/e2e/identity-check-live.spec.ts books a visit of
+-- it from the screens. A row of the sale file without a file in Storage (it
+-- is not opened: a demo); never analysed (analysis_attempts 3). The other
+-- demo properties have no document: their seller deposits them (LK-0001 is
+-- counted by the specs of the sale file).
+insert into public.documents (id, property_id, owner_id, type, title, storage_path, mime_type,
+                              size_bytes, covers, analysis_attempts, analysis_error, created_at)
+select '5eed7000-0000-4000-8000-000000000008'::uuid, i.property_id, i.owner_id, 'ddt',
+       'Dossier de diagnostics (DDT)',
+       i.property_id::text || '/sale/5eed7000-0000-4000-8000-000000000008.pdf', 'application/pdf',
+       150000,
+       array['dpe', 'amiante', 'plomb', 'electricite', 'gaz', 'termites', 'erp',
+             'assainissement']::public.document_type[],
+       3, 'not_started', now() - interval '17 days'
+from seed_ids i
+where i.n = 8
+  and not exists (select 1 from public.documents d
+                   where d.property_id = i.property_id and d.type = 'ddt' and d.deleted_at is null)
+on conflict (id) do nothing;

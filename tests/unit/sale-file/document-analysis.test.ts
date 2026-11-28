@@ -4,7 +4,12 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlannedEmail, QueuedNotification } from "@/core/notifications/batch";
-import { DOCUMENT_VALIDITY_MONTHS, documentToRefresh } from "@/lib/config/documents";
+import { documentToRefresh as refreshAfter, type DocumentType } from "@/lib/config/documents";
+import { DOCUMENT_VALIDITY_MONTHS } from "./legacy-rules";
+
+/** « À actualiser » with the validity of the rule of origin of the type. */
+const documentToRefresh = (type: DocumentType, date: string | null, now: Date) =>
+  refreshAfter(DOCUMENT_VALIDITY_MONTHS[type] ?? null, date, now);
 import {
   ANALYSIS_LIMITS,
   documentAnalysisSchema,
@@ -41,7 +46,7 @@ const { analysisPrompt, analysisPromptName, analysisSystemPrompt, analyzeDocumen
 const { mockAnalysis, mockDocumentAnalysis } = await import("@/leenkey/sale-file/analysis-mock");
 const { buyerSummary, publicFactLines, sellerAnalysis, PENDING_DELAY_MS } =
   await import("@/leenkey/sale-file/analysis-view");
-const { buildChecklist } = await import("@/leenkey/sale-file/checklist");
+const { buildChecklist } = await import("./legacy-rules");
 const { MODELS, ATTACHMENT_SETTINGS } = await import("@/core/ai/models");
 const { modelErrorKind } = await import("@/core/ai/client");
 const { attachmentTooHeavy, ATTACHMENT_LIMITS, pdfPageCount } =

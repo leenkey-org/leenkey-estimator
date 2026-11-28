@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getProfile } from "@/core/auth/session";
+import { diagnosticsRefusal } from "@/leenkey/sale-file/diagnostic-refusal";
 import { createClient } from "@/lib/supabase/server";
 import {
   visitBookSchema,
@@ -26,7 +27,22 @@ function revalidateVisits(propertyId?: string) {
   revalidatePath("/acquereur");
 }
 
-export type SlotError = "auth" | "invalid" | "tooSoon" | "overlap" | "offline" | "unavailable";
+export type SlotError =
+  | "auth"
+  | "invalid"
+  | "tooSoon"
+  | "overlap"
+  | "offline"
+  | "ddt"
+  | "unavailable";
+
+/**
+ * The diagnostics of the DDT the rules ask before the first visit are
+ * missing (DECISIONS.md 2026-11-27): what the functions of a visit refuse
+ * with LKD02.
+ */
+const ddtRefused = (error: { code: string; details?: string | null }) =>
+  diagnosticsRefusal(error, "first_visit") !== null;
 export type AddSlotResult =
   | { ok: true; data: { slotId: string } }
   | { ok: false; error: SlotError };
@@ -47,6 +63,7 @@ export async function addVisitSlot(input: unknown): Promise<AddSlotResult> {
   });
   if (error) {
     if (error.code === "23P01") return { ok: false, error: "overlap" };
+    if (ddtRefused(error)) return { ok: false, error: "ddt" };
     if (error.code === "22023") {
       return {
         ok: false,
@@ -98,7 +115,14 @@ export async function removeVisitSlot(
   return { ok: true, data: null };
 }
 
-export type InviteError = "auth" | "invalid" | "noRelation" | "offline" | "noSlot" | "unavailable";
+export type InviteError =
+  | "auth"
+  | "invalid"
+  | "noRelation"
+  | "offline"
+  | "noSlot"
+  | "ddt"
+  | "unavailable";
 export type InviteResult =
   | { ok: true; data: { expiresAt: string } }
   | { ok: false; error: InviteError };
@@ -116,6 +140,7 @@ export async function inviteToVisit(input: unknown): Promise<InviteResult> {
     p_buyer: buyerId,
   });
   if (error || !data?.[0]) {
+    if (error && ddtRefused(error)) return { ok: false, error: "ddt" };
     if (error?.code === "22023") {
       return {
         ok: false,
@@ -184,6 +209,7 @@ export type BookError =
   | "already"
   | "offline"
   | "identity"
+  | "notReady"
   | "unavailable";
 export type BookResult = { ok: true; data: { visitId: string } } | { ok: false; error: BookError };
 
@@ -203,6 +229,8 @@ export async function bookVisit(input: unknown): Promise<BookResult> {
     if (error.code === "23505") return { ok: false, error: "already" };
     // No identity document deposited (DECISIONS.md 2026-11-23): the form leads to the deposit.
     if (error.code === "55000") return { ok: false, error: "identity" };
+    // The DDT of the property is missing: its seller has to deposit it.
+    if (ddtRefused(error)) return { ok: false, error: "notReady" };
     if (error.code === "22023") {
       return {
         ok: false,
