@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { splitFullName } from "@/core/auth/identity";
 import { safeNextPath } from "@/core/auth/next-path";
 import { getUser, missingAcceptances } from "@/core/auth/session";
-import { forgetPushDevice } from "@/core/notifications/push-cookie";
+import { forgetOtherPushDevices, forgetPushDevice } from "@/core/notifications/push-cookie";
 import { createClient } from "@/lib/supabase/server";
 import { createStatelessClient } from "@/lib/supabase/public";
 import { LEGAL_VERSIONS } from "@/lib/legal/versions";
@@ -322,6 +322,8 @@ export async function updatePassword(
   if (othersError) {
     console.error("[auth] signOut others failed", { user_id: user.id, code: othersError.code });
   }
+  // Their push notifications too (APP-01): a phone signed out shows no more titles.
+  await forgetOtherPushDevices(supabase);
   redirect(homePathForRoles(await rolesOf(user.id)));
 }
 

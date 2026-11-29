@@ -10,7 +10,7 @@
 -- file passes on an empty and on a seeded database.
 begin;
 \ir _helpers.psql
-select plan(63);
+select plan(65);
 \ir _plan.psql
 -- The ids, read here: the service role does not read the schema tests.
 select tests.uid('buyer_c') as buyer_c, tests.uid('buyer_d') as buyer_d,
@@ -155,6 +155,14 @@ select ok((select account_export()->'buyer_profile'->>'project' = 'residence_pri
 select is((select account_export()->'alerts'->0->>'name'), 'Effaceville', 'buyer_c: its alerts are in the export');
 select ok(not (account_export()::text like '%rue des Adieux%'),
           'buyer_c: nothing of the properties of the sellers');
+-- APP-01: the phone of the account, without its token.
+\o /dev/null
+select push_device_register('rlstest-export-phone-buyer-c-0123', 'ios');
+\o
+select is((select account_export()->'push_devices'->0->>'platform'), 'ios',
+          'buyer_c: its phones are in the export');
+select ok(not (account_export()::text like '%rlstest-export-phone%'),
+          'buyer_c: never their token');
 \set who seller_a
 \ir _as.psql
 select ok((select account_export()->'properties' @> jsonb_build_array(jsonb_build_object('id', :'prop_a'))),

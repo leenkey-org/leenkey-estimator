@@ -9,7 +9,7 @@
 -- and on a seeded database.
 begin;
 \ir _helpers.psql
-select plan(37);
+select plan(46);
 \ir _plan.psql
 
 \set tok_c 'rlstest-token-buyer-c:APA91b_0123456789'
@@ -72,6 +72,19 @@ reset role;
 select is((select count(*) from push_devices where token = :'tok_c')::int, 1,
           'buyer_d: their delete did nothing');
 
+-- The export of the account: its phones, never their token.
+\set who buyer_c
+\ir _as.psql
+select is((select jsonb_array_length(account_export()->'push_devices')), 1,
+          'buyer_c: their phone is in their export');
+select ok(not (account_export()::text like '%rlstest-token-buyer-c%'),
+          'buyer_c: their export never gives the token');
+\set who buyer_d
+\ir _as.psql
+select is((select jsonb_array_length(account_export()->'push_devices')), 0,
+          'buyer_d: the export gives their own phones only');
+reset role;
+
 -- ===========================================================================
 -- One phone, two accounts in turn: the token moves
 -- ===========================================================================
@@ -126,6 +139,37 @@ select is((select count(*) from push_devices where token = 'rlstest-token-buyer-
           'buyer_c: deletes their own device');
 
 -- ===========================================================================
+-- The other phones signed out (password changed or reset)
+-- ===========================================================================
+\set who seller_a
+\ir _as.psql
+\o /dev/null
+select push_device_register('rlstest-seller-a-phone-0123456789', 'ios');
+\o
+\set who buyer_d
+\ir _as.psql
+\o /dev/null
+select push_device_register('rlstest-buyer-d-phone-' || n || '-0123', 'android') from generate_series(1, 3) n;
+\o
+select is(push_devices_forget_others('rlstest-buyer-d-phone-1-0123'), 2,
+          'buyer_d changes their password on phone 1: the 2 other phones go');
+select is((select string_agg(token, ',') from push_devices), 'rlstest-buyer-d-phone-1-0123',
+          'buyer_d: this phone keeps its device');
+reset role;
+select is((select count(*) from push_devices where token = 'rlstest-seller-a-phone-0123456789')::int, 1,
+          'the device of seller_a stays');
+\set who buyer_d
+\ir _as.psql
+select is(push_devices_forget_others(null), 1,
+          'from the website (no token of the application): every device of buyer_d goes');
+select is((select count(*) from push_devices)::int, 0, 'buyer_d: no device left');
+\set who anon
+\ir _as.psql
+select throws_ok($$select push_devices_forget_others(null)$$, '42501', null,
+                 'anon: cannot call it');
+reset role;
+
+-- ===========================================================================
 -- notifications.pushed_at: the server's
 -- ===========================================================================
 select notification_add(tests.uid('buyer_c'), 'step.advanced', '{}', '/acquereur') as notif_c \gset
@@ -151,7 +195,7 @@ select vault.create_secret('http://127.0.0.1:9', 'site_url')
 select to_regclass('net.http_request_queue') is not null as has_net \gset
 
 select notification_add(tests.uid('buyer_c'), 'step.advanced', '{}', '/acquereur') as pushed \gset
-select notification_add(tests.uid('seller_a'), 'step.advanced', '{}', '/vendeur') as no_device \gset
+select notification_add(tests.uid('admin'), 'step.advanced', '{}', '/vendeur') as no_device \gset
 select notification_add(tests.uid('buyer_c'), 'step.advanced', '{}', '/acquereur', null, null, now(), now())
   as already_read \gset
 select notification_add(tests.uid('buyer_c'), 'step.advanced', '{}', '/acquereur', null, null,

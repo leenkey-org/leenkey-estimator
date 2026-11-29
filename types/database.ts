@@ -4860,6 +4860,10 @@ export type Database = {
         Args: { p_token: string }
         Returns: boolean
       }
+      push_devices_forget_others: {
+        Args: { p_keep_token?: string }
+        Returns: number
+      }
       rate_limit_hit: {
         Args: {
           p_bucket: string

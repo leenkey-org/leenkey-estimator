@@ -30,3 +30,16 @@ export async function forgetPushDevice(supabase: SupabaseClient<Database>): Prom
   const { error } = await supabase.rpc("push_device_unregister", { p_token: token });
   if (error) console.error("[push] device not unregistered", { code: error.code });
 }
+
+/**
+ * The other sessions of the account closed (password changed or reset): the
+ * other phones stop receiving its push notifications; this one, when it is
+ * the application, keeps its device. Never blocks the change.
+ */
+export async function forgetOtherPushDevices(supabase: SupabaseClient<Database>): Promise<void> {
+  const token = (await cookies()).get(PUSH_TOKEN_COOKIE)?.value;
+  const { error } = await supabase.rpc("push_devices_forget_others", {
+    p_keep_token: token ?? undefined,
+  });
+  if (error) console.error("[push] other devices not forgotten", { code: error.code });
+}
