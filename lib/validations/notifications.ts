@@ -22,6 +22,18 @@ export const notificationPreferencesUpdateSchema = notificationPreferencesSchema
   .strict()
   .refine((value) => Object.keys(value).length > 0);
 
+// APP-01: the push token of a phone, as Firebase gives it (letters, digits,
+// « _ : . - »), and its platform. Same rules as push_device_register.
+export const pushDeviceSchema = z.object({
+  token: z
+    .string()
+    .min(16)
+    .max(4096)
+    .regex(/^[A-Za-z0-9_:.-]+$/),
+  platform: z.enum(["ios", "android"]),
+});
+export type PushDeviceInput = z.infer<typeof pushDeviceSchema>;
+
 /** The preferences of an account as stored, missing keys on (the default of SPEC 4). */
 export function readNotificationPreferences(value: unknown): NotificationPreferences {
   const stored =

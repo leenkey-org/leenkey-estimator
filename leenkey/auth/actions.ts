@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { splitFullName } from "@/core/auth/identity";
 import { safeNextPath } from "@/core/auth/next-path";
 import { getUser, missingAcceptances } from "@/core/auth/session";
+import { forgetPushDevice } from "@/core/notifications/push-cookie";
 import { createClient } from "@/lib/supabase/server";
 import { createStatelessClient } from "@/lib/supabase/public";
 import { LEGAL_VERSIONS } from "@/lib/legal/versions";
@@ -257,9 +258,14 @@ export async function signIn(
   redirect(safeNextPath(parsed.data.next, homePathForRoles(account.roles)));
 }
 
-/** This device only: the other sessions of the account stay open. */
+/**
+ * This device only: the other sessions of the account stay open. In the
+ * mobile application, this phone stops receiving the push notifications of
+ * the account first (APP-01).
+ */
 export async function signOut(): Promise<void> {
   const supabase = await createClient();
+  await forgetPushDevice(supabase);
   await supabase.auth.signOut({ scope: "local" });
   redirect("/");
 }
