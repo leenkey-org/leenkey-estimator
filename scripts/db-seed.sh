@@ -40,7 +40,7 @@ export PGOPTIONS="${PGOPTIONS:--c client_min_messages=warning}"
   fi
   cat supabase/seed/01_plans.sql supabase/seed/02_sale_steps.sql
   node scripts/seed-knowledge.mjs
-  cat supabase/seed/04_accounts.sql supabase/seed/05_demo_data.sql
+  cat supabase/seed/04_accounts.sql supabase/seed/05_demo_data.sql supabase/seed/06_reply_knowledge.sql
   echo "commit;"
 } | psql "$url" -v ON_ERROR_STOP=1 -q -At
 

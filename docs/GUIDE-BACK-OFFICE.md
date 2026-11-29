@@ -1,6 +1,6 @@
 # Guide du back office Leenkey
 
-Pour l'équipe Leenkey. Version du 24 novembre 2026.
+Pour l'équipe Leenkey. Version du 27 novembre 2026.
 
 ## En bref
 
@@ -21,10 +21,11 @@ Pour l'équipe Leenkey. Version du 24 novembre 2026.
 7. [Les offres](#7-les-offres)
 8. [Les justificatifs de financement et les pièces d'identité](#8-les-justificatifs-de-financement-et-les-pièces-didentité)
 9. [Les formules et les paiements](#9-les-formules-et-les-paiements)
-10. [L'assistant](#10-lassistant)
-11. [Les exports](#11-les-exports)
-12. [Bonnes pratiques et limites](#12-bonnes-pratiques-et-limites)
-13. [Questions fréquentes](#13-questions-fréquentes)
+10. [Les diagnostics](#10-les-diagnostics)
+11. [L'assistant](#11-lassistant)
+12. [Les exports](#12-les-exports)
+13. [Bonnes pratiques et limites](#13-bonnes-pratiques-et-limites)
+14. [Questions fréquentes](#14-questions-fréquentes)
 
 ## 1. Accéder au back office
 
@@ -47,6 +48,7 @@ Sur ordinateur, le menu est à gauche. Le back office est conçu d'abord pour l'
 | Messages | Les conversations avec les vendeurs d'une formule payante, et les interventions |
 | Offres | Toutes les offres d'achat envoyées, en lecture seule |
 | Signalements | Les conversations signalées par un utilisateur |
+| Diagnostics | Les règles des diagnostics : ce qui est demandé pour chaque bien, et ce qui bloque l'envoi ou la première visite |
 | Assistant | La base de connaissances, le journal et la consommation |
 
 Un nombre s'affiche à côté de quatre entrées : « Annonces » (en attente de validation), « Dossiers » (ouverts), « Messages » (non lus) et « Signalements » (ouverts).
@@ -349,7 +351,50 @@ Après un passage d'Accompagné à Sérénité, le vendeur choisit : revenir à 
 
 > À savoir : le site ne rembourse jamais lui-même. La clôture du dossier ne change rien à la vente : l'annonce, les documents, les échanges et l'avancement du vendeur sont conservés. Après un retour à Accompagné, le dossier reste ouvert.
 
-## 10. L'assistant
+## 10. Les diagnostics
+
+L'entrée « Diagnostics » règle ce que le dossier de vente demande pour chaque bien, et à quelle étape un document manquant bloque la vente. Ces règles ne sont pas écrites dans le code : vous les changez ici, sans développeur.
+
+Les règles de départ, au 27 novembre 2026 :
+
+- **Pour envoyer une annonce en validation** : le rapport du DPE, ou un DDT qui le contient. Le DPE saisi à l'étape 2 ne suffit plus. Un bien non soumis au DPE et un terrain n'ont rien à déposer.
+- **Avant la première visite** : les diagnostics du DDT qui concernent le bien (DPE, amiante, plomb, électricité, gaz, termites, ERP, assainissement pour une maison, mesurage Carrez en copropriété). Un terrain : son ERP. Un diagnostic « Non concerné » compte comme déposé.
+- **Audit énergétique** : obligatoire pour une maison ou un autre bien hors copropriété dont le DPE est classé E, F ou G ; facultatif sinon ; il ne bloque rien.
+- Tout le reste comme avant : demandé, sans rien bloquer.
+
+Ces règles sont les mêmes pour les trois formules.
+
+### Lire une règle
+
+La liste montre, pour chaque diagnostic, la règle en vigueur : « Obligatoire », « Facultatif » ou « Non applicable », pour quels biens, ce qu'elle bloque et sa validité. La dernière colonne montre la prochaine version programmée, s'il y en a une.
+
+### Changer une règle
+
+1. Cliquez sur le nom du diagnostic.
+2. Dans « Nouvelle version », choisissez l'entrée en vigueur : « Tout de suite », ou « À partir du » un jour (à partir de demain, à 0 h, heure de Paris). Le choix est toujours explicite.
+3. Cochez les types de biens concernés. Pour les autres, le diagnostic est « non applicable ».
+4. Choisissez les conditions si besoin : copropriété, exemption du DPE, classes du DPE, type de DPE, année de construction. Laissez « Indifférent » pour ne pas en tenir compte.
+5. Choisissez ce qui est demandé si les conditions sont remplies, et sinon.
+6. Choisissez l'étape bloquante : « Ne bloque pas », « L'envoi en validation », « La première visite ». « L'offre » et « Le compromis » sont prévus, mais rien n'y est encore contrôlé.
+7. Indiquez la validité en mois si le document vieillit (il sera signalé « À actualiser », sans rien bloquer), et une note (le motif, la référence du texte).
+8. Cliquez sur « Voir l'impact » : la date d'entrée en vigueur (« Entre en vigueur : immédiatement » ou « le … à 0 h »), le nombre de biens dont la règle change, et de biens qui seraient bloqués à leur prochaine étape, dont annonces en ligne et biens avec une visite à venir, et la version programmée que celle-ci remplacerait. Rien n'est encore modifié.
+9. Cliquez sur « Enregistrer la version (en vigueur … ) ». C'est exactement la version dont vous venez de voir l'impact qui est enregistrée : si vous changez un champ après, l'impact est à revoir.
+
+> À savoir : une règle ne retire jamais une annonce du site et n'annule jamais une visite. Elle s'applique à la prochaine étape du bien : l'envoi en validation pour une annonce pas encore envoyée, la première visite pour un bien qui n'en a pas encore. Une fois une visite réservée, plus rien n'est redemandé pour les visites suivantes.
+
+### Programmer, annuler, désactiver
+
+- Une version datée de plus tard apparaît dans « Version programmée ». Tant qu'elle n'est pas en vigueur, « Annuler cette version » la retire : la règle actuelle continue.
+- Une nouvelle version programmée à une date plus proche remplace celle qui était prévue après.
+- « Désactiver ce diagnostic » prépare une version « non applicable » pour tous les biens, à la date choisie. Vérifiez l'impact, puis enregistrez.
+
+### L'historique
+
+Aucune version n'est jamais modifiée ni effacée : chaque changement crée une nouvelle version, et la précédente reste dans « Historique des versions », avec ses dates, son auteur et sa note. Les documents déposés par les vendeurs ne changent pas : leur dossier est relu selon la règle en vigueur.
+
+> Limite : un diagnostic nouveau (qui n'existe pas encore dans la liste) demande une intervention du développeur. Les libellés des diagnostics ne se changent pas encore ici.
+
+## 11. L'assistant
 
 « Assistant » a trois onglets.
 
@@ -367,13 +412,13 @@ Après un passage d'Accompagné à Sérénité, le vendeur choisit : revenir à 
 
 Les limites par jour : 20 messages pour un acquéreur, 30 pour un vendeur, 100 pour un vendeur avec une formule payante. L'équipe n'a pas de limite. Sur le site public, un visiteur sans compte pose 10 questions par jour, et le site entier en accepte 100.
 
-## 11. Les exports
+## 12. Les exports
 
 Dans « Annonces », « Exporter CSV » télécharge la liste telle que filtrée : référence, titre, statut, ville, vendeur, formule, prix, dates, pré-analyse et lien. Le fichier contient 200 annonces au plus.
 
 C'est le seul export du back office.
 
-## 12. Bonnes pratiques et limites
+## 13. Bonnes pratiques et limites
 
 - **Tout est enregistré.** Chaque décision figure dans l'« Historique » de la fiche, avec votre nom.
 - **Un motif part tel quel.** Relisez-le avant d'envoyer.
@@ -392,7 +437,7 @@ Ce que le back office ne fait pas aujourd'hui :
 
 Pour ces besoins, ou pour un doute, écrivez à Younes (Nebula Creativ).
 
-## 13. Questions fréquentes
+## 14. Questions fréquentes
 
 ### Un vendeur dit ne pas avoir reçu l'email.
 

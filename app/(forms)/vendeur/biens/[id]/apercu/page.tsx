@@ -8,11 +8,13 @@ import { CreationHeader } from "@/leenkey/properties/components/creation-header"
 import { CreationLoadError } from "@/leenkey/properties/components/creation-page";
 import { UpgradePromptSlot } from "@/leenkey/billing/components/upgrade-prompt-slot";
 import { propertyUpgradePrompt } from "@/leenkey/billing/upgrade-queries";
+import { PublicationDocuments } from "@/leenkey/properties/components/publication-documents";
 import { SubmitListing } from "@/leenkey/properties/components/submit-listing";
 import { creationStep } from "@/leenkey/properties/creation";
 import { getDpeSettings } from "@/leenkey/properties/dpe-rules";
 import { propertyForCreation } from "@/leenkey/properties/load";
 import { sellerListingPreview } from "@/leenkey/properties/preview";
+import { propertyGates } from "@/leenkey/sale-file/requirements";
 import { frProperties } from "@/lib/i18n/sections/properties";
 import { dpeIssue } from "@/lib/validations/property";
 
@@ -33,6 +35,10 @@ type Props = { params: Promise<{ id: string }> };
 // Without its price or its description, back to the step that asks for it.
 // A listing refused by Leenkey shows the motive of the refusal above it;
 // one without its DPE says it before the sending (L1-65), which refuses it.
+// The documents the rules of the diagnostics ask before the sending (the
+// report of the DPE, or a DDT that holds it: DECISIONS.md 2026-11-27) are
+// deposited here, above the listing, with why the whole DDT is worth having
+// early; without them listing_submit refuses the sending (LKD01).
 export default async function PropertyPreviewPage({ params }: Props) {
   const { id } = await params;
   const property = await propertyForCreation(id);
@@ -43,18 +49,20 @@ export default async function PropertyPreviewPage({ params }: Props) {
       save={false}
     />
   );
-  const [preview, settings, prompt] = property
+  const [preview, settings, prompt, gates] = property
     ? await Promise.all([
         sellerListingPreview(property.id),
         getDpeSettings(),
         // listing_ready (L2-09), shown below only when the listing can be sent.
         propertyUpgradePrompt(property.id, { kind: "submit" }),
+        propertyGates(property.id),
       ])
-    : [null, null, null];
+    : [null, null, null, null];
   if (
     !property ||
     !preview?.ok ||
     !settings ||
+    !gates?.ok ||
     (preview.data === null && property.listing !== null)
   ) {
     return (
@@ -103,6 +111,9 @@ export default async function PropertyPreviewPage({ params }: Props) {
               {t.preview.errors.dpe[dpe]}
             </InlineAlert>
           ) : null}
+          <div className="mt-3 empty:hidden">
+            <PublicationDocuments propertyId={property.id} gates={gates.data} />
+          </div>
         </div>
         <div className="mx-auto mt-5 w-full max-w-lk-frame md:lk-gutter">
           <ListingBody
@@ -115,8 +126,8 @@ export default async function PropertyPreviewPage({ params }: Props) {
           />
         </div>
         {/* listing_ready (L2-09, SPEC 11 bis): after the listing, never in place of its button;
-            only when it is complete (a DPE missing refuses the sending) and not to correct. */}
-        {!dpe && property.listing?.status !== "rejected" ? (
+            only when it is complete (a DPE or a document missing refuses the sending) and not to correct. */}
+        {!dpe && gates.data.publication.length === 0 && property.listing?.status !== "rejected" ? (
           <div className="lk-frame w-full pt-5 empty:hidden">
             <UpgradePromptSlot prompt={prompt} className="max-w-lk-prose" />
           </div>

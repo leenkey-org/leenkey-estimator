@@ -39,6 +39,19 @@ export type SuggestionError =
   | "refused"
   | "unavailable";
 
+/**
+ * A suggestion: its text; for a reply (DECISIONS.md 2026-11-27), the sources
+ * its facts come from, as labels of ours, those of them that are documents
+ * not shared with the buyer, the documents not shared whose content the
+ * model was given (it may draw on them), and a note for the seller when an information
+ * is missing or contradictory (never part of the text to send).
+ */
+export type SuggestionData = {
+  text: string;
+  sources?: { labels: string[]; notShared: string[]; givenNotShared: string[] };
+  note?: string | null;
+};
+
 export type SuggestionResult =
-  | { ok: true; data: { text: string } }
+  | { ok: true; data: SuggestionData }
   | { ok: false; error: SuggestionError };

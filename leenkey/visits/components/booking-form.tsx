@@ -51,7 +51,8 @@ export function BookingForm({ token, groups }: { token: string; groups: BookingG
         if (
           result?.error === "full" ||
           result?.error === "tooLate" ||
-          result?.error === "identity"
+          result?.error === "identity" ||
+          result?.error === "notReady"
         ) {
           setChosen(null);
           router.refresh();

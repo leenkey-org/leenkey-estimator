@@ -3,7 +3,7 @@ import { devices, expect, test, type Browser, type Page } from "@playwright/test
 
 // L1-29, the acceptance of the task: « AssistantSuggestion conforme,
 // ai_suggested enregistré ». In the messaging, the seller asks for a reply
-// (deterministic model, AI_MOCK=1): « Ignorer » closes it, « Modifier » puts
+// (deterministic model, AI_MOCK=1), with its sources: « Ignorer » closes it, « Modifier » puts
 // it in the field with the focus, « Utiliser » in the field only; sent, the
 // message says it came from a suggestion (ai_suggested, the request of the
 // action; stored: supabase/tests/rls_ai_suggestions.sql). The buyer never
@@ -36,9 +36,13 @@ const CONVERSATION = "/messages/5eed2000-0000-4000-8000-000000000018";
 const LAST_FROM_BUYER = "Serait-il possible de la visiter la semaine prochaine ?";
 /** LK-0004 of seller_a: no other spec of « seed-mutations » touches it (never saved here). */
 const LK0004 = "5eed1000-0000-4000-8000-000000000004";
-/** The texts of the model of the tests (leenkey/ai/mock.ts). */
+/**
+ * The texts of the model of the tests (leenkey/ai/mock.ts). LK-0008 has an
+ * analysed DPE, not shared with buyer_d (supabase/seed/06_reply_knowledge.sql):
+ * the reply names it, and the seller is warned (DECISIONS.md 2026-11-27).
+ */
 const MOCK_REPLY =
-  "Bonjour, merci pour votre message. Je vérifie ce point et je reviens vers vous rapidement avec une réponse précise.";
+  "Bonjour, merci pour votre message. D'après un document de mon dossier de vente (DPE déposé), je peux vous répondre sur ce point.";
 const MOCK_DESCRIPTION_START = "Proposition de description de l'assistant de test.";
 
 type Account = "seller_a" | "seller_b" | "buyer_d";
@@ -116,6 +120,17 @@ test("le vendeur répond à l'acquéreur avec une réponse suggérée par l'assi
     const box = await ask(desktop, "Suggérer une réponse", region);
     await expect(box).toBeFocused();
     await expect(box.getByText(MOCK_REPLY)).toBeVisible();
+    // Under the text, outside it (« Utiliser » never takes them, below): its
+    // sources, and the DPE this buyer cannot read, given and cited.
+    await expect(box.getByText("Sources : DPE déposé", { exact: true })).toBeVisible();
+    await expect(
+      box.getByText(
+        "Cette suggestion peut reprendre des documents que vous n'avez pas partagés avec cet acquéreur : DPE déposé.",
+      ),
+    ).toBeVisible();
+    await expect(
+      box.getByText("Ce document n'est pas partagé avec cet acquéreur : DPE déposé."),
+    ).toBeVisible();
     await expectNoSeriousViolation(desktop);
     await box.getByRole("button", { name: "Ignorer" }).click();
     await expect(box).toHaveCount(0);

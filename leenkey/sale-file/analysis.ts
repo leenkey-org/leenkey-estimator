@@ -87,6 +87,9 @@ const PROMPTS: Partial<Record<DocumentType, string>> = {
   appel_charges: "appel_charges",
   taxe_fonciere: "taxe_fonciere",
   titre_propriete: "titre_propriete",
+  // DECISIONS.md 2026-11-27 (asked by Cédric: the assistant knows the property).
+  audit_energetique: "audit_energetique",
+  facture_travaux: "facture_travaux",
 };
 
 /** The file of the rules of a type of document; `generic` for a type without its own. */

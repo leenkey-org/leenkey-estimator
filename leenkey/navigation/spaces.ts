@@ -56,6 +56,8 @@ export const ROUTES = {
   adminReports: "/admin/signalements",
   /** The withdrawals to refund and the credit notes (DECISIONS.md 2026-11-25). */
   adminRefunds: "/admin/remboursements",
+  /** The rules of the diagnostics (DECISIONS.md 2026-11-27). */
+  adminDiagnostics: "/admin/diagnostics",
   adminMessages: "/admin/messages",
   /** The interventions of the adviser, beside the conversations (DECISIONS.md 2026-11-23). */
   adminInterventions: "/admin/messages/interventions",

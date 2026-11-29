@@ -32,6 +32,7 @@ values (:'prop_draft', 'Appartement en brouillon', 'Description.', 20000000)
 returning id as listing_draft \gset
 \o /dev/null
 select tests.dpe(:'listing');
+select tests.ddt(:'prop');
 select listing_submit(:'listing');
 \o
 \set who admin

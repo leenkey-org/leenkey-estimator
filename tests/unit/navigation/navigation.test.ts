@@ -352,6 +352,7 @@ describe("back office sidebar", () => {
       { href: "/admin/offres", label: "Offres", icon: "file" },
       { href: "/admin/remboursements", label: "Remboursements", icon: "refund" },
       { href: "/admin/signalements", label: "Signalements", icon: "flag" },
+      { href: "/admin/diagnostics", label: "Diagnostics", icon: "clipboard-check" },
       { href: "/admin/assistant", label: "Assistant", icon: "sparkles" },
     ]);
   });

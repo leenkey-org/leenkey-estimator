@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-  buildChecklist,
   checklistProgress,
-  checklistProperty,
   sniffSaleFile,
   type Exemption,
   type FiledDocument,
 } from "@/leenkey/sale-file/checklist";
 import {
   EXEMPTIBLE_DOCUMENTS,
-  requiredDocuments,
   type DocumentStage,
   type DocumentType,
 } from "@/lib/config/documents";
+// The requirements of the rules of the origin (diagnostic_rules), as on 2026-11-26.
+import { buildChecklist, checklistProperty, requiredDocuments } from "./legacy-rules";
 
 // L3-04: the checklist of the sale file (SPEC-V2 15), from the property, its
 // documents and its « Non concerné »: its three categories, the stage of
@@ -547,7 +546,7 @@ describe("sniffSaleFile", () => {
 
 describe("review of L3-04", () => {
   it("a property not subject to the DPE counts its DPE as « Non concerné », with its reason", async () => {
-    const { buildChecklist } = await import("@/leenkey/sale-file/checklist");
+    const { buildChecklist } = await import("./legacy-rules");
     const without = buildChecklist("maison", [], []);
     const exempt = buildChecklist("maison", [], [], "Bâtiment non chauffé");
     const dpe = exempt.groups.flatMap((group) => group.lines).find((line) => line.type === "dpe");

@@ -20,6 +20,7 @@ returning id as listing \gset
 \o /dev/null
 select tests.dpe(:'listing');
 select listing_submit(:'listing');
+select tests.documents_clear(:'prop');
 \o
 \set who seller_b
 \ir _as.psql

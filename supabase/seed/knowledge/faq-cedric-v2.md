@@ -69,6 +69,10 @@ Leenkey peut identifier les diagnostics susceptibles d'être nécessaires à par
 
 Pas nécessairement dans tous les cas, mais certains éléments doivent être disponibles à des moments précis de la commercialisation ou de la transaction.
 
+Pour envoyer votre annonce en validation, le rapport de votre DPE doit être déposé (ou votre dossier de diagnostics techniques, le DDT, s'il est déjà réalisé et qu'il contient le DPE), sauf si votre bien n'est pas soumis au DPE. Avant la première visite, le DDT doit être déposé : les diagnostics qui concernent votre bien. Ces règles sont les mêmes quelle que soit votre formule.
+
+Le diagnostiqueur réalise le plus souvent tous les diagnostics lors d'une même visite : avoir le DDT complet dès la mise en vente vous évite les mauvaises surprises.
+
 Leenkey vous indique les éléments manquants identifiés et vous aide à les anticiper.
 
 ## Puis-je publier gratuitement mon bien sur Leenkey ?

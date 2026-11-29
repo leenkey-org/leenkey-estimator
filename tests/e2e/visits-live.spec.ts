@@ -4,10 +4,13 @@ import { devices, expect, test, type Browser, type Page } from "@playwright/test
 // L3-02, E2E 5 (SPEC-V2 21): the seller invites a buyer from their
 // conversation, opens a slot, the buyer books it from the notice of the
 // invitation, reads the exact address and the calendar file, then cancels.
-// The slots, the invitation and the visit stay: a local stack just made by
-// `scripts/local-stack.sh up` only (E2E_SEED=1, SEED_PASSWORD, E2E_MUTATE=1,
-// project « seed-mutations »). Seed used: the conversation of buyer_c with
-// seller_a on LK-0001. The reminder of the day before is checked in
+// Before the first visit, the diagnostics of the DDT (DECISIONS.md
+// 2026-11-27): while they are missing the tab names them and offers no slot;
+// the seller deposits the DDT, which stays. The slots, the invitation, the
+// visit and the DDT stay: a local stack just made by `scripts/local-stack.sh
+// up` only (E2E_SEED=1, SEED_PASSWORD, E2E_MUTATE=1, project « seed-visits »,
+// after the specs that count the sale file of LK-0001, ddt-live included).
+// Seed used: the conversation of buyer_c with seller_a on LK-0001. The reminder of the day before is checked in
 // supabase/tests/rls_visit_flow.sql (dates simulated).
 
 const seeded = process.env.E2E_SEED === "1";
@@ -24,6 +27,14 @@ test.skip(
 
 /** buyer_c and seller_a about LK-0001 (supabase/seed/05_demo_data.sql). */
 const SEED_CONVERSATION = "/messages/5eed2000-0000-4000-8000-000000000011";
+const VISITS_TAB = "/vendeur/biens/5eed1000-0000-4000-8000-000000000001/visites";
+const DOCUMENTS_TAB = "/vendeur/biens/5eed1000-0000-4000-8000-000000000001/documents";
+
+/** The smallest PDF a reader opens: the DDT deposited before the first visit. */
+const PDF = Buffer.from(
+  "%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n",
+  "latin1",
+);
 
 function consentCookie(baseURL: string) {
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date());
@@ -92,8 +103,32 @@ test("visite : invitation, créneau, réservation, adresse, agenda, annulation",
     await dialog.getByRole("button", { name: "Envoyer l'invitation" }).click();
   };
 
+  await test.step("avant la première visite, les diagnostics du DDT", async () => {
+    await signIn(seller, "seller_a", VISITS_TAB);
+    const missing = seller.getByText(/^Avant la première visite, déposez votre dossier/);
+    // On a seed just made (no visit yet, no DDT): named, and no slot offered.
+    if ((await missing.count()) > 0) {
+      await expect(missing).toContainText("DPE");
+      await expect(seller.getByRole("button", { name: "Ajouter le créneau" })).toHaveCount(0);
+      await expectNoSeriousViolation(seller);
+      await seller.getByRole("link", { name: "Déposer mes diagnostics" }).click();
+      await expect(seller).toHaveURL(new RegExp(`${DOCUMENTS_TAB}`));
+      await seller.getByRole("button", { name: "Déposer mon DDT (un seul fichier)" }).click();
+      await seller
+        .getByLabel("Fichier de votre DDT")
+        .setInputFiles({ name: "DDT.pdf", mimeType: "application/pdf", buffer: PDF });
+      await seller.getByRole("button", { name: "Déposer mon DDT", exact: true }).click();
+      await expect(
+        seller.getByRole("link", { name: "Dossier de diagnostics (DDT)", exact: true }),
+      ).toBeVisible({ timeout: 20_000 });
+      await seller.goto(VISITS_TAB);
+      await expect(missing).toHaveCount(0);
+    }
+    await expect(seller.getByRole("button", { name: "Ajouter le créneau" })).toBeVisible();
+  });
+
   await test.step("sans créneau libre, l'invitation ne part pas", async () => {
-    await signIn(seller, "seller_a", SEED_CONVERSATION);
+    await seller.goto(SEED_CONVERSATION);
     await invite();
     await expect(seller.getByText("Ajoutez d'abord un créneau libre")).toBeVisible();
     await expect(thread(seller).getByText(/Invitation à visiter le bien/)).toHaveCount(0);

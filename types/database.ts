@@ -588,6 +588,118 @@ export type Database = {
           },
         ]
       }
+      diagnostic_rules: {
+        Row: {
+          author_id: string | null
+          blocking_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          built_before: number | null
+          built_from: number | null
+          coownership: boolean | null
+          created_at: string
+          diagnostic: Database["public"]["Enums"]["document_type"]
+          dpe_classes: string[] | null
+          dpe_exempt: boolean | null
+          dpe_kinds: string[] | null
+          effective_from: string
+          effective_to: string | null
+          id: string
+          note: string | null
+          otherwise: Database["public"]["Enums"]["diagnostic_requirement"]
+          property_types: Database["public"]["Enums"]["property_type"][]
+          requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          updated_at: string | null
+          validity_months: number | null
+        }
+        Insert: {
+          author_id?: string | null
+          blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
+          built_before?: number | null
+          built_from?: number | null
+          coownership?: boolean | null
+          created_at?: string
+          diagnostic: Database["public"]["Enums"]["document_type"]
+          dpe_classes?: string[] | null
+          dpe_exempt?: boolean | null
+          dpe_kinds?: string[] | null
+          effective_from: string
+          effective_to?: string | null
+          id?: string
+          note?: string | null
+          otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
+          property_types: Database["public"]["Enums"]["property_type"][]
+          requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          updated_at?: string | null
+          validity_months?: number | null
+        }
+        Update: {
+          author_id?: string | null
+          blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
+          built_before?: number | null
+          built_from?: number | null
+          coownership?: boolean | null
+          created_at?: string
+          diagnostic?: Database["public"]["Enums"]["document_type"]
+          dpe_classes?: string[] | null
+          dpe_exempt?: boolean | null
+          dpe_kinds?: string[] | null
+          effective_from?: string
+          effective_to?: string | null
+          id?: string
+          note?: string | null
+          otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
+          property_types?: Database["public"]["Enums"]["property_type"][]
+          requirement?: Database["public"]["Enums"]["diagnostic_requirement"]
+          updated_at?: string | null
+          validity_months?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "diagnostic_rules_author_id_fkey"
+            columns: ["author_id"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "diagnostic_rules_diagnostic_fkey"
+            columns: ["diagnostic"]
+            referencedRelation: "diagnostics"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      diagnostics: {
+        Row: {
+          code: Database["public"]["Enums"]["document_type"]
+          created_at: string
+          description: string
+          exemptible: boolean
+          label: string
+          part_of_ddt: boolean
+          position: number
+          updated_at: string | null
+        }
+        Insert: {
+          code: Database["public"]["Enums"]["document_type"]
+          created_at?: string
+          description: string
+          exemptible?: boolean
+          label: string
+          part_of_ddt: boolean
+          position: number
+          updated_at?: string | null
+        }
+        Update: {
+          code?: Database["public"]["Enums"]["document_type"]
+          created_at?: string
+          description?: string
+          exemptible?: boolean
+          label?: string
+          part_of_ddt?: boolean
+          position?: number
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       document_access_requests: {
         Row: {
           answered_at: string | null
@@ -3682,6 +3794,181 @@ export type Database = {
         Args: { p_covers: Database["public"]["Enums"]["document_type"][] }
         Returns: Database["public"]["Enums"]["document_type"][]
       }
+      diagnostic_blocking: {
+        Args: {
+          p_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          p_at?: string
+          p_property: string
+        }
+        Returns: {
+          blocking_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          diagnostic: Database["public"]["Enums"]["document_type"]
+        }[]
+      }
+      diagnostic_blocking_of: {
+        Args: {
+          p_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          p_at: string
+          p_property: string
+        }
+        Returns: {
+          diagnostic: Database["public"]["Enums"]["document_type"]
+          blocking_stage: Database["public"]["Enums"]["diagnostic_stage"]
+        }[]
+      }
+      diagnostic_exempted: {
+        Args: {
+          p: Database["public"]["Tables"]["properties"]["Row"]
+          p_at: string
+          p_code: Database["public"]["Enums"]["document_type"]
+        }
+        Returns: boolean
+      }
+      diagnostic_filed_at: {
+        Args: {
+          p_code: Database["public"]["Enums"]["document_type"]
+          p_property: string
+          p_part_of_ddt: boolean
+          p_at: string
+        }
+        Returns: string
+      }
+      diagnostic_requirements: {
+        Args: { p_at?: string; p_property: string }
+        Returns: {
+          diagnostic: Database["public"]["Enums"]["document_type"]
+          requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          blocking_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          validity_months: number
+          part_of_ddt: boolean
+          filed: boolean
+          exempt: boolean
+          filed_at: string
+          expired: boolean
+          satisfied: boolean
+          rule_id: string
+        }[]
+      }
+      diagnostic_requirements_of: {
+        Args: { p_at: string; p_property: string }
+        Returns: {
+          satisfied: boolean
+          expired: boolean
+          filed_at: string
+          exempt: boolean
+          filed: boolean
+          part_of_ddt: boolean
+          validity_months: number
+          blocking_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          diagnostic: Database["public"]["Enums"]["document_type"]
+          rule_id: string
+        }[]
+      }
+      diagnostic_rule_cancel: {
+        Args: { p_rule: string }
+        Returns: undefined
+      }
+      diagnostic_rule_draft: {
+        Args: {
+          p_property_types: Database["public"]["Enums"]["property_type"][]
+          p_diagnostic: Database["public"]["Enums"]["document_type"]
+          p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_from: string
+          p_coownership?: boolean
+          p_dpe_classes?: string[]
+          p_dpe_kinds?: string[]
+          p_dpe_exempt?: boolean
+          p_built_before?: number
+          p_built_from?: number
+          p_otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
+          p_validity_months?: number
+          p_note?: string
+        }
+        Returns: {
+          author_id: string | null
+          blocking_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          built_before: number | null
+          built_from: number | null
+          coownership: boolean | null
+          created_at: string
+          diagnostic: Database["public"]["Enums"]["document_type"]
+          dpe_classes: string[] | null
+          dpe_exempt: boolean | null
+          dpe_kinds: string[] | null
+          effective_from: string
+          effective_to: string | null
+          id: string
+          note: string | null
+          otherwise: Database["public"]["Enums"]["diagnostic_requirement"]
+          property_types: Database["public"]["Enums"]["property_type"][]
+          requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          updated_at: string | null
+          validity_months: number | null
+        }
+      }
+      diagnostic_rule_impact: {
+        Args: {
+          p_diagnostic: Database["public"]["Enums"]["document_type"]
+          p_property_types: Database["public"]["Enums"]["property_type"][]
+          p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_from: string
+          p_coownership?: boolean
+          p_dpe_classes?: string[]
+          p_dpe_kinds?: string[]
+          p_dpe_exempt?: boolean
+          p_built_before?: number
+          p_built_from?: number
+          p_otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
+        }
+        Returns: {
+          blocked_with_visit: number
+          changed: number
+          changed_published: number
+          changed_with_visit: number
+          blocked: number
+          blocked_published: number
+        }[]
+      }
+      diagnostic_rule_requirement: {
+        Args: {
+          r: Database["public"]["Tables"]["diagnostic_rules"]["Row"]
+          p: Database["public"]["Tables"]["properties"]["Row"]
+        }
+        Returns: Database["public"]["Enums"]["diagnostic_requirement"]
+      }
+      diagnostic_rule_set: {
+        Args: {
+          p_note?: string
+          p_diagnostic: Database["public"]["Enums"]["document_type"]
+          p_property_types: Database["public"]["Enums"]["property_type"][]
+          p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_from: string
+          p_validity_months?: number
+          p_blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
+          p_otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_built_from?: number
+          p_built_before?: number
+          p_dpe_exempt?: boolean
+          p_dpe_kinds?: string[]
+          p_dpe_classes?: string[]
+          p_coownership?: boolean
+        }
+        Returns: {
+          rule_id: string
+          effective_from: string
+        }[]
+      }
+      diagnostics_require: {
+        Args: {
+          p_property: string
+          p_tell?: boolean
+          p_stage: Database["public"]["Enums"]["diagnostic_stage"]
+        }
+        Returns: undefined
+      }
       document_access_answer: {
         Args: { p_documents?: string[]; p_grant: boolean; p_request: string }
         Returns: number
@@ -4376,6 +4663,10 @@ export type Database = {
         Args: { p: Database["public"]["Tables"]["properties"]["Row"] }
         Returns: string
       }
+      property_first_visit_pending: {
+        Args: { p_property: string }
+        Returns: boolean
+      }
       property_is_editable: {
         Args: { p: string }
         Returns: boolean
@@ -4880,6 +5171,13 @@ export type Database = {
       case_source: "plan_purchase" | "assistant_handoff" | "manual"
       case_status: "new" | "in_progress" | "closed"
       conversation_kind: "listing" | "advisor"
+      diagnostic_requirement: "required" | "optional" | "not_applicable"
+      diagnostic_stage:
+        | "none"
+        | "publication"
+        | "first_visit"
+        | "offer"
+        | "agreement"
       document_type:
         | "dpe"
         | "amiante"
@@ -5108,6 +5406,14 @@ export const Constants = {
       case_source: ["plan_purchase", "assistant_handoff", "manual"],
       case_status: ["new", "in_progress", "closed"],
       conversation_kind: ["listing", "advisor"],
+      diagnostic_requirement: ["required", "optional", "not_applicable"],
+      diagnostic_stage: [
+        "none",
+        "publication",
+        "first_visit",
+        "offer",
+        "agreement",
+      ],
       document_type: [
         "dpe",
         "amiante",

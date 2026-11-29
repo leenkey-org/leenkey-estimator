@@ -52,6 +52,9 @@ select throws_ok(format($$select listing_submit(%L)$$, :'flat_listing'), '22023'
 select throws_ok(format($$update properties set energy_cost_min_cents = 200000 where id = %L$$, :'flat'),
                  '23514', null, 'the lowest cost never above the highest');
 update properties set dpe_date = current_date - 10 where id = :'flat';
+\o /dev/null
+select tests.dpe_report(:'flat');
+\o
 select is(listing_submit(:'flat_listing'), 'pending'::listing_status,
           'seller_a: with a complete DPE, the listing goes for review');
 

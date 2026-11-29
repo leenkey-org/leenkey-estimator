@@ -2,22 +2,25 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  buildChecklist,
   ddtInitialCoverage,
   type Checklist,
   type FiledDocument,
 } from "@/leenkey/sale-file/checklist";
 import {
   DDT_TYPE,
-  ddtDiagnostics,
   DIAGNOSTIC_TYPES,
   DOCUMENT_ORDER,
   EXEMPTIBLE_DOCUMENTS,
   guessDocumentType,
-  OPTIONAL_DOCUMENTS,
-  requiredDocuments,
   type DocumentType,
 } from "@/lib/config/documents";
+// The requirements of the rules of the origin (diagnostic_rules), as on 2026-11-26.
+import {
+  buildChecklist,
+  ddtDiagnostics,
+  OPTIONAL_DOCUMENTS,
+  requiredDocuments,
+} from "./legacy-rules";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import {
   ddtCoverageSchema,

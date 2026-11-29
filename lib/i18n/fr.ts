@@ -55,6 +55,7 @@ import { frMaps } from "./sections/maps";
 import { frSearch } from "./sections/search";
 import { frListing } from "./sections/listing";
 import { frAssistant } from "./sections/assistant";
+import { frReplySources } from "./sections/replySources";
 import { frVisitorAssistant } from "./sections/visitorAssistant";
 
 export const fr = {
@@ -110,6 +111,7 @@ export const fr = {
   search: frSearch,
   listing: frListing,
   assistant: frAssistant,
+  replySources: frReplySources,
   visitorAssistant: frVisitorAssistant,
   site,
 } as const;

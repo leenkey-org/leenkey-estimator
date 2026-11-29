@@ -1,16 +1,18 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/shared/button";
 import { FormActionBar } from "@/components/shared/form-action-bar";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { frProperties } from "@/lib/i18n/sections/properties";
+import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { submitListing, type SubmitListingResult } from "../listing-actions";
+import { DEPOSIT_ANCHOR } from "../deposit-anchor";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { properties: frProperties } as const;
+const fr = { properties: frProperties, saleFile: frSaleFile } as const;
 
 const t = fr.properties.preview;
 const common = fr.properties.creation;
@@ -18,12 +20,29 @@ const common = fr.properties.creation;
 type Failure = Extract<SubmitListingResult, { ok: false }> | { error: "network" };
 
 /** The message of a refusal, and the step that completes the listing. */
-type Refusal = { text: string; href: string | null; action?: string };
+type Refusal = {
+  text: string;
+  href: string | null;
+  action?: string;
+  /** The page is read again (a document removed meanwhile: the deposit shows again). */
+  refresh?: boolean;
+};
 
 function failure(refusal: Failure, propertyId: string): Refusal {
   const step = (name: string) => `/vendeur/biens/${propertyId}/${name}`;
   if (refusal.error === "dpe" && "issue" in refusal) {
     return { text: t.errors.dpe[refusal.issue], href: step("caracteristiques"), action: t.fixDpe };
+  }
+  // The diagnostics the rules ask before the sending (DECISIONS.md
+  // 2026-11-27): deposited on this page, above.
+  if (refusal.error === "diagnostics" && "missing" in refusal) {
+    const names = refusal.missing.map((type) => fr.saleFile.types[type]).join(", ");
+    return {
+      text: names ? t.errors.diagnostics(names) : t.errors.diagnosticsAny,
+      href: `${step("apercu")}#${DEPOSIT_ANCHOR}`,
+      action: t.fixDocument,
+      refresh: true,
+    };
   }
   switch (refusal.error) {
     case "auth":
@@ -51,6 +70,17 @@ export function SubmitListing({ propertyId }: { propertyId: string }) {
   const [error, setError] = useState<Refusal | null>(null);
   // One sending at a time: a second click would only race the first.
   const submitting = useRef(false);
+  const alertRef = useRef<HTMLDivElement>(null);
+
+  // A refusal is said where the seller looks: above the sticky bar of the
+  // buttons on a phone, focused for a screen reader. The page is read again
+  // outside the sending, so that the button is not left busy meanwhile.
+  useEffect(() => {
+    if (!error) return;
+    alertRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    alertRef.current?.focus({ preventScroll: true });
+    if (error.refresh) router.refresh();
+  }, [error, router]);
 
   function send() {
     if (submitting.current) return;
@@ -76,22 +106,27 @@ export function SubmitListing({ propertyId }: { propertyId: string }) {
   return (
     <div className="lk-frame flex flex-1 flex-col gap-4 pt-5 md:pb-16">
       {error ? (
-        <InlineAlert
-          tone="danger"
-          className="md:max-w-lk-form md:self-end"
-          action={
-            error.href ? (
-              <Link
-                href={error.href}
-                className="font-semibold underline underline-offset-2 hover:no-underline"
-              >
-                {error.action ?? (error.href === "/vendeur" ? common.leave : t.fix)}
-              </Link>
-            ) : undefined
-          }
+        <div
+          ref={alertRef}
+          tabIndex={-1}
+          className="scroll-mb-36 outline-none md:max-w-lk-form md:self-end"
         >
-          {error.text}
-        </InlineAlert>
+          <InlineAlert
+            tone="danger"
+            action={
+              error.href ? (
+                <Link
+                  href={error.href}
+                  className="font-semibold underline underline-offset-2 hover:no-underline"
+                >
+                  {error.action ?? (error.href === "/vendeur" ? common.leave : t.fix)}
+                </Link>
+              ) : undefined
+            }
+          >
+            {error.text}
+          </InlineAlert>
+        </div>
       ) : null}
       <FormActionBar className="md:mt-2 md:w-full md:max-w-lk-form md:self-end">
         {sending ? (

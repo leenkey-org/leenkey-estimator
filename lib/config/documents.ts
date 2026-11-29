@@ -116,91 +116,30 @@ export const DOCUMENT_STAGE: Record<DocumentType, DocumentStage> = {
  */
 export const NOTARY_FILE_STAGES: readonly DocumentStage[] = ["listing", "agreement"];
 
-/** A building: its title deed and its diagnostics. */
-const BUILDING: readonly DocumentType[] = [
-  "titre_propriete",
-  "dpe",
-  "amiante",
-  "plomb",
-  "electricite",
-  "gaz",
-  "termites",
-  "erp",
-];
-const HOUSE: readonly DocumentType[] = [
-  ...BUILDING,
-  "assainissement",
-  "taxe_fonciere",
-  "facture_travaux",
-];
-
-/** The documents asked for by type of property, whatever its co-ownership. */
-export const PROPERTY_DOCUMENTS: Record<PropertyType, readonly DocumentType[]> = {
-  appartement: [...BUILDING, "taxe_fonciere", "facture_travaux"],
-  maison: HOUSE,
-  terrain: ["titre_propriete", "erp", "certificat_urbanisme", "taxe_fonciere"],
-  // No list of its own: the one of a house.
-  autre: HOUSE,
-};
-
-/** Besides, for a property in a co-ownership: the Carrez measurement and the documents of the building. */
-export const CO_OWNERSHIP_DOCUMENTS: readonly DocumentType[] = [
-  "carrez",
-  "reglement_copro",
-  "pv_ag",
-  "fiche_synthetique",
-  "carnet_entretien",
-  "plan_pluriannuel_travaux",
-  "appel_charges",
-  "pre_etat_date",
-  "etat_date",
-];
-
 /**
- * Always offered, never counted: what the notary asks besides (« éventuels
- * documents complémentaires »).
+ * Which documents are asked of a property, from which stage of the sale on a
+ * required one holds it back, their validity: data, not code (Cédric,
+ * DECISIONS.md 2026-11-27). The rules are versioned rows of
+ * `diagnostic_rules`, changed by the team in /admin/diagnostics, and
+ * `diagnostic_requirements(property, at)` reads them
+ * (leenkey/sale-file/requirements.ts). What stays here is presentation: the
+ * category and the stage of each line of the checklist, their order, the
+ * types a seller may mark « Non concerné », what a DDT may hold.
  */
-export const OPTIONAL_DOCUMENTS: readonly DocumentType[] = ["autre"];
+export type DiagnosticRequirement = Database["public"]["Enums"]["diagnostic_requirement"];
+export type DiagnosticStage = Database["public"]["Enums"]["diagnostic_stage"];
 
-/**
- * The energy audit (« audit énergétique », DECISIONS.md 2026-11-26, asked by
- * Cédric; when it is asked for is a proposal to be validated by him): asked
- * for a house or another building in single ownership (outside a
- * co-ownership) whose DPE, one of a home, is in class E, F or G; offered
- * « Facultatif » to any other building (offeredDocuments); never for land.
- * As every line, a help: its seller may mark it « Non concerné », and it
- * never holds a publication back.
- */
+/** The stages of the sale, in their order (none: never blocks). */
+export const DIAGNOSTIC_STAGES: readonly DiagnosticStage[] = [
+  "none",
+  "publication",
+  "first_visit",
+  "offer",
+  "agreement",
+];
+
+/** The energy audit (DECISIONS.md 2026-11-26): its line comes after the diagnostics. */
 export const ENERGY_AUDIT_TYPE = "audit_energetique" satisfies DocumentType;
-export const ENERGY_AUDIT_CLASSES: readonly string[] = ["E", "F", "G"];
-
-export function energyAuditAsked(property: {
-  type: PropertyType | null;
-  coOwnership: boolean;
-  /** The energy class of its DPE; none when it is exempt or not typed yet. */
-  dpe: string | null;
-  dpeExempt?: boolean;
-  /** « tertiaire »: business premises, whose sale asks for no audit. */
-  dpeKind?: string;
-}): boolean {
-  return (
-    (property.type === "maison" || property.type === "autre") &&
-    !property.coOwnership &&
-    property.dpeExempt !== true &&
-    property.dpeKind !== "tertiaire" &&
-    property.dpe !== null &&
-    ENERGY_AUDIT_CLASSES.includes(property.dpe)
-  );
-}
-
-/**
- * The lines shown without being asked for: the energy audit of a building
- * (« Facultatif » when it is not asked for), then what the notary asks
- * besides (OPTIONAL_DOCUMENTS).
- */
-export function offeredDocuments(type: PropertyType | null): DocumentType[] {
-  return type === "terrain" ? [...OPTIONAL_DOCUMENTS] : [ENERGY_AUDIT_TYPE, ...OPTIONAL_DOCUMENTS];
-}
 
 /**
  * Whether a property is in a co-ownership, from what its seller says at step
@@ -213,31 +152,6 @@ export function coOwnershipOf(type: PropertyType | null, declared: boolean): boo
   if (type === "appartement") return true;
   if (type === "terrain") return false;
   return declared;
-}
-
-/**
- * The same from the lots of its sheet alone, for a reader that does not know
- * what the seller said: a house or another property is in a co-ownership
- * when its sheet gives a number of lots.
- */
-export function inCoOwnership(type: PropertyType | null, coproLots: number | null): boolean {
-  return coOwnershipOf(type, (coproLots ?? 0) > 0);
-}
-
-/** The documents asked for a property, in the order of the checklist. */
-export function requiredDocuments(
-  type: PropertyType | null,
-  coOwnership: boolean = type === "appartement",
-  /** The energy audit is asked for (energyAuditAsked). */
-  energyAudit: boolean = false,
-): DocumentType[] {
-  const asked = PROPERTY_DOCUMENTS[type ?? "autre"];
-  const all = [
-    ...asked,
-    ...(coOwnership && type !== "terrain" ? CO_OWNERSHIP_DOCUMENTS : []),
-    ...(energyAudit && type !== "terrain" ? [ENERGY_AUDIT_TYPE] : []),
-  ];
-  return DOCUMENT_ORDER.filter((document) => all.includes(document));
 }
 
 /**
@@ -285,43 +199,13 @@ export const DIAGNOSTIC_TYPES: readonly DocumentType[] = [
 ];
 
 /**
- * The diagnostics a DDT may cover on a property: its diagnostic lines, in the
- * order of the checklist.
- */
-export function ddtDiagnostics(
-  type: PropertyType | null,
-  coOwnership: boolean = type === "appartement",
-): DocumentType[] {
-  return requiredDocuments(type, coOwnership).filter((document) =>
-    DIAGNOSTIC_TYPES.includes(document),
-  );
-}
-
-/**
- * After how many months a document is shown « À actualiser » (L3-05, asked by
- * Cédric on 2026-11-20), counted from the date the analysis read in it.
- * Provisional values, to be confirmed by Cédric (DECISIONS.md, Q93); no
- * entry: the document does not age. A help only: Leenkey never says a
+ * Whether a document dated `date` (YYYY-MM-DD) is older than `months`, the
+ * validity its rule gives its type (L3-05, « À actualiser »), on `now`;
+ * false without a validity or a date. A help only: Leenkey never says a
  * diagnostic is valid or not, the seller checks with a professional.
  */
-export const DOCUMENT_VALIDITY_MONTHS: Partial<Record<DocumentType, number>> = {
-  dpe: 120,
-  electricite: 36,
-  gaz: 36,
-  assainissement: 36,
-  plomb: 12,
-  termites: 6,
-  erp: 6,
-  pre_etat_date: 1,
-};
-
-/**
- * Whether a document dated `date` (YYYY-MM-DD) is older than the validity of
- * its type on `now`; false for a type that does not age or a date that is none.
- */
-export function documentToRefresh(type: DocumentType, date: string | null, now: Date): boolean {
-  const months = DOCUMENT_VALIDITY_MONTHS[type];
-  if (months === undefined || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+export function documentToRefresh(months: number | null, date: string | null, now: Date): boolean {
+  if (months === null || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const end = new Date(`${date}T00:00:00Z`);
   if (Number.isNaN(end.getTime())) return false;
   end.setUTCMonth(end.getUTCMonth() + months);

@@ -78,6 +78,9 @@ update properties set dpe_kind = 'tertiaire', dpe_class = 'F', ges_class = 'E',
 select throws_ok(format($$select listing_submit(%L)$$, :'shop_listing'), '22023', 'dpe: dpe_missing',
                  'seller_a: business premises need the number of their DPE too');
 update properties set dpe_number = '2075T0000003C' where id = :'shop';
+\o /dev/null
+select tests.dpe_report(:'shop');
+\o
 select is(listing_submit(:'shop_listing'), 'pending'::listing_status,
           'seller_a: business premises go for review without a cost range, with a DPE of 2020');
 

@@ -44,6 +44,7 @@ values (:'prop', 'Maison du retour', 'Description.', 30000000)
 returning id as listing \gset
 \o /dev/null
 select tests.dpe(:'listing');
+select tests.ddt(:'prop');
 select listing_submit(:'listing');
 \o
 \set who admin

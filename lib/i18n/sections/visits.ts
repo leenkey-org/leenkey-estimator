@@ -10,6 +10,18 @@ export const frVisits = {
     loadError: "Les visites n'ont pas pu être chargées. Rechargez la page.",
     offline:
       "Vous pourrez ouvrir des créneaux et inviter des acquéreurs quand votre annonce sera en ligne.",
+    // The DDT before the first visit (Cédric, DECISIONS.md 2026-11-27): the
+    // diagnostics the rules ask before it (LKD02), named.
+    ddt: {
+      missing: (names: string) =>
+        `Avant la première visite, déposez votre dossier de diagnostics techniques (DDT), ou chacun de ces diagnostics : ${names}. Vous pourrez ensuite ouvrir des créneaux et inviter des acquéreurs.`,
+      slotsKept:
+        "Vos créneaux déjà ouverts sont conservés : ils pourront être réservés une fois vos diagnostics déposés.",
+      action: "Déposer mes diagnostics",
+      // Only when one of them may be « Non concerné » (EXEMPTIBLE_DOCUMENTS).
+      notConcerned:
+        "Si votre bien n'est pas concerné par l'un d'eux (par exemple sans installation de gaz), indiquez « Non concerné » dans l'onglet Documents.",
+    },
     slots: {
       title: "Créneaux",
       empty: "Aucun créneau à venir. Ajoutez-en un pour pouvoir inviter un acquéreur.",
@@ -32,6 +44,7 @@ export const frVisits = {
         tooSoon: "Un créneau commence au plus tôt dans une heure, et dans 90 jours au plus tard.",
         overlap: "Ce créneau en chevauche un autre.",
         offline: "Votre annonce n'est pas en ligne.",
+        ddt: "Déposez d'abord vos diagnostics (DDT) dans l'onglet Documents de votre bien.",
         booked: "Une visite est réservée sur ce créneau : annulez-la d'abord.",
         unavailable: "Ça n'a pas fonctionné. Réessayez.",
       },
@@ -56,6 +69,7 @@ export const frVisits = {
         noRelation: "Cet acquéreur ne vous a ni écrit ni fait d'offre sur ce bien.",
         noSlot: "Ajoutez d'abord un créneau libre.",
         offline: "Votre annonce n'est pas en ligne.",
+        ddt: "Déposez d'abord vos diagnostics (DDT) dans l'onglet Documents de votre bien.",
         unavailable: "Ça n'a pas fonctionné. Réessayez.",
       },
     },
@@ -113,6 +127,7 @@ export const frVisits = {
       noRelation: "L'invitation n'a pas pu être envoyée. Réessayez.",
       offline: "Votre annonce n'est pas en ligne : l'invitation n'est pas partie.",
       noSlot: "Ajoutez d'abord un créneau libre dans l'onglet Visites de votre bien.",
+      ddt: "Déposez d'abord vos diagnostics (DDT) dans l'onglet Documents de votre bien : ils sont nécessaires avant la première visite.",
       unavailable: "L'invitation n'a pas pu être envoyée. Réessayez.",
     },
   },
@@ -136,6 +151,11 @@ export const frVisits = {
       title: "Ce bien n'est plus en ligne",
       text: "L'annonce a été retirée ou mise en pause : il n'est plus possible de réserver une visite.",
     },
+    // The DDT of the property is missing (DECISIONS.md 2026-11-27): nothing the buyer can do.
+    notReady: {
+      title: "La réservation n'est pas encore ouverte",
+      text: "Le vendeur finalise le dossier de son bien. Vous pourrez réserver un créneau avec ce même lien dès qu'il sera prêt, tant que votre invitation est valable.",
+    },
     already: {
       text: "Vous avez déjà une visite réservée pour ce bien.",
       action: "Voir ma visite",
@@ -149,6 +169,8 @@ export const frVisits = {
       tooLate: "Ce créneau commence dans moins de 2 h : il n'est plus réservable.",
       already: "Vous avez déjà une visite réservée pour ce bien.",
       offline: "Ce bien n'est plus en ligne.",
+      notReady:
+        "Le vendeur finalise le dossier de son bien : la réservation n'est pas encore ouverte.",
       // The identity check before a visit (DECISIONS.md 2026-11-23).
       identity: "Déposez d'abord une pièce d'identité pour réserver ce créneau.",
       unavailable: "Ça n'a pas fonctionné. Réessayez.",

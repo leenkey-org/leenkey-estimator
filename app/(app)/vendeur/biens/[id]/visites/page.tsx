@@ -11,12 +11,15 @@ import { SlotForm } from "@/leenkey/visits/components/slot-form";
 import { VisitStatusBadge } from "@/leenkey/visits/components/visit-status-badge";
 import { parisDayKey, visitDateTime, visitRange } from "@/leenkey/visits/dates";
 import { visitTookPlace } from "@/leenkey/visits/feedback";
+import { propertyGates } from "@/leenkey/sale-file/requirements";
 import { sellerVisits } from "@/leenkey/visits/queries";
 import { formatDate } from "@/lib/format";
+import { EXEMPTIBLE_DOCUMENTS } from "@/lib/config/documents";
+import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { frVisits } from "@/lib/i18n/sections/visits";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { visits: frVisits } as const;
+const fr = { visits: frVisits, saleFile: frSaleFile } as const;
 
 const t = fr.visits.seller;
 
@@ -36,12 +39,20 @@ const heading = "text-lk-h3 font-bold text-wide text-lk-ink";
 // The identity of a buyer invited or with a visit (DECISIONS.md 2026-11-23):
 // a label only (« Identité vérifiée par Leenkey », « Pièce d'identité
 // déposée, en cours de vérification »), never the document nor its type.
+// Before the first visit (Cédric, DECISIONS.md 2026-11-27), the diagnostics
+// of the DDT the rules ask: while one is missing, the tab names them, with
+// the way to the tab « Documents », and offers neither a new slot nor an
+// invitation (visit_slot_add and visit_invite refuse them, LKD02); the slots
+// already open stay. Once a visit is booked or done, nothing more is asked.
 export default async function PropertyVisitsPage({ params }: Props) {
   const { id } = await params;
   const property = await propertyForSheet(id);
   if (!property) return null;
-  const result = await sellerVisits(property.id);
-  if (!result.ok) {
+  const [result, gates] = await Promise.all([
+    sellerVisits(property.id),
+    propertyGates(property.id),
+  ]);
+  if (!result.ok || !gates.ok) {
     return (
       <InlineAlert tone="danger" live={false}>
         {t.loadError}
@@ -56,6 +67,12 @@ export default async function PropertyVisitsPage({ params }: Props) {
     .reverse();
   const others = visits.filter((visit) => !upcoming.includes(visit));
   const freeSlot = slots.some((slot) => slot.bookedBy === null);
+  // The first visit is to come while none is booked or done (property_first_visit_pending).
+  const firstVisitPending = !visits.some(
+    (visit) => visit.status === "confirmed" || visit.status === "done",
+  );
+  const missing = firstVisitPending ? gates.data.firstVisit : [];
+  const blocked = online && missing.length > 0;
 
   return (
     <div className="flex flex-col gap-8">
@@ -64,6 +81,26 @@ export default async function PropertyVisitsPage({ params }: Props) {
         <p className="text-lk-secondary text-pretty text-lk-ink-2">{t.intro}</p>
       </div>
       {!online ? <InlineAlert tone="info">{t.offline}</InlineAlert> : null}
+      {blocked ? (
+        <InlineAlert
+          tone="warning"
+          live={false}
+          action={
+            <Link
+              href={`/vendeur/biens/${property.id}/documents#pieces`}
+              className="font-semibold underline underline-offset-2 hover:no-underline"
+            >
+              {t.ddt.action}
+            </Link>
+          }
+        >
+          {t.ddt.missing(missing.map((type) => fr.saleFile.types[type]).join(", "))}
+          {missing.some((type) => EXEMPTIBLE_DOCUMENTS.includes(type))
+            ? ` ${t.ddt.notConcerned}`
+            : null}
+          {slots.length > 0 ? ` ${t.ddt.slotsKept}` : null}
+        </InlineAlert>
+      ) : null}
 
       <section aria-labelledby="visits-upcoming" className="flex flex-col gap-3">
         <h3 id="visits-upcoming" className="text-lk-body font-semibold text-lk-ink">
@@ -134,7 +171,7 @@ export default async function PropertyVisitsPage({ params }: Props) {
             })}
           </ul>
         )}
-        {online ? (
+        {online && !blocked ? (
           <div className={card}>
             <SlotForm propertyId={property.id} minDay={parisDayKey(now)} />
           </div>
@@ -149,7 +186,7 @@ export default async function PropertyVisitsPage({ params }: Props) {
           <p className={`${card} text-lk-secondary text-lk-ink-2`}>{t.contacts.empty}</p>
         ) : (
           <>
-            {online && !freeSlot ? (
+            {online && !blocked && !freeSlot ? (
               <InlineAlert tone="info">{t.contacts.noSlot}</InlineAlert>
             ) : null}
             <ul className="flex flex-col gap-3">
@@ -180,7 +217,7 @@ export default async function PropertyVisitsPage({ params }: Props) {
                         buyerId={contact.buyerId}
                         name={name}
                         again={contact.invitedUntil !== null}
-                        disabled={!freeSlot}
+                        disabled={!freeSlot || blocked}
                       />
                     ) : null}
                   </li>

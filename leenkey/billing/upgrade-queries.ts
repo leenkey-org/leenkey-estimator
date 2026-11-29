@@ -2,7 +2,8 @@ import "server-only";
 import { allPlans } from "@/core/billing/plans";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { propertyOffers } from "@/leenkey/offers/seller";
-import { buildChecklist, checklistProperty } from "@/leenkey/sale-file/checklist";
+import { buildChecklist } from "@/leenkey/sale-file/checklist";
+import { checklistPropertyFor } from "@/leenkey/sale-file/requirements";
 import { paidPlansOrderable } from "@/lib/config/sales";
 import { formatPrice } from "@/lib/format";
 import { frUpgrade } from "@/lib/i18n/sections/upgrade";
@@ -31,18 +32,15 @@ export type UpgradePromptView = {
 };
 
 /**
- * The documents of the notary file neither filed nor « Non concerné » (L3-04,
- * lib/config/documents.ts: those asked for from the listing and before the
- * agreement); null when they could not be read.
+ * The documents of the notary file neither filed nor « Non concerné » (L3-04:
+ * those the rules ask for from the listing and before the agreement); null when they could not be read.
  */
 async function missingDocuments(propertyId: string): Promise<number | null> {
   const supabase = await createClient();
   const [property, documents, exemptions] = await Promise.all([
     supabase
       .from("properties")
-      .select(
-        "type, copro_lots, is_coownership, dpe_class, dpe_kind, dpe_exempt, dpe_exemption_reason",
-      )
+      .select("type, dpe_exempt, dpe_exemption_reason")
       .eq("id", propertyId)
       .maybeSingle(),
     supabase
@@ -53,15 +51,11 @@ async function missingDocuments(propertyId: string): Promise<number | null> {
     supabase.from("document_exemptions").select("type, reason").eq("property_id", propertyId),
   ]);
   if (property.error || !property.data || documents.error || exemptions.error) return null;
+  // What the rules ask of it (diagnostic_requirements, DECISIONS.md 2026-11-27).
+  const asked = await checklistPropertyFor(propertyId, property.data.type, supabase);
+  if (!asked.ok) return null;
   const checklist = buildChecklist(
-    checklistProperty({
-      type: property.data.type,
-      coproLots: property.data.copro_lots,
-      coOwnership: property.data.is_coownership,
-      dpe: property.data.dpe_class,
-      dpeExempt: property.data.dpe_exempt,
-      dpeKind: property.data.dpe_kind,
-    }),
+    asked.data,
     documents.data.map((row) => ({
       id: row.id,
       type: row.type,

@@ -20,12 +20,16 @@ export type AssistantSuggestionState = "loading" | "ready" | "error";
  * when it appears (the button that asked for it is gone), once: a person who
  * moved on keeps their place; its text, when it comes, is read out (live
  * region). Its buttons never submit the form around it (the price step).
+ * `details`: what goes with a text without being part of it, under it (the
+ * sources of a suggested reply and a note for the seller, 12 px; DESIGN.md
+ * 10.5): « Utiliser » and « Modifier » take the text alone.
  */
 export function AssistantSuggestion({
   title,
   state,
   text,
   error,
+  details,
   loadingLabel,
   useLabel,
   editLabel,
@@ -43,6 +47,8 @@ export function AssistantSuggestion({
   text?: string;
   /** Why there is none (error): a sentence, a link. */
   error?: ReactNode;
+  /** Under the text (ready): what it was written from, a note; never part of the text taken. */
+  details?: ReactNode;
   /** « L'assistant rédige… », read while it writes. */
   loadingLabel: string;
   useLabel: string;
@@ -95,14 +101,17 @@ export function AssistantSuggestion({
         ) : state === "error" ? (
           <div className="text-lk-secondary text-lk-navy">{error}</div>
         ) : (
-          <p
-            className={cn(
-              "text-lk-secondary whitespace-pre-wrap text-lk-navy wrap-anywhere",
-              textClassName,
-            )}
-          >
-            {text}
-          </p>
+          <>
+            <p
+              className={cn(
+                "text-lk-secondary whitespace-pre-wrap text-lk-navy wrap-anywhere",
+                textClassName,
+              )}
+            >
+              {text}
+            </p>
+            {details}
+          </>
         )}
       </div>
       {state === "ready" && text ? (

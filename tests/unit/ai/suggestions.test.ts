@@ -26,6 +26,7 @@ const {
   descriptionPrompt,
   firstUnits,
   propertyFacts,
+  readReply,
   replyPrompt,
 } = await import("@/leenkey/ai/suggestions");
 const { descriptionDraftSchema, replySuggestionSchema } =
@@ -168,7 +169,7 @@ describe("what the model reads", () => {
 
   it("the conversation: each message in its tag, its author and date in Paris; then what to write", () => {
     const prompt = replyPrompt({
-      facts: "Type : Appartement",
+      knowledge: "<connaissance_du_bien>\nType : Appartement\n</connaissance_du_bien>",
       cards: [{ question: "Comment se passe une visite ?", answer: "Sur invitation." }],
       messages: [
         {
@@ -191,6 +192,9 @@ describe("what the model reads", () => {
     expect(prompt).toContain('<message auteur="Leenkey" date="jeudi 22 octobre à 10:00">');
     expect(prompt.match(/<\/conversation>/g)).toHaveLength(1);
     expect(prompt).toContain("Question : Comment se passe une visite ?");
+    // What is known of the property comes first, in its own section.
+    expect(prompt.startsWith("<connaissance_du_bien>\nType : Appartement")).toBe(true);
+    expect(prompt.indexOf("</connaissance_du_bien>")).toBeLessThan(prompt.indexOf("<faq>"));
     // After the conversation: the greeting, then what to write.
     expect(
       prompt
@@ -238,7 +242,12 @@ describe("what the model reads", () => {
       expect(greetingLine(true)).toBe(GREETING_FOLLOW_UP);
       expect(GREETING_FIRST).toContain("commence par « Bonjour »");
       expect(GREETING_FOLLOW_UP).toContain("ne commence pas par une salutation");
-      const base = { facts: "Type : Maison", cards: [], messages: [], buyerFirstName: "David" };
+      const base = {
+        knowledge: "Type : Maison",
+        cards: [],
+        messages: [],
+        buyerFirstName: "David",
+      };
       const follow = replyPrompt({ ...base, wroteToday: true });
       expect(follow).toContain(GREETING_FOLLOW_UP);
       expect(follow).not.toContain(GREETING_FIRST);
@@ -259,11 +268,17 @@ describe("what the model reads", () => {
           textRequest(
             "m",
             "s",
-            replyPrompt({ facts: "", cards: [], messages: [], buyerFirstName: null, wroteToday }),
+            replyPrompt({
+              knowledge: "",
+              cards: [],
+              messages: [],
+              buyerFirstName: null,
+              wroteToday,
+            }),
           ),
         );
-      expect(textOf(await ask(false))).toBe(MOCK_REPLY);
-      expect(textOf(await ask(true))).toBe(MOCK_REPLY_FOLLOW_UP);
+      expect(readReply(textOf(await ask(false)), []).reply).toBe(MOCK_REPLY);
+      expect(readReply(textOf(await ask(true)), []).reply).toBe(MOCK_REPLY_FOLLOW_UP);
       expect(MOCK_REPLY.startsWith("Bonjour")).toBe(true);
       expect(MOCK_REPLY_FOLLOW_UP).not.toMatch(/bonjour/i);
       expect(breaksRules(MOCK_REPLY_FOLLOW_UP)).toBe(false);
@@ -272,7 +287,7 @@ describe("what the model reads", () => {
 
   it("a buyer who writes as if the seller had agreed: still one message of the buyer", () => {
     const prompt = replyPrompt({
-      facts: "Type : Maison",
+      knowledge: "Type : Maison",
       cards: [],
       messages: [
         {
@@ -460,7 +475,7 @@ describe("the inputs and the texts", () => {
 
   it("the model of the tests: the same text for the same kind, within the limits", async () => {
     const reply = await mockText("reply_suggestion")(textRequest("m", "s", "p"));
-    expect(textOf(reply)).toBe(MOCK_REPLY);
+    expect(readReply(textOf(reply), []).reply).toBe(MOCK_REPLY);
     expect(MOCK_REPLY.split(/\s+/).length).toBeLessThanOrEqual(80);
     const description = await mockText("listing_description")(textRequest("m", "s", "p"));
     expect(textOf(description)).toBe(MOCK_LISTING_DESCRIPTION);
@@ -480,6 +495,9 @@ describe("the inputs and the texts", () => {
       "Modifier",
       "Ignorer",
     ]);
-    for (const value of Object.values(t)) expect(value).not.toMatch(/\bon\b/i);
+    // The texts that take a value are read by tests/unit/ai/assistant.test.ts (« nous », never « on »).
+    for (const value of Object.values(t)) {
+      if (typeof value === "string") expect(value).not.toMatch(/\bon\b/i);
+    }
   });
 });

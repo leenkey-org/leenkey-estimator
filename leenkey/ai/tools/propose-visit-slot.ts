@@ -3,6 +3,8 @@ import { z } from "zod";
 import { logResult } from "@/core/ai/log";
 import type { AiTool } from "@/core/ai/tools/types";
 import { propertyName } from "@/leenkey/properties/sheet";
+import { diagnosticsRefusal } from "@/leenkey/sale-file/diagnostic-refusal";
+import { propertyGates } from "@/leenkey/sale-file/requirements";
 import { parisInstant } from "@/leenkey/visits/dates";
 import { sellerVisits, type Contact } from "@/leenkey/visits/queries";
 import { createClient } from "@/lib/supabase/server";
@@ -80,6 +82,11 @@ export const VISIT_SLOT_OVERLAP =
 export const VISIT_SLOT_NOT_BOOKABLE =
   "The new slot starts in less than 2 hours and the seller has no other free slot: a buyer " +
   "books at least 2 hours before the start. Ask the seller for a later time. Nothing was written.";
+export const VISIT_DDT_MISSING =
+  "Before the first visit of this property, its seller deposits the diagnostics of the DDT " +
+  "(DECISIONS.md 2026-11-27): no slot can be added and no buyer invited until then. Tell the " +
+  "seller to deposit their DDT (or each missing diagnostic, or « Non concerné » when the " +
+  "property is not concerned) in the tab « Documents » of the property. Nothing was written.";
 const UNREADABLE = "The visits of the property could not be read. Try again later.";
 
 type Range = { startsAt: string; endsAt: string };
@@ -116,8 +123,15 @@ async function plan(
   if (!found.data) return { ok: false, error: PROPERTY_NOT_FOUND };
   const status = found.data.listingStatus;
   if (status !== "published" && status !== "paused") return { ok: false, error: VISIT_NOT_ONLINE };
-  const visits = await sellerVisits(propertyId);
-  if (!visits.ok) return { ok: false, error: UNREADABLE };
+  const [visits, gates] = await Promise.all([sellerVisits(propertyId), propertyGates(propertyId)]);
+  if (!visits.ok || !gates.ok) return { ok: false, error: UNREADABLE };
+  // Before the first visit, the diagnostics of the DDT (visit_slot_add and visit_invite refuse, LKD02).
+  const firstVisitPending = !visits.data.visits.some(
+    (visit) => visit.status === "confirmed" || visit.status === "done",
+  );
+  if (firstVisitPending && gates.data.firstVisit.length > 0) {
+    return { ok: false, error: VISIT_DDT_MISSING };
+  }
 
   const asked = nameKey(buyerFirstName);
   const matches = visits.data.contacts.filter(
@@ -254,6 +268,14 @@ export const proposeVisitSlotTool: AiTool<Input, Output, VisitInvitationPreview>
       });
       if (error) {
         if (error.code === "23P01") return { invited: false, error: VISIT_SLOT_OVERLAP };
+        // A diagnostic removed since the preview: expected, not a failure of the site.
+        if (diagnosticsRefusal(error, "first_visit")) {
+          console.warn("[ai] visit slot refused: diagnostics missing", {
+            user_id: ctx.profileId,
+            entity_id: propertyId,
+          });
+          return { invited: false, error: VISIT_DDT_MISSING };
+        }
         if (error.code === "22023") {
           return {
             invited: false,
@@ -280,6 +302,13 @@ export const proposeVisitSlotTool: AiTool<Input, Output, VisitInvitationPreview>
       p_buyer: buyer.buyerId,
     });
     const expiresAt = invitation.data?.[0]?.expires_at;
+    if (invitation.error && diagnosticsRefusal(invitation.error, "first_visit")) {
+      console.warn("[ai] buyer not invited: diagnostics missing", {
+        user_id: ctx.profileId,
+        entity_id: propertyId,
+      });
+      return { invited: false, error: VISIT_DDT_MISSING };
+    }
     if (invitation.error || !expiresAt) {
       const code = invitation.error?.code;
       if (code !== "42501" && code !== "22023") {

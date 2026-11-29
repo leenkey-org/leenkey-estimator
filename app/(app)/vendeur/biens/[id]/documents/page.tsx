@@ -20,19 +20,18 @@ import {
 import { UploadForm } from "@/leenkey/sale-file/components/upload-form";
 import {
   checklistProgress,
-  checklistProperty,
+  ddtDiagnostics,
   ddtInitialCoverage,
+  requiredTypes,
   type ChecklistLine,
 } from "@/leenkey/sale-file/checklist";
+import { checklistPropertyOf } from "@/leenkey/sale-file/requirements";
 import { sellerSaleFile } from "@/leenkey/sale-file/queries";
 import {
   DDT_TYPE,
-  ddtDiagnostics,
   DIAGNOSTIC_TYPES,
   DOCUMENT_ORDER,
   NOTARY_FILE_STAGES,
-  OPTIONAL_DOCUMENTS,
-  requiredDocuments,
   type DocumentStage,
   type DocumentType,
 } from "@/lib/config/documents";
@@ -101,10 +100,9 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   const [{ id }, { etape }] = await Promise.all([params, searchParams]);
   const property = await propertyForSheet(id);
   if (!property) return null;
-  const checked = checklistProperty(property.characteristics);
   const result = await sellerSaleFile(
     property.id,
-    checked,
+    property.characteristics.type,
     property.characteristics.dpeExempt ? (property.characteristics.dpeExemptionReason ?? "") : null,
   );
   if (!result.ok) {
@@ -114,10 +112,12 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
       </InlineAlert>
     );
   }
-  const { checklist, documents, contacts, requests } = result.data;
+  const { checklist, documents, contacts, requests, requirements } = result.data;
+  // What the rules ask of it (diagnostic_requirements, DECISIONS.md 2026-11-27).
+  const checked = checklistPropertyOf(property.characteristics.type, requirements);
   const now = new Date();
   // The types of the checklist first, then every other one.
-  const required = requiredDocuments(checked.type, checked.coOwnership, checked.energyAudit);
+  const required = requiredTypes(checked);
   const types: DocumentType[] = [
     ...required,
     ...DOCUMENT_ORDER.filter((type) => !required.includes(type)),
@@ -130,7 +130,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
     .map((document) => document.id);
   // What a DDT may cover here: the diagnostic lines of this property. One
   // file for one line makes no group, unless a DDT is already there.
-  const diagnostics = ddtDiagnostics(checked.type, checked.coOwnership);
+  const diagnostics = ddtDiagnostics(checked);
   const ddtGroup = diagnostics.length > 1 || checklist.ddt.length > 0;
 
   // The stage chosen in the address, among those that have a line.
@@ -186,7 +186,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
           <p className="text-lk-caption text-pretty text-lk-ink-3">
             {[
               fr.saleFile.stages[line.stage],
-              line.required || OPTIONAL_DOCUMENTS.includes(line.type) ? null : t.optional,
+              line.required || line.type === "autre" ? null : t.optional,
               lineHelp(line.type),
             ]
               .filter((part) => part !== null)

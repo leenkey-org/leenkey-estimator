@@ -1,5 +1,6 @@
 import {
   Bell,
+  ClipboardCheck,
   FileText,
   Flag,
   Folder,
@@ -44,6 +45,8 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   bell: Bell,
   wallet: Wallet,
   tag: Tag,
+  // The rules of the diagnostics (DECISIONS.md 2026-11-27).
+  "clipboard-check": ClipboardCheck,
 };
 
 /** Icon of a navigation item, decorative: the label names the link. */

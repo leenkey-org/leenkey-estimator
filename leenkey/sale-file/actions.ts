@@ -6,12 +6,10 @@ import { getProfile } from "@/core/auth/session";
 import { DECLARED_SALE_EVENTS, declareSaleEvent } from "@/leenkey/properties/sale-events";
 import {
   DDT_TYPE,
-  ddtDiagnostics,
   EXEMPTIBLE_DOCUMENTS,
   SALE_FILE_EXTENSIONS,
   SALE_FILE_MAX_BYTES,
   type DocumentType,
-  type PropertyType,
 } from "@/lib/config/documents";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +22,8 @@ import {
   shareSchema,
   uploadStartSchema,
 } from "@/lib/validations/sale-file";
-import { buildChecklist, checklistProperty, sniffSaleFile } from "./checklist";
+import { buildChecklist, ddtDiagnostics, sniffSaleFile } from "./checklist";
+import { checklistPropertyFor } from "./requirements";
 
 // What a seller and a buyer do with the sale file (L3-04, SPEC-V2 15). A
 // document weighs up to 20 MB, more than a server action carries: the
@@ -110,9 +109,7 @@ async function declareIfComplete(supabase: Client, propertyId: string, userId: s
   const [property, documents, exemptions] = await Promise.all([
     supabase
       .from("properties")
-      .select(
-        "type, copro_lots, is_coownership, dpe_class, dpe_kind, dpe_exempt, dpe_exemption_reason",
-      )
+      .select("type, dpe_exempt, dpe_exemption_reason")
       .eq("id", propertyId)
       .maybeSingle(),
     supabase
@@ -122,16 +119,12 @@ async function declareIfComplete(supabase: Client, propertyId: string, userId: s
       .is("deleted_at", null),
     supabase.from("document_exemptions").select("type, reason").eq("property_id", propertyId),
   ]);
-  if (property.error || documents.error || exemptions.error) return;
+  if (property.error || !property.data || documents.error || exemptions.error) return;
+  // What the rules ask of it (DECISIONS.md 2026-11-27).
+  const asked = await checklistPropertyFor(propertyId, property.data.type, supabase);
+  if (!asked.ok) return;
   const checklist = buildChecklist(
-    checklistProperty({
-      type: (property.data?.type ?? null) as PropertyType | null,
-      coproLots: property.data?.copro_lots ?? null,
-      coOwnership: property.data?.is_coownership ?? false,
-      dpe: property.data?.dpe_class ?? null,
-      dpeExempt: property.data?.dpe_exempt ?? false,
-      dpeKind: property.data?.dpe_kind,
-    }),
+    asked.data,
     (documents.data ?? []).map((row) => ({
       id: row.id,
       type: row.type,
@@ -140,7 +133,7 @@ async function declareIfComplete(supabase: Client, propertyId: string, userId: s
       covers: row.covers,
     })),
     exemptions.data ?? [],
-    property.data?.dpe_exempt ? (property.data.dpe_exemption_reason ?? "") : null,
+    property.data.dpe_exempt ? (property.data.dpe_exemption_reason ?? "") : null,
   );
   if (!checklist.complete) return;
   const { error } = await supabase.rpc("sale_declare_event", {
@@ -247,16 +240,13 @@ async function coverableDiagnostics(
 ): Promise<DocumentType[] | null> {
   const { data, error } = await supabase
     .from("properties")
-    .select("type, copro_lots, is_coownership")
+    .select("type")
     .eq("id", propertyId)
     .maybeSingle();
   if (error || !data) return null;
-  const property = checklistProperty({
-    type: (data.type ?? null) as PropertyType | null,
-    coproLots: data.copro_lots ?? null,
-    coOwnership: data.is_coownership,
-  });
-  return ddtDiagnostics(property.type, property.coOwnership);
+  // The diagnostic lines the rules ask of it (DECISIONS.md 2026-11-27).
+  const asked = await checklistPropertyFor(propertyId, data.type, supabase);
+  return asked.ok ? ddtDiagnostics(asked.data) : null;
 }
 
 /**

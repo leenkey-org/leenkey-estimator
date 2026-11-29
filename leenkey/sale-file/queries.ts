@@ -1,6 +1,6 @@
 import "server-only";
 import type { FinancingStatus } from "@/components/shared/financing-badge";
-import type { DocumentType } from "@/lib/config/documents";
+import type { DocumentType, PropertyType } from "@/lib/config/documents";
 import { createClient } from "@/lib/supabase/server";
 import {
   buyerSummary,
@@ -8,7 +8,12 @@ import {
   type BuyerSummary,
   type SellerAnalysis,
 } from "./analysis-view";
-import { buildChecklist, type Checklist, type ChecklistProperty } from "./checklist";
+import { buildChecklist, type Checklist } from "./checklist";
+import {
+  checklistPropertyOf,
+  diagnosticRequirements,
+  type DiagnosticRequirementRow,
+} from "./requirements";
 
 // The sale file as its parties read it (L3-04, SPEC-V2 15), with the session
 // of the user (RLS): the seller the documents, the « Non concerné », the
@@ -55,6 +60,8 @@ export type AccessRequest = {
 
 export type SellerSaleFile = {
   checklist: Checklist;
+  /** What the rules ask of the property (diagnostic_requirements, DECISIONS.md 2026-11-27). */
+  requirements: DiagnosticRequirementRow[];
   documents: SellerDocument[];
   contacts: FileContact[];
   requests: AccessRequest[];
@@ -62,13 +69,13 @@ export type SellerSaleFile = {
 
 export async function sellerSaleFile(
   propertyId: string,
-  /** Its type, and whether it is in a co-ownership (checklistProperty). */
-  property: ChecklistProperty,
+  /** Its type: what is asked of it is read from the rules (diagnostic_requirements). */
+  type: PropertyType | null,
   /** Not subject to the DPE (L1-65): its reason. */
   dpeExemption: string | null = null,
 ): Promise<QueryResult<SellerSaleFile>> {
   const supabase = await createClient();
-  const [documents, exemptions, buyers, requests, analyses] = await Promise.all([
+  const [documents, exemptions, buyers, requests, analyses, requirements] = await Promise.all([
     supabase
       .from("documents")
       .select(`${DOCUMENT_COLUMNS}, shares:document_shares(buyer_id)`)
@@ -84,12 +91,13 @@ export async function sellerSaleFile(
       .eq("status", "pending")
       .order("created_at"),
     supabase.rpc("document_analyses", { p_property: propertyId }),
+    diagnosticRequirements(propertyId, undefined, supabase),
   ]);
   const failed = documents.error ?? exemptions.error ?? buyers.error ?? requests.error;
-  if (failed) {
+  if (failed || !requirements.ok) {
     console.error("[sale-file] seller file read failed", {
       entity_id: propertyId,
-      code: failed.code,
+      code: failed?.code,
     });
     return { ok: false, error: "unavailable" };
   }
@@ -127,7 +135,13 @@ export async function sellerSaleFile(
   return {
     ok: true,
     data: {
-      checklist: buildChecklist(property, filed, exemptions.data ?? [], dpeExemption),
+      checklist: buildChecklist(
+        checklistPropertyOf(type, requirements.data),
+        filed,
+        exemptions.data ?? [],
+        dpeExemption,
+      ),
+      requirements: requirements.data,
       documents: rows,
       contacts: (buyers.data ?? []).map((buyer) => ({
         buyerId: buyer.buyer_id,
