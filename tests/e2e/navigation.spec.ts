@@ -610,6 +610,8 @@ test.describe("comptes connectés (base de seed)", () => {
         // The refunds (DECISIONS 2026-11-25): their count is in « À traiter », not here.
         "Remboursements",
         /^Signalements(\s*\d+)?$/,
+        // The rules of the diagnostics (DECISIONS 2026-11-27).
+        "Diagnostics",
         "Assistant",
       ]);
       await expect(nav.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
