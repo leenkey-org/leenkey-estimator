@@ -29,8 +29,9 @@ export type PushMessage = {
 
 /**
  * sent: accepted by Firebase (or mocked); invalid_token: Firebase no longer
- * knows this token (application removed, token from another project): the
- * device is to disable; failed: to try again later or lost (logged); skipped:
+ * knows this token (UNREGISTERED, 404) or it belongs to another project
+ * (SENDER_ID_MISMATCH): the device is to disable; failed: any other refusal
+ * (INVALID_ARGUMENT included) or no answer, logged, device kept; skipped:
  * push not configured on this server.
  */
 export type PushDelivery = "sent" | "invalid_token" | "failed" | "skipped";
@@ -117,24 +118,37 @@ async function accessToken(account: ServiceAccount): Promise<string | null> {
   }
 }
 
-/** The error codes of FCM that mean the token is no longer worth sending to. */
-const INVALID_TOKEN_CODES = new Set(["UNREGISTERED", "INVALID_ARGUMENT", "SENDER_ID_MISMATCH"]);
+/**
+ * The FCM error codes that mean the token itself is worthless (application
+ * removed, token of another Firebase project): the device is disabled. Any
+ * other refusal (INVALID_ARGUMENT included: a payload the server got wrong
+ * would refuse every device) leaves the device as it is.
+ */
+const INVALID_TOKEN_CODES = new Set(["UNREGISTERED", "SENDER_ID_MISMATCH"]);
 
-/** The FCM error code of a refusal (« UNREGISTERED »), from its details or its status. */
+/**
+ * The FCM error code of a refusal (« UNREGISTERED »), from the FcmError of its
+ * details only: the general status (« NOT_FOUND », « INVALID_ARGUMENT ») never
+ * decides that a token is worthless.
+ */
 export function fcmErrorCode(body: unknown): string | null {
   if (!body || typeof body !== "object") return null;
   const error = (body as { error?: unknown }).error;
   if (!error || typeof error !== "object") return null;
   const details = (error as { details?: unknown }).details;
-  if (Array.isArray(details)) {
-    for (const detail of details) {
-      const code =
-        detail && typeof detail === "object" ? (detail as { errorCode?: unknown }).errorCode : null;
-      if (typeof code === "string") return code;
-    }
+  if (!Array.isArray(details)) return null;
+  for (const detail of details) {
+    const code =
+      detail && typeof detail === "object" ? (detail as { errorCode?: unknown }).errorCode : null;
+    if (typeof code === "string") return code;
   }
-  const status = (error as { status?: unknown }).status;
-  return typeof status === "string" ? status : null;
+  return null;
+}
+
+/** Whether a refusal of FCM means the device is to disable. */
+export function isInvalidToken(status: number, code: string | null): boolean {
+  if (code === "UNREGISTERED") return status === 404;
+  return code !== null && INVALID_TOKEN_CODES.has(code);
 }
 
 /** The message of FCM HTTP v1: a notification shown by the phone, and its data. */
@@ -181,7 +195,7 @@ export async function sendPush(message: PushMessage): Promise<PushDelivery> {
     const code = fcmErrorCode(await response.json().catch(() => null));
     // The access token revoked or expired early: asked again at the next push.
     if (response.status === 401) cached = null;
-    if (code && INVALID_TOKEN_CODES.has(code)) return "invalid_token";
+    if (isInvalidToken(response.status, code)) return "invalid_token";
     console.error("[push] refused by FCM", { status: response.status, code });
     return "failed";
   } catch (error) {

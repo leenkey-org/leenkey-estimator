@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   fcmErrorCode,
   fcmMessage,
+  isInvalidToken,
   pushConfig,
   resetPushState,
   sendPush,
@@ -114,7 +115,7 @@ describe("sendPush", () => {
     });
   });
 
-  it("a token Firebase no longer knows: to disable", async () => {
+  it("a token Firebase no longer knows, or of another project: to disable", async () => {
     configure();
     mockFetch([
       {
@@ -131,11 +132,40 @@ describe("sendPush", () => {
           },
         },
       },
-      { status: 400, body: { error: { status: "INVALID_ARGUMENT" } } },
+      {
+        status: 403,
+        body: {
+          error: { status: "PERMISSION_DENIED", details: [{ errorCode: "SENDER_ID_MISMATCH" }] },
+        },
+      },
     ]);
     const message = { token: "device-token-0123456789", title: "Titre" };
     expect(await sendPush(message)).toBe("invalid_token");
     expect(await sendPush(message)).toBe("invalid_token");
+  });
+
+  it("a payload refused (INVALID_ARGUMENT, any 400): failed, the device kept", async () => {
+    configure();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockFetch([
+      {
+        status: 400,
+        body: {
+          error: { status: "INVALID_ARGUMENT", details: [{ errorCode: "INVALID_ARGUMENT" }] },
+        },
+      },
+      { status: 400, body: { error: { status: "INVALID_ARGUMENT" } } },
+      // The general status alone never disables a device.
+      { status: 404, body: { error: { status: "NOT_FOUND" } } },
+    ]);
+    const message = { token: "device-token-0123456789", title: "Titre" };
+    expect(await sendPush(message)).toBe("failed");
+    expect(await sendPush(message)).toBe("failed");
+    expect(await sendPush(message)).toBe("failed");
+    expect(error).toHaveBeenCalledWith("[push] refused by FCM", {
+      status: 400,
+      code: "INVALID_ARGUMENT",
+    });
   });
 
   it("another refusal or no answer: failed, never an error", async () => {
@@ -200,11 +230,16 @@ describe("sendPush", () => {
 });
 
 describe("FCM helpers", () => {
-  it("reads the error code from the details, else from the status", () => {
+  it("reads the error code from the details only, never from the status", () => {
     expect(
       fcmErrorCode({ error: { status: "NOT_FOUND", details: [{ errorCode: "UNREGISTERED" }] } }),
     ).toBe("UNREGISTERED");
-    expect(fcmErrorCode({ error: { status: "INVALID_ARGUMENT" } })).toBe("INVALID_ARGUMENT");
+    expect(fcmErrorCode({ error: { status: "INVALID_ARGUMENT" } })).toBeNull();
+    expect(isInvalidToken(404, "UNREGISTERED")).toBe(true);
+    expect(isInvalidToken(400, "UNREGISTERED")).toBe(false);
+    expect(isInvalidToken(403, "SENDER_ID_MISMATCH")).toBe(true);
+    expect(isInvalidToken(400, "INVALID_ARGUMENT")).toBe(false);
+    expect(isInvalidToken(404, null)).toBe(false);
     expect(fcmErrorCode(null)).toBeNull();
     expect(fcmErrorCode({})).toBeNull();
   });
