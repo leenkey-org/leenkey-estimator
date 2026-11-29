@@ -184,7 +184,12 @@ Navigateur
 Stripe ──webhook──► /api/webhooks/stripe ──► Supabase (service role, idempotent)
 Vercel Cron ──────► /api/cron/* ─────────► Supabase (service role)
 Resend ◄────────── core/notifications (file notifications → emails)
+FCM ◄───────────── /api/cron/send-push ◄── pg_net (déclencheur sur notifications) : push vers l'application mobile
 ```
+
+### Application mobile (APP-01, `DECISIONS.md` 2026-11-29)
+
+Une seule application iOS et Android, pour les vendeurs et les acquéreurs (mêmes comptes et mêmes rôles que le site) : le site `https://leenkey.fr` dans une coque Capacitor 8 (`capacitor.config.ts`, projets natifs `android/` et `ios/`, identifiant `fr.leenkey.app`), avec les fonctions du téléphone qu'Apple demande (règle 4.2) : notifications push (section 10), appareil photo et photos pour les champs de fichier existants, session conservée, liens de `leenkey.fr` (emails) qui ouvrent l'application (liens universels et App Links, fichiers de `/.well-known/`). `leenkey.fr` et Stripe Checkout restent dans l'application ; toute autre adresse s'ouvre dans le navigateur du téléphone. Le user agent de l'application finit par `LeenkeyApp` : Google Analytics ne s'y charge pas et le bandeau des cookies n'y paraît pas. Construction, signature, publication et réglages Firebase : `docs/APPLICATION-MOBILE.md`.
 
 ### Routes applicatives
 
@@ -1060,6 +1065,26 @@ create table notifications (
   created_at timestamptz not null default now()
 );
 
+-- Application mobile (APP-01, DECISIONS.md 2026-11-29) : le push d'une
+-- notification est traité une fois (envoyé, ou rien à envoyer), par /api/cron/send-push.
+alter table notifications add column pushed_at timestamptz;
+
+-- Appareils qui reçoivent les notifications push d'un compte : un jeton
+-- Firebase Cloud Messaging par ligne. Écrits seulement par push_device_register
+-- (un jeton repris par un autre compte passe à ce compte ; 10 par compte au
+-- plus) et push_device_unregister ; disabled_at posé par le serveur quand
+-- Firebase refuse le jeton ; supprimés à la fermeture du compte.
+create table push_devices (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references profiles(id) on delete cascade,
+  token text not null unique,           -- 16 à 4 096 caractères [A-Za-z0-9_:.-]
+  platform text not null check (platform in ('ios','android')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz,
+  last_seen_at timestamptz not null default now(),
+  disabled_at timestamptz
+);
+
 create table audit_log (
   id bigint generated always as identity primary key,
   actor_id uuid references profiles(id),
@@ -1176,6 +1201,7 @@ Matrice (L = lecture, E = écriture) :
 | `knowledge_base` | — | — | — | L/E (lecture par l'assistant via fonction serveur) |
 | `ai_*` | — | L les siennes | L les siennes | L |
 | `notifications` | — | L/E (`read_at`) les siennes | idem | L |
+| `push_devices` | — | L/supprime les siens (écriture par `push_device_register` / `push_device_unregister`) | idem | — (pas de lecture : propriétaire seulement, `DECISIONS.md` 2026-11-29) |
 | `audit_log` | — | — | — | L |
 | `rate_limits` | — | — | — | — (aucune politique : seule `rate_limit_hit()`, appelée par le serveur du site avec sa clé, y écrit) |
 
@@ -1626,6 +1652,8 @@ Fonction unique `notify(profileId, type, payload)` dans `core/notifications/`. E
 | `plan.activated` | oui | oui | — |
 | `alert.match` | non | oui | Digest quotidien |
 | `step.advanced` | oui | non | — |
+
+**Notifications push (application mobile, APP-01, `DECISIONS.md` 2026-11-29).** À chaque notification non lue de moins d'une heure d'un compte qui a un appareil (`push_devices`), le déclencheur `notifications_push` appelle `/api/cron/send-push` (pg_net, `site_url` et `cron_secret` du Vault, comme les tâches de la section 19) ; la route réclame la notification (`pushed_at`), puis l'envoie par Firebase Cloud Messaging HTTP v1 à chaque appareil actif de son destinataire (`core/notifications/push.ts`), et désactive les jetons refusés. Contenu : le titre de la cloche, écrit depuis le type (« Nouveau message de Chloé »), jamais le détail (ni le texte d'un message, ni un montant, ni une adresse, ni le titre d'une annonce) ; données : le lien de la notification, ouvert par l'application. Pas de push pour les notifications de l'équipe (types « (admin) » du tableau ci-dessus). Pas de nouvel essai : la cloche et l'email restent.
 
 Cloche de notifications dans `TopNav` (desktop) et en haut du dashboard (mobile), avec compteur de non lues (Realtime). Au clic : panneau `NotificationPanel` (maquette `Notifications.dc.html`, `docs/DESIGN.md` 10.7), latéral droit de 420 px en desktop, plein écran en mobile, regroupé par « Aujourd'hui » / « Cette semaine » / « Plus ancien », filtres par catégorie, « Tout marquer comme lu », état vide qui invite à créer une alerte (acquéreur) ou à compléter l'annonce (vendeur).
 
@@ -2279,6 +2307,7 @@ Voir `CLAUDE.md` section 13. Détail :
 | `/api/cron/visit-reminders` | `0 6 * * *` | Rappels J-1 |
 | `/api/cron/visit-feedback` | `0 8 * * *` | Demandes de retour J+1. Depuis L3-03 (`DECISIONS.md` 2026-11-21) : tâche `visit-feedback` de `pg_cron`, en SQL (`visits_ask_feedback`), sans route |
 | `/api/cron/send-notification-emails` | `*/5 * * * *` | Envoi des emails de notification en attente (regroupement) |
+| `/api/cron/send-push` | *(à chaque notification, sans horaire)* | Push d'une notification vers l'application mobile (APP-01) : appelée par le déclencheur `notifications_push` (pg_net), avec l'id de la notification ; une fois par notification (`pushed_at`) |
 | `/api/cron/listing-summaries` | `*/5 * * * *` | Résumés d'annonce demandés (L2-05) : 6 annonces au plus par passage, un appel du modèle rapide chacune |
 | `/api/cron/analyze-documents` | `*/5 * * * *` | Analyse des documents du dossier de vente en attente (L3-05) : 3 documents par passage, un appel de `MODELS.smart` chacun ; bornes sur 24 h glissantes (40 par bien, 60 par propriétaire, 500 pour le site) |
 | `/api/cron/anonymize-deleted` | `0 2 * * 0` | Anonymisation des comptes supprimés depuis plus de 30 jours ; au même passage, suppression des fichiers de pièces d'identité restés après la fin de leur pièce ou jamais déclarés depuis plus d'une heure (`DECISIONS.md` 2026-11-23) |
@@ -2512,7 +2541,7 @@ Chaque placeholder est tracé dans `docs/DECISIONS.md` et remplacé dès récept
 - Diffusion sur les portails externes (choix stratégique : exclusivité Leenkey).
 - Signature électronique (option Yousign chiffrée à part).
 - Contre-offre structurée (la contre-proposition passe par la messagerie en V2).
-- ~~Application mobile native.~~ Incluse aux livrables le 2026-11-13 (décision de Younes, `DECISIONS.md`) ; forme et périmètre à définir (Q81, tâche APP-01).
+- ~~Application mobile native.~~ Incluse aux livrables le 2026-11-13 (décision de Younes, `DECISIONS.md`) ; forme décidée le 2026-11-29 : le site dans une coque Capacitor avec des fonctions natives (section 3, « Application mobile » ; APP-01). Une application entièrement native reste hors périmètre.
 - Édition de la base de connaissances depuis le back office.
 - Services additionnels vendus à l'unité, portail client Stripe, abonnements.
 - Multi-langue.
