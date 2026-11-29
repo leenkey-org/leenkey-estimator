@@ -29,13 +29,18 @@ export function isAuthorized(header: string | null, user: string, password: stri
   return userOk && passwordOk;
 }
 
+/** The two files Apple and Android read to tie the site to its mobile application (APP-01). */
+const APP_LINK_FILES = new Set([
+  "/.well-known/apple-app-site-association",
+  "/.well-known/assetlinks.json",
+]);
+
 // Paths that carry their own authentication (Stripe signature, CRON_SECRET),
-// and the files Apple and Android read to tie the site to its mobile
-// application (/.well-known/, APP-01): public, no secret in them.
+// and the two files of the mobile application: public, no secret in them.
 export function isExemptPath(pathname: string): boolean {
   return (
     pathname.startsWith("/api/webhooks/") ||
     pathname.startsWith("/api/cron/") ||
-    pathname.startsWith("/.well-known/")
+    APP_LINK_FILES.has(pathname)
   );
 }

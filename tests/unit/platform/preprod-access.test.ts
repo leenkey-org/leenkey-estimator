@@ -36,6 +36,9 @@ describe("basic auth helpers", () => {
     expect(isExemptPath("/api/estimate")).toBe(false);
     expect(isExemptPath("/api/cronjob")).toBe(false);
     expect(isExemptPath("/well-known/assetlinks.json")).toBe(false);
+    expect(isExemptPath("/.well-known/security.txt")).toBe(false);
+    expect(isExemptPath("/.well-known/assetlinks.json/x")).toBe(false);
+    expect(isExemptPath("/.well-known/")).toBe(false);
   });
 });
 

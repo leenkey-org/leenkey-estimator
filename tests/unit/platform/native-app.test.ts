@@ -78,7 +78,8 @@ describe("links opened by the application", () => {
     expect(appLinkPath("https://leenkey.fr/annonce/maison-91?photo=2#plan", hosts)).toBe(
       "/annonce/maison-91?photo=2#plan",
     );
-    expect(appLinkPath("https://www.leenkey.fr/messages/c1", hosts)).toBe("/messages/c1");
+    // www.leenkey.fr redirects to leenkey.fr: it is not declared to the phones.
+    expect(appLinkPath("https://www.leenkey.fr/messages/c1", hosts)).toBeNull();
     expect(appLinkPath("https://LEENKEY.FR/acheter", hosts)).toBe("/acheter");
     expect(appLinkPath("https://leenkey.fr", hosts)).toBe("/");
     expect(appLinkPath("https://evil.example/messages", hosts)).toBeNull();

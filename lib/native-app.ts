@@ -10,8 +10,12 @@ export const APP_USER_AGENT = "LeenkeyApp";
 /** The application can receive push notifications (its Firebase file was there at sync). */
 export const APP_PUSH_USER_AGENT = "LeenkeyPush";
 
-/** The hosts whose links open the application (universal links, App Links). */
-export const APP_LINK_HOSTS = ["leenkey.fr", "www.leenkey.fr"] as const;
+/**
+ * The host whose links open the application (universal links, App Links), as
+ * declared in App.entitlements and AndroidManifest.xml. www.leenkey.fr is not
+ * one: it redirects to leenkey.fr, and the emails link to leenkey.fr.
+ */
+export const APP_LINK_HOSTS = ["leenkey.fr"] as const;
 
 const word = (name: string) => new RegExp(`(?:^|\\s)${name}(?:\\s|$|/)`);
 
