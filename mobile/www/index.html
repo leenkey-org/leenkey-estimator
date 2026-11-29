@@ -1,0 +1,66 @@
+<!doctype html>
+<!--
+  The page of the mobile application when the site cannot be reached
+  (server.errorPath of capacitor.config.ts, APP-01). Static: no build, no
+  script of the site. Its texts follow the editorial rules of CLAUDE.md
+  section 16 (« nous »).
+-->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Leenkey</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #020d21;
+        color: #ffffff;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        text-align: center;
+      }
+      main {
+        max-width: 340px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0 0 12px;
+      }
+      p {
+        font-size: 16px;
+        line-height: 1.5;
+        margin: 0 0 24px;
+        color: rgba(255, 255, 255, 0.8);
+      }
+      a {
+        display: inline-block;
+        padding: 14px 28px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #2563eb, #7c3aed);
+        color: #ffffff;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Connexion impossible</h1>
+      <p>Nous n'arrivons pas à joindre Leenkey. Vérifiez votre connexion à internet, puis réessayez.</p>
+      <a href="https://leenkey.fr/">Réessayer</a>
+    </main>
+  </body>
+</html>

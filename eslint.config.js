@@ -16,6 +16,11 @@ export default tseslint.config(
       "test-results",
       "next-env.d.ts",
       ".claude",
+      // Native projects of the mobile application (APP-01): generated, with
+      // the copies Capacitor puts in them (cordova.js, native-bridge.js).
+      "android",
+      "ios",
+      "mobile",
     ],
   },
   {
