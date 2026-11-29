@@ -1072,8 +1072,10 @@ alter table notifications add column pushed_at timestamptz;
 -- Appareils qui reçoivent les notifications push d'un compte : un jeton
 -- Firebase Cloud Messaging par ligne. Écrits seulement par push_device_register
 -- (un jeton repris par un autre compte passe à ce compte ; 10 par compte au
--- plus) et push_device_unregister ; disabled_at posé par le serveur quand
--- Firebase refuse le jeton ; supprimés à la fermeture du compte.
+-- plus), push_device_unregister et push_devices_forget_others (mot de passe
+-- changé : les autres téléphones) ; disabled_at posé par le serveur quand
+-- Firebase ne connaît plus le jeton (UNREGISTERED, SENDER_ID_MISMATCH) ;
+-- supprimés à la fermeture du compte ; exportés sans le jeton.
 create table push_devices (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references profiles(id) on delete cascade,
@@ -1201,7 +1203,7 @@ Matrice (L = lecture, E = écriture) :
 | `knowledge_base` | — | — | — | L/E (lecture par l'assistant via fonction serveur) |
 | `ai_*` | — | L les siennes | L les siennes | L |
 | `notifications` | — | L/E (`read_at`) les siennes | idem | L |
-| `push_devices` | — | L/supprime les siens (écriture par `push_device_register` / `push_device_unregister`) | idem | — (pas de lecture : propriétaire seulement, `DECISIONS.md` 2026-11-29) |
+| `push_devices` | — | L/supprime les siens (écriture par `push_device_register` / `push_device_unregister` / `push_devices_forget_others`) | idem | — (pas de lecture : propriétaire seulement, exception à la lecture globale de l'admin, `DECISIONS.md` 2026-11-29) |
 | `audit_log` | — | — | — | L |
 | `rate_limits` | — | — | — | — (aucune politique : seule `rate_limit_hit()`, appelée par le serveur du site avec sa clé, y écrit) |
 
@@ -1653,7 +1655,7 @@ Fonction unique `notify(profileId, type, payload)` dans `core/notifications/`. E
 | `alert.match` | non | oui | Digest quotidien |
 | `step.advanced` | oui | non | — |
 
-**Notifications push (application mobile, APP-01, `DECISIONS.md` 2026-11-29).** À chaque notification non lue de moins d'une heure d'un compte qui a un appareil (`push_devices`), le déclencheur `notifications_push` appelle `/api/cron/send-push` (pg_net, `site_url` et `cron_secret` du Vault, comme les tâches de la section 19) ; la route réclame la notification (`pushed_at`), puis l'envoie par Firebase Cloud Messaging HTTP v1 à chaque appareil actif de son destinataire (`core/notifications/push.ts`), et désactive les jetons refusés. Contenu : le titre de la cloche, écrit depuis le type (« Nouveau message de Chloé »), jamais le détail (ni le texte d'un message, ni un montant, ni une adresse, ni le titre d'une annonce) ; données : le lien de la notification, ouvert par l'application. Pas de push pour les notifications de l'équipe (types « (admin) » du tableau ci-dessus). Pas de nouvel essai : la cloche et l'email restent.
+**Notifications push (application mobile, APP-01, `DECISIONS.md` 2026-11-29).** À chaque notification non lue de moins d'une heure d'un compte qui a un appareil (`push_devices`), le déclencheur `notifications_push` appelle `/api/cron/send-push` (pg_net, `site_url` et `cron_secret` du Vault, comme les tâches de la section 19) ; la route réclame la notification (`pushed_at`), puis l'envoie par Firebase Cloud Messaging HTTP v1 à chaque appareil actif de son destinataire (`core/notifications/push.ts`), et désactive les jetons que Firebase ne connaît plus (`UNREGISTERED`, `SENDER_ID_MISMATCH`) ; tout autre refus est journalisé, l'appareil gardé. Contenu : le titre de la cloche, écrit depuis le type (« Nouveau message de Chloé »), jamais le détail (ni le texte d'un message, ni un montant, ni une adresse, ni le titre d'une annonce) ; données : le lien de la notification, ouvert par l'application. Pas de push pour les notifications de l'équipe (types « (admin) » du tableau ci-dessus). Pas de nouvel essai : la cloche et l'email restent.
 
 Cloche de notifications dans `TopNav` (desktop) et en haut du dashboard (mobile), avec compteur de non lues (Realtime). Au clic : panneau `NotificationPanel` (maquette `Notifications.dc.html`, `docs/DESIGN.md` 10.7), latéral droit de 420 px en desktop, plein écran en mobile, regroupé par « Aujourd'hui » / « Cette semaine » / « Plus ancien », filtres par catégorie, « Tout marquer comme lu », état vide qui invite à créer une alerte (acquéreur) ou à compléter l'annonce (vendeur).
 
