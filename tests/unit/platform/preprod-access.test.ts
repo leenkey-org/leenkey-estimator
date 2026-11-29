@@ -28,11 +28,14 @@ describe("basic auth helpers", () => {
     expect(isAuthorized(null, "leenkey", "s3cret")).toBe(false);
   });
 
-  it("exempts only webhooks and crons", () => {
+  it("exempts only webhooks, crons and the files of the mobile application", () => {
     expect(isExemptPath("/api/webhooks/stripe")).toBe(true);
     expect(isExemptPath("/api/cron/ping-db")).toBe(true);
+    expect(isExemptPath("/.well-known/apple-app-site-association")).toBe(true);
+    expect(isExemptPath("/.well-known/assetlinks.json")).toBe(true);
     expect(isExemptPath("/api/estimate")).toBe(false);
     expect(isExemptPath("/api/cronjob")).toBe(false);
+    expect(isExemptPath("/well-known/assetlinks.json")).toBe(false);
   });
 });
 
@@ -63,6 +66,16 @@ describe("middleware", () => {
     staging();
     expect((await middleware(request("/api/webhooks/stripe"))).status).toBe(200);
     expect((await middleware(request("/api/cron/ping-db"))).status).toBe(200);
+  });
+
+  it("lets Apple and Android read the files of the mobile application (APP-01)", async () => {
+    staging();
+    for (const path of [
+      "/.well-known/apple-app-site-association",
+      "/.well-known/assetlinks.json",
+    ]) {
+      expect((await middleware(request(path))).status).toBe(200);
+    }
   });
 
   it("stays open on the preprod while the credentials are not configured", async () => {

@@ -29,7 +29,13 @@ export function isAuthorized(header: string | null, user: string, password: stri
   return userOk && passwordOk;
 }
 
-// Paths that carry their own authentication (Stripe signature, CRON_SECRET).
+// Paths that carry their own authentication (Stripe signature, CRON_SECRET),
+// and the files Apple and Android read to tie the site to its mobile
+// application (/.well-known/, APP-01): public, no secret in them.
 export function isExemptPath(pathname: string): boolean {
-  return pathname.startsWith("/api/webhooks/") || pathname.startsWith("/api/cron/");
+  return (
+    pathname.startsWith("/api/webhooks/") ||
+    pathname.startsWith("/api/cron/") ||
+    pathname.startsWith("/.well-known/")
+  );
 }
