@@ -18,6 +18,9 @@ export const frVisits = {
       slotsKept:
         "Vos créneaux déjà ouverts sont conservés : ils pourront être réservés une fois vos diagnostics déposés.",
       action: "Déposer mes diagnostics",
+      // Only when one of them may be « Non concerné » (EXEMPTIBLE_DOCUMENTS).
+      notConcerned:
+        "Si votre bien n'est pas concerné par l'un d'eux (par exemple sans installation de gaz), indiquez « Non concerné » dans l'onglet Documents.",
     },
     slots: {
       title: "Créneaux",

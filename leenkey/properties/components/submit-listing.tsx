@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/shared/button";
@@ -20,7 +20,13 @@ const common = fr.properties.creation;
 type Failure = Extract<SubmitListingResult, { ok: false }> | { error: "network" };
 
 /** The message of a refusal, and the step that completes the listing. */
-type Refusal = { text: string; href: string | null; action?: string };
+type Refusal = {
+  text: string;
+  href: string | null;
+  action?: string;
+  /** The page is read again (a document removed meanwhile: the deposit shows again). */
+  refresh?: boolean;
+};
 
 function failure(refusal: Failure, propertyId: string): Refusal {
   const step = (name: string) => `/vendeur/biens/${propertyId}/${name}`;
@@ -32,9 +38,10 @@ function failure(refusal: Failure, propertyId: string): Refusal {
   if (refusal.error === "diagnostics" && "missing" in refusal) {
     const names = refusal.missing.map((type) => fr.saleFile.types[type]).join(", ");
     return {
-      text: t.errors.diagnostics(names),
+      text: names ? t.errors.diagnostics(names) : t.errors.diagnosticsAny,
       href: `${step("apercu")}#${DEPOSIT_ANCHOR}`,
       action: t.fixDocument,
+      refresh: true,
     };
   }
   switch (refusal.error) {
@@ -63,6 +70,17 @@ export function SubmitListing({ propertyId }: { propertyId: string }) {
   const [error, setError] = useState<Refusal | null>(null);
   // One sending at a time: a second click would only race the first.
   const submitting = useRef(false);
+  const alertRef = useRef<HTMLDivElement>(null);
+
+  // A refusal is said where the seller looks: above the sticky bar of the
+  // buttons on a phone, focused for a screen reader. The page is read again
+  // outside the sending, so that the button is not left busy meanwhile.
+  useEffect(() => {
+    if (!error) return;
+    alertRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+    alertRef.current?.focus({ preventScroll: true });
+    if (error.refresh) router.refresh();
+  }, [error, router]);
 
   function send() {
     if (submitting.current) return;
@@ -78,8 +96,6 @@ export function SubmitListing({ propertyId }: { propertyId: string }) {
       if (!result?.ok) {
         submitting.current = false;
         setError(failure(result ?? { error: "network" }, propertyId));
-        // A document removed meanwhile: the deposit shows on the page again.
-        if (result?.error === "diagnostics") router.refresh();
         return;
       }
       // In the transition: the button stays busy until the end screen shows.
@@ -90,22 +106,27 @@ export function SubmitListing({ propertyId }: { propertyId: string }) {
   return (
     <div className="lk-frame flex flex-1 flex-col gap-4 pt-5 md:pb-16">
       {error ? (
-        <InlineAlert
-          tone="danger"
-          className="md:max-w-lk-form md:self-end"
-          action={
-            error.href ? (
-              <Link
-                href={error.href}
-                className="font-semibold underline underline-offset-2 hover:no-underline"
-              >
-                {error.action ?? (error.href === "/vendeur" ? common.leave : t.fix)}
-              </Link>
-            ) : undefined
-          }
+        <div
+          ref={alertRef}
+          tabIndex={-1}
+          className="scroll-mb-36 outline-none md:max-w-lk-form md:self-end"
         >
-          {error.text}
-        </InlineAlert>
+          <InlineAlert
+            tone="danger"
+            action={
+              error.href ? (
+                <Link
+                  href={error.href}
+                  className="font-semibold underline underline-offset-2 hover:no-underline"
+                >
+                  {error.action ?? (error.href === "/vendeur" ? common.leave : t.fix)}
+                </Link>
+              ) : undefined
+            }
+          >
+            {error.text}
+          </InlineAlert>
+        </div>
       ) : null}
       <FormActionBar className="md:mt-2 md:w-full md:max-w-lk-form md:self-end">
         {sending ? (

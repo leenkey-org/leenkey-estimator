@@ -3,7 +3,7 @@ import { InfoNote } from "@/components/shared/info-note";
 import { DdtUploadForm } from "@/leenkey/sale-file/components/ddt-controls";
 import { UploadForm } from "@/leenkey/sale-file/components/upload-form";
 import type { SaleFileGates } from "@/leenkey/sale-file/requirements";
-import { DDT_TYPE } from "@/lib/config/documents";
+import { DDT_TYPE, EXEMPTIBLE_DOCUMENTS } from "@/lib/config/documents";
 import { frProperties } from "@/lib/i18n/sections/properties";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { DEPOSIT_ANCHOR } from "../deposit-anchor";
@@ -60,6 +60,9 @@ export function PublicationDocuments({
           {t.title}
         </h3>
         <p className="text-lk-secondary text-pretty text-lk-ink-2">{t.intro(names)}</p>
+        {missing.some((type) => EXEMPTIBLE_DOCUMENTS.includes(type)) ? (
+          <p className="text-lk-secondary text-pretty text-lk-ink-2">{t.notConcerned}</p>
+        ) : null}
       </div>
       <UploadForm
         propertyId={propertyId}

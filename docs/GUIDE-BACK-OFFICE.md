@@ -371,14 +371,14 @@ La liste montre, pour chaque diagnostic, la règle en vigueur : « Obligatoire �
 ### Changer une règle
 
 1. Cliquez sur le nom du diagnostic.
-2. Dans « Nouvelle version », choisissez la date d'entrée en vigueur : aujourd'hui (tout de suite) ou plus tard (à 0 h, heure de Paris).
+2. Dans « Nouvelle version », choisissez l'entrée en vigueur : « Tout de suite », ou « À partir du » un jour (à partir de demain, à 0 h, heure de Paris). Le choix est toujours explicite.
 3. Cochez les types de biens concernés. Pour les autres, le diagnostic est « non applicable ».
 4. Choisissez les conditions si besoin : copropriété, exemption du DPE, classes du DPE, type de DPE, année de construction. Laissez « Indifférent » pour ne pas en tenir compte.
 5. Choisissez ce qui est demandé si les conditions sont remplies, et sinon.
 6. Choisissez l'étape bloquante : « Ne bloque pas », « L'envoi en validation », « La première visite ». « L'offre » et « Le compromis » sont prévus, mais rien n'y est encore contrôlé.
 7. Indiquez la validité en mois si le document vieillit (il sera signalé « À actualiser », sans rien bloquer), et une note (le motif, la référence du texte).
-8. Cliquez sur « Voir l'impact » : le nombre de biens dont la règle change, et de biens qui seraient bloqués à leur prochaine étape, dont annonces en ligne et biens avec une visite à venir. Rien n'est encore modifié.
-9. Cliquez sur « Enregistrer la version ».
+8. Cliquez sur « Voir l'impact » : la date d'entrée en vigueur (« Entre en vigueur : immédiatement » ou « le … à 0 h »), le nombre de biens dont la règle change, et de biens qui seraient bloqués à leur prochaine étape, dont annonces en ligne et biens avec une visite à venir, et la version programmée que celle-ci remplacerait. Rien n'est encore modifié.
+9. Cliquez sur « Enregistrer la version (en vigueur … ) ». C'est exactement la version dont vous venez de voir l'impact qui est enregistrée : si vous changez un champ après, l'impact est à revoir.
 
 > À savoir : une règle ne retire jamais une annonce du site et n'annule jamais une visite. Elle s'applique à la prochaine étape du bien : l'envoi en validation pour une annonce pas encore envoyée, la première visite pour un bien qui n'en a pas encore. Une fois une visite réservée, plus rien n'est redemandé pour les visites suivantes.
 

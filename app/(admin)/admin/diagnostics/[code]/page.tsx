@@ -103,7 +103,8 @@ export default async function AdminDiagnosticPage({ params }: Props) {
         <div className={`${card} gap-5 md:p-6`}>
           <DiagnosticRuleForm
             diagnostic={item.code}
-            today={parisDayKey(now)}
+            tomorrow={parisDayKey(new Date(now.getTime() + 86_400_000))}
+            scheduled={next?.effectiveFrom ? { from: next.effectiveFrom } : null}
             initial={{
               propertyTypes: start?.propertyTypes ?? ["appartement", "maison", "terrain", "autre"],
               coownership: start?.coownership ?? null,

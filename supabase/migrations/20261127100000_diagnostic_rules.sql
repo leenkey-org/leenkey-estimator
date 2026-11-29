@@ -19,7 +19,9 @@
 --    file (never the DDT itself, the file that holds several of them).
 --    Its code is the value of document_type the document is filed under: a
 --    new diagnostic still needs a value of the enum, hence a migration
---    (phase 2, BACKLOG-V3).
+--    (phase 2, BACKLOG-V3). `exemptible`: may be « Non concerné »; a trigger
+--    on document_exemptions refuses any other type, whoever writes, and only
+--    an exemptible type is read as « Non concerné ».
 -- 3. diagnostic_rules: per diagnostic, versions never changed in place. A
 --    version says, for the properties it applies to (fixed fields of
 --    properties: their type, co-ownership, class and kind of the DPE,
@@ -42,12 +44,14 @@
 --    keeps its status: no rule is read to take a listing off, to cancel or
 --    to remind a visit (listing_publish, listing_resume, listing_unsuspend
 --    read none). Refused with SQLSTATE LKD01 (publication) or LKD02 (first
---    visit), the missing diagnostics in DETAIL (« dpe,amiante »).
+--    visit), the missing diagnostics in DETAIL (« dpe,amiante ») for the
+--    seller, never for a buyer (visit_open_slots, visit_book).
 -- 6. diagnostic_rule_impact: what a version would change, read-only, for
 --    the « Impact » of /admin/diagnostics.
 -- The first rows: the behaviour of 2026-11-26 (lib/config/documents.ts of
 -- that day, the checklist of the sale file), from the origin, and the rule
--- of Cédric from this migration on. Nothing else changes: no policy of an
+-- of Cédric from this migration on. Besides the trigger on
+-- document_exemptions, nothing else changes: no policy of an
 -- existing table, the signatures of the functions replaced are kept.
 
 -- 1. ---------------------------------------------------------------------------
@@ -61,6 +65,10 @@ create table public.diagnostics (
   description text not null check (char_length(btrim(description)) between 3 and 400),
   -- What a DDT may hold (the list of the constraint documents_covers).
   part_of_ddt boolean not null,
+  -- May be « Non concerné » (document_exemptions): the list of
+  -- EXEMPTIBLE_DOCUMENTS (lib/config/documents.ts), now kept here and
+  -- enforced by document_exemptions_exemptible.
+  exemptible boolean not null default false,
   position smallint not null unique,
   created_at timestamptz not null default now(),
   updated_at timestamptz,
@@ -128,7 +136,10 @@ begin
     end if;
     return old;
   end if;
-  if (to_jsonb(new) - 'effective_to' - 'updated_at') <> (to_jsonb(old) - 'effective_to' - 'updated_at') then
+  -- Its author removed (on delete set null) is the one other change allowed.
+  if (to_jsonb(new) - 'effective_to' - 'updated_at' - 'author_id')
+       <> (to_jsonb(old) - 'effective_to' - 'updated_at' - 'author_id')
+     or (new.author_id is distinct from old.author_id and new.author_id is not null) then
     raise exception 'a version is never changed: write a new one' using errcode = '42501';
   end if;
   if new.effective_to is distinct from old.effective_to
@@ -177,6 +188,27 @@ insert into public.diagnostics (code, label, description, part_of_ddt, position)
   ('pre_etat_date', 'Pré-état daté', 'La situation financière du lot, avant le compromis.', false, 21),
   ('etat_date', 'État daté fourni par le syndic', 'La situation financière du lot remise par le syndic, avant l''acte.', false, 22),
   ('autre', 'Documents complémentaires', 'Ce que le notaire demande en plus.', false, 23);
+update public.diagnostics set exemptible = true
+ where code in ('amiante', 'plomb', 'electricite', 'gaz', 'termites', 'assainissement', 'carrez',
+                'audit_energetique', 'pv_ag', 'reglement_copro', 'appel_charges',
+                'carnet_entretien', 'fiche_synthetique', 'plan_pluriannuel_travaux',
+                'pre_etat_date', 'etat_date', 'facture_travaux', 'certificat_urbanisme');
+
+-- « Non concerné » only for a type that may be (a DPE, an ERP, a title deed
+-- never are: the DPE of a property not subject to it is said at step 2).
+-- Enforced in the base, whoever writes; the rows already there are left as
+-- they are (none of another type: the application only ever wrote these).
+create function public.document_exemptions_exemptible() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.diagnostics g where g.code = new.type and g.exemptible) then
+    raise exception 'this document cannot be « Non concerné »' using errcode = '23514';
+  end if;
+  return new;
+end;
+$$;
+create trigger document_exemptions_exemptible before insert or update of type
+  on public.document_exemptions for each row execute function public.document_exemptions_exemptible();
 
 -- The rules of 2026-11-26, from the origin (lib/config/documents.ts:
 -- PROPERTY_DOCUMENTS, CO_OWNERSHIP_DOCUMENTS, energyAuditAsked,
@@ -249,10 +281,13 @@ returns public.diagnostic_requirement
 language sql immutable set search_path = '' as $$
   select case
     when not (coalesce(p.type, 'autre') = any (r.property_types)) then 'not_applicable'
+    -- A property without a type yet has no DPE to read: a condition on its
+    -- DPE is not met (the energy audit of a draft without a type stays
+    -- optional, as on 2026-11-26).
     when (r.coownership is null or p.is_coownership = r.coownership)
-     and (r.dpe_exempt is null or p.dpe_exempt = r.dpe_exempt)
-     and (r.dpe_classes is null or p.dpe_class = any (r.dpe_classes))
-     and (r.dpe_kinds is null or p.dpe_kind = any (r.dpe_kinds))
+     and (r.dpe_exempt is null or (p.type is not null and p.dpe_exempt = r.dpe_exempt))
+     and (r.dpe_classes is null or (p.type is not null and p.dpe_class = any (r.dpe_classes)))
+     and (r.dpe_kinds is null or (p.type is not null and p.dpe_kind = any (r.dpe_kinds)))
      and (r.built_before is null or p.build_year < r.built_before)
      and (r.built_from is null or p.build_year >= r.built_from) then r.requirement
     else r.otherwise
@@ -279,6 +314,7 @@ returns boolean
 language sql stable security definer set search_path = '' as $$
   select (p_code = 'dpe' and p.dpe_exempt)
       or exists (select 1 from public.document_exemptions e
+                   join public.diagnostics g on g.code = e.type and g.exemptible
                   where e.property_id = p.id and e.type = p_code and e.created_at <= p_at);
 $$;
 
@@ -363,8 +399,10 @@ $$;
 -- Refuses a transition while diagnostics hold its stage back: LKD01 for the
 -- sending for review, LKD02 for the first visit, LKD03 and LKD04 for the
 -- offer and the agreement (no transition asks for them in phase 1); the
--- codes missing, in the order of the reference, in DETAIL.
-create function public.diagnostics_require(p_property uuid, p_stage public.diagnostic_stage)
+-- codes missing, in the order of the reference, in DETAIL for the seller
+-- (p_tell), never for a buyer: what the file of a seller lacks is theirs.
+create function public.diagnostics_require(p_property uuid, p_stage public.diagnostic_stage,
+                                           p_tell boolean default true)
 returns void
 language plpgsql stable security definer set search_path = '' as $$
 declare
@@ -377,7 +415,7 @@ begin
     raise exception 'diagnostics missing for %', p_stage
       using errcode = case p_stage when 'publication' then 'LKD01' when 'first_visit' then 'LKD02'
                                    when 'offer' then 'LKD03' else 'LKD04' end,
-            detail = v_missing;
+            detail = case when p_tell then v_missing else '' end;
   end if;
 end;
 $$;
@@ -522,7 +560,7 @@ begin
     raise exception 'the listing is not online' using errcode = '22023';
   end if;
   if public.property_first_visit_pending(i.property_id) then
-    perform public.diagnostics_require(i.property_id, 'first_visit');
+    perform public.diagnostics_require(i.property_id, 'first_visit', false);
   end if;
   -- Booked 2 hours before at the latest: the buyer can still cancel it then (SPEC 14).
   return query
@@ -550,7 +588,7 @@ begin
     raise exception 'invitation not found or expired' using errcode = '42501';
   end if;
   if public.property_first_visit_pending(i.property_id) then
-    perform public.diagnostics_require(i.property_id, 'first_visit');
+    perform public.diagnostics_require(i.property_id, 'first_visit', false);
   end if;
   -- An identity document deposited, checked or not: the delay of the team
   -- never blocks a visit.
@@ -590,7 +628,7 @@ $$;
 -- past is refused), a stage only for a requirement that can block.
 create function public.diagnostic_rule_draft(
   p_diagnostic public.document_type, p_property_types public.property_type[],
-  p_requirement public.diagnostic_requirement, p_from timestamptz default null,
+  p_requirement public.diagnostic_requirement, p_from timestamptz,
   p_coownership boolean default null, p_dpe_classes text[] default null,
   p_dpe_kinds text[] default null, p_dpe_exempt boolean default null,
   p_built_before int default null, p_built_from int default null,
@@ -608,7 +646,12 @@ begin
   if not exists (select 1 from public.diagnostics where code = p_diagnostic) then
     raise exception 'not a diagnostic' using errcode = '22023';
   end if;
-  if p_from is not null and p_from < now() - interval '5 minutes' then
+  -- The start is always said: now (« Tout de suite », sent as the time of
+  -- the server, a few minutes of tolerance) or a later instant; never null.
+  if p_from is null then
+    raise exception 'a version says when it starts' using errcode = '22023';
+  end if;
+  if p_from < now() - interval '5 minutes' then
     raise exception 'a version starts today or later' using errcode = '22023';
   end if;
   r.id := gen_random_uuid();
@@ -624,7 +667,7 @@ begin
   r.otherwise := coalesce(p_otherwise, 'not_applicable');
   r.blocking_stage := coalesce(p_blocking_stage, 'none');
   r.validity_months := p_validity_months;
-  r.effective_from := greatest(coalesce(p_from, now()), now());
+  r.effective_from := greatest(p_from, now());
   r.note := nullif(btrim(p_note), '');
   r.author_id := auth.uid();
   r.created_at := now();
@@ -649,7 +692,7 @@ $$;
 -- which published, of which with a visit to come. Read-only.
 create function public.diagnostic_rule_impact(
   p_diagnostic public.document_type, p_property_types public.property_type[],
-  p_requirement public.diagnostic_requirement, p_from timestamptz default null,
+  p_requirement public.diagnostic_requirement, p_from timestamptz,
   p_coownership boolean default null, p_dpe_classes text[] default null,
   p_dpe_kinds text[] default null, p_dpe_exempt boolean default null,
   p_built_before int default null, p_built_from int default null,
@@ -718,38 +761,43 @@ $$;
 -- from it on are cancelled (they never applied), the history stays.
 create function public.diagnostic_rule_set(
   p_diagnostic public.document_type, p_property_types public.property_type[],
-  p_requirement public.diagnostic_requirement, p_from timestamptz default null,
+  p_requirement public.diagnostic_requirement, p_from timestamptz,
   p_coownership boolean default null, p_dpe_classes text[] default null,
   p_dpe_kinds text[] default null, p_dpe_exempt boolean default null,
   p_built_before int default null, p_built_from int default null,
   p_otherwise public.diagnostic_requirement default null,
   p_blocking_stage public.diagnostic_stage default null,
   p_validity_months int default null, p_note text default null)
-returns uuid
+returns table (rule_id uuid, effective_from timestamptz)
 language plpgsql security definer set search_path = '' as $$
 declare
   r public.diagnostic_rules := public.diagnostic_rule_draft(
     p_diagnostic, p_property_types, p_requirement, p_from, p_coownership, p_dpe_classes,
     p_dpe_kinds, p_dpe_exempt, p_built_before, p_built_from, p_otherwise, p_blocking_stage,
     p_validity_months, p_note);
-  v_cancelled int;
+  v_cancelled jsonb;
 begin
   -- One change at a time per diagnostic.
   perform 1 from public.diagnostics where code = p_diagnostic for update;
-  delete from public.diagnostic_rules
-   where diagnostic = p_diagnostic and effective_from >= r.effective_from;
-  get diagnostics v_cancelled = row_count;
-  update public.diagnostic_rules
+  with gone as (
+    delete from public.diagnostic_rules x
+     where x.diagnostic = p_diagnostic and x.effective_from >= r.effective_from
+    returning x.id, x.effective_from
+  )
+  select coalesce(jsonb_agg(jsonb_build_object('id', gone.id, 'from', gone.effective_from)
+                            order by gone.effective_from), '[]')
+    into v_cancelled from gone;
+  update public.diagnostic_rules x
      set effective_to = r.effective_from
-   where diagnostic = p_diagnostic and effective_from < r.effective_from
-     and (effective_to is null or effective_to > r.effective_from);
+   where x.diagnostic = p_diagnostic and x.effective_from < r.effective_from
+     and (x.effective_to is null or x.effective_to > r.effective_from);
   insert into public.diagnostic_rules select r.*;
   perform public.audit('diagnostic_rule.set', 'diagnostic_rule', r.id,
                        jsonb_build_object('diagnostic', p_diagnostic, 'from', r.effective_from,
                                           'requirement', r.requirement,
                                           'blocking_stage', r.blocking_stage,
                                           'cancelled', v_cancelled));
-  return r.id;
+  return query select r.id, r.effective_from;
 end;
 $$;
 
@@ -781,12 +829,13 @@ end;
 $$;
 
 revoke execute on function public.diagnostic_rules_keep() from public, anon, authenticated;
+revoke execute on function public.document_exemptions_exemptible() from public, anon, authenticated;
 revoke execute on function public.diagnostic_rule_requirement(public.diagnostic_rules, public.properties) from public, anon, authenticated;
 revoke execute on function public.diagnostic_filed_at(uuid, public.document_type, boolean, timestamptz) from public, anon, authenticated;
 revoke execute on function public.diagnostic_exempted(public.properties, public.document_type, timestamptz) from public, anon, authenticated;
 revoke execute on function public.diagnostic_requirements_of(uuid, timestamptz) from public, anon, authenticated;
 revoke execute on function public.diagnostic_blocking_of(uuid, public.diagnostic_stage, timestamptz) from public, anon, authenticated;
-revoke execute on function public.diagnostics_require(uuid, public.diagnostic_stage) from public, anon, authenticated;
+revoke execute on function public.diagnostics_require(uuid, public.diagnostic_stage, boolean) from public, anon, authenticated;
 revoke execute on function public.property_first_visit_pending(uuid) from public, anon, authenticated;
 revoke execute on function public.diagnostic_rule_draft(public.document_type, public.property_type[], public.diagnostic_requirement, timestamptz, boolean, text[], text[], boolean, int, int, public.diagnostic_requirement, public.diagnostic_stage, int, text) from public, anon, authenticated;
 revoke execute on function public.diagnostic_requirements(uuid, timestamptz) from public, anon;

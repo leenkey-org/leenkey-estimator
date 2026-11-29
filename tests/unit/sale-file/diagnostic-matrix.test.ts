@@ -18,7 +18,7 @@ import {
 const SQL = readFileSync(join(process.cwd(), "supabase/tests/rls_diagnostic_rules.sql"), "utf8");
 
 type Case = {
-  type: PropertyType;
+  type: PropertyType | null;
   copro: boolean;
   cls: string | null;
   exempt: boolean;
@@ -29,7 +29,8 @@ type Case = {
 
 function matrixOfTheCode(): { cases: Case[]; validity: Record<string, number> } {
   const cases: Case[] = [];
-  const types: PropertyType[] = ["appartement", "maison", "terrain", "autre"];
+  // null: a draft without a type yet (its energy audit optional, as on 2026-11-26).
+  const types: (PropertyType | null)[] = ["appartement", "maison", "terrain", "autre", null];
   for (const type of types)
     for (const copro of [false, true])
       for (const cls of [null, "A", "D", "E", "F", "G"])
@@ -65,11 +66,15 @@ describe("the rules of the origin are the checklist of 2026-11-26", () => {
     expect(parsed).toEqual(matrixOfTheCode());
   });
 
-  it("covers every type, both co-ownerships, the classes that matter, exempt and kind", () => {
+  it("covers every type and none, both co-ownerships, the classes that matter, exempt and kind", () => {
     const { cases } = matrixOfTheCode();
-    expect(cases).toHaveLength(70);
-    expect(new Set(cases.map((item) => item.type)).size).toBe(4);
+    expect(cases).toHaveLength(84);
+    expect(new Set(cases.map((item) => item.type)).size).toBe(5);
     expect(cases.some((item) => item.required.includes("audit_energetique"))).toBe(true);
     expect(cases.some((item) => item.optional.includes("audit_energetique"))).toBe(true);
+    // Without a type, the audit is never required, whatever the class.
+    for (const item of cases.filter((one) => one.type === null)) {
+      expect(item.required).not.toContain("audit_energetique");
+    }
   });
 });

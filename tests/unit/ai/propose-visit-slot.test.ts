@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
   slotError: null as RpcError,
   inviteError: null as RpcError,
   logError: null as { code: string } | null,
+  /** The diagnostics the rules ask before the first visit, missing (DECISIONS.md 2026-11-27). */
+  firstVisit: [] as string[],
 }));
 
 const TOKEN = "ab".repeat(32);
@@ -51,6 +53,12 @@ vi.mock("@/leenkey/visits/queries", () => ({
   sellerVisits: async () =>
     mocks.readable ? { ok: true, data: mocks.visits } : { ok: false, error: "unavailable" },
 }));
+vi.mock("@/leenkey/sale-file/requirements", () => ({
+  propertyGates: async () => ({
+    ok: true,
+    data: { publication: [], firstVisit: mocks.firstVisit, coverable: [], hasDdt: false },
+  }),
+}));
 vi.mock("@/leenkey/ai/seller-data", () => ({
   sellerPropertyById: async () => ({ ok: true, data: mocks.property }),
   PROPERTY_NOT_FOUND: "No property of this seller has this id. Call get_my_properties.",
@@ -61,6 +69,7 @@ const {
   proposeVisitSlotTool: tool,
   VISIT_ALREADY_BOOKED,
   VISIT_AMBIGUOUS,
+  VISIT_DDT_MISSING,
   VISIT_NOT_A_CONTACT,
   VISIT_NOT_ONLINE,
   VISIT_NO_SLOT,
@@ -117,6 +126,7 @@ beforeEach(() => {
   mocks.slotError = null;
   mocks.inviteError = null;
   mocks.logError = null;
+  mocks.firstVisit = [];
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 afterEach(() => {
@@ -447,5 +457,31 @@ describe("the model of the tests (AI_MOCK)", () => {
       name: "propose_visit_slot",
       input: { propertyId: PROPERTY, buyerFirstName: "Malik", newSlot: null },
     });
+  });
+});
+
+describe("the DDT before the first visit (DECISIONS.md 2026-11-27)", () => {
+  it("the preview says the DDT is needed instead of proposing", async () => {
+    mocks.firstVisit = ["dpe", "amiante"];
+    expect(await tool.preview?.(input, ctx)).toEqual({ ok: false, error: VISIT_DDT_MISSING });
+    expect(mocks.writes).toEqual([]);
+  });
+
+  it("once a visit is booked, nothing more is asked", async () => {
+    mocks.firstVisit = ["dpe"];
+    mocks.visits = { ...mocks.visits, visits: [{ status: "confirmed" }] };
+    const preview = await tool.preview?.(input, ctx);
+    expect(preview?.ok).toBe(true);
+  });
+
+  it("a refusal LKD02 of the database reads as the DDT to deposit, a warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    mocks.inviteError = { code: "LKD02", message: "diagnostics missing for first_visit" };
+    expect(await tool.execute(input, { ...ctx, call })).toEqual({
+      invited: false,
+      error: VISIT_DDT_MISSING,
+    });
+    expect(warn).toHaveBeenCalled();
+    expect(console.error).not.toHaveBeenCalled();
   });
 });

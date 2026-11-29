@@ -82,9 +82,23 @@ export const frAdminDiagnostics = {
   form: {
     title: "Nouvelle version",
     intro:
-      "La version entre en vigueur à la date choisie, à 0 h (heure de Paris), ou tout de suite si c'est aujourd'hui. Une version déjà programmée après cette date est remplacée.",
-    from: "Entrée en vigueur",
-    fromHelp: "Aujourd'hui ou plus tard.",
+      "Choisissez quand la version entre en vigueur : tout de suite, ou à partir d'un jour, à 0 h (heure de Paris). Une version déjà programmée après cette date est remplacée.",
+    start: "Entrée en vigueur",
+    now: "Tout de suite",
+    fromDay: "À partir du",
+    day: "Jour d'entrée en vigueur",
+    dayHelp: "À partir de demain, à 0 h (heure de Paris).",
+    // « Entre en vigueur : immédiatement » / « le 30 novembre 2026 à 0 h ».
+    immediately: "immédiatement",
+    onDay: (date: string) => `le ${date} à 0 h`,
+    effective: (when: string) => `Entre en vigueur : ${when}`,
+    saveWhen: (when: string) => `Enregistrer la version (en vigueur ${when})`,
+    replaces: (date: string) =>
+      `Cette version remplace la version programmée du ${date}, qui ne s'appliquera pas.`,
+    typesError: "Cochez au moins un type de bien.",
+    dayError: "Choisissez un jour qui existe, à partir de demain.",
+    yearsError: "L'année « à partir de » est avant l'année « avant ».",
+    stageError: "Seul un document obligatoire peut bloquer une étape.",
     types: "Types de biens concernés",
     typesHelp: "Pour les autres types : non applicable.",
     conditions: "Conditions",
@@ -109,10 +123,11 @@ export const frAdminDiagnostics = {
     note: "Note (motif, référence du texte)",
     preview: "Voir l'impact",
     save: "Enregistrer la version",
+    loading: "Chargement du formulaire…",
     deactivate: "Désactiver ce diagnostic",
     deactivateHelp:
       "Une version « non applicable » pour tous les biens, à partir de la date choisie. L'historique est conservé.",
-    saved: "Version enregistrée.",
+    saved: (when: string) => `Version enregistrée : elle entre en vigueur ${when}.`,
     errors: {
       auth: "Votre session a expiré. Reconnectez-vous.",
       forbidden: "Cette action est réservée à l'équipe.",

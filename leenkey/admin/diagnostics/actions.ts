@@ -2,11 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { getProfile } from "@/core/auth/session";
-import { parisDayKey, parisInstant } from "@/leenkey/visits/dates";
+import { parisInstant } from "@/leenkey/visits/dates";
 import {
   diagnosticRuleCancelSchema,
   diagnosticRuleSchema,
+  ruleStartProblem,
   type DiagnosticRuleInput,
+  type RuleStart,
 } from "@/lib/validations/admin-diagnostics";
 import { createClient } from "@/lib/supabase/server";
 
@@ -33,19 +35,22 @@ export type ImpactResult =
   | { ok: false; error: RuleError };
 
 export type SaveRuleResult =
-  | { ok: true; data: { ruleId: string } }
+  | { ok: true; data: { ruleId: string; effectiveFrom: string } }
   | { ok: false; error: RuleError };
 export type CancelRuleResult = { ok: true; data: null } | { ok: false; error: RuleError };
 
-/** The start of a version: null (now) for today or a day past, else 0 h in Paris that day. */
-function startOf(day: string, now: Date): string | null {
-  if (day <= parisDayKey(now)) return null;
-  return parisInstant(day, "00:00")?.toISOString() ?? null;
+/**
+ * The start of a version, always explicit: « Tout de suite » is the time of
+ * the server (the database allows a few minutes), a day is 0 h in Paris.
+ */
+function startOf(start: RuleStart, now: Date): string | null {
+  if ("immediate" in start) return now.toISOString();
+  return parisInstant(start.day, "00:00")?.toISOString() ?? null;
 }
 
-const toArgs = (rule: DiagnosticRuleInput, now: Date) => ({
+const toArgs = (rule: DiagnosticRuleInput, from: string) => ({
   p_diagnostic: rule.diagnostic,
-  p_from: startOf(rule.from, now) ?? undefined,
+  p_from: from,
   p_property_types: rule.propertyTypes,
   p_coownership: rule.coownership ?? undefined,
   p_dpe_classes: rule.dpeClasses.length > 0 ? rule.dpeClasses : undefined,
@@ -61,13 +66,14 @@ const toArgs = (rule: DiagnosticRuleInput, now: Date) => ({
 function ruleError(error: { code: string; message: string }): RuleError {
   if (error.code === "42501") return "forbidden";
   if (error.code === "22023" && error.message.includes("today or later")) return "past";
+  if (error.code === "22023" && error.message.includes("when it starts")) return "past";
   if (error.code === "22023" && error.message.includes("only a required")) return "blocking";
   return error.code === "22023" ? "invalid" : "unavailable";
 }
 
 type Checked =
   | { ok: false; error: RuleError }
-  | { ok: true; profileId: string; rule: DiagnosticRuleInput };
+  | { ok: true; profileId: string; rule: DiagnosticRuleInput; from: string };
 
 async function checked(input: unknown): Promise<Checked> {
   const profile = await getProfile();
@@ -78,8 +84,11 @@ async function checked(input: unknown): Promise<Checked> {
     const blocking = parsed.error.issues.some((issue) => issue.message === "blocking");
     return { ok: false, error: blocking ? "blocking" : "invalid" };
   }
-  if (parsed.data.from < parisDayKey(new Date())) return { ok: false, error: "past" };
-  return { ok: true, profileId: profile.id, rule: parsed.data };
+  const now = new Date();
+  if (ruleStartProblem(parsed.data.start, now)) return { ok: false, error: "past" };
+  const from = startOf(parsed.data.start, now);
+  if (!from) return { ok: false, error: "invalid" };
+  return { ok: true, profileId: profile.id, rule: parsed.data, from };
 }
 
 /** « Voir l'impact »: what the version would change, read-only (no revalidatePath). */
@@ -89,7 +98,7 @@ export async function previewDiagnosticRule(input: unknown): Promise<ImpactResul
   const supabase = await createClient();
   const { data, error } = await supabase.rpc(
     "diagnostic_rule_impact",
-    toArgs(state.rule, new Date()),
+    toArgs(state.rule, state.from),
   );
   const row = data?.[0];
   if (error || !row) {
@@ -119,11 +128,12 @@ export async function saveDiagnosticRule(input: unknown): Promise<SaveRuleResult
   if (!state.ok) return state;
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("diagnostic_rule_set", {
-    ...toArgs(state.rule, new Date()),
+    ...toArgs(state.rule, state.from),
     p_validity_months: state.rule.validityMonths ?? undefined,
     p_note: state.rule.note || undefined,
   });
-  if (error || !data) {
+  const saved = data?.[0];
+  if (error || !saved) {
     console.error("[admin] diagnostic rule not saved", {
       user_id: state.profileId,
       entity_id: state.rule.diagnostic,
@@ -132,7 +142,7 @@ export async function saveDiagnosticRule(input: unknown): Promise<SaveRuleResult
     return { ok: false, error: error ? ruleError(error) : "unavailable" };
   }
   revalidatePath("/admin/diagnostics", "layout");
-  return { ok: true, data: { ruleId: data } };
+  return { ok: true, data: { ruleId: saved.rule_id, effectiveFrom: saved.effective_from } };
 }
 
 /** « Annuler cette version »: a version programmée, before it starts. */

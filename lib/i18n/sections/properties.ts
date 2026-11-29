@@ -281,6 +281,9 @@ export const frProperties = {
       },
       // DECISIONS.md 2026-11-27: what listing_submit refuses (LKD01), the
       // diagnostics the rules ask before the sending (the DPE by default).
+      // Without the list (it could not be read): what to do still.
+      diagnosticsAny:
+        "Pour envoyer votre annonce, déposez d'abord les documents demandés ci-dessus. Les informations saisies à l'étape 2 ne suffisent pas.",
       diagnostics: (names: string) =>
         `Pour envoyer votre annonce, déposez d'abord : ${names}. Les informations saisies à l'étape 2 ne suffisent pas.`,
       notFound: "Cette annonce a déjà été envoyée, ou ne peut plus être modifiée.",
@@ -304,6 +307,9 @@ export const frProperties = {
       ddtLater:
         "Pensez à déposer votre DDT dans l'onglet Documents de votre bien : il est nécessaire avant la première visite, et nous vous conseillons de l'avoir au plus tôt pour éviter les mauvaises surprises.",
       ddtLaterAction: "Ouvrir l'onglet Documents",
+      // Only for a document that may be « Non concerné » (EXEMPTIBLE_DOCUMENTS).
+      notConcerned:
+        "Si votre bien n'est pas concerné par l'un d'eux (par exemple sans installation de gaz), indiquez « Non concerné » dans l'onglet Documents de votre bien.",
     },
     // A listing refused by Leenkey, corrected through the steps (L1-19).
     rejected: "Votre annonce est à corriger",

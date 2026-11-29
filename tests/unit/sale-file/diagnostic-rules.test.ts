@@ -8,7 +8,8 @@ const { diagnosticsRefusal, DIAGNOSTIC_ERROR_CODES } =
 const { blockingAt, saleFileGates, checklistPropertyOf } =
   await import("@/leenkey/sale-file/requirements");
 const { ruleSummary, splitVersions } = await import("@/leenkey/admin/diagnostics/rules");
-const { diagnosticRuleSchema } = await import("@/lib/validations/admin-diagnostics");
+const { diagnosticRuleSchema, isCalendarDay, ruleStartProblem } =
+  await import("@/lib/validations/admin-diagnostics");
 const { buildChecklist } = await import("@/leenkey/sale-file/checklist");
 
 type Row = Parameters<typeof blockingAt>[0][number];
@@ -171,7 +172,7 @@ describe("the versions in the back office", () => {
 describe("the form of a version", () => {
   const valid = {
     diagnostic: "dpe",
-    from: "2026-12-01",
+    start: { day: "2026-12-01" },
     propertyTypes: ["maison"],
     coownership: null,
     dpeExempt: null,
@@ -203,5 +204,53 @@ describe("the form of a version", () => {
     });
     expect(parsed.success).toBe(false);
     expect(parsed.error?.issues[0]?.message).toBe("blocking");
+  });
+});
+
+describe("when a version starts: always said, never « now » by default", () => {
+  const valid = {
+    diagnostic: "dpe",
+    start: { immediate: true },
+    propertyTypes: ["maison"],
+    coownership: null,
+    dpeExempt: null,
+    dpeClasses: [],
+    dpeKinds: [],
+    builtBefore: null,
+    builtFrom: null,
+    requirement: "required",
+    otherwise: "not_applicable",
+    blockingStage: "none",
+    validityMonths: null,
+    note: "",
+  };
+  const parse = (start: unknown) => diagnosticRuleSchema.safeParse({ ...valid, start }).success;
+  it("« Tout de suite » or a day that exists, nothing else", () => {
+    expect(parse({ immediate: true })).toBe(true);
+    expect(parse({ day: "2026-12-01" })).toBe(true);
+    expect(parse(undefined)).toBe(false);
+    expect(parse(null)).toBe(false);
+    expect(parse({})).toBe(false);
+    expect(parse({ immediate: false })).toBe(false);
+    expect(parse({ day: "2026-02-30" })).toBe(false);
+    expect(parse({ day: "2026-13-01" })).toBe(false);
+    expect(parse({ day: "2026-12-1" })).toBe(false);
+    expect(parse({ immediate: true, day: "2026-12-01" })).toBe(false);
+    expect(
+      diagnosticRuleSchema.safeParse({ ...valid, start: undefined, from: "2026-12-01" }).success,
+    ).toBe(false);
+  });
+  it("a day of the calendar", () => {
+    expect(isCalendarDay("2028-02-29")).toBe(true);
+    expect(isCalendarDay("2027-02-29")).toBe(false);
+    expect(isCalendarDay("2026-04-31")).toBe(false);
+  });
+  it("a day from tomorrow on, in Paris: today is « Tout de suite »", () => {
+    // 29 November 2026, 00:30 in Paris (23:30 UTC the day before).
+    const now = new Date("2026-11-28T23:30:00Z");
+    expect(ruleStartProblem({ immediate: true }, now)).toBeNull();
+    expect(ruleStartProblem({ day: "2026-11-28" }, now)).toBe("past");
+    expect(ruleStartProblem({ day: "2026-11-29" }, now)).toBe("past");
+    expect(ruleStartProblem({ day: "2026-11-30" }, now)).toBeNull();
   });
 });

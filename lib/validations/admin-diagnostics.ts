@@ -13,11 +13,41 @@ export const RULE_NOTE_MAX = 1000;
 
 const year = z.number().int().min(1800).max(2100).nullable();
 
+/** A day of the calendar that exists (« 2026-02-30 » and « 2026-13-01 » do not). */
+export function isCalendarDay(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+/**
+ * When a version starts, always said: « Tout de suite » (`immediate`), or
+ * « À partir du » a day, at 0 h in Paris. Never left empty to mean now.
+ */
+export const ruleStartSchema = z.union([
+  z.object({ immediate: z.literal(true) }).strict(),
+  z.object({ day: z.string().refine(isCalendarDay, { message: "day" }) }).strict(),
+]);
+export type RuleStart = z.infer<typeof ruleStartSchema>;
+
+/** « 2026-11-29 », the day in Paris. */
+export function parisToday(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(now);
+}
+
+/**
+ * A start of the past: a day before tomorrow (0 h today is already gone:
+ * today is « Tout de suite »); null when the start is fine.
+ */
+export function ruleStartProblem(start: RuleStart, now: Date): "past" | null {
+  if ("immediate" in start) return null;
+  return start.day <= parisToday(now) ? "past" : null;
+}
+
 export const diagnosticRuleSchema = z
   .object({
     diagnostic: z.enum(enums.document_type),
-    /** YYYY-MM-DD, in Paris; today means now. */
-    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    start: ruleStartSchema,
     propertyTypes: z.array(z.enum(enums.property_type)).min(1).max(4),
     coownership: z.boolean().nullable(),
     dpeExempt: z.boolean().nullable(),

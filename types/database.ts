@@ -672,6 +672,7 @@ export type Database = {
           code: Database["public"]["Enums"]["document_type"]
           created_at: string
           description: string
+          exemptible: boolean
           label: string
           part_of_ddt: boolean
           position: number
@@ -681,6 +682,7 @@ export type Database = {
           code: Database["public"]["Enums"]["document_type"]
           created_at?: string
           description: string
+          exemptible?: boolean
           label: string
           part_of_ddt: boolean
           position: number
@@ -690,6 +692,7 @@ export type Database = {
           code?: Database["public"]["Enums"]["document_type"]
           created_at?: string
           description?: string
+          exemptible?: boolean
           label?: string
           part_of_ddt?: boolean
           position?: number
@@ -3868,20 +3871,20 @@ export type Database = {
       }
       diagnostic_rule_draft: {
         Args: {
-          p_validity_months?: number
-          p_dpe_kinds?: string[]
-          p_dpe_exempt?: boolean
-          p_coownership?: boolean
-          p_from?: string
-          p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
           p_property_types: Database["public"]["Enums"]["property_type"][]
           p_diagnostic: Database["public"]["Enums"]["document_type"]
-          p_built_from?: number
-          p_built_before?: number
+          p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_from: string
+          p_coownership?: boolean
           p_dpe_classes?: string[]
-          p_note?: string
+          p_dpe_kinds?: string[]
+          p_dpe_exempt?: boolean
+          p_built_before?: number
+          p_built_from?: number
           p_otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
           p_blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
+          p_validity_months?: number
+          p_note?: string
         }
         Returns: {
           author_id: string | null
@@ -3910,7 +3913,7 @@ export type Database = {
           p_diagnostic: Database["public"]["Enums"]["document_type"]
           p_property_types: Database["public"]["Enums"]["property_type"][]
           p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
-          p_from?: string
+          p_from: string
           p_coownership?: boolean
           p_dpe_classes?: string[]
           p_dpe_kinds?: string[]
@@ -3921,12 +3924,12 @@ export type Database = {
           p_blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
         }
         Returns: {
-          blocked: number
-          changed_with_visit: number
           blocked_with_visit: number
-          blocked_published: number
           changed: number
           changed_published: number
+          changed_with_visit: number
+          blocked: number
+          blocked_published: number
         }[]
       }
       diagnostic_rule_requirement: {
@@ -3938,26 +3941,30 @@ export type Database = {
       }
       diagnostic_rule_set: {
         Args: {
-          p_diagnostic: Database["public"]["Enums"]["document_type"]
           p_note?: string
+          p_diagnostic: Database["public"]["Enums"]["document_type"]
+          p_property_types: Database["public"]["Enums"]["property_type"][]
+          p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_from: string
+          p_validity_months?: number
           p_blocking_stage?: Database["public"]["Enums"]["diagnostic_stage"]
+          p_otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
+          p_built_from?: number
           p_built_before?: number
           p_dpe_exempt?: boolean
           p_dpe_kinds?: string[]
           p_dpe_classes?: string[]
           p_coownership?: boolean
-          p_from?: string
-          p_requirement: Database["public"]["Enums"]["diagnostic_requirement"]
-          p_property_types: Database["public"]["Enums"]["property_type"][]
-          p_validity_months?: number
-          p_built_from?: number
-          p_otherwise?: Database["public"]["Enums"]["diagnostic_requirement"]
         }
-        Returns: string
+        Returns: {
+          rule_id: string
+          effective_from: string
+        }[]
       }
       diagnostics_require: {
         Args: {
           p_property: string
+          p_tell?: boolean
           p_stage: Database["public"]["Enums"]["diagnostic_stage"]
         }
         Returns: undefined

@@ -14,6 +14,7 @@ import { visitTookPlace } from "@/leenkey/visits/feedback";
 import { propertyGates } from "@/leenkey/sale-file/requirements";
 import { sellerVisits } from "@/leenkey/visits/queries";
 import { formatDate } from "@/lib/format";
+import { EXEMPTIBLE_DOCUMENTS } from "@/lib/config/documents";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { frVisits } from "@/lib/i18n/sections/visits";
 
@@ -94,6 +95,9 @@ export default async function PropertyVisitsPage({ params }: Props) {
           }
         >
           {t.ddt.missing(missing.map((type) => fr.saleFile.types[type]).join(", "))}
+          {missing.some((type) => EXEMPTIBLE_DOCUMENTS.includes(type))
+            ? ` ${t.ddt.notConcerned}`
+            : null}
           {slots.length > 0 ? ` ${t.ddt.slotsKept}` : null}
         </InlineAlert>
       ) : null}
