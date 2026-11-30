@@ -4,6 +4,8 @@
 // « v1.1.2026-10-17 »: format version, audience measurement (1 accepted,
 // 0 refused), day of the choice.
 
+import { APP_USER_AGENT } from "./native-app";
+
 export const CONSENT_COOKIE = "lk_consent";
 /** Six months: the choice is asked again afterwards (CNIL recommendation). */
 export const CONSENT_MAX_AGE = 60 * 60 * 24 * 182;
@@ -53,13 +55,17 @@ export function cookieValue(cookies: string, name: string): string | undefined {
  *   banner, anchored at the bottom, grows by a line when Sora replaces the
  *   fallback font, which counts as a layout shift; it shows once the font
  *   is there. Without JavaScript, a <noscript> style of the layout hides it:
- *   no tracker loads, and its buttons would do nothing.
+ *   no tracker loads, and its buttons would do nothing;
+ * - in the mobile application (its user agent ends with « LeenkeyApp »,
+ *   APP-01), marks it data-consent="set" too: no audience measurement runs
+ *   there, there is nothing to ask (ConsentManager).
  */
 export function consentHeadScript(): string {
   const maxMs = CONSENT_MAX_AGE * 1000 + DAY_MS;
   const pattern = String.raw`/(?:^|;\s*)${CONSENT_COOKIE}=v1\.[01]\.(\d{4}-\d{2}-\d{2})(?:;|$)/`;
   return [
     "(function(){var h=document.documentElement;",
+    `try{if(/(?:^|\\s)${APP_USER_AGENT}(?:\\s|$|\\/)/.test(navigator.userAgent))h.setAttribute("data-consent","set")}catch(e){}`,
     `try{var m=${pattern}.exec(document.cookie);if(m){var d=Date.parse(m[1]+"T00:00:00Z");if(!isNaN(d)&&Date.now()-d<=${maxMs})h.setAttribute("data-consent","set")}}catch(e){}`,
     'try{if(document.fonts&&document.fonts.ready){h.setAttribute("data-fonts","pending");',
     'var r=function(){h.setAttribute("data-fonts","ready")};document.fonts.ready.then(r,r);setTimeout(r,2500)}}catch(e){}',

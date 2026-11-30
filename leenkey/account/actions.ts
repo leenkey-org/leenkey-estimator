@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getUser } from "@/core/auth/session";
+import { forgetOtherPushDevices } from "@/core/notifications/push-cookie";
 import type { FormResult } from "@/leenkey/auth/actions";
 import { authErrorMessage } from "@/leenkey/auth/errors";
 import { ROUTES } from "@/leenkey/navigation/spaces";
@@ -187,6 +188,8 @@ export async function changePassword(
   if (othersError) {
     console.error("[account] signOut others failed", { user_id: user.id, code: othersError.code });
   }
+  // Their push notifications too (APP-01): a phone signed out shows no more titles.
+  await forgetOtherPushDevices(supabase);
   redirect(`${ROUTES.account}?modifie=mot-de-passe`);
 }
 

@@ -1531,6 +1531,7 @@ export type Database = {
           id: string
           link: string | null
           profile_id: string
+          pushed_at: string | null
           read_at: string | null
           title: string | null
           type: string
@@ -1547,6 +1548,7 @@ export type Database = {
           id?: string
           link?: string | null
           profile_id: string
+          pushed_at?: string | null
           read_at?: string | null
           title?: string | null
           type: string
@@ -1563,6 +1565,7 @@ export type Database = {
           id?: string
           link?: string | null
           profile_id?: string
+          pushed_at?: string | null
           read_at?: string | null
           title?: string | null
           type?: string
@@ -2174,6 +2177,46 @@ export type Database = {
           {
             foreignKeyName: "properties_owner_id_fkey"
             columns: ["owner_id"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_devices: {
+        Row: {
+          created_at: string
+          disabled_at: string | null
+          id: string
+          last_seen_at: string
+          platform: string
+          profile_id: string
+          token: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          disabled_at?: string | null
+          id?: string
+          last_seen_at?: string
+          platform: string
+          profile_id: string
+          token: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          disabled_at?: string | null
+          id?: string
+          last_seen_at?: string
+          platform?: string
+          profile_id?: string
+          token?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_devices_profile_id_fkey"
+            columns: ["profile_id"]
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -4804,6 +4847,22 @@ export type Database = {
           seller_first_name: string
           plan: Database["public"]["Enums"]["plan_code"]
         }[]
+      }
+      push_call: {
+        Args: { p_notification: string }
+        Returns: number
+      }
+      push_device_register: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
+      }
+      push_device_unregister: {
+        Args: { p_token: string }
+        Returns: boolean
+      }
+      push_devices_forget_others: {
+        Args: { p_keep_token?: string }
+        Returns: number
       }
       rate_limit_hit: {
         Args: {

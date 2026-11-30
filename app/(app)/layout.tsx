@@ -3,12 +3,14 @@ import { FacadeRoot } from "@/components/shared/facade-root";
 import { BOTTOM_NAV_OFFSET } from "@/components/shared/nav-items";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { getUser, requireProfile } from "@/core/auth/session";
+import { PushRegistration } from "@/core/native/push-registration";
 import { AssistantPanel } from "@/leenkey/ai/components/assistant-panel";
 import { SiteTopNav } from "@/leenkey/navigation/components/site-top-nav";
 import { SpaceBottomNav } from "@/leenkey/navigation/components/space";
 import { SpaceSidebar } from "@/leenkey/navigation/components/space-sidebar";
 import { accountInitial } from "@/leenkey/navigation/config";
 import { frNav } from "@/lib/i18n/sections/nav";
+import { APP_PUSH_USER_AGENT } from "@/lib/native-app";
 import { cn } from "@/lib/utils";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -47,6 +49,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={null}>
         <AssistantPanel roles={profile.roles} />
       </Suspense>
+      {/* The mobile application (APP-01): its push notifications, after sign-in. */}
+      <PushRegistration profileId={profile.id} userAgentMarker={APP_PUSH_USER_AGENT} />
     </FacadeRoot>
   );
 }

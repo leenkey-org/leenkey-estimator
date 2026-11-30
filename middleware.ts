@@ -8,9 +8,9 @@ import { updateSession } from "@/lib/supabase/middleware";
 // Same value as PATH_HEADER in core/auth/session.ts (server-only module).
 const PATH_HEADER = "x-lk-path";
 
-/** Static files and APIs: no session to refresh. */
+/** Static files, APIs and /.well-known/ (APP-01): no session to refresh. */
 function needsSession(pathname: string): boolean {
-  if (pathname.startsWith("/api/")) return false;
+  if (pathname.startsWith("/api/") || pathname.startsWith("/.well-known/")) return false;
   return !/\.[a-z0-9]+$/i.test(pathname);
 }
 

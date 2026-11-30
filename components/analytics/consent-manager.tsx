@@ -12,6 +12,7 @@ import {
   serializeConsent,
   type Consent,
 } from "@/lib/consent";
+import { isAppUserAgent } from "@/lib/native-app";
 import { saveConsent } from "./actions";
 import { AnalyticsTags } from "./analytics-tags";
 import ConsentDialog from "./consent-dialog";
@@ -56,7 +57,9 @@ function clearAnalyticsCookies() {
 /**
  * Cookie consent and the trackers it governs (L1-37, Q23). Asked on the first
  * visit, kept six months, reopened by « Gérer mes cookies » (CONSENT_OPEN_EVENT).
- * GA4 is mounted only after « Accepter » and only in production.
+ * GA4 is mounted only after « Accepter » and only in production. Never in the
+ * mobile application (APP-01, DECISIONS.md 2026-11-29): no measurement there,
+ * no banner (« Gérer mes cookies » still shows the preferences).
  */
 export function ConsentManager({
   analyticsEnabled,
@@ -73,15 +76,18 @@ export function ConsentManager({
   const [view, setView] = useState<View>("banner");
   // Button that opened the preferences: focus goes back to it afterwards.
   const opener = useRef<HTMLElement | null>(null);
-  const tagsMounted = analyticsEnabled && consent?.analytics === true;
+  const [inApp, setInApp] = useState(false);
+  const tagsMounted = analyticsEnabled && !inApp && consent?.analytics === true;
 
   useEffect(() => {
     const saved = readConsent();
+    const app = isAppUserAgent(navigator.userAgent);
+    setInApp(app);
     setConsent(saved);
-    setView(saved ? "hidden" : "banner");
+    setView(saved || app ? "hidden" : "banner");
     // The script of the <head> and this reading disagree (two cookies, the
     // first malformed): the banner shows, as it would without the script.
-    if (!saved) document.documentElement.removeAttribute("data-consent");
+    if (!saved && !app) document.documentElement.removeAttribute("data-consent");
     const open = () => {
       opener.current =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;

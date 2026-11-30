@@ -3,11 +3,13 @@ import { Analytics } from "@vercel/analytics/react";
 import { ConsentManager } from "@/components/analytics/consent-manager";
 import { EnvBanner } from "@/components/shared/env-banner";
 import { GradientDefs } from "@/components/shared/gradient-defs";
+import { NativeLinks } from "@/core/native/native-links";
 import { RouteHistory } from "@/leenkey/navigation/components/route-history";
 import { SpaceProvider } from "@/leenkey/navigation/components/space-context";
 import { consentHeadScript } from "@/lib/consent";
 import { isProduction } from "@/lib/env";
 import { sora } from "@/lib/fonts";
+import { APP_LINK_HOSTS } from "@/lib/native-app";
 import "./globals.css";
 
 const GA_ID = "G-27N3E3WP2D";
@@ -65,6 +67,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <RouteHistory />
         <Analytics />
         <ConsentManager analyticsEnabled={analytics} gaId={GA_ID} />
+        {/* The mobile application (APP-01): links of emails and push notifications tapped. */}
+        <NativeLinks hosts={APP_LINK_HOSTS} />
       </body>
     </html>
   );

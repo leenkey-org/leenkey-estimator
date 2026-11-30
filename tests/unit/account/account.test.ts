@@ -26,7 +26,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  // The push token of the application (APP-01): none, on the website.
+  cookies: async () => ({ get: () => undefined }),
+}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
@@ -225,6 +229,8 @@ describe("changePassword", () => {
     expect(mocks.updateUserArgs[0]).toEqual({ password: "Jardin-91-Juvisy" });
     expect(mocks.checkSignOuts).toEqual([{ scope: "local" }]);
     expect(mocks.signOuts).toEqual([{ scope: "others" }]);
+    // The other phones stop receiving the push notifications (APP-01).
+    expect(mocks.rpcCalls).toEqual(["push_devices_forget_others"]);
     expect(mocks.counted).toBe(0);
   });
 
