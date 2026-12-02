@@ -13,6 +13,7 @@ import { buttonVariants } from "@/components/shared/button";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { cn } from "@/lib/utils";
 import { readValuationAddress } from "@/leenkey/site/valuation-entry";
+import { linkEstimationToProperty } from "@/leenkey/properties/estimation-actions";
 
 export type { DvfComparable, DvfResult } from "./dvf";
 
@@ -223,12 +224,36 @@ function buildPayload(form: LeenkeyForm) {
 }
 
 /**
+ * The valuation of a property of the seller (« Valoriser ce bien »,
+ * DECISIONS.md 2026-12-02): the wizard starts from its answers, the analysis
+ * is attached to the property, and the result leads back to it.
+ */
+export type WizardProperty = {
+  id: string;
+  /** The page of the property in the seller space. */
+  href: string;
+  /** The answers taken from the property (leenkey/estimator/from-property.ts). */
+  answers: Partial<LeenkeyForm>;
+  /** The card of the result that leads back to the property. */
+  texts: { title: string; saved: string; notSaved: string; action: string };
+};
+
+/**
  * aside: a quiet note next to the questions from 1024 px (design pass of
  * 2026-11-26), given by the page so that its texts stay on the server.
+ * property: the valuation of a property of the seller; the drafts of the
+ * public estimator in this browser are then neither read nor written.
  */
-export function LeenkeyWizard({ aside }: { aside?: ReactNode } = {}) {
+export function LeenkeyWizard({
+  aside,
+  property,
+}: { aside?: ReactNode; property?: WizardProperty } = {}) {
+  const startForm = useMemo<LeenkeyForm>(
+    () => (property ? { ...initialForm, ...property.answers } : initialForm),
+    [property],
+  );
   const [step, setStep] = useState(1);
-  const [form, setForm] = useState<LeenkeyForm>(initialForm);
+  const [form, setForm] = useState<LeenkeyForm>(startForm);
   const [errors, setErrors] = useState<Errors>({});
   const [hydrated, setHydrated] = useState(false);
   const [resumePrompt, setResumePrompt] = useState(false);
@@ -238,11 +263,19 @@ export function LeenkeyWizard({ aside }: { aside?: ReactNode } = {}) {
     dvfData?: DvfResult | null;
     /** Kept by /api/estimate (L1-13b): the way to its listing. */
     estimation?: KeptEstimation;
+    /** The valuation of a property: attached to it. */
+    linked?: boolean;
   }>(null);
   const [submitting, setSubmitting] = useState(false);
 
   // hydrate from localStorage
   useEffect(() => {
+    // The valuation of a property: its answers, never a draft of the public
+    // estimator nor its result.
+    if (property) {
+      setHydrated(true);
+      return;
+    }
     try {
       // 0. An address chosen on the home page (DECISIONS 2026-10-26): a new
       // analysis, the address filled in as if picked at the step « Localisation »;
@@ -300,11 +333,11 @@ export function LeenkeyWizard({ aside }: { aside?: ReactNode } = {}) {
       /* ignore */
     }
     setHydrated(true);
-  }, []);
+  }, [property]);
 
   // persist dashboard state when submitted (pour resister à F5)
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || property) return;
     try {
       if (submitted) {
         localStorage.setItem(DASHBOARD_KEY, JSON.stringify({ form, submitted }));
@@ -314,17 +347,17 @@ export function LeenkeyWizard({ aside }: { aside?: ReactNode } = {}) {
     } catch {
       /* ignore */
     }
-  }, [submitted, form, hydrated]);
+  }, [submitted, form, hydrated, property]);
 
   // persist
   useEffect(() => {
-    if (!hydrated || submitted) return;
+    if (!hydrated || submitted || property) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ form, step }));
     } catch {
       /* ignore */
     }
-  }, [form, step, hydrated, submitted]);
+  }, [form, step, hydrated, submitted, property]);
 
   const set = useCallback((patch: Partial<LeenkeyForm>) => {
     setForm((f) => ({ ...f, ...patch }));
@@ -470,22 +503,32 @@ export function LeenkeyWizard({ aside }: { aside?: ReactNode } = {}) {
       ? { id: estimateResult.estimationId, claimToken: estimateResult.claimToken ?? null }
       : undefined;
     if (kept) rememberClaim(kept);
+    // Signed in: the analysis is theirs at once, attached to the property.
+    const linked =
+      property && kept
+        ? await linkEstimationToProperty({ propertyId: property.id, estimationId: kept.id })
+            .then((result) => result.ok)
+            .catch(() => false)
+        : undefined;
 
-    setSubmitted({ ref, aiAnalyse, dvfData: dvfResult, estimation: kept });
+    setSubmitted({ ref, aiAnalyse, dvfData: dvfResult, estimation: kept, linked });
 
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* ignore */
+    if (!property) {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        /* ignore */
+      }
     }
     setSubmitting(false);
   };
 
   const restart = () => {
-    setForm(initialForm);
+    setForm(startForm);
     setStep(1);
     setSubmitted(null);
     setErrors({});
+    if (property) return;
     // Vide tous les storages pour repartir de zéro
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -502,7 +545,16 @@ export function LeenkeyWizard({ aside }: { aside?: ReactNode } = {}) {
         ref_={submitted.ref}
         aiAnalyse={submitted.aiAnalyse}
         dvfData={submitted.dvfData}
-        listingHref={listingFromEstimationHref(submitted.estimation)}
+        listing={
+          property
+            ? {
+                href: property.href,
+                title: property.texts.title,
+                text: submitted.linked ? property.texts.saved : property.texts.notSaved,
+                action: property.texts.action,
+              }
+            : { href: listingFromEstimationHref(submitted.estimation) }
+        }
         onRestart={restart}
       />
     );

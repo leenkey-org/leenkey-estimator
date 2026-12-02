@@ -63,3 +63,57 @@ export async function estimationStart(estimationId: string): Promise<EstimationS
     address: answersFromEstimation(estimation.data.input).address,
   };
 }
+
+export type UnusedEstimation = { id: string; madeAt: string; address: string | null };
+
+/** Older analyses are not offered again (an anonymous one is erased at 12 months). */
+const OFFERED_FOR_DAYS = 365;
+
+/**
+ * The latest analysis of value of the seller that no property of theirs was
+ * made from (DECISIONS.md 2026-12-02): offered on the creation of a property
+ * opened without ?estimation= (from « Ma vente »), so that an analysis made
+ * before is never lost. null when there is none, or when it cannot be read.
+ */
+export async function unusedEstimation(): Promise<UnusedEstimation | null> {
+  const profile = await requireProfile();
+  const supabase = await createClient();
+  const since = new Date(Date.now() - OFFERED_FOR_DAYS * 86_400_000).toISOString();
+  const recent = await supabase
+    .from("estimations")
+    .select("id, input, created_at")
+    // An admin reads every analysis: their own only.
+    .eq("profile_id", profile.id)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(10);
+  if (recent.error) {
+    console.error("[properties] estimations read failed", {
+      user_id: profile.id,
+      code: recent.error.code,
+    });
+    return null;
+  }
+  if (recent.data.length === 0) return null;
+  const used = await supabase
+    .from("properties")
+    .select("estimation_id")
+    .eq("owner_id", profile.id)
+    .is("deleted_at", null)
+    .in(
+      "estimation_id",
+      recent.data.map((estimation) => estimation.id),
+    );
+  if (used.error) {
+    console.error("[properties] estimations read failed", {
+      user_id: profile.id,
+      code: used.error.code,
+    });
+    return null;
+  }
+  const taken = new Set(used.data.map((row) => row.estimation_id));
+  const free = recent.data.find((estimation) => !taken.has(estimation.id));
+  return free
+    ? { id: free.id, madeAt: free.created_at, address: answersFromEstimation(free.input).address }
+    : null;
+}

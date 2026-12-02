@@ -232,6 +232,14 @@ export const frProperties = {
   fromEstimation: (date: string) =>
     `Repris de votre analyse de valeur du ${date}. Vérifiez et complétez.`,
   claimingEstimation: "Nous reprenons votre analyse de valeur…",
+  // An analysis made before and not used yet (DECISIONS.md 2026-12-02).
+  unusedEstimation: {
+    text: (date: string, address: string | null) =>
+      address
+        ? `Vous avez fait une analyse de valeur le ${date} (${address}).`
+        : `Vous avez fait une analyse de valeur le ${date}.`,
+    action: "Créer le bien à partir de cette analyse",
+  },
   // L1-13: step 3 (SPEC-V2 8.3). « Rédiger avec l'assistant » comes with L1-29.
   price: {
     title: "Votre prix et votre annonce",
@@ -456,6 +464,26 @@ export const frProperties = {
       edit: "Modifier",
       editAddress: "Modifier l'adresse",
       editCharacteristics: "Modifier les caractéristiques",
+    },
+    // « Mon avis de valeur » (DECISIONS.md 2026-12-02, avenant n° 2): the
+    // analysis of value of the property, made again from what is entered.
+    valuation: {
+      title: "Mon avis de valeur",
+      made: (date: string | null) =>
+        date ? `Analyse de valeur du ${date}` : "Votre analyse de valeur",
+      range: (low: string, high: string) => `Entre ${low} et ${high}`,
+      none: "Obtenez une analyse de valeur de ce bien à partir des informations déjà saisies : vous vérifiez et complétez, sans tout ressaisir.",
+      again:
+        "Refaites-la à partir des informations du bien : la nouvelle analyse remplace celle-ci.",
+      action: "Valoriser ce bien",
+      metaTitle: (name: string) => `Valoriser ${name} · Ma vente · Leenkey`,
+      result: {
+        title: "Votre avis de valeur",
+        saved: "Cette analyse de valeur est enregistrée sur la fiche de votre bien.",
+        notSaved:
+          "Nous n'avons pas pu enregistrer cette analyse sur la fiche de votre bien. Réessayez depuis la fiche dans quelques instants.",
+        action: "Retour à mon bien",
+      },
     },
     photos: {
       title: "Photos",
