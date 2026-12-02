@@ -481,9 +481,9 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
       </div>
 
       {/* « Votre notaire » (DECISIONS.md 2026-12-02): who the notary file goes to. */}
-      <section aria-labelledby="file-notary" className="flex flex-col gap-3">
+      <section aria-labelledby="file-notary-contact" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">
-          <h3 id="file-notary" className={sectionTitle}>
+          <h3 id="file-notary-contact" className={sectionTitle}>
             {t.notaryContact.title}
           </h3>
           <p className="text-lk-caption text-pretty text-lk-ink-3">{t.notaryContact.intro}</p>

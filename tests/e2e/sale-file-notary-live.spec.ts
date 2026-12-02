@@ -102,7 +102,7 @@ for (const phone of [true, false]) {
 
     // A wrong email: said on its field, focused.
     await section.getByLabel("Nom du notaire").fill("Maître Claire Durand");
-    await section.getByLabel("Étude").fill("Étude Durand et associés");
+    await section.getByLabel("Étude", { exact: true }).fill("Étude Durand et associés");
     await section.getByLabel("Email").fill("pas-une-adresse");
     await section.getByLabel("Téléphone").fill("01 23 45 67 89");
     await section.getByRole("button", { name: "Enregistrer" }).click();
