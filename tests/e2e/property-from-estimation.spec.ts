@@ -277,7 +277,9 @@ test("« Valoriser ce bien » ouvre l'analyse de valeur avec les informations du
   await expectNoSeriousViolation(page);
   await page.getByRole("button", { name: "Continuer" }).click();
   // Step 2: its address, nothing to type.
-  await expect(page.getByLabel(/^Adresse/)).toHaveValue(/18 rue de la Gare 91600 Savigny-sur-Orge/);
+  await expect(page.getByRole("textbox", { name: /^Adresse/ })).toHaveValue(
+    /18 rue de la Gare 91600 Savigny-sur-Orge/,
+  );
   await page.getByRole("button", { name: "Continuer" }).click();
   await expect(page.getByText(/^Étape 3 sur \d+/)).toBeVisible();
   // The draft of the public estimator of this browser is left alone.
