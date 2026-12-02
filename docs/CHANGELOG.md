@@ -12,6 +12,12 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-02 · Correctif · Coordonnées du notaire (avenant n° 2, article 1)
+- Ajouté : section « Votre notaire » dans l'onglet « Documents » de la fiche du bien : nom, étude, email, téléphone, adresse facultative ; modifier, retirer ; l'email ouvre un message au notaire. Lecture seule pour une annonce suspendue.
+- Migration : `20261202100000_property_notaries.sql` (table `property_notaries`, RLS : le propriétaire du bien lit et écrit, l'équipe lit ; effacée avec le bien ou le compte par le déclencheur `properties_notary_clear` ; `account_export` rend `notaries`). `types/database.ts` à jour. SPEC sections 4 et 5.
+- Tests : `rls_property_notaries.sql` (36) ; unitaires `tests/unit/sale-file/notary.test.ts` (schéma, actions, textes) ; E2E `sale-file-notary-live.spec.ts`.
+- Question Q106.
+
 ### 2026-12-02 · Correctif · Avis de valeur depuis l'espace vendeur (avenant n° 2, article 1)
 - Corrigé : une analyse de valeur faite avant le bien n'était reprise que par le bouton « Créer mon annonce » du résultat de l'estimateur. La création d'un bien ouverte depuis « Ma vente » reprend désormais l'analyse faite sans compte dans ce navigateur (jeton gardé), et propose la dernière analyse du vendeur dont aucun bien n'est issu (« Créer le bien à partir de cette analyse »).
 - Ajouté : section « Mon avis de valeur » dans l'onglet Infos de la fiche du bien (valeur, fourchette, date) et « Valoriser ce bien » : l'estimateur (`/vendeur/biens/[id]/valorisation`), prérempli depuis le bien et le compte (`leenkey/estimator/from-property.ts`), dont l'analyse est liée au bien (`linkEstimationToProperty`) ; le résultat ramène à la fiche. Moteur d'estimation inchangé.

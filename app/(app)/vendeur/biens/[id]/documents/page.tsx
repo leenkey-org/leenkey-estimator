@@ -9,6 +9,7 @@ import { TaskList, type TaskItem } from "@/components/shared/task-list";
 import { propertyForSheet } from "@/leenkey/properties/load";
 import { AccessRequests } from "@/leenkey/sale-file/components/access-requests";
 import { AnalysisRefresher } from "@/leenkey/sale-file/components/analysis-controls";
+import { NotaryContactCard } from "@/leenkey/sale-file/components/notary-contact";
 import { SaleFileSeen } from "@/leenkey/sale-file/components/sale-file-seen";
 import { DdtCoverageEditor, DdtUploadForm } from "@/leenkey/sale-file/components/ddt-controls";
 import { SellerDocumentAnalysis } from "@/leenkey/sale-file/components/document-analysis";
@@ -26,7 +27,7 @@ import {
   type ChecklistLine,
 } from "@/leenkey/sale-file/checklist";
 import { checklistPropertyOf } from "@/leenkey/sale-file/requirements";
-import { sellerSaleFile } from "@/leenkey/sale-file/queries";
+import { propertyNotary, sellerSaleFile } from "@/leenkey/sale-file/queries";
 import {
   DDT_TYPE,
   DIAGNOSTIC_TYPES,
@@ -100,11 +101,17 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   const [{ id }, { etape }] = await Promise.all([params, searchParams]);
   const property = await propertyForSheet(id);
   if (!property) return null;
-  const result = await sellerSaleFile(
-    property.id,
-    property.characteristics.type,
-    property.characteristics.dpeExempt ? (property.characteristics.dpeExemptionReason ?? "") : null,
-  );
+  const [result, notary] = await Promise.all([
+    sellerSaleFile(
+      property.id,
+      property.characteristics.type,
+      property.characteristics.dpeExempt
+        ? (property.characteristics.dpeExemptionReason ?? "")
+        : null,
+    ),
+    // The notary of the seller (DECISIONS.md 2026-12-02).
+    propertyNotary(property.id),
+  ]);
   if (!result.ok) {
     return (
       <InlineAlert tone="danger" live={false}>
@@ -472,6 +479,29 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
           </section>
         ))}
       </div>
+
+      {/* « Votre notaire » (DECISIONS.md 2026-12-02): who the notary file goes to. */}
+      <section aria-labelledby="file-notary" className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h3 id="file-notary" className={sectionTitle}>
+            {t.notaryContact.title}
+          </h3>
+          <p className="text-lk-caption text-pretty text-lk-ink-3">{t.notaryContact.intro}</p>
+        </div>
+        <div className={card}>
+          {notary.ok ? (
+            <NotaryContactCard
+              propertyId={property.id}
+              contact={notary.data}
+              readOnly={property.listingStatus === "suspended"}
+            />
+          ) : (
+            <InlineAlert tone="danger" live={false}>
+              {t.loadError}
+            </InlineAlert>
+          )}
+        </div>
+      </section>
 
       <section aria-labelledby="file-share" className="flex flex-col gap-3">
         <h3 id="file-share" className={sectionTitle}>

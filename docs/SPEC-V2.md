@@ -899,6 +899,22 @@ create table documents (
   deleted_at timestamptz
 );
 
+-- Le notaire du vendeur pour un bien (DECISIONS.md 2026-12-02, correction de l'avenant n° 2) : un par bien,
+-- montré dans l'onglet « Documents » (« Votre notaire »), pour lui transmettre le dossier. Donnée personnelle
+-- d'un tiers : jamais lue par un acquéreur ni par core/ai ; rendue par account_export (« notaries ») ;
+-- effacée avec le bien (properties.deleted_at posé : annonce supprimée, compte fermé), par trigger.
+create table property_notaries (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null unique references properties(id) on delete cascade,
+  name text not null check (char_length(btrim(name)) between 2 and 120),        -- « Maître Claire Durand »
+  office text not null check (char_length(btrim(office)) between 2 and 160),    -- l'étude
+  email text not null,                  -- adresse vérifiée (une @, un domaine), 254 caractères au plus
+  phone text not null,                  -- 6 à 15 chiffres, espaces, points, tirets, parenthèses, + initial
+  address text check (address is null or char_length(btrim(address)) between 5 and 300),  -- facultative
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+
 create table document_shares (
   document_id uuid references documents(id) on delete cascade,
   buyer_id uuid references profiles(id) on delete cascade,
@@ -1197,6 +1213,7 @@ Matrice (L = lecture, E = écriture) :
 | `visit_invitations` | — | L/E ses biens | L les siennes | L |
 | `visits` | — | L ses biens, E feedback | L/E les siennes | L |
 | `documents` | — | L/E ses biens | L si `document_shares` | L |
+| `property_notaries` | — | L/E le notaire de ses biens (écriture pour un bien non supprimé, depuis un compte actif ; le bien ne change jamais) | — | L (jamais E) |
 | `document_shares` | — | L/E ses biens | L les siennes | L |
 | `alerts` | — | — | L/E les siennes | L |
 | `cases` / `case_notes` | — | L ses cases (sans notes internes) | L ses cases (sans notes internes) | L/E |

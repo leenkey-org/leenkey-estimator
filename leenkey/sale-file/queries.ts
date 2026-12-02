@@ -338,3 +338,32 @@ export async function buyerAccessByProperty(
   }
   return result;
 }
+
+/** The notary of a property (DECISIONS.md 2026-12-02), as its seller entered it. */
+export type NotaryContact = {
+  name: string;
+  office: string;
+  email: string;
+  phone: string;
+  address: string | null;
+};
+
+/**
+ * The notary of a property of the seller, read with their session (RLS: the
+ * owner of the property and the team); null when none is entered.
+ */
+export async function propertyNotary(
+  propertyId: string,
+): Promise<QueryResult<NotaryContact | null>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("property_notaries")
+    .select("name, office, email, phone, address")
+    .eq("property_id", propertyId)
+    .maybeSingle();
+  if (error) {
+    console.error("[sale-file] notary read failed", { entity_id: propertyId, code: error.code });
+    return { ok: false, error: "unavailable" };
+  }
+  return { ok: true, data };
+}
