@@ -287,7 +287,11 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
       if (FIRST.includes(name)) await expect(box).toBeChecked();
       else await expect(box).not.toBeChecked();
     }
-    const save = seller.getByRole("button", { name: "Enregistrer", exact: true });
+    // The form of the diagnostics (the notary of the tab has its own « Enregistrer »).
+    const save = seller
+      .locator("form")
+      .filter({ has: boxes })
+      .getByRole("button", { name: "Enregistrer", exact: true });
     for (const name of FIRST) await boxes.getByLabel(name).uncheck();
     await save.click();
     await expect(seller.getByText("Cochez au moins un diagnostic.")).toBeVisible();
