@@ -135,6 +135,9 @@ test("fiche technique : lien de la visite, PDF, comptes autorisés, visite annul
     expect(pdf.headers()["content-type"]).toBe("application/pdf");
     expect(pdf.headers()["cache-control"]).toContain("no-store");
     expect(pdf.headers()["content-disposition"]).toContain("fiche-technique-LK-0001.pdf");
+    // The viewer of the browser is a plugin: under object-src 'none' it showed
+    // an empty page (DECISIONS.md 2026-12-02).
+    expect(pdf.headers()["content-security-policy"]).toContain("object-src 'self'");
     expect((await pdf.body()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
   });
 

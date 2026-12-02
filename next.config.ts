@@ -36,6 +36,25 @@ export const SECURITY_HEADERS = [
   },
 ] as const;
 
+/**
+ * The PDF this site draws and serves inline (offer, technical sheet of a
+ * visit, mocked invoice). The browser shows such a file in its built-in
+ * viewer, a plugin: under « object-src 'none' » Chrome refuses it and opens an
+ * empty page, Safari draws nothing (the « fiche technique transmise vide »
+ * reported by Cédric, DECISIONS.md 2026-12-02). Their CSP allows the plugin
+ * for the file itself, everything else unchanged. Next.js applies every
+ * matching rule in order, the last value of a header winning: these come
+ * after the rule of every response.
+ */
+export const INLINE_PDF_SOURCES = [
+  "/offres/:id/pdf",
+  "/visites/:id/fiche-technique",
+  "/vendeur/formule/document",
+] as const;
+
+export const PDF_CONTENT_SECURITY_POLICY =
+  "base-uri 'self'; object-src 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com";
+
 const nextConfig: NextConfig = {
   // No « X-Powered-By: Next.js » header (security audit of 2026-11-25).
   poweredByHeader: false,
@@ -66,7 +85,13 @@ const nextConfig: NextConfig = {
   // Its renderer loads its own fonts and layout engine: not bundled.
   serverExternalPackages: ["@react-pdf/renderer"],
   async headers() {
-    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
+    return [
+      { source: "/:path*", headers: [...SECURITY_HEADERS] },
+      ...INLINE_PDF_SOURCES.map((source) => ({
+        source,
+        headers: [{ key: "Content-Security-Policy", value: PDF_CONTENT_SECURITY_POLICY }],
+      })),
+    ];
   },
   // The addresses of the V1 pages are kept, as permanent redirects
   // (CLAUDE.md section 16).
