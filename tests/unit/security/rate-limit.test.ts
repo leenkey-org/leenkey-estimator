@@ -113,7 +113,9 @@ describe("security headers", () => {
   it("are sent with every response", async () => {
     const { default: config, SECURITY_HEADERS } = await import("@/next.config");
     const rules = await config.headers?.();
-    expect(rules).toEqual([{ source: "/:path*", headers: [...SECURITY_HEADERS] }]);
+    // First for every response; the PDF served inline then relax object-src
+    // alone (tests/unit/security/pdf-headers.test.ts).
+    expect(rules?.[0]).toEqual({ source: "/:path*", headers: [...SECURITY_HEADERS] });
     const byKey = Object.fromEntries(SECURITY_HEADERS.map((header) => [header.key, header.value]));
     expect(byKey["Content-Security-Policy"]).toContain("frame-ancestors 'none'");
     expect(byKey["Content-Security-Policy"]).toContain("object-src 'none'");

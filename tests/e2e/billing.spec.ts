@@ -193,6 +193,8 @@ test("payer Accompagné : retour de Stripe, confirmation par le webhook, une seu
   const pdf = await page.request.get(invoiceHref);
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  // Shown by the viewer of the browser (DECISIONS.md 2026-12-02).
+  expect(pdf.headers()["content-security-policy"]).toContain("object-src 'self'");
   expect((await pdf.body()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
   // Nobody else's: a 404 for an id that is not theirs, never a document.
   expect(

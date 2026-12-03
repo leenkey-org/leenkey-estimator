@@ -93,6 +93,52 @@ export const frSaleFile = {
       title: "À préparer pour votre notaire",
       text: "Pièces d'identité et situation des vendeurs (état civil, régime matrimonial). Ces pièces ne se déposent pas sur Leenkey : vous les remettez directement à votre notaire.",
     },
+    // The contact of the notary of the seller (DECISIONS.md 2026-12-02).
+    notaryContact: {
+      title: "Votre notaire",
+      intro:
+        "Ses coordonnées, pour lui transmettre votre dossier. Elles ne sont jamais montrées aux acquéreurs.",
+      empty: "Vous n'avez pas encore indiqué votre notaire.",
+      add: "Indiquer mon notaire",
+      edit: "Modifier",
+      remove: "Retirer",
+      removeDialog: {
+        title: "Retirer les coordonnées de votre notaire ?",
+        description: "Elles sont effacées de votre dossier. Vous pourrez les indiquer de nouveau.",
+        confirm: "Retirer",
+        back: "Retour",
+        close: "Fermer",
+        cancel: "Annuler",
+      },
+      cancel: "Annuler",
+      save: "Enregistrer",
+      saving: "Enregistrement…",
+      saved: "Coordonnées du notaire enregistrées.",
+      removed: "Coordonnées du notaire retirées.",
+      write: "Écrire à votre notaire",
+      labels: {
+        name: "Nom du notaire",
+        office: "Étude",
+        email: "Email",
+        phone: "Téléphone",
+        address: "Adresse de l'étude",
+      },
+      placeholders: {
+        name: "Maître Claire Durand",
+        office: "Étude Durand et associés",
+      },
+      errors: {
+        name: "Indiquez le nom du notaire (2 à 120 caractères).",
+        office: "Indiquez le nom de l'étude (2 à 160 caractères).",
+        email: "Indiquez une adresse email valide.",
+        phone: "Indiquez un numéro de téléphone valide.",
+        address: "Indiquez une adresse de 5 à 300 caractères, ou laissez le champ vide.",
+        summary: (count: number) =>
+          count === 1 ? "1 champ est à corriger." : `${count} champs sont à corriger.`,
+        not_found: "Ce bien ne peut plus être modifié.",
+        unavailable: "L'enregistrement n'a pas abouti. Réessayez dans un instant.",
+      },
+    },
     // The DDT filed at once (DECISIONS.md 2026-11-23, level A): the seller
     // files the one file and ticks the diagnostics it holds. Nothing is said
     // of what a DDT must hold: the disclaimer of the tab stays.

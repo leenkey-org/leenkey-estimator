@@ -8,6 +8,8 @@ import { SavedNotice } from "@/components/shared/saved-notice";
 import { SheetSection } from "@/leenkey/properties/components/sheet-section";
 import { propertyForSheet } from "@/leenkey/properties/load";
 import { editHref, propertyName, sellerFacts } from "@/leenkey/properties/sheet";
+import { canValue, valuationHref } from "@/leenkey/properties/valuation";
+import { formatDate, formatPrice } from "@/lib/format";
 import { frLegal } from "@/lib/i18n/sections/legal";
 import { frProperties } from "@/lib/i18n/sections/properties";
 
@@ -16,6 +18,7 @@ const fr = { legal: frLegal, properties: frProperties } as const;
 
 const t = fr.properties.sheet;
 const edits = fr.properties.edit;
+const v = t.valuation;
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -86,6 +89,40 @@ export default async function PropertyInfosPage({ params, searchParams }: Props)
         ) : (
           <p className="text-lk-body text-lk-ink-2">{fr.properties.list.untitled}</p>
         )}
+      </SheetSection>
+      {/* « Mon avis de valeur » (DECISIONS.md 2026-12-02): the analysis of the
+          property, made again by the estimator from what is entered here. */}
+      <SheetSection id="valorisation" title={v.title}>
+        {property.estimation ? (
+          <div className="flex flex-col gap-1 rounded-lk-xl border border-lk-line bg-lk-surface p-4 md:p-5">
+            <p className="text-lk-caption text-lk-ink-3">
+              {v.made(property.estimation.madeAt ? formatDate(property.estimation.madeAt) : null)}
+            </p>
+            <p className="text-lk-h3 font-semibold text-lk-ink tabular">
+              {formatPrice(property.estimation.valueCents)}
+            </p>
+            {property.estimation.lowCents !== null && property.estimation.highCents !== null ? (
+              <p className="text-lk-secondary text-lk-ink-2 tabular">
+                {v.range(
+                  formatPrice(property.estimation.lowCents),
+                  formatPrice(property.estimation.highCents),
+                )}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+        {canValue(status) ? (
+          <>
+            <p className="text-lk-secondary text-lk-ink-2">
+              {property.estimation ? v.again : v.none}
+            </p>
+            <div>
+              <Button asChild variant="secondary" size="sm">
+                <Link href={valuationHref(property.id)}>{v.action}</Link>
+              </Button>
+            </div>
+          </>
+        ) : null}
       </SheetSection>
     </div>
   );

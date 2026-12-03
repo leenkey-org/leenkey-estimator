@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   claimFor,
   forgetClaim,
+  keptClaimId,
   listingFromEstimationHref,
   rememberClaim,
 } from "@/leenkey/estimator/listing-link";
@@ -232,5 +233,23 @@ describe("from the result to the creation", () => {
     vi.stubGlobal("localStorage", undefined);
     expect(() => rememberClaim({ id: estimationId, claimToken: token })).not.toThrow();
     expect(claimFor(estimationId)).toBeNull();
+    expect(keptClaimId()).toBeNull();
+  });
+
+  it("gives the analysis kept in this browser to a creation opened without it (DECISIONS.md 2026-12-02)", () => {
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
+    });
+    expect(keptClaimId()).toBeNull();
+    rememberClaim({ id: estimationId, claimToken: token });
+    expect(keptClaimId()).toBe(estimationId);
+    forgetClaim();
+    expect(keptClaimId()).toBeNull();
+    // Never something else than an id into the address of the page.
+    store.set("lk_estimation_claim", JSON.stringify({ id: "../x?y", token }));
+    expect(keptClaimId()).toBeNull();
   });
 });

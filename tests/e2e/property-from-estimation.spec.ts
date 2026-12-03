@@ -211,3 +211,80 @@ test("une analyse faite sans compte est reprise après la connexion, dans ce nav
   await expect(page.getByRole("combobox", { name: "Adresse du bien" })).toHaveValue(ADDRESS);
   expect(await page.evaluate(() => localStorage.getItem("lk_estimation_claim"))).toBeNull();
 });
+
+// Corrections of 2026-12-02 (DECISIONS.md, avenant n° 2): an analysis made
+// before is never lost, and a property already entered is valued without
+// typing it again.
+
+test("une analyse faite sans compte est reprise même quand le compte s'ouvre par un autre chemin", async ({
+  page,
+}) => {
+  const response = await page.request.post("/api/estimate", { data: payload });
+  const kept = await response.json();
+  expect(kept.claimToken).toMatch(/^[0-9a-f]{48}$/);
+  await page.goto("/");
+  await page.evaluate(
+    ([estimationId, token]) =>
+      localStorage.setItem("lk_estimation_claim", JSON.stringify({ id: estimationId, token })),
+    [kept.estimationId, kept.claimToken],
+  );
+  // Signed in from « Mon compte », then « Créer mon annonce » of « Ma vente ».
+  await signIn(page, "seller_a@test.leenkey.fr", "/vendeur");
+  await page.goto("/vendeur/biens/nouveau");
+  await expect(page).toHaveURL(`/vendeur/biens/nouveau?estimation=${kept.estimationId}`);
+  await expect(
+    page.getByText(/^Repris de votre analyse de valeur du .+\. Vérifiez et complétez\.$/),
+  ).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Adresse du bien" })).toHaveValue(ADDRESS);
+  expect(await page.evaluate(() => localStorage.getItem("lk_estimation_claim"))).toBeNull();
+});
+
+test("une analyse du vendeur qui n'a fait aucun bien est proposée à la création", async ({
+  page,
+}) => {
+  await signIn(page, "seller_a@test.leenkey.fr", "/vendeur");
+  const response = await page.request.post("/api/estimate", { data: payload });
+  const kept = await response.json();
+  expect(kept.claimToken).toBeNull();
+  await page.goto("/vendeur/biens/nouveau");
+  await expect(page.getByText(/^Vous avez fait une analyse de valeur le .+\.$/)).toBeVisible();
+  await expectNoSeriousViolation(page);
+  const take = page.getByRole("link", { name: "Créer le bien à partir de cette analyse" });
+  await expect(take).toHaveAttribute(
+    "href",
+    `/vendeur/biens/nouveau?estimation=${kept.estimationId}`,
+  );
+  await take.click();
+  await expect(page.getByRole("combobox", { name: "Adresse du bien" })).toHaveValue(ADDRESS);
+});
+
+test("« Valoriser ce bien » ouvre l'analyse de valeur avec les informations du bien", async ({
+  page,
+}) => {
+  // LK-0001 of seller_a: an apartment, 18 rue de la Gare, Savigny-sur-Orge (seed).
+  const property = "5eed1000-0000-4000-8000-000000000001";
+  await signIn(page, "seller_a@test.leenkey.fr", `/vendeur/biens/${property}`);
+  const section = page.getByRole("region", { name: "Mon avis de valeur" });
+  await expect(section).toBeVisible();
+  await expectNoSeriousViolation(page);
+  await section.getByRole("link", { name: "Valoriser ce bien" }).click();
+  await expect(page).toHaveURL(`/vendeur/biens/${property}/valorisation`);
+  // Step 1: the type of the property already chosen.
+  await expect(page.getByRole("button", { name: /^Appartement\b/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expectNoSeriousViolation(page);
+  await page.getByRole("button", { name: "Continuer" }).click();
+  // Step 2: its address, nothing to type.
+  await expect(page.getByRole("textbox", { name: /^Adresse/ })).toHaveValue(
+    /18 rue de la Gare 91600 Savigny-sur-Orge/,
+  );
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await expect(page.getByText(/^Étape 3 sur \d+/)).toBeVisible();
+  // The draft of the public estimator of this browser is left alone.
+  expect(await page.evaluate(() => localStorage.getItem("leenkey_form_v1"))).toBeNull();
+  // A property of seller_b: a 404.
+  const other = await page.goto("/vendeur/biens/5eed1000-0000-4000-8000-000000000008/valorisation");
+  expect(other?.status()).toBe(404);
+});

@@ -12,6 +12,23 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-02 · Correctif · Coordonnées du notaire (avenant n° 2, article 1)
+- Ajouté : section « Votre notaire » dans l'onglet « Documents » de la fiche du bien : nom, étude, email, téléphone, adresse facultative ; modifier, retirer ; l'email ouvre un message au notaire. Lecture seule pour une annonce suspendue.
+- Migration : `20261202100000_property_notaries.sql` (table `property_notaries`, RLS : le propriétaire du bien lit et écrit, l'équipe lit ; effacée avec le bien ou le compte par le déclencheur `properties_notary_clear` ; `account_export` rend `notaries`). `types/database.ts` à jour. SPEC sections 4 et 5.
+- Tests : `rls_property_notaries.sql` (36) ; unitaires `tests/unit/sale-file/notary.test.ts` (schéma, actions, textes) ; E2E `sale-file-notary-live.spec.ts`.
+- Question Q106.
+
+### 2026-12-02 · Correctif · Avis de valeur depuis l'espace vendeur (avenant n° 2, article 1)
+- Corrigé : une analyse de valeur faite avant le bien n'était reprise que par le bouton « Créer mon annonce » du résultat de l'estimateur. La création d'un bien ouverte depuis « Ma vente » reprend désormais l'analyse faite sans compte dans ce navigateur (jeton gardé), et propose la dernière analyse du vendeur dont aucun bien n'est issu (« Créer le bien à partir de cette analyse »).
+- Ajouté : section « Mon avis de valeur » dans l'onglet Infos de la fiche du bien (valeur, fourchette, date) et « Valoriser ce bien » : l'estimateur (`/vendeur/biens/[id]/valorisation`), prérempli depuis le bien et le compte (`leenkey/estimator/from-property.ts`), dont l'analyse est liée au bien (`linkEstimationToProperty`) ; le résultat ramène à la fiche. Moteur d'estimation inchangé.
+- Tests : unitaires `valuation-from-property.test.ts` (réponses reprises par type, aller-retour avec la reprise de L1-13b, mêmes chiffres du moteur que les mêmes réponses saisies, action et ses refus, textes), `from-estimation.test.ts` (analyse gardée dans le navigateur) ; E2E `property-from-estimation.spec.ts` (trois parcours de plus).
+- Pas de migration.
+
+### 2026-12-02 · Correctif · Fiche technique transmise vide (avenant n° 2, article 1)
+- Corrigé : le PDF de la fiche technique d'une visite (et celui d'une offre, et la facture simulée) s'ouvrait sur une page vide : la politique de sécurité du contenu `object-src 'none'` de toutes les réponses bloquait la visionneuse PDF du navigateur. Ces trois routes reçoivent `object-src 'self'` (`next.config.ts`, `INLINE_PDF_SOURCES`) ; le reste inchangé. `docs/SECURITE.md` à jour.
+- Tests : unitaire `tests/unit/security/pdf-headers.test.ts` (chaque route de `app/` qui sert un PDF en ligne, en-tête effectivement envoyé) ; E2E `visit-sheet-live.spec.ts` et `billing.spec.ts` vérifient l'en-tête du PDF.
+- Pas de migration.
+
 ### 2026-11-29 · APP-01 · Application mobile iOS et Android : coque Capacitor, notifications push, liens universels · PR à venir
 - Ajouté : application mobile (Younes, `DECISIONS.md` 2026-11-29) : le site dans une coque Capacitor 8 (`capacitor.config.ts`, projets natifs `android/` et `ios/`), identifiant `fr.leenkey.app`, nom « Leenkey », qui charge `https://leenkey.fr` (`LEENKEY_APP_URL` au `npx cap sync` pour une version de test) ; `leenkey.fr` et Stripe Checkout restent dans l'application, toute autre adresse s'ouvre dans le navigateur ; page « Connexion impossible » quand le site ne répond pas (`mobile/www/index.html`). Mode d'emploi : `docs/APPLICATION-MOBILE.md`.
 - Ajouté : notifications push (Firebase Cloud Messaging HTTP v1, Android et iOS) : table `push_devices`, fonctions `push_device_register` / `push_device_unregister` ; à chaque notification non lue d'un compte qui a un appareil, un déclencheur appelle `/api/cron/send-push` (pg_net, secrets du Vault), qui envoie le titre de la cloche (jamais le texte d'un message, un montant, une adresse ni le titre d'une annonce) et le lien de la notification, une seule fois (`notifications.pushed_at`), et désactive les jetons que Firebase ne connaît plus (`UNREGISTERED`, `SENDER_ID_MISMATCH` ; un autre refus garde l'appareil) ; pas de push pour les notifications de l'équipe. Envoi générique `core/notifications/push.ts` (compte de service, JWT RS256 signé avec `node:crypto`, jeton d'accès gardé jusqu'à son expiration ; sans `FCM_*`, rien ne part ; `PUSH_MOCK=1` en tests).

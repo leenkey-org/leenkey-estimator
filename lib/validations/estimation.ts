@@ -52,3 +52,9 @@ export const claimEstimationSchema = z.object({
   estimationId: z.string().uuid(),
   token: z.string().regex(/^[0-9a-f]{48}$/),
 });
+
+/** « Valoriser ce bien » (DECISIONS.md 2026-12-02): the analysis just made, for this property. */
+export const linkEstimationSchema = z.object({
+  propertyId: z.string().uuid(),
+  estimationId: z.string().uuid(),
+});

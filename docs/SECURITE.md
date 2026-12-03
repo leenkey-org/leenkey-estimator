@@ -68,7 +68,7 @@ Production (`leenkey.fr`, base `leenkey-prod`) et dépôt, à la demande de Youn
 - [ ] **À faire par Younes** : activer la protection contre les mots de passe divulgués (Supabase, Authentication → Sign In / Providers → « Prevent use of leaked passwords »), en production et en préprod.
 
 **Site en ligne**
-- [x] En-têtes : HSTS (1 an), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, CSP (`frame-ancestors`, `object-src`, `base-uri`, `form-action`). `X-Powered-By` retiré.
+- [x] En-têtes : HSTS (1 an), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, CSP (`frame-ancestors`, `object-src`, `base-uri`, `form-action`). `X-Powered-By` retiré. Les PDF servis en ligne (offre, fiche technique d'une visite, facture simulée) ont `object-src 'self'` : sous `'none'`, la visionneuse du navigateur, un greffon, affichait une page vide (`DECISIONS.md` 2026-12-02).
 - [x] Routes `/api/cron/*` : 401 sans le secret ; webhook Stripe : 400 sans signature valable.
 - [x] `robots.txt` : espaces connectés, back office et API exclus.
 - [x] Route d'optimisation d'images de Next.js (`/_next/image`) non exposée (404, chargeur d'images du site).

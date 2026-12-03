@@ -95,15 +95,19 @@ export function EstimationDashboard({
   ref_,
   aiAnalyse,
   dvfData,
-  listingHref,
+  listing,
   onRestart,
 }: {
   form: LeenkeyForm;
   ref_: string;
   aiAnalyse?: string;
   dvfData?: DvfResult | null;
-  /** The creation of the listing from this analysis (L1-13b). */
-  listingHref: string;
+  /**
+   * The creation of the listing from this analysis (L1-13b), or, for the
+   * valuation of a property of the seller, the way back to it with its texts
+   * (DECISIONS.md 2026-12-02).
+   */
+  listing: { href: string; title?: string; text?: string; action?: string };
   onRestart: () => void;
 }) {
   // Même règle que le wizard : sans échantillon fiable, DVF ne pilote rien.
@@ -608,18 +612,20 @@ export function EstimationDashboard({
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <h2 className="mb-2 text-wide text-lk-h3 font-bold text-lk-ink">
-                  {fr.estimator.listing.title}
+                  {listing.title ?? fr.estimator.listing.title}
                 </h2>
-                <p className="text-lk-compact text-lk-ink-2">{fr.estimator.listing.text}</p>
+                <p className="text-lk-compact text-lk-ink-2">
+                  {listing.text ?? fr.estimator.listing.text}
+                </p>
               </div>
               <Link
-                href={listingHref}
+                href={listing.href}
                 className={cn(
                   buttonVariants({ size: "lg" }),
                   "inline-flex shrink-0 items-center justify-center",
                 )}
               >
-                {fr.estimator.listing.action}
+                {listing.action ?? fr.estimator.listing.action}
               </Link>
             </div>
           </Card>
