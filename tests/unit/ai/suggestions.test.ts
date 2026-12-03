@@ -59,6 +59,7 @@ const property: Property = {
     dpe: "D",
     ges: "E",
     heating: "Individuel gaz",
+    orientation: null,
     features: ["balcony", "cellar"],
     coOwnership: true,
     chargesMonthlyEuros: 120,

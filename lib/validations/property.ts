@@ -48,6 +48,24 @@ export const PROPERTY_FEATURES = [
 ] as const;
 export type PropertyFeature = (typeof PROPERTY_FEATURES)[number];
 
+/**
+ * Values of `orientation` (« Exposition » of the listing), stored as shown,
+ * as the seed writes them (correction of 2026-12-02: shown on the listing,
+ * never asked until then).
+ */
+export const ORIENTATION_OPTIONS = [
+  "Nord",
+  "Nord-est",
+  "Est",
+  "Sud-est",
+  "Sud",
+  "Sud-ouest",
+  "Ouest",
+  "Nord-ouest",
+  "Est-ouest",
+  "Nord-sud",
+] as const;
+
 /** Values of `heating`, stored as shown (the seed uses the same). */
 export const HEATING_OPTIONS = [
   "Individuel gaz",
@@ -116,6 +134,7 @@ const characteristicsFields = z.object({
   dpe: z.enum(DPE_CLASSES).nullable(),
   ges: z.enum(DPE_CLASSES).nullable(),
   heating: z.enum(HEATING_OPTIONS).nullable(),
+  orientation: z.enum(ORIENTATION_OPTIONS).nullable(),
   features: z.array(z.enum(PROPERTY_FEATURES)).max(PROPERTY_FEATURES.length),
   // « Ce bien est-il en copropriété ? » (DECISIONS.md 2026-11-26): asked for
   // a house or another property; a flat always is, land never (forType).
@@ -198,6 +217,7 @@ export const NOT_FOR_TYPE: Partial<Record<PropertyType, NotForType>> = {
       "dpe",
       "ges",
       "heating",
+      "orientation",
       "chargesMonthlyEuros",
       "coproLots",
       "dpeExemptionReason",

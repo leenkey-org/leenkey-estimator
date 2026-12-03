@@ -63,6 +63,8 @@ export const frProperties = {
     energyClass: (label: string, letter: string) => `${label} classe ${letter}`,
     heating: "Chauffage",
     heatingPlaceholder: "Choisir",
+    orientation: "Exposition",
+    orientationPlaceholder: "Choisir",
     features: "Atouts",
     featureLabels: {
       balcony: "Balcon",
