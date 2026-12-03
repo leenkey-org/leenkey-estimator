@@ -27,6 +27,7 @@ import {
   dpeOutdated,
   forType,
   HEATING_OPTIONS,
+  ORIENTATION_OPTIONS,
   NOT_FOR_TYPE,
   parseFrenchNumber,
   PROPERTY_FEATURES,
@@ -83,6 +84,7 @@ type NumberField = Exclude<
   | "dpe"
   | "ges"
   | "heating"
+  | "orientation"
   | "dpeExemptionReason"
   | "dpeDate"
   | "energyPriceYear"
@@ -167,6 +169,7 @@ export function CharacteristicsStep({
   const [dpe, setDpe] = useState(initial.dpe);
   const [ges, setGes] = useState(initial.ges);
   const [heating, setHeating] = useState(initial.heating);
+  const [orientation, setOrientation] = useState(initial.orientation);
   const [dpeExempt, setDpeExempt] = useState(initial.dpeExempt);
   const listedReason = settings.reasons.includes(initial.dpeExemptionReason ?? "");
   const [reason, setReason] = useState(
@@ -327,6 +330,7 @@ export function CharacteristicsStep({
       dpe,
       ges,
       heating,
+      orientation,
       features,
       coOwnership: inCoOwnership,
       chargesMonthlyEuros: typed.chargesMonthlyEuros ?? null,
@@ -780,6 +784,24 @@ export function CharacteristicsStep({
               }
             >
               {HEATING_OPTIONS.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </Select>
+          ) : null}
+          {shows("orientation") ? (
+            <Select
+              label={t.orientation}
+              placeholder={t.orientationPlaceholder}
+              value={orientation ?? ""}
+              onChange={(event) =>
+                setOrientation(
+                  ORIENTATION_OPTIONS.find((value) => value === event.target.value) ?? null,
+                )
+              }
+            >
+              {ORIENTATION_OPTIONS.map((value) => (
                 <option key={value} value={value}>
                   {value}
                 </option>

@@ -123,6 +123,7 @@ const complete: Characteristics = {
   dpe: "D",
   ges: "D",
   heating: "Collectif gaz",
+  orientation: null,
   features: ["balcony", "elevator"],
   coOwnership: true,
   chargesMonthlyEuros: 210,

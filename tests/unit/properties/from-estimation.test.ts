@@ -57,6 +57,7 @@ describe("answers of the estimator", () => {
       dpe: "C",
       ges: null,
       heating: "Collectif gaz",
+      orientation: null,
       features: ["balcony", "parking", "cellar", "elevator"],
       coOwnership: true,
       chargesMonthlyEuros: 180.5,

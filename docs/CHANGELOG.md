@@ -12,6 +12,11 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-03 · Exposition du bien demandée à l'étape des caractéristiques (correction)
+- Corrigé : l'« Exposition » s'affichait « Non renseigné » sur la fiche et l'annonce, faute d'être jamais demandée (retour de Cédric du 2026-12-03). Elle est demandée à l'étape 2 de la création du bien et dans « Modifier les caractéristiques » (liste : Nord, Nord-est, Est, Sud-est, Sud, Sud-ouest, Ouest, Nord-ouest, Est-ouest, Nord-sud ; les valeurs du seed), enregistrée dans `properties.orientation`, jamais pour un terrain.
+- Tests : `tests/unit/properties/orientation.test.ts` (nouveau), fixtures des caractéristiques complétées.
+- Migration : aucune (la colonne existait).
+
 ### 2026-12-02 · Correctif · Coordonnées du notaire (avenant n° 2, article 1)
 - Ajouté : section « Votre notaire » dans l'onglet « Documents » de la fiche du bien : nom, étude, email, téléphone, adresse facultative ; modifier, retirer ; l'email ouvre un message au notaire. Lecture seule pour une annonce suspendue.
 - Migration : `20261202100000_property_notaries.sql` (table `property_notaries`, RLS : le propriétaire du bien lit et écrit, l'équipe lit ; effacée avec le bien ou le compte par le déclencheur `properties_notary_clear` ; `account_export` rend `notaries`). `types/database.ts` à jour. SPEC sections 4 et 5.

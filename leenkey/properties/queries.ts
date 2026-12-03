@@ -4,6 +4,7 @@ import { requireProfile } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   HEATING_OPTIONS,
+  ORIENTATION_OPTIONS,
   PROPERTY_FEATURES,
   type Characteristics,
   type PropertyFeature,
@@ -115,6 +116,7 @@ function toSellerProperty(row: Row): SellerProperty {
       dpe: oneOf(DPE_CLASSES, row.dpe_class),
       ges: oneOf(DPE_CLASSES, row.ges_class),
       heating: oneOf(HEATING_OPTIONS, row.heating),
+      orientation: oneOf(ORIENTATION_OPTIONS, row.orientation),
       features: PROPERTY_FEATURES.filter((feature) => row[FEATURE_COLUMNS[feature]] === true),
       chargesMonthlyEuros: euros(row.charges_monthly_cents),
       propertyTaxYearlyEuros: euros(row.property_tax_yearly_cents),
