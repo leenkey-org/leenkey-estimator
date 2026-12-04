@@ -41,6 +41,7 @@ const MOCK_PUBLIC_FACTS = {
   assainissement: "sans_anomalie",
   surface_carrez: 66.5,
   travaux_votes: "oui",
+  procedure_en_cours: "non",
   destination: "habitation",
   charges: { montant: 450, periode: "trimestre" },
   fonds_travaux: { montant: 60, periode: "trimestre" },
@@ -61,7 +62,14 @@ export function mockAnalysis(type: DocumentType, title: string): DocumentAnalysi
       quality === "ok" ? [{ level: "info", text: "Point relevé par l'assistant de test." }] : [],
     summary_seller: `Résumé de l'assistant de test pour le vendeur (${type}).`,
     summary_buyer: `Résumé de l'assistant de test pour l'acquéreur (${type}).`,
-    public_facts: quality === "ok" ? readPublicFacts(type, MOCK_PUBLIC_FACTS) : {},
+    public_facts:
+      quality === "ok"
+        ? readPublicFacts(type, {
+            ...MOCK_PUBLIC_FACTS,
+            // A title with « litige »: minutes that mention a dispute (DECISIONS.md 2026-12-04).
+            procedure_en_cours: plain(title).includes("litige") ? "oui" : "non",
+          })
+        : {},
     quality,
     quality_note: quality === "ok" ? null : NOTES[quality],
   };

@@ -142,6 +142,9 @@ const characteristicsFields = z.object({
   chargesMonthlyEuros: money(100_000),
   propertyTaxYearlyEuros: money(1_000_000),
   coproLots: whole(0, 10_000),
+  // « Un litige est-il en cours dans la copropriété ? » (DECISIONS.md
+  // 2026-12-04): null until said; only in a co-ownership (forType).
+  coproDispute: z.boolean().nullable(),
   // The DPE (L1-65): its date, the range of the yearly energy costs and the
   // year of the prices, or an exemption and its motive. Optional in a draft;
   // asked to send the listing for review (dpeIssue, listing_submit).
@@ -189,6 +192,7 @@ export const CO_OWNERSHIP_FIELDS: readonly CharacteristicsField[] = [
   "carrezM2",
   "chargesMonthlyEuros",
   "coproLots",
+  "coproDispute",
 ];
 
 /** The types whose seller is asked « Ce bien est-il en copropriété ? ». */

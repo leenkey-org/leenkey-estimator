@@ -30,6 +30,7 @@ export function characteristicsColumns(value: Omit<Characteristics, "propertyId"
     ges_class: value.ges,
     heating: value.heating,
     orientation: value.orientation,
+    coownership_dispute: value.coproDispute,
     charges_monthly_cents: cents(value.chargesMonthlyEuros),
     property_tax_yearly_cents: cents(value.propertyTaxYearlyEuros),
     copro_lots: value.coproLots,

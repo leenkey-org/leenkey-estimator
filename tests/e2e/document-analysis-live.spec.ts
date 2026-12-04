@@ -233,4 +233,31 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
     await buyer.reload();
     await expect(buyer.getByText(/Résumé de l'assistant de test/)).toHaveCount(0);
   });
+
+  // DECISIONS.md 2026-12-04: minutes that mention a dispute, when the seller
+  // has not said one is in progress (LK-0001, a flat, nothing said in the seed).
+  await test.step("un PV d'AG qui mentionne une procédure : le vendeur est invité à vérifier sa réponse", async () => {
+    const DISPUTE = "PV litige test";
+    const alert = seller.getByText("Litige dans la copropriété : à vérifier");
+    await expect(alert).toHaveCount(0);
+    await fileAndAnalyse(seller, request, {
+      fileName: "pv-litige.pdf",
+      type: "pv_ag",
+      title: DISPUTE,
+      shown: "Résumé de l'assistant de test pour le vendeur (pv_ag).",
+    });
+    await expect(alert).toBeVisible();
+    await expect(
+      seller.getByText(/« PV litige test » mentionne une procédure en cours/),
+    ).toBeVisible();
+    await expect(seller.getByRole("link", { name: "Modifier ma réponse" })).toHaveAttribute(
+      "href",
+      /\/vendeur\/biens\/5eed1000-0000-4000-8000-000000000001\/(modifier\/)?caracteristiques$/,
+    );
+    await expectNoSeriousViolation(seller);
+    await seller.getByRole("button", { name: `Retirer ${DISPUTE}`, exact: true }).click();
+    await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
+    await expect(seller.getByRole("link", { name: DISPUTE, exact: true })).toHaveCount(0);
+    await expect(alert).toHaveCount(0);
+  });
 });

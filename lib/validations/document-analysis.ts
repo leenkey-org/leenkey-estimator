@@ -50,6 +50,8 @@ export const PUBLIC_FACT_SCHEMAS = {
   assainissement: anomalies,
   surface_carrez: z.number().finite().positive().max(10_000),
   travaux_votes: z.enum(["oui", "non"]),
+  // DECISIONS.md 2026-12-04: compared with the dispute said by the seller.
+  procedure_en_cours: z.enum(["oui", "non"]),
   destination: z.enum(["habitation", "mixte", "professionnelle"]),
   charges: recurring,
   fonds_travaux: recurring,
@@ -71,7 +73,7 @@ export const PUBLIC_FACTS_BY_TYPE: Partial<Record<DocumentType, readonly PublicF
   gaz: ["gaz"],
   assainissement: ["assainissement"],
   carrez: ["surface_carrez"],
-  pv_ag: ["travaux_votes"],
+  pv_ag: ["travaux_votes", "procedure_en_cours"],
   reglement_copro: ["destination"],
   appel_charges: ["charges", "fonds_travaux"],
   taxe_fonciere: ["taxe_fonciere"],

@@ -109,6 +109,7 @@ const characteristics: SellerProperty["characteristics"] = {
   ges: "D",
   heating: null,
   orientation: null,
+  coproDispute: null,
   features: [],
   coOwnership: true,
   chargesMonthlyEuros: null,

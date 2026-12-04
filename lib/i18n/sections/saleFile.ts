@@ -45,6 +45,17 @@ export const frSaleFile = {
     deed: "Avant la signature",
   },
   seller: {
+    // DECISIONS.md 2026-12-04: the dispute said at step 2 against the
+    // minutes of the general meetings read by the assistant. A point to
+    // check, never a fault.
+    dispute: {
+      title: "Litige dans la copropriété : à vérifier",
+      mentioned: (saidNo: boolean, titles: string[]) =>
+        `${titles.length > 1 ? "Les procès-verbaux" : "Le procès-verbal"} d'assemblée générale « ${titles.join(" », « ")} » ${titles.length > 1 ? "mentionnent" : "mentionne"} une procédure en cours, ${saidNo ? "alors que vous avez indiqué qu'aucun litige n'est en cours" : "et vous n'avez pas encore indiqué si un litige est en cours"}. Vérifiez auprès de votre syndic et corrigez votre réponse si besoin : l'acquéreur et son notaire liront ces documents.`,
+      notFound:
+        "Vous avez indiqué qu'un litige est en cours dans la copropriété, et aucun procès-verbal d'assemblée générale analysé n'en parle. Ajoutez le document qui le mentionne (procès-verbal, courrier du syndic) pour que votre dossier soit complet.",
+      change: "Modifier ma réponse",
+    },
     metaTitle: "Documents",
     title: "Documents",
     intro:
@@ -364,6 +375,7 @@ export const frSaleFile = {
         assainissement: "Assainissement",
         surface_carrez: "Surface Carrez",
         travaux_votes: "Travaux votés par la dernière assemblée lue",
+        procedure_en_cours: "Procédure en cours mentionnée par l'assemblée lue",
         destination: "Destination de l'immeuble",
         charges: "Charges de copropriété appelées",
         fonds_travaux: "Fonds de travaux appelé",

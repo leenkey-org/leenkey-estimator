@@ -428,6 +428,11 @@ create table properties (
   -- ou un autre bien ; toujours vrai pour un appartement, faux pour un terrain (déclencheur
   -- properties_coownership). Hors copropriété : ni charges, ni lots, ni surface Carrez. Jamais public.
   is_coownership boolean not null default false,
+  -- « Un litige est-il en cours dans la copropriété ? » (DECISIONS.md 2026-12-04) : réponse du vendeur
+  -- à l'étape 2, bloc « Charges et copropriété » ; null tant qu'il n'a pas répondu ; effacée hors
+  -- copropriété (properties_coownership). Comparée à l'analyse des PV d'AG (fait procedure_en_cours).
+  -- Lue par le vendeur et l'équipe, jamais publique.
+  coownership_dispute boolean,
   -- DPE (L1-65) : exemption et son motif, ou date, fourchette des dépenses annuelles et année des prix ;
   -- exigés pour l'envoi en validation (property_dpe_issue), jamais pour un brouillon ; pas pour un terrain
   dpe_exempt boolean not null default false,

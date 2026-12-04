@@ -12,6 +12,12 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-04 · Litige en cours dans la copropriété, comparé aux procès-verbaux d'assemblée (correction)
+- Ajouté : à l'étape 2 et dans « Modifier les caractéristiques », bloc « Charges et copropriété », la question « Un litige est-il en cours dans la copropriété ? » (Oui / Non), pour un bien en copropriété seulement (`properties.coownership_dispute`, null tant que le vendeur n'a pas répondu, effacée hors copropriété).
+- Ajouté : l'analyse d'un PV d'AG relève `procedure_en_cours` (oui / non, liste fermée). Onglet « Documents » du bien : « Litige dans la copropriété : à vérifier » quand un PV analysé mentionne une procédure alors que le vendeur a répondu « Non » ou rien, ou quand il a répondu « Oui » et qu'aucun PV analysé n'en parle ; lien « Modifier ma réponse ».
+- Migration : `20261204110000_coownership_dispute.sql` (colonne, déclencheur `properties_coownership` étendu, droits de colonne). Test de permissions `rls_coownership_dispute.sql`.
+- Tests : `coownership-dispute.test.ts` (comparaison), `document-analysis-live.spec.ts` (PV d'AG qui mentionne une procédure).
+
 ### 2026-12-04 · Formule active en tête de « Ma formule », factures depuis « Mon compte », back office sans pied de page (corrections)
 - Ajouté : en tête de « Ma formule », la carte « Votre formule pour ce bien » : le nom de la formule en vigueur et « Active jusqu'au … » (date complète), « Gratuite, sans date de fin » pour la formule gratuite (lue à son prix, jamais à son nom) ; rien pour un bien vendu.
 - Ajouté : « Mon compte » d'un vendeur, ligne « Mes factures et paiements » vers la rubrique des factures de « Ma formule » (`/vendeur/formule#factures`).

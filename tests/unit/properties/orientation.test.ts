@@ -25,6 +25,7 @@ const base = {
   chargesMonthlyEuros: 210,
   propertyTaxYearlyEuros: 1150,
   coproLots: 48,
+  coproDispute: null,
   dpeExempt: false,
   dpeExemptionReason: null,
   dpeDate: null,

@@ -129,8 +129,9 @@ export function answersFromEstimation(input: unknown): EstimationAnswers {
     dpe: letter(text.parse(energie.dpe)),
     ges: letter(text.parse(energie.ges)),
     heating: heatingOf(text.parse(energie.chauffage), text.parse(energie.chauffage_mode)),
-    // The V1 never asks for it.
+    // The V1 never asks for them.
     orientation: null,
+    coproDispute: null,
     features,
     // The V1 asks for the charges of a co-ownership only: given, the property is in one.
     coOwnership:
@@ -197,6 +198,7 @@ const EMPTY: Omit<Characteristics, "propertyId"> = {
   ges: null,
   heating: null,
   orientation: null,
+  coproDispute: null,
   features: [],
   coOwnership: false,
   chargesMonthlyEuros: null,
