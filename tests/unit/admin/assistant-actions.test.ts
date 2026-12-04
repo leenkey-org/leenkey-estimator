@@ -20,7 +20,7 @@ vi.mock("@/leenkey/admin/cases/case-summary", () => ({ summarizeCase: summarize 
 
 describe("actions of the assistant of the back office", () => {
   it("refused to an account without the admin role", async () => {
-    const { importKnowledgeFile, embedKnowledge, testKnowledgeSearch } =
+    const { importKnowledgeFile, embedKnowledge, testKnowledgeSearch, deleteKnowledgeCard } =
       await import("@/leenkey/admin/assistant/actions");
     const { caseSummaryAction } = await import("@/leenkey/admin/cases/actions");
     await expect(
@@ -30,6 +30,9 @@ describe("actions of the assistant of the back office", () => {
       }),
     ).resolves.toEqual({ ok: false, error: "auth" });
     await expect(embedKnowledge()).resolves.toEqual({ ok: false, error: "auth" });
+    await expect(
+      deleteKnowledgeCard({ id: "5eed0000-0000-4000-8000-0000000000aa" }),
+    ).resolves.toEqual({ ok: false, error: "auth" });
     await expect(testKnowledgeSearch({ query: "prix", audience: "seller" })).resolves.toEqual({
       ok: false,
       error: "auth",

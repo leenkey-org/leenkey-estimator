@@ -12,6 +12,12 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-04 · Suppression d'une fiche de la FAQ de l'assistant (back office)
+- Ajouté : « Supprimer » sur chaque fiche de l'onglet « Base de connaissances » de `/admin/assistant` (demande de Cédric), avec une confirmation dans la page ; la liste et le décompte sont relus, un message dit quelle fiche est supprimée. La confirmation prévient qu'une fiche encore présente dans son fichier revient au prochain import de ce fichier. Action `deleteKnowledgeCard` (`leenkey/admin/assistant/actions.ts`, schéma `knowledgeDeleteSchema`), composant `KnowledgeList`.
+- Migration : `20261204100000_knowledge_delete.sql` (fonction `admin_knowledge_delete`, `security definer`, admin seulement, écrit `audit_log` `knowledge.deleted` avec la question ; aucune politique RLS changée). `types/database.ts` à jour.
+- Tests : `rls_knowledge_delete.sql` (19) ; unitaires `tests/unit/admin/knowledge-delete.test.ts` (nouveau) et `assistant-actions.test.ts` ; E2E `admin-assistant-live.spec.ts` (suppression d'une fiche importée).
+- Décision du 2026-12-04 (`DECISIONS.md`).
+
 ### 2026-12-04 · Litige en cours dans la copropriété, comparé aux procès-verbaux d'assemblée (correction)
 - Ajouté : à l'étape 2 et dans « Modifier les caractéristiques », bloc « Charges et copropriété », la question « Un litige est-il en cours dans la copropriété ? » (Oui / Non), pour un bien en copropriété seulement (`properties.coownership_dispute`, null tant que le vendeur n'a pas répondu, effacée hors copropriété).
 - Ajouté : l'analyse d'un PV d'AG relève `procedure_en_cours` (oui / non, liste fermée). Onglet « Documents » du bien : « Litige dans la copropriété : à vérifier » quand un PV analysé mentionne une procédure alors que le vendeur a répondu « Non » ou rien, ou quand il a répondu « Oui » et qu'aucun PV analysé n'en parle ; lien « Modifier ma réponse ».

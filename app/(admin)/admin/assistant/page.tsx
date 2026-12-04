@@ -20,6 +20,7 @@ import {
   EmbedButton,
   KnowledgeImport,
 } from "@/leenkey/admin/assistant/components/knowledge-import";
+import { KnowledgeList } from "@/leenkey/admin/assistant/components/knowledge-list";
 import { KnowledgeSearch } from "@/leenkey/admin/assistant/components/knowledge-search";
 import {
   AI_LOG_LIMIT,
@@ -99,32 +100,12 @@ async function FaqTab() {
       {cards.length === 0 ? (
         <EmptyState className="py-10" title={t.faq.empty} />
       ) : (
-        <section aria-label={t.faq.list} className="flex flex-col gap-4">
-          {[...byCategory.entries()].map(([category, rows]) => (
-            <div key={category} className="flex flex-col gap-2">
-              <h2 className="text-lk-label font-semibold text-lk-ink">
-                {category} · {rows.length}
-              </h2>
-              <ul className="flex flex-col divide-y divide-lk-line rounded-lk-md border border-lk-line bg-lk-surface">
-                {rows.map((card) => (
-                  <li key={card.id} className="flex flex-col gap-0.5 px-4 py-3">
-                    <p className="text-lk-secondary font-semibold text-lk-ink">{card.question}</p>
-                    <p className="text-lk-caption text-lk-ink-3">
-                      {[
-                        t.faq.audience[card.audience],
-                        card.stepCode ? t.faq.step(card.stepCode) : null,
-                        card.sourceFile,
-                        card.embedded ? null : t.faq.toEmbed,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </section>
+        <KnowledgeList
+          categories={[...byCategory.entries()].map(([category, rows]) => ({
+            category,
+            cards: rows,
+          }))}
+        />
       )}
     </>
   );

@@ -3311,6 +3311,10 @@ export type Database = {
           file_deleted_at: string
         }[]
       }
+      admin_knowledge_delete: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
       admin_knowledge_import: {
         Args: { p_source_file: string; p_cards: Json }
         Returns: {

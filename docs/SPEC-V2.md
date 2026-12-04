@@ -2275,7 +2275,7 @@ Règles des diagnostics (Cédric, `DECISIONS.md` 2026-11-27, phase 1). Liste : c
 
 Base de connaissances (liste, recherche test, import), journal des conversations de l'assistant (filtres par contexte, recherche), consommation de tokens par jour et par environnement.
 
-Mise en œuvre (L1-30d, `DECISIONS.md` 2026-11-12) : trois onglets (base de connaissances, journal, consommation) ; import d'un fichier Markdown au format de la FAQ par l'admin (`admin_knowledge_import`, tracé), embeddings calculés ensuite ; consommation sur 30 jours avec un coût indicatif, celle de l'environnement de l'écran. « Synthèse avant appel » d'un dossier : affichée à l'équipe, non enregistrée, journalisée sous le genre `case_summary`.
+Mise en œuvre (L1-30d, `DECISIONS.md` 2026-11-12) : trois onglets (base de connaissances, journal, consommation) ; import d'un fichier Markdown au format de la FAQ par l'admin (`admin_knowledge_import`, tracé), embeddings calculés ensuite ; suppression d'une fiche après confirmation (`admin_knowledge_delete`, tracé ; elle revient si son fichier est réimporté, `DECISIONS.md` 2026-12-04) ; consommation sur 30 jours avec un coût indicatif, celle de l'environnement de l'écran. « Synthèse avant appel » d'un dossier : affichée à l'équipe, non enregistrée, journalisée sous le genre `case_summary`.
 
 ---
 

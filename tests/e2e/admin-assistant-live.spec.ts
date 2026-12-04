@@ -99,6 +99,24 @@ test("base de connaissances : fiches, recherche test, import d'un fichier", asyn
   await expect(page.getByText(new RegExp(`^${before + 2}\u00A0fiches`))).toBeVisible();
   await expect(page.getByRole("heading", { name: `Tests E2E ${run} · 2` })).toBeVisible();
 
+  // « Supprimer » on a card (DECISIONS.md 2026-12-04): confirmed in the page,
+  // « Annuler » keeps it, then it leaves the list.
+  const second = `Seconde question de test E2E ${run} ?`;
+  const remove = page.getByRole("button", { name: `Supprimer la fiche « ${second} »` });
+  await remove.click();
+  const dialog = page.getByRole("dialog", { name: "Supprimer cette fiche ?" });
+  await expect(dialog).toContainText(`faq-tests-e2e-${run}.md`);
+  await expectNoSeriousViolation(page);
+  await dialog.getByRole("button", { name: "Annuler" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(remove).toBeFocused();
+  await remove.click();
+  await dialog.getByRole("button", { name: "Supprimer la fiche", exact: true }).click();
+  await expect(page.getByText(`La fiche « ${second} » est supprimée.`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Tests E2E ${run} · 1` })).toBeVisible();
+  await expect(page.getByText(new RegExp(`^${before + 1}\u00A0fiches`))).toBeVisible();
+  await expect(remove).toHaveCount(0);
+
   // A file without the line of metadata: refused, nothing imported.
   await upload.getByLabel("Fichier .md").setInputFiles({
     name: "faq-cassee.md",
