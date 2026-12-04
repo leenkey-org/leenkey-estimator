@@ -67,6 +67,10 @@ test("la page formule : trois formules, la formule actuelle, le récapitulatif e
     "Sérénité",
   ]);
   await expect(plans.getByRole("listitem").first()).toContainText("Formule actuelle");
+  // The plan in force at the top of the page (2026-12-04): free, no end.
+  const active = page.getByRole("region", { name: "Votre formule pour ce bien" });
+  await expect(active).toContainText("Autonomie");
+  await expect(active).toContainText("Gratuite, sans date de fin");
   await expect(plans.getByText("Le plus complet")).toBeVisible();
   await expect(page.getByText(/Paiement sécurisé par carte via Stripe/)).toBeVisible();
   // « Mes factures et paiements » (2026-11-26): every payment of the seller,
@@ -138,6 +142,10 @@ test("une formule payante : « Passer à Sérénité pour 510 € », la formule
   const accompagne = plans.getByRole("listitem").filter({ hasText: "Accompagné" }).first();
   await expect(accompagne).toContainText("Formule actuelle");
   await expect(accompagne).toContainText(/Active depuis le .*, jusqu'au /);
+  // At the top of the page, with the day it ends (2026-12-04).
+  const active = page.getByRole("region", { name: "Votre formule pour ce bien" });
+  await expect(active).toContainText("Accompagné");
+  await expect(active).toContainText(/Active jusqu'au \d{1,2} \S+ \d{4}/);
   await expect(plans.getByRole("button", { name: "Passer à Sérénité pour 510 €" })).toBeVisible();
   await expect(plans.getByRole("button", { name: /Choisir/ })).toHaveCount(0);
   await plans.getByRole("button", { name: "Passer à Sérénité pour 510 €" }).click();
@@ -239,6 +247,10 @@ test("« Ma formule » dans le compte d'un vendeur (2026-11-09)", async ({ page,
     "href",
     "/vendeur/formule",
   );
+  // « Mes factures et paiements » from the account too (2026-12-04).
+  await expect(
+    page.getByRole("main").getByRole("link", { name: /Mes factures et paiements/ }),
+  ).toHaveAttribute("href", "/vendeur/formule#factures");
   if (!isMobile) {
     await page.getByRole("button", { name: "Menu du compte" }).click();
     await expect(page.getByRole("menuitem", { name: "Ma formule" })).toHaveAttribute(

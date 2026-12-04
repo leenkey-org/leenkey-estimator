@@ -12,6 +12,12 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-04 · Formule active en tête de « Ma formule », factures depuis « Mon compte », back office sans pied de page (corrections)
+- Ajouté : en tête de « Ma formule », la carte « Votre formule pour ce bien » : le nom de la formule en vigueur et « Active jusqu'au … » (date complète), « Gratuite, sans date de fin » pour la formule gratuite (lue à son prix, jamais à son nom) ; rien pour un bien vendu.
+- Ajouté : « Mon compte » d'un vendeur, ligne « Mes factures et paiements » vers la rubrique des factures de « Ma formule » (`/vendeur/formule#factures`).
+- Modifié : le back office n'a plus le pied de page du site (liens commerciaux et légaux, sans usage pour l'équipe).
+- Tests : `billing-page.spec.ts` (carte de la formule gratuite et payante, lien des factures depuis le compte).
+
 ### 2026-12-03 · Exposition du bien demandée à l'étape des caractéristiques (correction)
 - Corrigé : l'« Exposition » s'affichait « Non renseigné » sur la fiche et l'annonce, faute d'être jamais demandée (retour de Cédric du 2026-12-03). Elle est demandée à l'étape 2 de la création du bien et dans « Modifier les caractéristiques » (liste : Nord, Nord-est, Est, Sud-est, Sud, Sud-ouest, Ouest, Nord-ouest, Est-ouest, Nord-sud ; les valeurs du seed), enregistrée dans `properties.orientation`, jamais pour un terrain.
 - Tests : `tests/unit/properties/orientation.test.ts` (nouveau), fixtures des caractéristiques complétées.
