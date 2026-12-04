@@ -32,6 +32,8 @@ export function KnowledgeList({ categories }: { categories: KnowledgeCategory[] 
   const [working, start] = useTransition();
   const message = useRef<HTMLDivElement>(null);
   const deleted = useRef(false);
+  // The « Supprimer » that opened the dialog: the focus goes back to it on « Annuler ».
+  const opener = useRef<HTMLButtonElement | null>(null);
 
   function confirm(card: KnowledgeRow) {
     start(async () => {
@@ -99,7 +101,8 @@ export function KnowledgeList({ categories }: { categories: KnowledgeCategory[] 
                   className="shrink-0"
                   aria-label={d.actionLabel(card.question)}
                   disabled={working}
-                  onClick={() => {
+                  onClick={(event) => {
+                    opener.current = event.currentTarget;
                     setError(null);
                     setDone(null);
                     deleted.current = false;
@@ -127,9 +130,9 @@ export function KnowledgeList({ categories }: { categories: KnowledgeCategory[] 
         }}
         onClose={() => setTarget(null)}
         onCloseAutoFocus={(event) => {
-          if (!deleted.current) return;
           event.preventDefault();
-          message.current?.focus();
+          if (deleted.current) message.current?.focus();
+          else opener.current?.focus();
         }}
       >
         {target?.sourceFile ? (
