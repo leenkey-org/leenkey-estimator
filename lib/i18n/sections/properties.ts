@@ -89,6 +89,13 @@ export const frProperties = {
     tax: "Taxe foncière",
     perYear: "€ / an",
     lots: "Lots de copropriété",
+    // DECISIONS.md 2026-12-04 (Cédric): compared with what the minutes of the
+    // general meetings say, once analysed.
+    coproDispute: {
+      question: "Un litige est-il en cours dans la copropriété ?",
+      yes: "Oui",
+      no: "Non",
+    },
     // L1-65: the DPE, asked to send the listing for review (Cédric, 2026-11-09).
     energy: {
       legend: "Diagnostic de performance énergétique (DPE)",

@@ -30,6 +30,7 @@ const empty: Omit<Characteristics, "propertyId"> = {
   ges: null,
   heating: null,
   orientation: null,
+  coproDispute: null,
   features: [],
   coOwnership: false,
   chargesMonthlyEuros: null,
@@ -65,6 +66,7 @@ const flat: PropertyForValuation = {
     ges: "C",
     heating: "Collectif gaz",
     orientation: null,
+    coproDispute: null,
     features: ["balcony", "cellar", "elevator"],
     coOwnership: true,
     chargesMonthlyEuros: 180,
@@ -120,6 +122,7 @@ describe("the answers of the estimator from the property", () => {
           features: ["garden", "parking", "elevator"],
           heating: "Pompe à chaleur",
           orientation: null,
+          coproDispute: null,
         },
       },
       contact,
@@ -188,6 +191,7 @@ describe("the answers of the estimator from the property", () => {
       ges: "C",
       heating: "Collectif gaz",
       orientation: null,
+      coproDispute: null,
       chargesMonthlyEuros: 180,
     });
     expect([...back.characteristics.features].sort()).toEqual(["balcony", "cellar", "elevator"]);

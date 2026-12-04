@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { AdminShell } from "@/components/shared/admin-shell";
 import { FacadeRoot } from "@/components/shared/facade-root";
-import { SiteFooter } from "@/components/shared/site-footer";
 import { requireAdmin } from "@/core/auth/session";
 import { adminCounts } from "@/leenkey/admin/dashboard/queries";
 import { signOut } from "@/leenkey/auth/actions";
@@ -17,7 +16,8 @@ const fr = { adminDashboard: frAdminDashboard, nav: frNav } as const;
 // without it gets a 404; a signed-out visitor is sent to the login page by the
 // middleware. Each page checks again with requireAdmin() (see its comment).
 // AdminShell: sidebar from 768 px, header and bottom tabs below (DESIGN.md 10.6),
-// SiteFooter under the content (L1-36). The metadata of each page are read
+// no site footer (Cédric, 2026-11-30: the commercial footer is of no use to
+// the team; DECISIONS.md 2026-12-04). The metadata of each page are read
 // under requireAdmin() too (leenkey/admin/metadata.ts). What waits for the
 // team (L1-30a): the count pills of the sidebar and, below 768 px, the three
 // tiles of the header; without the counts, neither (the pages still show).
@@ -61,7 +61,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
             <SpaceNotificationBell roles={profile.roles} profileId={profile.id} tone="dark" />
           ),
         }}
-        footer={<SiteFooter />}
         headerTiles={
           waiting
             ? {

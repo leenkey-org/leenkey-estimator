@@ -12,6 +12,24 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-04 · Suppression d'une fiche de la FAQ de l'assistant (back office)
+- Ajouté : « Supprimer » sur chaque fiche de l'onglet « Base de connaissances » de `/admin/assistant` (demande de Cédric), avec une confirmation dans la page ; la liste et le décompte sont relus, un message dit quelle fiche est supprimée. La confirmation prévient qu'une fiche encore présente dans son fichier revient au prochain import de ce fichier. Action `deleteKnowledgeCard` (`leenkey/admin/assistant/actions.ts`, schéma `knowledgeDeleteSchema`), composant `KnowledgeList`.
+- Migration : `20261204100000_knowledge_delete.sql` (fonction `admin_knowledge_delete`, `security definer`, admin seulement, écrit `audit_log` `knowledge.deleted` avec la question ; aucune politique RLS changée). `types/database.ts` à jour.
+- Tests : `rls_knowledge_delete.sql` (19) ; unitaires `tests/unit/admin/knowledge-delete.test.ts` (nouveau) et `assistant-actions.test.ts` ; E2E `admin-assistant-live.spec.ts` (suppression d'une fiche importée).
+- Décision du 2026-12-04 (`DECISIONS.md`).
+
+### 2026-12-04 · Litige en cours dans la copropriété, comparé aux procès-verbaux d'assemblée (correction)
+- Ajouté : à l'étape 2 et dans « Modifier les caractéristiques », bloc « Charges et copropriété », la question « Un litige est-il en cours dans la copropriété ? » (Oui / Non), pour un bien en copropriété seulement (`properties.coownership_dispute`, null tant que le vendeur n'a pas répondu, effacée hors copropriété).
+- Ajouté : l'analyse d'un PV d'AG relève `procedure_en_cours` (oui / non, liste fermée). Onglet « Documents » du bien : « Litige dans la copropriété : à vérifier » quand un PV analysé mentionne une procédure alors que le vendeur a répondu « Non » ou rien, ou quand il a répondu « Oui » et qu'aucun PV analysé n'en parle ; lien « Modifier ma réponse ».
+- Migration : `20261204110000_coownership_dispute.sql` (colonne, déclencheur `properties_coownership` étendu, droits de colonne). Test de permissions `rls_coownership_dispute.sql`.
+- Tests : `coownership-dispute.test.ts` (comparaison), `document-analysis-live.spec.ts` (PV d'AG qui mentionne une procédure).
+
+### 2026-12-04 · Formule active en tête de « Ma formule », factures depuis « Mon compte », back office sans pied de page (corrections)
+- Ajouté : en tête de « Ma formule », la carte « Votre formule pour ce bien » : le nom de la formule en vigueur et « Active jusqu'au … » (date complète), « Gratuite, sans date de fin » pour la formule gratuite (lue à son prix, jamais à son nom) ; rien pour un bien vendu.
+- Ajouté : « Mon compte » d'un vendeur, ligne « Mes factures et paiements » vers la rubrique des factures de « Ma formule » (`/vendeur/formule#factures`).
+- Modifié : le back office n'a plus le pied de page du site (liens commerciaux et légaux, sans usage pour l'équipe).
+- Tests : `billing-page.spec.ts` (carte de la formule gratuite et payante, lien des factures depuis le compte).
+
 ### 2026-12-03 · Exposition du bien demandée à l'étape des caractéristiques (correction)
 - Corrigé : l'« Exposition » s'affichait « Non renseigné » sur la fiche et l'annonce, faute d'être jamais demandée (retour de Cédric du 2026-12-03). Elle est demandée à l'étape 2 de la création du bien et dans « Modifier les caractéristiques » (liste : Nord, Nord-est, Est, Sud-est, Sud, Sud-ouest, Ouest, Nord-ouest, Est-ouest, Nord-sud ; les valeurs du seed), enregistrée dans `properties.orientation`, jamais pour un terrain.
 - Tests : `tests/unit/properties/orientation.test.ts` (nouveau), fixtures des caractéristiques complétées.

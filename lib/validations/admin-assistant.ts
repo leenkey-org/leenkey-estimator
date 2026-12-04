@@ -58,6 +58,9 @@ export const knowledgeImportSchema = z.object({
   content: z.string().min(1).max(KNOWLEDGE_FILE_MAX),
 });
 
+/** « Supprimer » on a card of the FAQ (DECISIONS.md 2026-12-04). */
+export const knowledgeDeleteSchema = z.object({ id: z.string().uuid() }).strict();
+
 export const caseSummarySchema = z.object({ caseId: z.string().uuid() });
 
 /** « Résumé du jour » of the dashboard (L1-30b): the last one, or a new one on « Régénérer ». */

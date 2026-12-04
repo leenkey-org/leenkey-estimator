@@ -25,6 +25,8 @@ export const frAccount = {
     notificationsValue: "Choisir les emails que vous recevez",
     plan: "Ma formule",
     planValue: "Voir ou changer la formule de vos biens",
+    invoices: "Mes factures et paiements",
+    invoicesValue: "Télécharger vos factures et vos avoirs",
     export: "Télécharger mes données",
     exportValue: "Un fichier JSON de ce que contient votre compte",
     delete: "Supprimer mon compte",

@@ -48,6 +48,7 @@ const empty: Characteristics = {
   ges: null,
   heating: null,
   orientation: null,
+  coproDispute: null,
   features: [],
   coOwnership: false,
   chargesMonthlyEuros: null,
@@ -99,6 +100,7 @@ describe("characteristicsSchema", () => {
       dpe: "C" as const,
       heating: "Individuel gaz" as const,
       orientation: null,
+      coproDispute: null,
       features: ["balcony" as const, "elevator" as const],
       coOwnership: true,
       chargesMonthlyEuros: 180,
@@ -194,6 +196,7 @@ describe("fields of a type", () => {
     ges: "E",
     heating: "Individuel gaz",
     orientation: null,
+    coproDispute: null,
     features: ["garden", "elevator", "parking"],
     chargesMonthlyEuros: 40,
     propertyTaxYearlyEuros: 1500,
@@ -234,10 +237,16 @@ describe("fields of a type", () => {
         carrezM2: null,
         chargesMonthlyEuros: null,
         coproLots: null,
+        coproDispute: null,
         propertyTaxYearlyEuros: 1500,
       });
     }
-    expect(CO_OWNERSHIP_FIELDS).toEqual(["carrezM2", "chargesMonthlyEuros", "coproLots"]);
+    expect(CO_OWNERSHIP_FIELDS).toEqual([
+      "carrezM2",
+      "chargesMonthlyEuros",
+      "coproLots",
+      "coproDispute",
+    ]);
   });
 
   it("a flat is always in a co-ownership, land never, whatever is sent", () => {

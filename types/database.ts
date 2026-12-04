@@ -2024,6 +2024,7 @@ export type Database = {
           carrez_m2: number | null
           charges_monthly_cents: number | null
           city: string
+          coownership_dispute: boolean | null
           copro_lots: number | null
           created_at: string
           deleted_at: string | null
@@ -2074,6 +2075,7 @@ export type Database = {
           carrez_m2?: number | null
           charges_monthly_cents?: number | null
           city: string
+          coownership_dispute?: boolean | null
           copro_lots?: number | null
           created_at?: string
           deleted_at?: string | null
@@ -2124,6 +2126,7 @@ export type Database = {
           carrez_m2?: number | null
           charges_monthly_cents?: number | null
           city?: string
+          coownership_dispute?: boolean | null
           copro_lots?: number | null
           created_at?: string
           deleted_at?: string | null
@@ -3307,6 +3310,10 @@ export type Database = {
           team_note: string
           file_deleted_at: string
         }[]
+      }
+      admin_knowledge_delete: {
+        Args: { p_id: string }
+        Returns: undefined
       }
       admin_knowledge_import: {
         Args: { p_source_file: string; p_cards: Json }

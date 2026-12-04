@@ -128,6 +128,8 @@ function factText(facts: PublicFacts, key: PublicFactKey): string | null {
         : t.values.surface(number(facts.surface_carrez));
     case "travaux_votes":
       return facts.travaux_votes ? t.values.yesNo[facts.travaux_votes] : null;
+    case "procedure_en_cours":
+      return facts.procedure_en_cours ? t.values.yesNo[facts.procedure_en_cours] : null;
     case "destination":
       return facts.destination ? t.values.destination[facts.destination] : null;
     case "charges":

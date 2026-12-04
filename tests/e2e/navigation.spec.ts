@@ -566,7 +566,9 @@ test.describe("comptes connectés (base de seed)", () => {
   }) => {
     await signIn(page, "admin", "/admin");
     const nav = page.getByRole("navigation", { name: ADMIN_NAV });
-    await expectFooter(page);
+    // No site footer in the back office (Cédric, DECISIONS.md 2026-12-04).
+    await expect(page.getByRole("main")).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toHaveCount(0);
     // The dashboard (L1-30a, tests/e2e/admin-users.spec.ts): its tiles lead to the listings to review.
     await expect(page.getByRole("list", { name: "Chiffres du back office" })).toBeVisible();
     await expect(

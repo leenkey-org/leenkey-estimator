@@ -85,6 +85,7 @@ type NumberField = Exclude<
   | "ges"
   | "heating"
   | "orientation"
+  | "coproDispute"
   | "dpeExemptionReason"
   | "dpeDate"
   | "energyPriceYear"
@@ -170,6 +171,7 @@ export function CharacteristicsStep({
   const [ges, setGes] = useState(initial.ges);
   const [heating, setHeating] = useState(initial.heating);
   const [orientation, setOrientation] = useState(initial.orientation);
+  const [coproDispute, setCoproDispute] = useState(initial.coproDispute);
   const [dpeExempt, setDpeExempt] = useState(initial.dpeExempt);
   const listedReason = settings.reasons.includes(initial.dpeExemptionReason ?? "");
   const [reason, setReason] = useState(
@@ -331,6 +333,7 @@ export function CharacteristicsStep({
       ges,
       heating,
       orientation,
+      coproDispute,
       features,
       coOwnership: inCoOwnership,
       chargesMonthlyEuros: typed.chargesMonthlyEuros ?? null,
@@ -821,6 +824,15 @@ export function CharacteristicsStep({
             {unitInput("propertyTaxYearlyEuros", t.tax, t.perYear)}
             {numberInput("coproLots", t.lots)}
           </div>
+          <SegmentedPicker
+            label={t.coproDispute.question}
+            value={coproDispute === null ? "" : coproDispute ? "yes" : "no"}
+            onValueChange={(value) => setCoproDispute(value === "yes")}
+            options={[
+              { value: "yes", label: t.coproDispute.yes },
+              { value: "no", label: t.coproDispute.no },
+            ]}
+          />
         </fieldset>
       )}
 

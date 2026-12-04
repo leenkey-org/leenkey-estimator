@@ -4,14 +4,19 @@ import { revalidatePath } from "next/cache";
 import { getProfile } from "@/core/auth/session";
 import { searchKnowledge, type KnowledgeCard } from "@/core/ai/knowledge";
 import { createClient } from "@/lib/supabase/server";
-import { knowledgeImportSchema, knowledgeSearchSchema } from "@/lib/validations/admin-assistant";
+import {
+  knowledgeDeleteSchema,
+  knowledgeImportSchema,
+  knowledgeSearchSchema,
+} from "@/lib/validations/admin-assistant";
 import { knowledgeFileName, parseKnowledgeFile } from "./knowledge-file";
 
 // Server actions of /admin/assistant (L1-30d, SPEC-V2 17): the test search
 // of the FAQ, the import of a file of the FAQ (SQL admin_knowledge_import,
 // security definer: is_admin(), audit_log) and the embeddings of the cards
 // that have none (Edge Function `embed`, with the admin's session, as
-// scripts/kb-embed.mjs does it). No service role.
+// scripts/kb-embed.mjs does it), and the deletion of a card (SQL
+// admin_knowledge_delete, DECISIONS.md 2026-12-04). No service role.
 
 type ActionError = "auth" | "invalid" | "unavailable";
 
@@ -130,4 +135,35 @@ export async function embedKnowledge(): Promise<EmbedResult> {
   const progress = await embedMissing();
   revalidatePath("/admin/assistant");
   return progress ? { ok: true, data: progress } : { ok: false, error: "unavailable" };
+}
+
+export type KnowledgeDeleteResult =
+  | { ok: true; data: { id: string } }
+  | { ok: false; error: ActionError | "notFound" };
+
+/**
+ * « Supprimer » on a card of the FAQ (DECISIONS.md 2026-12-04): the base
+ * deletes it and writes audit_log with its question (admin_knowledge_delete,
+ * security definer: is_admin()). A card still in its file comes back at the
+ * next import of that file.
+ */
+export async function deleteKnowledgeCard(input: unknown): Promise<KnowledgeDeleteResult> {
+  const profile = await getProfile();
+  if (!profile?.roles.includes("admin")) return { ok: false, error: "auth" };
+  const parsed = knowledgeDeleteSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_knowledge_delete", { p_id: parsed.data.id });
+  if (error) {
+    console.error("[admin] knowledge card deletion failed", {
+      user_id: profile.id,
+      entity_id: parsed.data.id,
+      code: error.code,
+    });
+    // P0002: the card is already gone (deleted from another tab, or re-imported under a new id).
+    return { ok: false, error: error.code === "P0002" ? "notFound" : "unavailable" };
+  }
+  revalidatePath("/admin/assistant");
+  return { ok: true, data: { id: parsed.data.id } };
 }

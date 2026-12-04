@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { iconButtonVariants } from "@/components/shared/icon-button";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { getUser, requireProfile } from "@/core/auth/session";
+import { ActivePlan } from "@/leenkey/billing/components/active-plan";
 import { Payments } from "@/leenkey/billing/components/payments";
 import { PaymentConfirmation } from "@/leenkey/billing/components/payment-confirmation";
 import { planFeatures } from "@/core/billing/plans";
@@ -14,10 +15,11 @@ import { PlanComparison } from "@/leenkey/billing/components/plan-comparison";
 import { PlanChooser } from "@/leenkey/billing/components/plan-chooser";
 import { WithdrawalPanel } from "@/leenkey/billing/components/withdrawal-panel";
 import { withdrawalView } from "@/leenkey/billing/withdrawal-view";
+import { parisDay } from "@/leenkey/billing/orders";
 import { planPage } from "@/leenkey/billing/queries";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { paidPlansOrderable, SALES_TERMS } from "@/lib/config/sales";
-import { formatDate, formatDateShort } from "@/lib/format";
+import { formatDate, formatDateShort, formatDay } from "@/lib/format";
 import { frBilling } from "@/lib/i18n/sections/billing";
 import { LEGAL_VERSIONS } from "@/lib/legal/versions";
 import { cn } from "@/lib/utils";
@@ -161,6 +163,7 @@ export default async function PlanPage({ searchParams }: Props) {
   const user = withdrawal.current ? await getUser() : null;
   // Nothing else is ordered while a plan is being renounced (L1-40).
   const orderable = paidPlansOrderable() && !sold && !withdrawn;
+  const currentPlan = data.prices.find((plan) => plan.code === data.current) ?? null;
   const activeNote = data.active?.endsAt
     ? t.activeSince(
         formatDateShort(data.active.activatedAt, now),
@@ -213,6 +216,14 @@ export default async function PlanPage({ searchParams }: Props) {
           />
         ) : null}
         {sold ? <InlineAlert tone="info">{t.sold}</InlineAlert> : null}
+        {currentPlan && !sold ? (
+          <ActivePlan
+            name={currentPlan.name}
+            endsOn={data.active?.endsAt ? formatDay(parisDay(new Date(data.active.endsAt))) : null}
+            // Free: its price, never its name (CLAUDE.md section 14).
+            free={currentPlan.priceCents === 0}
+          />
+        ) : null}
         {!sold && !paidPlansOrderable() ? (
           <InlineAlert
             tone="info"

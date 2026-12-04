@@ -12,6 +12,7 @@ import {
 import { RoleRows } from "@/leenkey/account/components/role-rows";
 import { accountOverview } from "@/leenkey/account/queries";
 import { signOut } from "@/leenkey/auth/actions";
+import { PAYMENTS_ANCHOR } from "@/leenkey/billing/payments";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { frAccount } from "@/lib/i18n/sections/account";
 import { frAuth } from "@/lib/i18n/sections/auth";
@@ -111,6 +112,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
           {account.roles.includes("seller") ? (
             <AccountSection id="compte-formule" title={t.sections.plan}>
               <AccountRow href={ROUTES.plan} label={t.rows.plan} value={t.rows.planValue} />
+              <AccountRow
+                href={`${ROUTES.plan}#${PAYMENTS_ANCHOR}`}
+                label={t.rows.invoices}
+                value={t.rows.invoicesValue}
+              />
             </AccountSection>
           ) : null}
 

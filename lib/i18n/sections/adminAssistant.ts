@@ -68,6 +68,20 @@ export const frAdminAssistant = {
         noFile: "Choisissez un fichier .md.",
       },
     },
+    // « Supprimer » on a card (DECISIONS.md 2026-12-04).
+    delete: {
+      action: "Supprimer",
+      actionLabel: (question: string) => `Supprimer la fiche « ${question} »`,
+      title: "Supprimer cette fiche ?",
+      text: (question: string) =>
+        `La fiche « ${question} » est retirée de la base de connaissances : l'assistant ne s'en servira plus.`,
+      reimport: (file: string) =>
+        `Si elle figure encore dans le fichier ${file}, elle reviendra au prochain import de ce fichier : retirez-la aussi du fichier.`,
+      confirm: "Supprimer la fiche",
+      labels: { back: "Retour", close: "Fermer", cancel: "Annuler" },
+      done: (question: string) => `La fiche « ${question} » est supprimée.`,
+      notFound: "Cette fiche n'existe plus : la liste est mise à jour.",
+    },
     errors: {
       auth: "Votre session a expiré : reconnectez-vous.",
       unavailable: "Cela n'a pas fonctionné. Réessayez dans un instant.",

@@ -69,6 +69,13 @@ export const frBilling = {
   badge: "Le plus complet",
   current: "Formule actuelle",
   activeSince: (since: string, until: string) => `Active depuis le ${since}, jusqu'au ${until}.`,
+  // The plan in force, at the top of the page (Cédric, 2026-11-30: « plus
+  // visible, avec sa date de fin de validité »).
+  activePlan: {
+    label: "Votre formule pour ce bien",
+    until: (date: string) => `Active jusqu'au ${date}`,
+    free: "Gratuite, sans date de fin",
+  },
   included: "Comprise dans votre formule",
   choose: (plan: string) => `Choisir ${plan}`,
   upgrade: (plan: string, price: string) => `Passer à ${plan} pour ${price}`,
