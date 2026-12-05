@@ -174,7 +174,7 @@ export function legacyRequirements(
 
 export function legacyProperty(property: PropertyType | null | LegacyProperty): ChecklistProperty {
   const type = property !== null && typeof property === "object" ? property.type : property;
-  return { type, requirements: legacyRequirements(property) };
+  return { type, rented: false, requirements: legacyRequirements(property) };
 }
 
 /** buildChecklist with the requirements of the origin, called as on 2026-11-26. */

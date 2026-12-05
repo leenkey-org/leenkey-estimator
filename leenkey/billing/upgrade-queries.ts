@@ -40,7 +40,7 @@ async function missingDocuments(propertyId: string): Promise<number | null> {
   const [property, documents, exemptions] = await Promise.all([
     supabase
       .from("properties")
-      .select("type, dpe_exempt, dpe_exemption_reason")
+      .select("type, occupancy, dpe_exempt, dpe_exemption_reason")
       .eq("id", propertyId)
       .maybeSingle(),
     supabase
@@ -52,7 +52,7 @@ async function missingDocuments(propertyId: string): Promise<number | null> {
   ]);
   if (property.error || !property.data || documents.error || exemptions.error) return null;
   // What the rules ask of it (diagnostic_requirements, DECISIONS.md 2026-11-27).
-  const asked = await checklistPropertyFor(propertyId, property.data.type, supabase);
+  const asked = await checklistPropertyFor(propertyId, property.data, supabase);
   if (!asked.ok) return null;
   const checklist = buildChecklist(
     asked.data,

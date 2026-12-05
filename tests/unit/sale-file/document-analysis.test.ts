@@ -121,7 +121,7 @@ describe("what the model must write (Zod)", () => {
 
   it("a type the list does not know reads « autre », an empty date none", () => {
     const parsed = parseDocumentAnalysis(
-      json({ ...valid, type_detected: "bail", date: "" }),
+      json({ ...valid, type_detected: "bail_emphyteotique", date: "" }),
       "appel_charges",
     );
     expect(parsed).toMatchObject({ type_detected: "autre", date: null });

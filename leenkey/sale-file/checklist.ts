@@ -9,6 +9,7 @@ import {
   documentToRefresh,
   EXEMPTIBLE_DOCUMENTS,
   NOTARY_FILE_STAGES,
+  RENTAL_DOCUMENTS,
   type DiagnosticRequirement,
   type DocumentCategory,
   type DocumentStage,
@@ -57,9 +58,14 @@ export type RequirementLine = {
   validityMonths: number | null;
 };
 
-/** The property of a checklist: its type, and what the rules ask of it. */
+/**
+ * The property of a checklist: its type, whether it is sold rented (its
+ * rental documents are asked, DECISIONS.md 2026-12-05), and what the rules
+ * ask of it.
+ */
 export type ChecklistProperty = {
   type: PropertyType | null;
+  rented: boolean;
   requirements: readonly RequirementLine[];
 };
 
@@ -73,8 +79,17 @@ const typesOf = (property: ChecklistProperty, requirement: DiagnosticRequirement
   return DOCUMENT_ORDER.filter((type) => asked.has(type));
 };
 
-/** The documents asked of the property (required), in the order of the checklist. */
-export const requiredTypes = (property: ChecklistProperty) => typesOf(property, "required");
+/**
+ * The documents asked of the property (required), in the order of the
+ * checklist: what the rules ask, and the rental documents of a property sold
+ * rented (never a rule: they hold no transition back).
+ */
+export const requiredTypes = (property: ChecklistProperty) => {
+  const asked = typesOf(property, "required");
+  return property.rented
+    ? DOCUMENT_ORDER.filter((type) => asked.includes(type) || RENTAL_DOCUMENTS.includes(type))
+    : asked;
+};
 
 /**
  * The diagnostics a DDT may cover on a property: its required diagnostic
