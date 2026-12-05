@@ -2058,11 +2058,13 @@ export type Database = {
           is_coownership: boolean
           is_new_build: boolean
           location: unknown | null
+          occupancy: string | null
           orientation: string | null
           owner_id: string
           postal_code: string
           property_tax_yearly_cents: number | null
           public_location: unknown | null
+          residence_use: string | null
           rooms: number | null
           surface_m2: number | null
           type: Database["public"]["Enums"]["property_type"] | null
@@ -2109,11 +2111,13 @@ export type Database = {
           is_coownership?: boolean
           is_new_build?: boolean
           location?: unknown | null
+          occupancy?: string | null
           orientation?: string | null
           owner_id: string
           postal_code: string
           property_tax_yearly_cents?: number | null
           public_location?: unknown | null
+          residence_use?: string | null
           rooms?: number | null
           surface_m2?: number | null
           type?: Database["public"]["Enums"]["property_type"] | null
@@ -2160,11 +2164,13 @@ export type Database = {
           is_coownership?: boolean
           is_new_build?: boolean
           location?: unknown | null
+          occupancy?: string | null
           orientation?: string | null
           owner_id?: string
           postal_code?: string
           property_tax_yearly_cents?: number | null
           public_location?: unknown | null
+          residence_use?: string | null
           rooms?: number | null
           surface_m2?: number | null
           type?: Database["public"]["Enums"]["property_type"] | null
@@ -2181,6 +2187,55 @@ export type Database = {
             foreignKeyName: "properties_owner_id_fkey"
             columns: ["owner_id"]
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      property_leases: {
+        Row: {
+          charges_monthly_cents: number | null
+          created_at: string
+          deposit_cents: number | null
+          end_date: string | null
+          id: string
+          lease_kind: string
+          payments: string
+          property_id: string
+          rent_monthly_cents: number
+          start_date: string
+          updated_at: string | null
+        }
+        Insert: {
+          charges_monthly_cents?: number | null
+          created_at?: string
+          deposit_cents?: number | null
+          end_date?: string | null
+          id?: string
+          lease_kind: string
+          payments: string
+          property_id: string
+          rent_monthly_cents: number
+          start_date: string
+          updated_at?: string | null
+        }
+        Update: {
+          charges_monthly_cents?: number | null
+          created_at?: string
+          deposit_cents?: number | null
+          end_date?: string | null
+          id?: string
+          lease_kind?: string
+          payments?: string
+          property_id?: string
+          rent_monthly_cents?: number
+          start_date?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_leases_property_id_fkey"
+            columns: ["property_id"]
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
         ]
@@ -4803,6 +4858,15 @@ export type Database = {
           energy_price_year: number
         }[]
       }
+      public_listing_occupancy: {
+        Args: { p_listing_id: string }
+        Returns: {
+          occupancy: string
+          lease_kind: string
+          rent_monthly_cents: number
+          end_date: string
+        }[]
+      }
       public_listing_photos: {
         Args: { p_cover_only?: boolean; p_listing_ids: string[] }
         Returns: {
@@ -5316,6 +5380,9 @@ export type Database = {
         | "etat_date"
         | "ddt"
         | "audit_energetique"
+        | "bail"
+        | "quittances_loyer"
+        | "etat_des_lieux"
       financing_document_type:
         | "accord_principe"
         | "attestation_courtier"
@@ -5552,6 +5619,9 @@ export const Constants = {
         "etat_date",
         "ddt",
         "audit_energetique",
+        "bail",
+        "quittances_loyer",
+        "etat_des_lieux",
       ],
       financing_document_type: [
         "accord_principe",
