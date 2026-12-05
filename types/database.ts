@@ -5141,6 +5141,10 @@ export type Database = {
         Args: { p_visit: string }
         Returns: Database["public"]["Enums"]["visit_status"]
       }
+      visit_coownership_dispute: {
+        Args: { p_visit: string }
+        Returns: boolean
+      }
       visit_date_label: {
         Args: { p_at: string }
         Returns: string

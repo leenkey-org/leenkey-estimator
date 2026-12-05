@@ -310,6 +310,11 @@ export type VisitForSheet = {
   slug: string | null;
   /** The exact address, for who reads it on the page of the visit. */
   address: { line: string; postalCode: string; city: string } | null;
+  /**
+   * The dispute in the co-ownership said by the seller (DECISIONS.md
+   * 2026-12-05): on the sheet, never on the listing; null when not said.
+   */
+  coownershipDispute: boolean | null;
 };
 
 /**
@@ -393,6 +398,15 @@ export async function visitForSheet(
     const row = place.data?.[0];
     if (row) address = { line: row.address_line, postalCode: row.postal_code, city: row.city };
   }
+  // Without it the sheet still goes: logged, left out.
+  const dispute = await supabase.rpc("visit_coownership_dispute", { p_visit: visitId });
+  if (dispute.error) {
+    console.error("[visits] sheet dispute not read", {
+      user_id: profile.id,
+      entity_id: visitId,
+      code: dispute.error.code,
+    });
+  }
   return {
     ok: true,
     data: {
@@ -403,6 +417,7 @@ export async function visitForSheet(
       role,
       slug,
       address,
+      coownershipDispute: dispute.error ? null : (dispute.data ?? null),
     },
   };
 }

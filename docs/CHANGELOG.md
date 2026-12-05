@@ -12,6 +12,12 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-05 · Litige dans la copropriété sur la fiche technique et dans les réponses suggérées
+- Ajouté : fiche technique de la visite, section « Coûts et copropriété », « Litige en cours dans la copropriété : Oui / Non » quand le vendeur a répondu (fonction `visit_coownership_dispute`, pour l'acquéreur de la visite, le vendeur et l'équipe).
+- Ajouté : la réponse du vendeur dans ce que l'assistant sait du bien pour les réponses suggérées aux acquéreurs. Jamais sur l'annonce (réponse de Cédric à Q107).
+- Migration : `20261205110000_visit_sheet_dispute.sql`. Test de permissions `rls_visit_sheet_dispute.sql` (9).
+- Tests : `tests/unit/visits/sheet.test.ts`, `tests/unit/ai/suggestions.test.ts`.
+
 ### 2026-12-04 · Suppression d'une fiche de la FAQ de l'assistant (back office)
 - Ajouté : « Supprimer » sur chaque fiche de l'onglet « Base de connaissances » de `/admin/assistant` (demande de Cédric), avec une confirmation dans la page ; la liste et le décompte sont relus, un message dit quelle fiche est supprimée. La confirmation prévient qu'une fiche encore présente dans son fichier revient au prochain import de ce fichier. Action `deleteKnowledgeCard` (`leenkey/admin/assistant/actions.ts`, schéma `knowledgeDeleteSchema`), composant `KnowledgeList`.
 - Migration : `20261204100000_knowledge_delete.sql` (fonction `admin_knowledge_delete`, `security definer`, admin seulement, écrit `audit_log` `knowledge.deleted` avec la question ; aucune politique RLS changée). `types/database.ts` à jour.

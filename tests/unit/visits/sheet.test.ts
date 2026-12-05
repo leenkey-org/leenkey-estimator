@@ -150,6 +150,20 @@ describe("what the technical sheet says", () => {
     }
   });
 
+  // DECISIONS.md 2026-12-05: on the sheet, never on the listing.
+  it("the dispute in the co-ownership said by the seller, in the costs and co-ownership", () => {
+    const withDispute = buildVisitSheet(flat, { ...visit, coownershipDispute: true }, NOW);
+    const costs = withDispute.sections.find((section) => section.title === "Coûts et copropriété");
+    expect(JSON.stringify(costs)).toContain("Litige en cours dans la copropriété");
+    expect(rowsOf(withDispute)).toContain("Litige en cours dans la copropriété: Oui");
+    expect(rowsOf(buildVisitSheet(flat, { ...visit, coownershipDispute: false }, NOW))).toContain(
+      "Litige en cours dans la copropriété: Non",
+    );
+    expect(
+      rowsOf(buildVisitSheet(flat, { ...visit, coownershipDispute: null }, NOW)).join("\n"),
+    ).not.toContain("Litige");
+  });
+
   it("without the address for who does not read it on the page of the visit", () => {
     const document = buildVisitSheet(flat, { ...visit, address: null }, NOW);
     const text = JSON.stringify(document);
