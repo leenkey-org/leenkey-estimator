@@ -203,6 +203,8 @@ export const frVisits = {
   sheet: {
     title: "FICHE TECHNIQUE DU BIEN",
     referenceLine: (reference: string) => `Référence de l'annonce : ${reference}`,
+    // Said by the seller at step 2; on the sheet, never on the listing (DECISIONS.md 2026-12-05).
+    dispute: "Litige en cours dans la copropriété",
     issued: (date: string) => `Fiche établie le ${date}`,
     sections: { property: "Le bien", visit: "La visite" },
     listing: "Annonce",

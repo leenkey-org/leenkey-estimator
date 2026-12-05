@@ -132,6 +132,11 @@ export function propertyFacts(property: SellerProperty, { withPrice }: { withPri
     c.propertyTaxYearlyEuros === null ? null : `${euros(c.propertyTaxYearlyEuros)} par an`,
   );
   add(labels.lots, c.coproLots === null ? null : String(c.coproLots));
+  // Said by the seller (DECISIONS.md 2026-12-05): to answer the questions of a
+  // buyer, in a reply the seller reads before it leaves; never on the listing.
+  if (c.coOwnership && c.coproDispute !== null) {
+    lines.push(`Litige en cours dans la copropriété : ${c.coproDispute ? "oui" : "non"}`);
+  }
   const listing = property.listing;
   if (withPrice && listing) {
     add("Titre de l'annonce", asData(listing.title, 120));

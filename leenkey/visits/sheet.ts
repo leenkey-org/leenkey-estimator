@@ -82,6 +82,11 @@ export type SheetVisit = {
   endsAt: string;
   /** Null for who does not read it on the page of the visit. */
   address: { line: string; postalCode: string; city: string } | null;
+  /**
+   * The dispute in the co-ownership said by the seller (DECISIONS.md
+   * 2026-12-05): a row of the costs and co-ownership, never on the listing.
+   */
+  coownershipDispute?: boolean | null;
 };
 
 type Row = { label: string; value: string };
@@ -133,6 +138,16 @@ export function buildVisitSheet(
     if (fact.tone === "muted" || typeof fact.value !== "string") continue;
     const title = fact.section ?? fr.listing.facts.sections.property;
     groups.set(title, [...(groups.get(title) ?? []), { label: fact.label, value: fact.value }]);
+  }
+  if (visit.coownershipDispute !== undefined && visit.coownershipDispute !== null) {
+    const title = fr.listing.facts.sections.costs;
+    groups.set(title, [
+      ...(groups.get(title) ?? []),
+      {
+        label: t.dispute,
+        value: visit.coownershipDispute ? fr.listing.facts.yes : fr.listing.facts.no,
+      },
+    ]);
   }
   const sections = [
     { title: t.sections.property, rows: property },

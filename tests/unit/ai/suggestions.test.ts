@@ -159,6 +159,22 @@ describe("what the model reads", () => {
     expect(propertyFacts(property, { withPrice: false })).not.toContain("Copropriété :");
   });
 
+  // DECISIONS.md 2026-12-05: the dispute said by the seller, to answer a buyer.
+  it("the dispute in the co-ownership when the seller said it", () => {
+    const facts = (coproDispute: boolean | null, coOwnership = true) =>
+      propertyFacts(
+        {
+          ...property,
+          characteristics: { ...property.characteristics, coOwnership, coproDispute },
+        },
+        { withPrice: false },
+      );
+    expect(facts(true)).toContain("Litige en cours dans la copropriété : oui");
+    expect(facts(false)).toContain("Litige en cours dans la copropriété : non");
+    expect(facts(null)).not.toContain("Litige");
+    expect(facts(true, false)).not.toContain("Litige");
+  });
+
   it("a land: its surface, none of the facts of a dwelling", () => {
     const facts = propertyFacts(
       { ...property, characteristics: { ...property.characteristics, type: "terrain" } },
