@@ -7,8 +7,10 @@ import { logAnswer, logRequest, openConversation } from "@/core/ai/log";
 import { MODELS, SUGGESTION_SETTINGS } from "@/core/ai/models";
 import { promptFile } from "@/core/ai/prompts";
 import type { SessionProfile } from "@/core/auth/session";
+import { occupancyValue } from "@/leenkey/listings/occupancy";
 import { getConversation } from "@/leenkey/messaging/queries";
 import type { SellerProperty } from "@/leenkey/properties/queries";
+import { frListing } from "@/lib/i18n/sections/listing";
 import { frProperties } from "@/lib/i18n/sections/properties";
 import { frPropertyType } from "@/lib/i18n/sections/propertyType";
 import { LISTING_DESCRIPTION_MAX, textLength } from "@/lib/validations/listing";
@@ -30,7 +32,7 @@ import { sellerHasPaidPlan, sellerPropertyById } from "./seller-data";
 import type { SuggestionError, SuggestionResult } from "./types";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { properties: frProperties, propertyType: frPropertyType } as const;
+const fr = { listing: frListing, properties: frProperties, propertyType: frPropertyType } as const;
 
 // The suggestions of the assistant (L1-29, SPEC-V2 sections 8.3, 8.6 and 12):
 // a reply to a buyer in the messaging, a description of a listing at the
@@ -136,6 +138,19 @@ export function propertyFacts(property: SellerProperty, { withPrice }: { withPri
   // buyer, in a reply the seller reads before it leaves; never on the listing.
   if (c.coOwnership && c.coproDispute !== null) {
     lines.push(`Litige en cours dans la copropriété : ${c.coproDispute ? "oui" : "non"}`);
+  }
+  // As the public page says it (DECISIONS.md 2026-12-05): never the deposit,
+  // the payments of the rent nor what the property is for its seller.
+  if (!land && c.occupancy !== null) {
+    add(
+      fr.listing.facts.occupancy,
+      occupancyValue({
+        status: c.occupancy,
+        leaseKind: c.leaseKind,
+        rentMonthlyCents: c.rentMonthlyEuros === null ? null : Math.round(c.rentMonthlyEuros * 100),
+        endDate: c.leaseEnd,
+      }),
+    );
   }
   const listing = property.listing;
   if (withPrice && listing) {

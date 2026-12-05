@@ -454,6 +454,144 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
   await expect(page.getByRole("link", { name: "Reprendre la création" })).toHaveCount(0);
 });
 
+test("un bien vendu loué en mobile : bail en cours, documents locatifs, « Vendu loué » à l'aperçu", async ({
+  page,
+}) => {
+  // DECISIONS.md 2026-12-05 (avenant n° 2): free or rented, the residence
+  // use (never public), the lease saved with the characteristics.
+  await signIn(page, "/vendeur/biens/nouveau");
+  const next = page.getByRole("button", { name: "Continuer" });
+  await next.click();
+  const field = page.getByRole("combobox", { name: "Adresse du bien" });
+  await field.fill("12 rue de la gare");
+  await page.getByRole("option", { name: /12 Rue de la Gare/ }).click();
+  await next.click();
+  await expect(page).toHaveURL(/\/vendeur\/biens\/[0-9a-f-]{36}\/caracteristiques$/);
+  const id = new URL(page.url()).pathname.split("/")[3];
+  await page.getByLabel("Type de bien").selectOption("appartement");
+  await page.getByLabel("Surface habitable").fill("32");
+  await page.getByLabel("Pièces", { exact: true }).fill("1");
+
+  // Nothing said at first; the lease only once « Loué » is chosen.
+  const occupancy = page.getByRole("radiogroup", { name: "À la vente, le bien sera :" });
+  await expect(occupancy.getByRole("radio", { name: "Libre" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+  await expect(occupancy.getByRole("radio", { name: "Loué" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+  const lease = page.getByRole("group", { name: "Le bail en cours" });
+  await expect(lease).toHaveCount(0);
+  await page.getByLabel("Pour vous, ce bien est :").selectOption("locative");
+  await occupancy.getByRole("radio", { name: "Loué" }).click();
+  await expect(lease).toBeVisible();
+  await expect(
+    lease.getByText(/N'indiquez ici ni le nom ni les coordonnées du locataire\.$/),
+  ).toBeVisible();
+  await expectNoSeriousViolation(page);
+
+  // A lease partly typed: its nature, its start, its rent and its payments.
+  await lease.getByLabel("Dépôt de garantie").fill("1 560");
+  await next.click();
+  const kind = lease.getByLabel("Nature du bail");
+  await expect(kind).toBeFocused();
+  await expect(kind).toHaveAccessibleDescription(/À renseigner pour continuer\./);
+  await expect(lease.getByLabel("Loyer hors charges")).toHaveAccessibleDescription(
+    /À renseigner pour continuer\./,
+  );
+  await kind.selectOption("meuble");
+  await lease.getByLabel("Début du bail").fill("2024-09-01");
+  await lease.getByLabel("Prochaine échéance").fill("2024-08-01");
+  await lease.getByLabel("Loyer hors charges").fill("780");
+  await lease.getByLabel("Charges locatives").fill("60,50");
+  await lease
+    .getByRole("radiogroup", { name: "Paiement des loyers" })
+    .getByRole("radio", { name: "À jour" })
+    .click();
+  await next.click();
+  await expect(lease.getByLabel("Prochaine échéance")).toHaveAccessibleDescription(
+    /L'échéance ne peut pas précéder le début du bail\./,
+  );
+  await lease.getByLabel("Prochaine échéance").fill("2027-08-31");
+  await next.click();
+  await expect(page).toHaveURL(`/vendeur/biens/${id}/prix`);
+
+  // Back to step 2: all of it saved.
+  await page.getByRole("button", { name: "Étape précédente" }).click();
+  await expect(page).toHaveURL(`/vendeur/biens/${id}/caracteristiques`);
+  await expect(occupancy.getByRole("radio", { name: "Loué" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByLabel("Pour vous, ce bien est :")).toHaveValue("locative");
+  await expect(lease.getByLabel("Nature du bail")).toHaveValue("meuble");
+  await expect(lease.getByLabel("Début du bail")).toHaveValue("2024-09-01");
+  await expect(lease.getByLabel("Prochaine échéance")).toHaveValue("2027-08-31");
+  await expect(lease.getByLabel("Loyer hors charges")).toHaveValue("780");
+  await expect(lease.getByLabel("Charges locatives")).toHaveValue("60,50");
+  await expect(lease.getByLabel("Dépôt de garantie")).toHaveValue("1560");
+  await expect(
+    lease.getByRole("radiogroup", { name: "Paiement des loyers" }).getByRole("radio", {
+      name: "À jour",
+    }),
+  ).toHaveAttribute("aria-checked", "true");
+  await next.click();
+  await expect(page).toHaveURL(`/vendeur/biens/${id}/prix`);
+
+  // Step 3, then the preview: « Vendu loué », the nature, the rent and the
+  // next term; never the deposit, the payments nor the residence use.
+  await page.getByLabel("Prix de vente").fill("210 000");
+  await page
+    .getByRole("textbox", { name: "Description" })
+    .fill("Studio meublé vendu loué, locataire en place, proche de la gare.");
+  await next.click();
+  await expect(page).toHaveURL(`/vendeur/biens/${id}/apercu`);
+  await expect(
+    page
+      .getByText(
+        /^Vendu loué · location meublée · loyer 780\s€ \/ mois hors charges · échéance le 31 août 2027$/,
+      )
+      .filter({ visible: true }),
+  ).toHaveCount(1);
+  await expect(page.getByText(/1\s560/)).toHaveCount(0);
+  await expect(page.getByText("Bien locatif")).toHaveCount(0);
+  await expect(page.getByText("À jour", { exact: true })).toHaveCount(0);
+  await expectNoSeriousViolation(page);
+
+  // The page of the property: the same row, and the residence use for the seller alone.
+  await page.goto(`/vendeur/biens/${id}`);
+  await expect(page.getByText("Pour vous, ce bien est")).toBeVisible();
+  await expect(page.getByText("Bien locatif")).toBeVisible();
+
+  // The sale file asks for the rental documents, in « Location ».
+  await page.goto(`/vendeur/biens/${id}/documents`);
+  const rental = page.getByRole("region", { name: "Location" });
+  await expect(rental).toBeVisible();
+  await expect(rental.getByText("Bail et avenants", { exact: true })).toBeVisible();
+  await expect(rental.getByText("Dernières quittances de loyer", { exact: true })).toBeVisible();
+  await expect(rental.getByText("État des lieux d'entrée", { exact: true })).toBeVisible();
+  await expect(rental.getByText(/^Demandées parce que votre bien sera vendu loué/)).toBeVisible();
+  await expectNoSeriousViolation(page);
+
+  // Free at the sale: the lease goes, and the rental documents are no longer asked.
+  await page.goto(`/vendeur/biens/${id}/caracteristiques`);
+  await occupancy.getByRole("radio", { name: "Libre" }).click();
+  await expect(lease).toHaveCount(0);
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(page).toHaveURL("/vendeur");
+  await page.goto(`/vendeur/biens/${id}/caracteristiques`);
+  await expect(occupancy.getByRole("radio", { name: "Libre" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await occupancy.getByRole("radio", { name: "Loué" }).click();
+  await expect(lease.getByLabel("Loyer hors charges")).toHaveValue("");
+  await page.goto(`/vendeur/biens/${id}/documents`);
+  await expect(page.getByRole("region", { name: "Location" })).toHaveCount(0);
+});
+
 test("le bien d'un autre vendeur répond 404, une annonce en ligne ne se reprend pas", async ({
   page,
 }) => {

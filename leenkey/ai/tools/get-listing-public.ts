@@ -19,7 +19,8 @@ export const getListingPublicTool: AiTool<Input, unknown> = {
   description:
     "Read one listing online, as its public page shows it: title, description written by its " +
     "seller, price, type, commune, surfaces, rooms, floor, features, energy classes (DPE, GES), " +
-    "heating, charges, property tax, lots of the co-ownership, first name of the seller. Never " +
+    "heating, charges, property tax, lots of the co-ownership, whether it is sold rented (nature " +
+    "of the lease, rent excluding charges, next term), first name of the seller. Never " +
     "its address. Use it before answering a question about a listing.",
   input,
   inputSchema: {

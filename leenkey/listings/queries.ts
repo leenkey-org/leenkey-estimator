@@ -6,6 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createPublicClient } from "@/lib/supabase/public";
 import { NO_ENERGY } from "./energy-mentions";
 import type { DpeKind } from "@/lib/validations/property";
+import { listingOccupancyOf, type ListingOccupancy } from "./occupancy";
 import { DPE_CLASSES } from "@/lib/validations/search";
 import type { Database } from "@/types/database";
 import type { SitemapListing } from "./sitemap";
@@ -52,6 +53,11 @@ export type PublicListing = {
   sellerFirstName: string | null;
   /** The mentions of its DPE (L1-65), beside its classes. */
   energy: ListingEnergy;
+  /**
+   * Free or sold rented, with the lease facts a buyer reads (DECISIONS.md
+   * 2026-12-05): null while the seller has not said, or when it cannot be read.
+   */
+  occupancy?: ListingOccupancy | null;
   /** The plan of the sale includes a Leenkey adviser (plan_entitlements). */
   accompanied: boolean;
   /** In their order, the first is the main one (L1-12). */
@@ -152,9 +158,11 @@ export const getPublicListing = cache(
       }
       // Without its photos the page still shows: the gallery keeps the drawing.
       // Nor is its summary by the assistant (L2-05) a reason to show nothing.
-      const [photos, summary] = await Promise.all([
+      // Nor is its occupancy (DECISIONS.md 2026-12-05): not said, then.
+      const [photos, summary, occupancy] = await Promise.all([
         supabase.rpc("public_listing_photos", { p_listing_ids: [row.id] }),
         supabase.rpc("public_listing_summary", { p_listing_id: row.id }),
+        supabase.rpc("public_listing_occupancy", { p_listing_id: row.id }).maybeSingle(),
       ]);
       if (photos.error) {
         console.error("[listings] photos read failed", {
@@ -166,6 +174,12 @@ export const getPublicListing = cache(
         console.error("[listings] summary read failed", {
           entity_id: row.id,
           code: summary.error.code,
+        });
+      }
+      if (occupancy.error) {
+        console.error("[listings] occupancy read failed", {
+          entity_id: row.id,
+          code: occupancy.error.code,
         });
       }
       return {
@@ -225,6 +239,17 @@ export const getPublicListing = cache(
               }
             : NO_ENERGY,
           accompanied: (advisorPlans.data ?? []).some((entry) => entry.plan === row.plan),
+          // Generated types declare the columns of a function result as never null.
+          occupancy: listingOccupancyOf(
+            occupancy.data
+              ? {
+                  occupancy: occupancy.data.occupancy as string | null,
+                  lease_kind: occupancy.data.lease_kind as string | null,
+                  rent_monthly_cents: occupancy.data.rent_monthly_cents as number | null,
+                  end_date: occupancy.data.end_date as string | null,
+                }
+              : null,
+          ),
           photos: (photos.data ?? []).map((photo) => ({
             path: photo.path,
             // Generated types declare the columns of a function result as never null.

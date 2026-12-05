@@ -149,6 +149,17 @@ export function answersFromEstimation(input: unknown): EstimationAnswers {
     dpeKind: "logement",
     energyKwhM2Year: null,
     gesKgM2Year: null,
+    // Asked at step 2 (DECISIONS.md 2026-12-05): what the V1 says of the
+    // occupation is not carried over, the seller answers again.
+    occupancy: null,
+    residenceUse: null,
+    leaseKind: null,
+    leaseStart: null,
+    leaseEnd: null,
+    rentMonthlyEuros: null,
+    leaseChargesMonthlyEuros: null,
+    depositEuros: null,
+    rentPayments: null,
   };
   // What step 2 would refuse is left empty, a field at a time.
   for (let attempt = 0; attempt < 5; attempt += 1) {
@@ -214,6 +225,15 @@ const EMPTY: Omit<Characteristics, "propertyId"> = {
   dpeKind: "logement",
   energyKwhM2Year: null,
   gesKgM2Year: null,
+  occupancy: null,
+  residenceUse: null,
+  leaseKind: null,
+  leaseStart: null,
+  leaseEnd: null,
+  rentMonthlyEuros: null,
+  leaseChargesMonthlyEuros: null,
+  depositEuros: null,
+  rentPayments: null,
 };
 
 /** The label to search again at step 1: 5 to 200 characters, as addressChoiceSchema. */

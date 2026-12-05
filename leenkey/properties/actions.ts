@@ -15,7 +15,7 @@ import {
   storableAddress,
   type CharacteristicsField,
 } from "@/lib/validations/property";
-import { characteristicsColumns } from "./columns";
+import { characteristicsColumns, leaseColumns } from "./columns";
 import { inCreation } from "./creation";
 import { readDraft } from "./drafts";
 import { answersFromEstimation } from "./from-estimation";
@@ -268,7 +268,47 @@ export async function saveCharacteristics(
     return { ok: false, error: "unavailable" };
   }
   if (!data) return { ok: false, error: "not_found" };
+  if (!(await saveLease(supabase, value))) {
+    console.error("[properties] lease save failed", {
+      user_id: profile.id,
+      entity_id: value.propertyId,
+    });
+    return { ok: false, error: "unavailable" };
+  }
   // The page of the property too (L1-14b), under /vendeur.
   revalidatePath("/vendeur", "layout");
   return { ok: true, data: { complete: missing.length === 0 } };
+}
+
+/**
+ * The lease of a property sold rented (DECISIONS.md 2026-12-05), after its
+ * characteristics: kept as typed while « Loué » (property_leases, RLS: the
+ * owner of a property said « Loué »), removed when nothing is typed. Leaving
+ * « Loué » removes it in the base (properties_lease_clear). Changed in place
+ * (the column grants never let property_id be written again): no upsert.
+ */
+async function saveLease(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  value: { propertyId: string } & Parameters<typeof leaseColumns>[0],
+): Promise<boolean> {
+  const lease = leaseColumns(value);
+  if (!lease) {
+    if (value.occupancy !== "loue") return true;
+    const { error } = await supabase
+      .from("property_leases")
+      .delete()
+      .eq("property_id", value.propertyId);
+    return !error;
+  }
+  const updated = await supabase
+    .from("property_leases")
+    .update(lease)
+    .eq("property_id", value.propertyId)
+    .select("id");
+  if (updated.error) return false;
+  if (updated.data.length > 0) return true;
+  const { error } = await supabase
+    .from("property_leases")
+    .insert({ property_id: value.propertyId, ...lease });
+  return !error;
 }

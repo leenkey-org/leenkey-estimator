@@ -177,7 +177,9 @@ export function sheetFigures(
 /**
  * The characteristics of the Infos tab, in the table of the public page,
  * without the rows the documents will fill (L3); null while the type, the
- * surface or the rooms are missing (a draft).
+ * surface or the rooms are missing (a draft). Free or sold rented as a buyer
+ * reads it, then what the property is for its seller, never public
+ * (DECISIONS.md 2026-12-05).
  */
 export function sellerFacts(
   property: Pick<SellerProperty, "characteristics" | "orientation">,
@@ -186,7 +188,7 @@ export function sellerFacts(
   if (missingCharacteristics(c).length > 0 || c.type === null || c.surfaceM2 === null) return null;
   const has = (feature: (typeof c.features)[number]) => c.features.includes(feature);
   const cents = (euros: number | null) => (euros === null ? null : Math.round(euros * 100));
-  return listingKeyFacts(
+  const facts = listingKeyFacts(
     {
       type: c.type,
       surfaceM2: c.surfaceM2,
@@ -215,7 +217,19 @@ export function sellerFacts(
       chargesMonthlyCents: cents(c.chargesMonthlyEuros),
       propertyTaxYearlyCents: cents(c.propertyTaxYearlyEuros),
       coproLots: c.coproLots,
+      occupancy: c.occupancy
+        ? {
+            status: c.occupancy,
+            leaseKind: c.leaseKind,
+            rentMonthlyCents: cents(c.rentMonthlyEuros),
+            endDate: c.leaseEnd,
+          }
+        : null,
     },
     { documents: false },
   );
+  const k = fr.listing.facts;
+  return c.residenceUse && c.type !== "terrain"
+    ? [...facts, { label: k.residenceUse, value: k.residenceUses[c.residenceUse] }]
+    : facts;
 }

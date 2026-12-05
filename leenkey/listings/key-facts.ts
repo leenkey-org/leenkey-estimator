@@ -9,6 +9,7 @@ import {
   Flame,
   Hammer,
   HardHat,
+  KeyRound,
   House,
   LandPlot,
   Landmark,
@@ -22,6 +23,7 @@ import {
   Trees,
   type LucideIcon,
 } from "lucide-react";
+import { occupancyValue } from "./occupancy";
 import type { PublicListing } from "./queries";
 import type { KeyFact } from "@/components/shared/key-facts-table";
 import { formatInteger, formatPrice, formatSurface } from "@/lib/format";
@@ -72,6 +74,11 @@ export type FactsInput = Pick<
    */
   energy?: Pick<PublicListing["energy"], "exempt"> &
     Partial<Pick<PublicListing["energy"], "kwhM2Year" | "gesKgM2Year">>;
+  /**
+   * Free or sold rented (DECISIONS.md 2026-12-05): a row only once the seller
+   * has said it, never for land.
+   */
+  occupancy?: PublicListing["occupancy"];
 };
 
 // Groups and pictograms of the grid of the listing page (KeyFactsGrid, L1-55);
@@ -111,6 +118,7 @@ const PRESENTATION: Record<string, { icon: LucideIcon; section: string }> = {
   [t.outdoor]: { icon: Trees, section: PROPERTY },
   [t.parking]: { icon: SquareParking, section: PROPERTY },
   [t.cellar]: { icon: Archive, section: PROPERTY },
+  [t.occupancy]: { icon: KeyRound, section: PROPERTY },
 };
 
 /** « D · 215 kWh/m²/an »: a class of the DPE with its figure; either alone when the other is unknown. */
@@ -135,6 +143,8 @@ const PREVIEW_ORDER: readonly string[] = [
   t.heating,
   t.charges,
   t.propertyTax,
+  // A buyer knows first that a property is sold with a tenant (DECISIONS.md 2026-12-05).
+  t.occupancy,
   t.carrez,
   t.outdoor,
   t.parking,
@@ -271,6 +281,7 @@ export function listingKeyFacts(
     fact(t.outdoor, outdoorValue(listing)),
     fact(t.parking, yesNo(listing.hasParking)),
     fact(t.cellar, yesNo(listing.hasCellar)),
+    listing.occupancy ? fact(t.occupancy, occupancyValue(listing.occupancy)) : null,
     coOwnership
       ? fact(t.coproLots, listing.coproLots === null ? null : String(listing.coproLots))
       : null,

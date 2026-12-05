@@ -78,6 +78,28 @@ export const HEATING_OPTIONS = [
   "Aucun",
 ] as const;
 
+/**
+ * « À la vente, le bien sera : Libre / Loué » (DECISIONS.md 2026-12-05,
+ * avenant n° 2): properties.occupancy, null until said. Never for land.
+ */
+export const OCCUPANCY_OPTIONS = ["libre", "loue"] as const;
+export type Occupancy = (typeof OCCUPANCY_OPTIONS)[number];
+
+/**
+ * « Pour vous, ce bien est : » (DECISIONS.md 2026-12-05): independent of the
+ * occupancy, never public (properties.residence_use). Never for land.
+ */
+export const RESIDENCE_USES = ["principale", "secondaire", "locative"] as const;
+export type ResidenceUse = (typeof RESIDENCE_USES)[number];
+
+/** The nature of the lease in progress (property_leases.lease_kind). */
+export const LEASE_KINDS = ["vide", "meuble", "commercial", "professionnel", "autre"] as const;
+export type LeaseKind = (typeof LEASE_KINDS)[number];
+
+/** « Paiement des loyers » (property_leases.payments). Never public. */
+export const RENT_PAYMENTS = ["a_jour", "retards", "impayes"] as const;
+export type RentPayments = (typeof RENT_PAYMENTS)[number];
+
 type PropertyType = (typeof PROPERTY_TYPES)[number];
 
 const whole = (min: number, max: number) => z.number().int().min(min).max(max).nullable();
@@ -165,6 +187,22 @@ const characteristicsFields = z.object({
   dpeKind: z.enum(DPE_KINDS),
   energyKwhM2Year: whole(0, 9999),
   gesKgM2Year: whole(0, 9999),
+  // Free or rented at the sale, and what the property is for its seller
+  // (DECISIONS.md 2026-12-05, avenant n° 2): null until said, never for land,
+  // never holding the sending of the listing back.
+  occupancy: z.enum(OCCUPANCY_OPTIONS).nullable(),
+  residenceUse: z.enum(RESIDENCE_USES).nullable(),
+  // The lease in progress of a property sold rented (property_leases): kept
+  // only while « Loué » (forType); all empty, no lease is saved. No name nor
+  // contact of the tenant: never asked.
+  leaseKind: z.enum(LEASE_KINDS).nullable(),
+  leaseStart: isoDate.nullable(),
+  /** The next term of the lease (« Prochaine échéance »), optional. */
+  leaseEnd: isoDate.nullable(),
+  rentMonthlyEuros: money(1_000_000),
+  leaseChargesMonthlyEuros: money(100_000),
+  depositEuros: money(1_000_000),
+  rentPayments: z.enum(RENT_PAYMENTS).nullable(),
 });
 
 export type Characteristics = z.infer<typeof characteristicsFields>;
@@ -188,6 +226,35 @@ const HOUSE: NotForType = { fields: ["floor"], features: ["elevator"] };
  * property whose seller answers « Non »), hidden in the form and saved
  * empty; the property tax stays.
  */
+/** The fields of the lease in progress, kept while the property is « Loué » only. */
+export const LEASE_FIELDS = [
+  "leaseKind",
+  "leaseStart",
+  "leaseEnd",
+  "rentMonthlyEuros",
+  "leaseChargesMonthlyEuros",
+  "depositEuros",
+  "rentPayments",
+] as const satisfies readonly CharacteristicsField[];
+
+/** What a lease needs to be saved (the columns not null of property_leases). */
+export const LEASE_REQUIRED = [
+  "leaseKind",
+  "leaseStart",
+  "rentMonthlyEuros",
+  "rentPayments",
+] as const satisfies readonly (typeof LEASE_FIELDS)[number][];
+
+/** The lease typed at step 2: complete, partly typed (some fields missing), or none. */
+export function leaseState(
+  value: Pick<Characteristics, "occupancy" | (typeof LEASE_FIELDS)[number]>,
+): "complete" | "partial" | "none" {
+  if (value.occupancy !== "loue") return "none";
+  const typed = LEASE_FIELDS.filter((field) => value[field] !== null);
+  if (typed.length === 0) return "none";
+  return LEASE_REQUIRED.every((field) => value[field] !== null) ? "complete" : "partial";
+}
+
 export const CO_OWNERSHIP_FIELDS: readonly CharacteristicsField[] = [
   "carrezM2",
   "chargesMonthlyEuros",
@@ -232,6 +299,10 @@ export const NOT_FOR_TYPE: Partial<Record<PropertyType, NotForType>> = {
       "dpeNumber",
       "energyKwhM2Year",
       "gesKgM2Year",
+      // DECISIONS.md 2026-12-05: neither free nor rented, nor a residence.
+      "occupancy",
+      "residenceUse",
+      ...LEASE_FIELDS,
     ],
     features: PROPERTY_FEATURES,
   },
@@ -263,6 +334,8 @@ export function forType(value: Characteristics): Characteristics {
     result.rooms = 0;
     result.dpeExempt = false;
   }
+  // A lease only for a property sold rented (DECISIONS.md 2026-12-05).
+  if (result.occupancy !== "loue") for (const field of LEASE_FIELDS) result[field] = null;
   if (value.type !== "autre") result.dpeKind = "logement";
   if (result.dpeExempt) {
     result.dpe = null;
@@ -316,6 +389,18 @@ export const characteristicsSchema = characteristicsFields
     // A DPE is dated today at the latest (an outdated one is saved, then refused at the sending).
     if (value.dpeDate !== null && value.dpeDate > parisToday()) {
       context.addIssue({ code: "custom", path: ["dpeDate"], message: "dateFuture" });
+    }
+    // A lease partly typed: what it needs (the columns not null of
+    // property_leases). All empty, none is saved (never blocking).
+    if (leaseState(value) === "partial") {
+      for (const field of LEASE_REQUIRED) {
+        if (value[field] === null) {
+          context.addIssue({ code: "custom", path: [field], message: "required" });
+        }
+      }
+    }
+    if (value.leaseStart !== null && value.leaseEnd !== null && value.leaseEnd < value.leaseStart) {
+      context.addIssue({ code: "custom", path: ["leaseEnd"], message: "leaseEndBeforeStart" });
     }
     // A home has one room at least (a studio); land and other properties may have none.
     if ((value.type === "appartement" || value.type === "maison") && value.rooms === 0) {

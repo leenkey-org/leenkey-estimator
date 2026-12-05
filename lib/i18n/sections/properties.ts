@@ -96,6 +96,52 @@ export const frProperties = {
       yes: "Oui",
       no: "Non",
     },
+    // DECISIONS.md 2026-12-05 (avenant n° 2): free or rented at the sale, and
+    // what the property is for its seller (never public), for every type but
+    // land; the lease of a property sold rented. No name of the tenant.
+    occupancy: {
+      question: "À la vente, le bien sera :",
+      libre: "Libre",
+      loue: "Loué",
+      help: "Loué : l'acquéreur reprend le bail en cours. Nous l'indiquons sur l'annonce.",
+    },
+    residence: {
+      question: "Pour vous, ce bien est :",
+      placeholder: "Choisir",
+      options: {
+        principale: "Résidence principale",
+        secondaire: "Résidence secondaire",
+        locative: "Bien locatif",
+      },
+      help: "Votre réponse n'est jamais montrée aux acquéreurs.",
+    },
+    lease: {
+      legend: "Le bail en cours",
+      note: "Sur l'annonce, nous indiquons « Vendu loué », la nature du bail, le loyer hors charges et la prochaine échéance. Le dépôt de garantie et le paiement des loyers ne sont jamais montrés aux acquéreurs. N'indiquez ici ni le nom ni les coordonnées du locataire.",
+      kind: "Nature du bail",
+      kindPlaceholder: "Choisir",
+      kinds: {
+        vide: "Location vide",
+        meuble: "Location meublée",
+        commercial: "Bail commercial",
+        professionnel: "Bail professionnel",
+        autre: "Autre bail",
+      },
+      start: "Début du bail",
+      end: "Prochaine échéance",
+      optional: "Facultatif.",
+      rent: "Loyer hors charges",
+      // Not « Charges »: the charges of the co-ownership are another field.
+      charges: "Charges locatives",
+      deposit: "Dépôt de garantie",
+      euros: "€",
+      payments: "Paiement des loyers",
+      paymentOptions: {
+        a_jour: "À jour",
+        retards: "Retards",
+        impayes: "Impayés",
+      },
+    },
     // L1-65: the DPE, asked to send the listing for review (Cédric, 2026-11-09).
     energy: {
       legend: "Diagnostic de performance énergétique (DPE)",
@@ -181,6 +227,7 @@ export const frProperties = {
     dpeNumberHome:
       "Ce numéro est celui d'un DPE de logement : choisissez « DPE d'un logement », ou indiquez le numéro du DPE tertiaire.",
     date: "Saisissez une date valide.",
+    leaseEndBeforeStart: "L'échéance ne peut pas précéder le début du bail.",
   } as Record<string, string>,
   photos: {
     title: "Photos",

@@ -4,8 +4,12 @@ import { requireProfile } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import {
   HEATING_OPTIONS,
+  LEASE_KINDS,
+  OCCUPANCY_OPTIONS,
   ORIENTATION_OPTIONS,
   PROPERTY_FEATURES,
+  RENT_PAYMENTS,
+  RESIDENCE_USES,
   type Characteristics,
   type PropertyFeature,
 } from "@/lib/validations/property";
@@ -68,7 +72,7 @@ export type SellerProperty = {
 };
 
 const COLUMNS =
-  "id, type, address_line, postal_code, city, orientation, surface_m2, carrez_m2, rooms, bedrooms, floor, floors_total, build_year, is_new_build, dpe_class, ges_class, heating, has_balcony, has_terrace, has_garden, has_parking, has_cellar, has_elevator, charges_monthly_cents, property_tax_yearly_cents, copro_lots, is_coownership, coownership_dispute, dpe_exempt, dpe_exemption_reason, dpe_date, energy_cost_min_cents, energy_cost_max_cents, energy_price_year, dpe_number, dpe_kind, energy_kwh_m2_year, ges_kg_m2_year, created_at, estimation_value_cents, estimation_low_cents, estimation_high_cents, estimation:estimations(created_at), listing:listings(id, reference, slug, title, description, price_cents, status, rejection_reason, suspension_reason, published_at, sold_at, sold_price_cents), photos(storage_path, is_cover)";
+  "id, type, address_line, postal_code, city, orientation, surface_m2, carrez_m2, rooms, bedrooms, floor, floors_total, build_year, is_new_build, dpe_class, ges_class, heating, has_balcony, has_terrace, has_garden, has_parking, has_cellar, has_elevator, charges_monthly_cents, property_tax_yearly_cents, copro_lots, is_coownership, coownership_dispute, dpe_exempt, dpe_exemption_reason, dpe_date, energy_cost_min_cents, energy_cost_max_cents, energy_price_year, dpe_number, dpe_kind, energy_kwh_m2_year, ges_kg_m2_year, occupancy, residence_use, created_at, estimation_value_cents, estimation_low_cents, estimation_high_cents, estimation:estimations(created_at), listing:listings(id, reference, slug, title, description, price_cents, status, rejection_reason, suspension_reason, published_at, sold_at, sold_price_cents), photos(storage_path, is_cover), lease:property_leases(lease_kind, start_date, end_date, rent_monthly_cents, charges_monthly_cents, deposit_cents, payments)";
 
 type Row = NonNullable<Awaited<ReturnType<typeof readOne>>["data"]>;
 
@@ -100,6 +104,8 @@ const euros = (cents: number | null) => (cents === null ? null : cents / 100);
 function toSellerProperty(row: Row): SellerProperty {
   const listing = Array.isArray(row.listing) ? row.listing[0] : row.listing;
   const estimation = Array.isArray(row.estimation) ? row.estimation[0] : row.estimation;
+  // One lease per property at most (property_leases.property_id is unique).
+  const lease = (Array.isArray(row.lease) ? row.lease[0] : row.lease) ?? null;
   return {
     id: row.id,
     address: { line: row.address_line, postalCode: row.postal_code, city: row.city },
@@ -133,6 +139,15 @@ function toSellerProperty(row: Row): SellerProperty {
       dpeKind: row.dpe_kind === "tertiaire" ? "tertiaire" : "logement",
       energyKwhM2Year: row.energy_kwh_m2_year,
       gesKgM2Year: row.ges_kg_m2_year,
+      occupancy: oneOf(OCCUPANCY_OPTIONS, row.occupancy),
+      residenceUse: oneOf(RESIDENCE_USES, row.residence_use),
+      leaseKind: oneOf(LEASE_KINDS, lease?.lease_kind ?? null),
+      leaseStart: lease?.start_date ?? null,
+      leaseEnd: lease?.end_date ?? null,
+      rentMonthlyEuros: euros(lease?.rent_monthly_cents ?? null),
+      leaseChargesMonthlyEuros: euros(lease?.charges_monthly_cents ?? null),
+      depositEuros: euros(lease?.deposit_cents ?? null),
+      rentPayments: oneOf(RENT_PAYMENTS, lease?.payments ?? null),
     },
     orientation: row.orientation,
     listingStatus: listing?.status ?? null,

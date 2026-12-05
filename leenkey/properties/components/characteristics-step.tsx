@@ -27,10 +27,14 @@ import {
   dpeOutdated,
   forType,
   HEATING_OPTIONS,
+  LEASE_FIELDS,
+  LEASE_KINDS,
   ORIENTATION_OPTIONS,
   NOT_FOR_TYPE,
   parseFrenchNumber,
   PROPERTY_FEATURES,
+  RENT_PAYMENTS,
+  RESIDENCE_USES,
   type Characteristics,
   type CharacteristicsField,
   type DpeKind,
@@ -76,7 +80,10 @@ const edits = fr.properties.edit;
 // copropriété ? » (DECISIONS.md 2026-11-26, « Non » at first): outside a
 // co-ownership, neither charges, nor lots, nor Carrez surface, and the
 // property tax goes with the details above, without the block « Charges et
-// copropriété ».
+// copropriété ». Then, for every type but land (DECISIONS.md 2026-12-05):
+// « À la vente, le bien sera : Libre / Loué », « Pour vous, ce bien est : »
+// (never public), and when « Loué » the lease in progress, saved with the
+// characteristics; nothing of it holds the sending of the listing back.
 
 type NumberField = Exclude<
   CharacteristicsField,
@@ -90,6 +97,12 @@ type NumberField = Exclude<
   | "dpeDate"
   | "energyPriceYear"
   | "dpeNumber"
+  | "occupancy"
+  | "residenceUse"
+  | "leaseKind"
+  | "leaseStart"
+  | "leaseEnd"
+  | "rentPayments"
 >;
 type PropertyType = (typeof PROPERTY_TYPES)[number];
 
@@ -108,13 +121,27 @@ const NUMBER_FIELDS: readonly NumberField[] = [
   "energyCostMaxEuros",
   "energyKwhM2Year",
   "gesKgM2Year",
+  "rentMonthlyEuros",
+  "leaseChargesMonthlyEuros",
+  "depositEuros",
 ];
 
 const text = (value: number | null) => (value === null ? "" : String(value).replace(".", ","));
 /** « 120,50 », not « 120,5 »: an amount with cents shows both digits. */
 const amountText = (value: number | null) =>
   value === null || Number.isInteger(value) ? text(value) : value.toFixed(2).replace(".", ",");
-const AMOUNT_FIELDS: readonly NumberField[] = ["chargesMonthlyEuros", "propertyTaxYearlyEuros"];
+const AMOUNT_FIELDS: readonly NumberField[] = [
+  "chargesMonthlyEuros",
+  "propertyTaxYearlyEuros",
+  "rentMonthlyEuros",
+  "leaseChargesMonthlyEuros",
+  "depositEuros",
+];
+const LEASE_NUMBER_FIELDS: readonly NumberField[] = [
+  "rentMonthlyEuros",
+  "leaseChargesMonthlyEuros",
+  "depositEuros",
+];
 const COST_FIELDS: readonly NumberField[] = ["energyCostMinEuros", "energyCostMaxEuros"];
 const FIGURE_FIELDS: readonly NumberField[] = ["energyKwhM2Year", "gesKgM2Year"];
 
@@ -127,6 +154,7 @@ type Lookup =
 const ruleDay = (day: string) => formatDay(day).replace(/^1 /, "1er ");
 
 const energy = fr.properties.characteristics.energy;
+const leaseText = fr.properties.characteristics.lease;
 const OTHER_REASON = "other";
 /** The reference years of the prices a DPE can carry: since its reform, to this year. */
 const priceYears = (today: string) => {
@@ -172,6 +200,12 @@ export function CharacteristicsStep({
   const [heating, setHeating] = useState(initial.heating);
   const [orientation, setOrientation] = useState(initial.orientation);
   const [coproDispute, setCoproDispute] = useState(initial.coproDispute);
+  const [occupancy, setOccupancy] = useState(initial.occupancy);
+  const [residenceUse, setResidenceUse] = useState(initial.residenceUse);
+  const [leaseKind, setLeaseKind] = useState(initial.leaseKind);
+  const [leaseStart, setLeaseStart] = useState(initial.leaseStart ?? "");
+  const [leaseEnd, setLeaseEnd] = useState(initial.leaseEnd ?? "");
+  const [rentPayments, setRentPayments] = useState(initial.rentPayments);
   const [dpeExempt, setDpeExempt] = useState(initial.dpeExempt);
   const listedReason = settings.reasons.includes(initial.dpeExemptionReason ?? "");
   const [reason, setReason] = useState(
@@ -211,6 +245,8 @@ export function CharacteristicsStep({
     !hidden.fields.includes(field) && (inCoOwnership || !CO_OWNERSHIP_FIELDS.includes(field));
   const shownFeatures = PROPERTY_FEATURES.filter((feature) => !hidden.features.includes(feature));
   const today = parisToday();
+  // Sold rented (DECISIONS.md 2026-12-05): never land (forType).
+  const rented = !land && occupancy === "loue";
   const years = priceYears(today);
   // Only another property may be business premises (forType).
   const kind: DpeKind = type === "autre" ? dpeKind : "logement";
@@ -305,7 +341,9 @@ export function CharacteristicsStep({
       // premises have no range.
       const unread =
         (dpeExempt && (COST_FIELDS.includes(field) || FIGURE_FIELDS.includes(field))) ||
-        (premises && COST_FIELDS.includes(field));
+        (premises && COST_FIELDS.includes(field)) ||
+        // The lease is hidden unless « Loué ».
+        (!rented && LEASE_NUMBER_FIELDS.includes(field));
       const value = shows(field) && !unread ? parseFrenchNumber(numbers[field]) : null;
       if (Number.isNaN(value)) invalid[field] = errors.number;
       // The label of a DPE shows whole figures; some reports give a decimal (« 57,8 »).
@@ -349,6 +387,15 @@ export function CharacteristicsStep({
       dpeKind: kind,
       energyKwhM2Year: typed.energyKwhM2Year ?? null,
       gesKgM2Year: typed.gesKgM2Year ?? null,
+      occupancy,
+      residenceUse,
+      leaseKind,
+      leaseStart: leaseStart === "" ? null : leaseStart,
+      leaseEnd: leaseEnd === "" ? null : leaseEnd,
+      rentMonthlyEuros: typed.rentMonthlyEuros ?? null,
+      leaseChargesMonthlyEuros: typed.leaseChargesMonthlyEuros ?? null,
+      depositEuros: typed.depositEuros ?? null,
+      rentPayments,
     });
     setError(null);
     submitting.current = true;
@@ -835,6 +882,114 @@ export function CharacteristicsStep({
           />
         </fieldset>
       )}
+
+      {land ? null : (
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <SegmentedPicker
+              label={t.occupancy.question}
+              value={occupancy ?? ""}
+              onValueChange={(value) => {
+                setOccupancy(value === "loue" ? "loue" : "libre");
+                // A field no longer shown keeps no error.
+                setFieldErrors((current) => ({
+                  ...current,
+                  ...Object.fromEntries(LEASE_FIELDS.map((field) => [field, undefined])),
+                }));
+              }}
+              options={[
+                { value: "libre", label: t.occupancy.libre },
+                { value: "loue", label: t.occupancy.loue },
+              ]}
+            />
+            <p className="text-lk-caption text-pretty text-lk-ink-3">{t.occupancy.help}</p>
+          </div>
+          <Select
+            label={t.residence.question}
+            help={t.residence.help}
+            placeholder={t.residence.placeholder}
+            value={residenceUse ?? ""}
+            onChange={(event) =>
+              setResidenceUse(RESIDENCE_USES.find((value) => value === event.target.value) ?? null)
+            }
+          >
+            {RESIDENCE_USES.map((value) => (
+              <option key={value} value={value}>
+                {t.residence.options[value]}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
+
+      {rented ? (
+        <fieldset className="flex flex-col gap-4">
+          <legend className="mb-1 text-lk-h3 font-semibold text-lk-ink">{leaseText.legend}</legend>
+          <InfoNote>
+            <p>{leaseText.note}</p>
+          </InfoNote>
+          <Select
+            label={leaseText.kind}
+            placeholder={leaseText.kindPlaceholder}
+            value={leaseKind ?? ""}
+            error={fieldErrors.leaseKind}
+            onChange={(event) => {
+              setLeaseKind(LEASE_KINDS.find((value) => value === event.target.value) ?? null);
+              clearError("leaseKind");
+            }}
+          >
+            {LEASE_KINDS.map((value) => (
+              <option key={value} value={value}>
+                {leaseText.kinds[value]}
+              </option>
+            ))}
+          </Select>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+            <Input
+              type="date"
+              label={leaseText.start}
+              value={leaseStart}
+              error={fieldErrors.leaseStart}
+              onChange={(event) => {
+                setLeaseStart(event.target.value);
+                clearError("leaseStart");
+              }}
+            />
+            <Input
+              type="date"
+              label={leaseText.end}
+              help={leaseText.optional}
+              min={leaseStart || undefined}
+              value={leaseEnd}
+              error={fieldErrors.leaseEnd}
+              onChange={(event) => {
+                setLeaseEnd(event.target.value);
+                clearError("leaseEnd");
+              }}
+            />
+            {unitInput("rentMonthlyEuros", leaseText.rent, t.perMonth)}
+            {unitInput("leaseChargesMonthlyEuros", leaseText.charges, t.perMonth)}
+            {unitInput("depositEuros", leaseText.deposit, leaseText.euros)}
+          </div>
+          <SegmentedPicker
+            label={leaseText.payments}
+            value={rentPayments ?? ""}
+            onValueChange={(value) => {
+              setRentPayments(RENT_PAYMENTS.find((option) => option === value) ?? null);
+              clearError("rentPayments");
+            }}
+            options={RENT_PAYMENTS.map((value) => ({
+              value,
+              label: leaseText.paymentOptions[value],
+            }))}
+          />
+          {fieldErrors.rentPayments ? (
+            <p className="text-lk-caption text-lk-danger" role="alert">
+              {fieldErrors.rentPayments}
+            </p>
+          ) : null}
+        </fieldset>
+      ) : null}
 
       {edit ? null : (
         <PhotoUploader propertyId={propertyId} initial={photos} onBusyChange={setPhotosBusy} />
