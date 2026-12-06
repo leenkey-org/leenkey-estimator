@@ -94,13 +94,22 @@ export function blockingAt(
     .map((row) => row.type);
 }
 
-/** The property of the checklist: its type and the requirements of the rules. */
+/** What the checklist reads of a property: its type, and whether it is sold rented. */
+export type ChecklistFacts = { type: PropertyType | null; occupancy: string | null };
+
+/**
+ * The property of the checklist: its type, whether it is sold rented (« Loué »
+ * at step 2: its rental documents are asked, DECISIONS.md 2026-12-05) and
+ * the requirements of the rules.
+ */
 export function checklistPropertyOf(
-  type: PropertyType | null,
+  { type, occupancy }: ChecklistFacts,
   rows: readonly DiagnosticRequirementRow[],
 ): ChecklistProperty {
   return {
     type,
+    // Never for land, whatever a row says (properties_occupancy clears it).
+    rented: type !== "terrain" && occupancy === "loue",
     requirements: rows.map((row) => ({
       type: row.type,
       requirement: row.requirement,
@@ -109,14 +118,14 @@ export function checklistPropertyOf(
   };
 }
 
-/** The checklist property of a property, read from the database (type and rules). */
+/** The checklist property of a property, read from the database (type, occupancy and rules). */
 export async function checklistPropertyFor(
   propertyId: string,
-  type: PropertyType | null,
+  facts: ChecklistFacts,
   client?: Client,
 ): Promise<QueryResult<ChecklistProperty>> {
   const rows = await diagnosticRequirements(propertyId, undefined, client);
-  return rows.ok ? { ok: true, data: checklistPropertyOf(type, rows.data) } : rows;
+  return rows.ok ? { ok: true, data: checklistPropertyOf(facts, rows.data) } : rows;
 }
 
 /** What the two transitions of the seller wait for (publication step, visits tab). */

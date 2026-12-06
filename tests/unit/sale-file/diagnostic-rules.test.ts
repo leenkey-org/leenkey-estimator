@@ -80,7 +80,7 @@ describe("what holds a stage back", () => {
   });
   it("the checklist reads the requirements and the validity of the rules", () => {
     const now = new Date("2026-11-27T12:00:00Z");
-    const property = checklistPropertyOf("maison", [
+    const property = checklistPropertyOf({ type: "maison", occupancy: null }, [
       row({ type: "dpe", validityMonths: 120 }),
       row({ type: "audit_energetique", requirement: "optional" }),
       row({ type: "carrez", requirement: "not_applicable" }),

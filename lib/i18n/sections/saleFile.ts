@@ -28,6 +28,10 @@ export const frSaleFile = {
     pre_etat_date: "Pré-état daté",
     etat_date: "État daté fourni par le syndic",
     facture_travaux: "Factures et justificatifs de travaux",
+    // A property sold rented (DECISIONS.md 2026-12-05, avenant n° 2).
+    bail: "Bail et avenants",
+    quittances_loyer: "Dernières quittances de loyer",
+    etat_des_lieux: "État des lieux d'entrée",
     autre: "Documents complémentaires",
     // The one file of the diagnostician, filed at once (DECISIONS.md
     // 2026-11-23): never a line, the name a buyer reads.
@@ -36,6 +40,7 @@ export const frSaleFile = {
   categories: {
     property: "Documents du bien",
     coownership: "Documents de copropriété",
+    location: "Location",
     notary: "Documents pour le notaire",
   },
   // When a document is needed: on each line, and to filter the list.
@@ -88,6 +93,9 @@ export const frSaleFile = {
     categoryHelp: {
       coownership:
         "Votre syndic vous remet la plupart de ces pièces. Si votre bien n'est pas en copropriété, indiquez « Non concerné ».",
+      // DECISIONS.md 2026-12-05: asked because the seller said « Loué ».
+      location:
+        "Demandées parce que votre bien sera vendu loué : l'acquéreur et son notaire en ont besoin. Si votre bien sera libre à la vente, changez votre réponse dans les caractéristiques.",
     },
     // A word on a line, after the stage it is needed for.
     lineHelp: {
@@ -97,6 +105,9 @@ export const frSaleFile = {
         "Pour une maison ou un immeuble hors copropriété dont le DPE est classé E, F ou G.",
       plan_pluriannuel_travaux: "S'il existe.",
       appel_charges: "Vos appels de charges des 2 dernières années, par exemple.",
+      // A property sold rented (DECISIONS.md 2026-12-05).
+      bail: "Le bail signé et, s'il y en a, ses avenants.",
+      quittances_loyer: "Les quittances des 3 derniers mois, par exemple.",
       autre: "Ce que votre notaire vous demande en plus (hors pièces d'identité).",
     },
     // Never filed on Leenkey: an information, no deposit (DECISIONS.md 2026-11-23).

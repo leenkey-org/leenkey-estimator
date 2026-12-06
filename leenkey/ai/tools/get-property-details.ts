@@ -16,7 +16,10 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
   name: "get_property_details",
   description:
     "Read one property of the seller: address, characteristics (type, surfaces, rooms, floor, " +
-    "energy classes, heating, features, charges), its listing (reference, title, full description, " +
+    "energy classes, heating, features, charges), whether it will be free or rented at the sale " +
+    "and its lease (nature, dates, rent, charges, deposit, payments of the rent; the deposit and " +
+    "the payments are never public), what it is for the seller (main or second home, rental; " +
+    "never public), its listing (reference, title, full description, " +
     "price, status, refusal reason) and its analysis of value (value and range, in euros).",
   input: propertyInput,
   inputSchema: propertyInputSchema,
@@ -50,6 +53,21 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
         propertyTaxYearlyEuros: c.propertyTaxYearlyEuros,
         coproLots: c.coproLots,
         inCoOwnership: c.coOwnership,
+        // DECISIONS.md 2026-12-05: the seller's own answers; null when not said.
+        atSale: c.occupancy === null ? null : c.occupancy === "loue" ? "rented" : "free",
+        residenceUse: c.residenceUse,
+        lease:
+          c.occupancy === "loue" && c.leaseKind !== null
+            ? {
+                kind: c.leaseKind,
+                startOn: c.leaseStart,
+                nextTermOn: c.leaseEnd,
+                rentMonthlyEuros: c.rentMonthlyEuros,
+                chargesMonthlyEuros: c.leaseChargesMonthlyEuros,
+                depositEuros: c.depositEuros,
+                payments: c.rentPayments,
+              }
+            : null,
       },
       listing: listing
         ? {

@@ -289,7 +289,10 @@ create type document_type    as enum ('dpe','amiante','plomb','electricite','gaz
                                       'ddt',
                                       -- audit énergétique (DECISIONS.md 2026-11-26) : demandé pour une maison ou un
                                       -- autre bien hors copropriété classé E, F ou G, facultatif sinon (configuration)
-                                      'audit_energetique');
+                                      'audit_energetique',
+                                      -- documents locatifs d'un bien vendu loué (DECISIONS.md 2026-12-05) : demandés par la
+                                      -- liste du dossier pour un bien « Loué » seulement (code, jamais une règle des diagnostics)
+                                      'bail','quittances_loyer','etat_des_lieux');
 -- Règles des diagnostics (DECISIONS.md 2026-11-27) : exigence d'une version, étape de la vente
 -- qu'un diagnostic obligatoire manquant bloque (dans cet ordre ; offer et agreement : aucun contrôle en phase 1)
 create type diagnostic_requirement as enum ('required','optional','not_applicable');
@@ -433,6 +436,14 @@ create table properties (
   -- copropriété (properties_coownership). Comparée à l'analyse des PV d'AG (fait procedure_en_cours).
   -- Lue par le vendeur et l'équipe, jamais publique.
   coownership_dispute boolean,
+  -- « À la vente, le bien sera : » Libre / Loué (DECISIONS.md 2026-12-05, avenant n° 2) : étape 2 et
+  -- « Modifier les caractéristiques », tout type sauf le terrain (effacée par properties_occupancy) ;
+  -- null tant que le vendeur n'a pas répondu ; jamais exigée pour l'envoi. Publique par
+  -- public_listing_occupancy (« Libre à la vente » / « Vendu loué »).
+  occupancy text check (occupancy in ('libre','loue')),
+  -- « Pour vous, ce bien est : » (DECISIONS.md 2026-12-05) : indépendante de l'occupation, pas pour un
+  -- terrain ; jamais publique (situation fiscale du vendeur).
+  residence_use text check (residence_use in ('principale','secondaire','locative')),
   -- DPE (L1-65) : exemption et son motif, ou date, fourchette des dépenses annuelles et année des prix ;
   -- exigés pour l'envoi en validation (property_dpe_issue), jamais pour un brouillon ; pas pour un terrain
   dpe_exempt boolean not null default false,
@@ -920,6 +931,27 @@ create table property_notaries (
   updated_at timestamptz
 );
 
+-- Le bail en cours d'un bien vendu loué (DECISIONS.md 2026-12-05, avenant n° 2) : un par bien, saisi à
+-- l'étape 2 avec les caractéristiques (bloc « Le bail en cours »). Aucun nom, contact ni identité du
+-- locataire. Lu et écrit par le propriétaire du bien (bien non supprimé et « Loué », compte actif), lu par
+-- l'équipe ; effacé quand le bien n'est plus « Loué » (ou devient un terrain) et avec le bien supprimé ou le
+-- compte fermé (trigger properties_lease_clear) ; rendu par account_export (« leases »). Public par
+-- public_listing_occupancy(listing) (annonce publiée) : la nature, le loyer et l'échéance seulement, jamais le
+-- dépôt de garantie ni la situation des paiements.
+create table property_leases (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null unique references properties(id) on delete cascade,
+  lease_kind text not null check (lease_kind in ('vide','meuble','commercial','professionnel','autre')),
+  start_date date not null,
+  end_date date,                        -- prochaine échéance, facultative ; jamais avant start_date
+  rent_monthly_cents int not null check (rent_monthly_cents >= 0),   -- loyer hors charges
+  charges_monthly_cents int check (charges_monthly_cents >= 0),      -- charges locatives, facultatives
+  deposit_cents int check (deposit_cents >= 0),                      -- dépôt de garantie, facultatif
+  payments text not null check (payments in ('a_jour','retards','impayes')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+
 create table document_shares (
   document_id uuid references documents(id) on delete cascade,
   buyer_id uuid references profiles(id) on delete cascade,
@@ -1219,6 +1251,7 @@ Matrice (L = lecture, E = écriture) :
 | `visits` | — | L ses biens, E feedback | L/E les siennes | L |
 | `documents` | — | L/E ses biens | L si `document_shares` | L |
 | `property_notaries` | — | L/E le notaire de ses biens (écriture pour un bien non supprimé, depuis un compte actif ; le bien ne change jamais) | — | L (jamais E) |
+| `property_leases` | nature, loyer et échéance d'une annonce publiée, par `public_listing_occupancy` | L/E le bail de ses biens (écriture pour un bien non supprimé et « Loué », depuis un compte actif ; le bien ne change jamais) | idem visiteur | L (jamais E) |
 | `document_shares` | — | L/E ses biens | L les siennes | L |
 | `alerts` | — | — | L/E les siennes | L |
 | `cases` / `case_notes` | — | L ses cases (sans notes internes) | L ses cases (sans notes internes) | L/E |
@@ -1444,6 +1477,8 @@ Reprise du DPE à l'ADEME (L1-66, réponses de Cédric du 2026-11-10) : le vende
 
 Documents avant l'envoi (Cédric, `DECISIONS.md` 2026-11-27) : « Envoyer en validation » demande aussi les diagnostics que les règles bloquent à l'envoi (`diagnostic_rules`, par défaut le rapport du DPE, ou un DDT qui le contient ; un bien non soumis au DPE et un terrain : rien). L'aperçu les nomme dans « Les documents à déposer avant l'envoi » et permet de les déposer sans quitter l'étape (le rapport, ou le DDT en une fois), avec « Pourquoi déposer votre DDT au plus tôt » ; sans eux, `listing_submit` refuse l'envoi (LKD01). Le DPE saisi à l'étape 2 reste exigé comme avant. Une annonce déjà envoyée ou en ligne n'est jamais retirée par une règle.
 
+Occupation, bail et résidence (`DECISIONS.md` 2026-12-05, avenant n° 2) : à l'étape 2 et dans « Modifier les caractéristiques », pour tout type sauf le terrain, « À la vente, le bien sera : » (`SegmentedPicker` Libre / Loué) et « Pour vous, ce bien est : » (Résidence principale, Résidence secondaire, Bien locatif ; jamais publique). « Loué » ouvre le bloc « Le bail en cours » : nature du bail, début, prochaine échéance (facultative), loyer hors charges, charges locatives et dépôt de garantie (facultatifs), paiement des loyers (À jour / Retards / Impayés) ; enregistré avec les caractéristiques (`property_leases`). Un bail commencé doit être complet (nature, début, loyer, paiement) ; aucune de ces réponses n'est exigée pour l'envoi en validation. Jamais le nom du locataire.
+
 Sauvegarde automatique à chaque étape (statut `draft`). Bouton « Enregistrer » explicite en haut.
 
 Fin : « Envoyer en validation » → statut `pending`, écran de fin sur `BrandPanel` : « C'est envoyé. Nous relisons votre annonce sous 24 h et vous prévenons par email. »
@@ -1475,6 +1510,7 @@ Ordre du contenu (mise en page mobile et desktop : `docs/DESIGN.md` 12.7 et 12.8
 4. Vendeur (`ContactCard`) : prénom, « Vente accompagnée par Leenkey » si formule payante, « Répond en général sous 24 h » uniquement si le temps de réponse médian réel est < 24 h (sinon rien).
 5. Description (repliée à 6 lignes sur mobile).
 6. **« Ce que vous savez avant de visiter »** : une seule `KeyFactsTable` qui regroupe les caractéristiques complètes et les informations utiles avant visite : charges, taxe foncière, lots, travaux votés et procédures (issus de l'analyse des documents en L3 ; « Non renseigné » sinon), documents disponibles avec « Demander l'accès ». En desktop, la carte vient sous la `KeyFactsTable`, sur la largeur de la colonne (`docs/DESIGN.md` 12.8, L1-16).
+6 bis. Occupation (`DECISIONS.md` 2026-12-05) : une ligne « Occupation » des caractéristiques, « Libre à la vente » ou « Vendu loué · nature du bail · loyer hors charges · échéance », lue par `public_listing_occupancy` ; rien tant que le vendeur n'a pas répondu ; jamais le dépôt de garantie, la situation des paiements ni la résidence du vendeur.
 7. Carte avec la zone approximative (cercle de 400 m de rayon autour de `public_location`), jamais l'adresse, et « Voir la rue » (Street View le plus proche du point public), chargée quand le bloc approche de l'écran, sans clic (L1-16, L1-63).
 7 bis. **Informations réglementaires** (L1-65, L1-66), sous les caractéristiques : « Non soumis au DPE (motif : …). » (le motif relu par l'équipe), ou, pour un logement, « Logement à consommation énergétique excessive. » (classes de `dpe_rules` : F et G) et la fourchette des dépenses annuelles d'énergie avec l'année des prix (« abonnements compris ») ; un local professionnel (DPE tertiaire) n'a ni l'une ni l'autre ; pour toutes les annonces, terrain compris : « Les informations sur les risques auxquels ce bien est exposé sont disponibles sur le site Géorisques : www.georisques.gouv.fr » (lien). La consommation (kWh/m²/an) et les émissions (kg CO₂/m²/an) ne figurent à côté de leur classe (« D · 215 kWh/m²/an ») que si la règle du type de DPE le dit (`dpe_rules.figures_public`, désactivé : avec le code postal, ces deux chiffres désignent un seul DPE, ou quelques-uns, dans les données ouvertes de l'ADEME, donc l'adresse ; Q78). La date et le numéro du DPE ne sont jamais publics : avec la commune et les classes, les données ouvertes de l'ADEME donnent l'adresse du bien.
 8. Résumé de l'assistant (L2) : 2 phrases factuelles générées à la publication, stockées, régénérées à chaque modification. `AssistantNote` (encart `--lk-blue-tint`) ; en desktop, sous la `PriceColumn`. Mise en œuvre (L2-05, `DECISIONS.md` 2026-11-15) : écrit par une tâche planifiée toutes les 5 minutes (jamais par le vendeur), à partir de ce que le public lit de l'annonce ; retiré dès qu'une modification en demande un nouveau ; lu par `public_listing_summary`.
@@ -2141,6 +2177,8 @@ Onglet « Documents » de la fiche du bien :
 > **Catégories et étapes (demande de Cédric du 2026-11-22, `DECISIONS.md` 2026-11-23).** La liste est rangée en trois catégories, qui remplacent celles du premier point : « Documents du bien » (titre de propriété, diagnostics du DDT un par ligne, mesurage loi Carrez en copropriété, certificat d'urbanisme ou bornage pour un terrain, taxe foncière, factures et justificatifs de travaux), « Documents de copropriété » (règlement de copropriété et état descriptif de division, PV des assemblées générales des 3 dernières années, fiche synthétique de copropriété, carnet d'entretien, plan pluriannuel de travaux, informations financières et charges de copropriété, pré-état daté) et « Documents pour le notaire » (état daté fourni par le syndic ; documents complémentaires, facultatifs). Chaque pièce porte son étape : « Dès la mise en vente » (titre, diagnostics, Carrez, certificat d'urbanisme), « Avant le compromis » (taxe foncière, factures de travaux, copropriété), « Avant la signature » (état daté, compléments) ; répartition à confirmer (Q99). L'onglet montre l'avancement de chaque catégorie et de chaque étape (« 3 sur 9 pièces »), nomme d'abord les pièces à déposer de l'étape en cours (trois au plus, puis « et N autres »), et filtre la liste par étape (`?etape=`). Pièces demandées : appartement 19, maison 11 (20 en copropriété : nombre de lots renseigné sur la fiche du bien), terrain 4. « Dossier notaire : x / y pièces » et `documents.notary_ready` comptent les pièces des deux premières étapes (appartement : 18) ; l'état daté ne les retient pas. Les pièces d'identité et la situation des vendeurs ne se déposent pas : un encart « À préparer pour votre notaire ». Catégories, étapes et listes : `lib/config/documents.ts` ; logique : `leenkey/sale-file/checklist.ts`.
 >
 > **Copropriété et audit énergétique (`DECISIONS.md` 2026-11-26).** Les pièces de copropriété (mesurage Carrez, règlement, PV d'AG, fiche synthétique, carnet d'entretien, plan pluriannuel de travaux, charges, pré-état daté, état daté) sont demandées pour un appartement, et pour une maison ou un autre bien dont le vendeur répond « Oui » à « Ce bien est-il en copropriété ? » à l'étape 2 (`properties.is_coownership`) ; jamais sinon. À l'étape 2, « Non » (par défaut) retire les charges, les lots et la surface Carrez, qui ne sont pas conservés ; la taxe foncière reste. L'audit énergétique (`audit_energetique`) est une ligne des « Documents du bien », dès la mise en vente : demandée pour une maison ou un autre bien hors copropriété dont le DPE de logement est classé E, F ou G (règle proposée, à valider par Cédric), « Facultatif » sinon, absente pour un terrain ; « Non concerné » possible avec un motif ; elle ne bloque jamais la publication (section 11 bis).
+>
+> **Bien vendu loué : documents locatifs (`DECISIONS.md` 2026-12-05, avenant n° 2).** Pour un bien dont le vendeur répond « Loué » à « À la vente, le bien sera : » (étape 2, `properties.occupancy`), la liste ajoute une catégorie « Location », entre la copropriété et le notaire : « Bail et avenants » (`bail`, dès la mise en vente), « Dernières quittances de loyer » (`quittances_loyer`) et « État des lieux d'entrée » (`etat_des_lieux`), avant le compromis. Elles sont demandées par le code (`RENTAL_DOCUMENTS` de `lib/config/documents.ts`, `rented` de la propriété de la liste), pas par une règle des diagnostics : elles ne bloquent aucune transition, ne sont jamais « Non concerné » (le vendeur change sa réponse) et comptent dans « Dossier notaire : x / y ». « Libre » ou sans réponse : elles ne sont pas demandées (un bail déposé quand même reste une ligne, non comptée). L'analyse lit le bail avec ses propres règles (`bail.md` : nature, date d'effet, durée, loyer, charges, dépôt, révision, clauses ; jamais le nom du locataire ; aucun fait public), les quittances et l'état des lieux avec les règles génériques.
 >
 > **DDT déposé en une fois, niveau A (demande de Cédric et go de Younes du 2026-11-23, `DECISIONS.md` 2026-11-23).** Dans « Documents du bien », les diagnostics forment un groupe « Diagnostics » dont la première action est « Déposer mon DDT (un seul fichier) » : le vendeur dépose une fois le fichier unique remis par son diagnostiqueur (type `ddt`, nommé « Dossier de diagnostics (DDT) ») et coche les diagnostics qu'il contient, parmi les lignes de diagnostic demandées pour ce bien (cochées au départ, sauf les lignes « Non concerné » ou un DPE dont le bien est dispensé ; une au moins). Chaque ligne cochée compte comme fournie (« Fourni dans votre DDT », avec le lien vers le fichier) dans tous les comptes : catégorie, étape, « Dossier notaire : x / y », tâche « Dossier notaire complet », proposition `file_incomplete`. Le DDT n'est jamais une ligne et ne change aucun total. Le vendeur peut toujours déposer un diagnostic seul sur sa ligne, modifier les diagnostics couverts (« Modifier les diagnostics couverts ») ou retirer le DDT : ses lignes reviennent à leur état d'avant (« À déposer » ou « Non concerné »). Un seul DDT par bien à la fois (index `documents_one_ddt`, refus clair de l'écran) : pour le remplacer, le vendeur le retire et dépose le nouveau. Un DDT entier déposé sur la ligne d'un seul diagnostic et reconnu comme tel par l'analyse est signalé « à vérifier », avec le renvoi vers « Déposer mon DDT ». Le groupe apparaît dès que le bien a au moins deux lignes de diagnostic. Données : `documents.covers document_type[]`, réservé au type `ddt` (contrainte `documents_covers`), écrit par `document_add` (au dépôt, mêmes contrôles qu'un dépôt) et `document_coverage_set` (vendeur du bien), jamais par un client ; l'export du compte (`account_export`) donne `covers` ; un document ne devient pas un DDT, ni l'inverse, par changement de type. Partage : le DDT est un seul document, partagé et demandé comme les autres (« Partager les diagnostics » le comprend) ; l'acquéreur le lit sous le nom « Dossier de diagnostics (DDT) » avec « Diagnostics indiqués par le vendeur : … » (c'est sa déclaration, non vérifiée ; `shared_documents().covers`, et la colonne `covers` lisible seulement pour un document partagé avec lui). Analyse : le DDT est lu comme un seul document avec les règles génériques (limites inchangées : 100 pages, taille, plafonds de la file ; un DDT plus long compte comme fourni mais n'a pas d'aide à la lecture) ; aucune lecture par diagnostic (niveau B, `BACKLOG-V3.md`). « À actualiser » ne s'applique pas à une ligne couverte par le seul DDT (la date lue est celle du dossier, pas de chaque diagnostic). Aucun fait public n'est tiré d'un DDT : rien ne s'affiche sur l'annonce à partir de lui (`document_public_facts_set` le refuse, `public_document_facts` l'écarte). Ouvert aux trois formules. Le coche des diagnostics est déclaratif : Leenkey ne vérifie pas ce que contient le fichier (Q102).
 

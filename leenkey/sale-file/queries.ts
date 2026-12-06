@@ -1,6 +1,6 @@
 import "server-only";
 import type { FinancingStatus } from "@/components/shared/financing-badge";
-import type { DocumentType, PropertyType } from "@/lib/config/documents";
+import type { DocumentType } from "@/lib/config/documents";
 import { createClient } from "@/lib/supabase/server";
 import {
   buyerSummary,
@@ -12,6 +12,7 @@ import { buildChecklist, type Checklist } from "./checklist";
 import {
   checklistPropertyOf,
   diagnosticRequirements,
+  type ChecklistFacts,
   type DiagnosticRequirementRow,
 } from "./requirements";
 
@@ -69,8 +70,12 @@ export type SellerSaleFile = {
 
 export async function sellerSaleFile(
   propertyId: string,
-  /** Its type: what is asked of it is read from the rules (diagnostic_requirements). */
-  type: PropertyType | null,
+  /**
+   * Its type and occupancy: what is asked of it is read from the rules
+   * (diagnostic_requirements), and its rental documents when it is sold
+   * rented (DECISIONS.md 2026-12-05).
+   */
+  facts: ChecklistFacts,
   /** Not subject to the DPE (L1-65): its reason. */
   dpeExemption: string | null = null,
 ): Promise<QueryResult<SellerSaleFile>> {
@@ -136,7 +141,7 @@ export async function sellerSaleFile(
     ok: true,
     data: {
       checklist: buildChecklist(
-        checklistPropertyOf(type, requirements.data),
+        checklistPropertyOf(facts, requirements.data),
         filed,
         exemptions.data ?? [],
         dpeExemption,

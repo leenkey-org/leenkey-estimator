@@ -2,20 +2,22 @@ import type { Database } from "@/types/database";
 
 // The sale file (SPEC-V2 15, decision of 2026-10-08; DECISIONS.md
 // 2026-11-18 and 2026-11-23): the documents asked for according to the
-// property, in three categories (« Documents du bien », « Documents de
+// property, by categories (« Documents du bien », « Documents de
 // copropriété », « Documents pour le notaire », asked by Cédric on
-// 2026-11-22), each with the stage of the sale it is needed for, and those a
+// 2026-11-22; « Location » for a property sold rented, DECISIONS.md
+// 2026-12-05), each with the stage of the sale it is needed for, and those a
 // seller may mark « Non concerné » (with a reason). Leenkey never says a
 // diagnostic is or is not due: the list is a help, to be confirmed by the
 // diagnostician and the notary.
 
 export type DocumentType = Database["public"]["Enums"]["document_type"];
 export type PropertyType = Database["public"]["Enums"]["property_type"];
-export type DocumentCategory = "property" | "coownership" | "notary";
+export type DocumentCategory = "property" | "coownership" | "location" | "notary";
 
 export const DOCUMENT_CATEGORIES: readonly DocumentCategory[] = [
   "property",
   "coownership",
+  "location",
   "notary",
 ];
 
@@ -55,6 +57,9 @@ export const DOCUMENT_CATEGORY: Record<DocumentType, DocumentCategory> = {
   plan_pluriannuel_travaux: "coownership",
   appel_charges: "coownership",
   pre_etat_date: "coownership",
+  bail: "location",
+  quittances_loyer: "location",
+  etat_des_lieux: "location",
   etat_date: "notary",
   autre: "notary",
 };
@@ -104,6 +109,12 @@ export const DOCUMENT_STAGE: Record<DocumentType, DocumentStage> = {
   plan_pluriannuel_travaux: "agreement",
   appel_charges: "agreement",
   pre_etat_date: "agreement",
+  // A property sold rented (DECISIONS.md 2026-12-05): the lease from the
+  // listing (a buyer asks for it first), the receipts and the inventory of
+  // fixtures before the agreement.
+  bail: "listing",
+  quittances_loyer: "agreement",
+  etat_des_lieux: "agreement",
   etat_date: "deed",
   autre: "deed",
 };
@@ -140,6 +151,19 @@ export const DIAGNOSTIC_STAGES: readonly DiagnosticStage[] = [
 
 /** The energy audit (DECISIONS.md 2026-11-26): its line comes after the diagnostics. */
 export const ENERGY_AUDIT_TYPE = "audit_energetique" satisfies DocumentType;
+
+/**
+ * The documents of a property sold rented (« Loué » at step 2,
+ * properties.occupancy; DECISIONS.md 2026-12-05, avenant n° 2): asked by the
+ * checklist of such a property only, in the order of the checklist. Code,
+ * not a rule of the diagnostics (diagnostic_requirements does not know
+ * them): they never hold a transition back, and are never « Non concerné ».
+ */
+export const RENTAL_DOCUMENTS: readonly DocumentType[] = [
+  "bail",
+  "quittances_loyer",
+  "etat_des_lieux",
+];
 
 /**
  * Whether a property is in a co-ownership, from what its seller says at step
@@ -227,6 +251,11 @@ export type SaleFileMime = keyof typeof SALE_FILE_EXTENSIONS;
 export function guessDocumentType(fileName: string): DocumentType | null {
   const name = fileName.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const rules: [RegExp, DocumentType][] = [
+    // A property sold rented (DECISIONS.md 2026-12-05), before « état
+    // daté » and « charges », which their names may hold.
+    [/etat.des.lieux|\bedl\b/, "etat_des_lieux"],
+    [/quittance/, "quittances_loyer"],
+    [/\bbail\b|\bbaux\b|contrat.de.location|avenant.au.bail/, "bail"],
     [/audit.energ/, "audit_energetique"],
     [/\bdpe\b|performance.energ/, "dpe"],
     [/amiante/, "amiante"],

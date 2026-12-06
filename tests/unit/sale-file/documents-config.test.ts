@@ -46,10 +46,11 @@ describe("the documents of the sale file", () => {
     expect([...new Set(Object.values(DOCUMENT_CATEGORY))].sort()).toEqual(
       [...DOCUMENT_CATEGORIES].sort(),
     );
-    expect(DOCUMENT_CATEGORIES).toEqual(["property", "coownership", "notary"]);
+    // « Location »: a property sold rented (DECISIONS.md 2026-12-05).
+    expect(DOCUMENT_CATEGORIES).toEqual(["property", "coownership", "location", "notary"]);
   });
 
-  it("the three categories of the client, in his order", () => {
+  it("the categories of the client, in his order", () => {
     const of = (category: string) =>
       DOCUMENT_ORDER.filter((type) => DOCUMENT_CATEGORY[type] === category);
     expect(of("property")).toEqual([
@@ -78,6 +79,7 @@ describe("the documents of the sale file", () => {
       "appel_charges",
       "pre_etat_date",
     ]);
+    expect(of("location")).toEqual(["bail", "quittances_loyer", "etat_des_lieux"]);
     expect(of("notary")).toEqual(["etat_date", "autre"]);
   });
 
@@ -91,12 +93,17 @@ describe("the documents of the sale file", () => {
       ...DOCUMENT_ORDER.filter((type) => DIAGNOSTIC_TYPES.includes(type)),
       "audit_energetique",
       "certificat_urbanisme",
+      // The lease of a property sold rented: a buyer asks for it first.
+      "bail",
     ]);
-    // The tax, the works and the co-ownership before the agreement.
+    // The tax, the works, the co-ownership and the rest of the rental
+    // documents before the agreement.
     expect(at("agreement")).toEqual([
       "taxe_fonciere",
       "facture_travaux",
       ...DOCUMENT_ORDER.filter((type) => DOCUMENT_CATEGORY[type] === "coownership"),
+      "quittances_loyer",
+      "etat_des_lieux",
     ]);
     // The « état daté » and what the notary asks besides before the deed.
     expect(at("deed")).toEqual(["etat_date", "autre"]);
@@ -112,6 +119,7 @@ describe("the documents of the sale file", () => {
     expect(frSaleFile.categories).toEqual({
       property: "Documents du bien",
       coownership: "Documents de copropriété",
+      location: "Location",
       notary: "Documents pour le notaire",
     });
     expect(frSaleFile.stages).toEqual({

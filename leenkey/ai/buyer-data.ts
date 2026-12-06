@@ -1,8 +1,10 @@
 import "server-only";
 import { buyerProfile } from "@/leenkey/buyers/queries";
+import { listingOccupancyOf } from "@/leenkey/listings/occupancy";
 import { buyerOffers } from "@/leenkey/offers/queries";
 import { withdrawalPeriodEnd } from "@/leenkey/offers/withdrawal";
 import { frFinancingStatus } from "@/lib/i18n/sections/financingStatus";
+import { frListing } from "@/lib/i18n/sections/listing";
 import { frOffer } from "@/lib/i18n/sections/offer";
 import { createPublicClient } from "@/lib/supabase/public";
 import { createClient } from "@/lib/supabase/server";
@@ -11,7 +13,7 @@ import { DPE_CLASSES } from "@/lib/validations/search";
 import type { Database } from "@/types/database";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { financingStatus: frFinancingStatus, offer: frOffer } as const;
+const fr = { financingStatus: frFinancingStatus, listing: frListing, offer: frOffer } as const;
 
 // What the assistant reads of the file of a buyer (L2-06): their buying
 // project and the status of their financing file (never its amounts beyond
@@ -76,6 +78,16 @@ export type ListingFacts = {
   sellerFirstName: string | null;
   /** Two sentences written by the assistant for its public page (L2-05). */
   summary: string | null;
+  /**
+   * Free or sold rented, as its public page says it (DECISIONS.md
+   * 2026-12-05); read with the summary only, null when not said.
+   */
+  occupancy?: {
+    soldRented: boolean;
+    leaseKind: string | null;
+    rentMonthlyEuros: number | null;
+    nextTermOn: string | null;
+  } | null;
 };
 
 export type BuyerFile = {
@@ -117,9 +129,12 @@ export async function listingFacts(
   { withSummary = false }: { withSummary?: boolean } = {},
 ): Promise<{ ok: true; data: ListingFacts | null } | { ok: false }> {
   const supabase = createPublicClient();
-  const [listing, summary] = await Promise.all([
+  const [listing, summary, occupancyRow] = await Promise.all([
     supabase.from("public_listings").select(LISTING_COLUMNS).eq("id", listingId).maybeSingle(),
     withSummary ? supabase.rpc("public_listing_summary", { p_listing_id: listingId }) : null,
+    withSummary
+      ? supabase.rpc("public_listing_occupancy", { p_listing_id: listingId }).maybeSingle()
+      : null,
   ]);
   if (listing.error) {
     console.error("[ai] listing read failed", { entity_id: listingId, code: listing.error.code });
@@ -138,6 +153,16 @@ export async function listingFacts(
     row.has_cellar ? "cave" : null,
   ].filter((value): value is string => value !== null);
   const energy = (value: string | null) => DPE_CLASSES.find((letter) => letter === value) ?? null;
+  // Generated types declare the columns of a function result as never null.
+  const occupancy =
+    occupancyRow && !occupancyRow.error && occupancyRow.data
+      ? listingOccupancyOf({
+          occupancy: occupancyRow.data.occupancy as string | null,
+          lease_kind: occupancyRow.data.lease_kind as string | null,
+          rent_monthly_cents: occupancyRow.data.rent_monthly_cents as number | null,
+          end_date: occupancyRow.data.end_date as string | null,
+        })
+      : null;
   return {
     ok: true,
     data: {
@@ -171,6 +196,20 @@ export async function listingFacts(
       sellerFirstName: row.seller_first_name,
       // Without its summary the listing is still read.
       summary: !summary || summary.error ? null : (summary.data ?? null),
+      ...(withSummary
+        ? {
+            occupancy: occupancy
+              ? {
+                  soldRented: occupancy.status === "loue",
+                  leaseKind: occupancy.leaseKind
+                    ? fr.listing.facts.leaseKinds[occupancy.leaseKind]
+                    : null,
+                  rentMonthlyEuros: euros(occupancy.rentMonthlyCents),
+                  nextTermOn: occupancy.endDate,
+                }
+              : null,
+          }
+        : {}),
     },
   };
 }

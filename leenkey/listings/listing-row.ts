@@ -1,3 +1,4 @@
+import { listingOccupancyOf } from "./occupancy";
 import type { PublicListing } from "./queries";
 import type { DpeClass } from "@/components/shared/dpe-badge";
 import type { DpeRules } from "@/lib/validations/property";
@@ -13,7 +14,7 @@ type PlanCode = Database["public"]["Enums"]["plan_code"];
 
 /** The property embedded under its listing: what the listing page shows of it. */
 export const LISTING_PROPERTY_COLUMNS =
-  "owner_id, type, city, postal_code, district, surface_m2, carrez_m2, rooms, bedrooms, floor, floors_total, has_elevator, has_balcony, has_terrace, has_garden, has_parking, has_cellar, orientation, build_year, is_new_build, dpe_class, ges_class, heating, charges_monthly_cents, property_tax_yearly_cents, copro_lots, dpe_exempt, dpe_exemption_reason, dpe_kind, energy_cost_min_cents, energy_cost_max_cents, energy_price_year, energy_kwh_m2_year, ges_kg_m2_year, deleted_at, owner:profiles!properties_owner_id_fkey(first_name, last_name), progress:sale_progress(plan), photos(storage_path, width, height, caption, position)";
+  "owner_id, type, city, postal_code, district, surface_m2, carrez_m2, rooms, bedrooms, floor, floors_total, has_elevator, has_balcony, has_terrace, has_garden, has_parking, has_cellar, orientation, build_year, is_new_build, dpe_class, ges_class, heating, charges_monthly_cents, property_tax_yearly_cents, copro_lots, dpe_exempt, dpe_exemption_reason, dpe_kind, energy_cost_min_cents, energy_cost_max_cents, energy_price_year, energy_kwh_m2_year, ges_kg_m2_year, occupancy, deleted_at, lease:property_leases(lease_kind, rent_monthly_cents, end_date), owner:profiles!properties_owner_id_fkey(first_name, last_name), progress:sale_progress(plan), photos(storage_path, width, height, caption, position)";
 
 type ListingRow = Pick<
   Tables["listings"]["Row"],
@@ -56,6 +57,9 @@ type PropertyRow = Pick<
   | "energy_kwh_m2_year"
   | "ges_kg_m2_year"
 > & {
+  /** Free or sold rented, and its lease (DECISIONS.md 2026-12-05); absent: not read. */
+  occupancy?: string | null;
+  lease?: LeaseRow | LeaseRow[] | null;
   owner: { first_name: string | null } | null;
   progress: { plan: PlanCode } | { plan: PlanCode }[] | null;
   photos: Pick<
@@ -63,6 +67,12 @@ type PropertyRow = Pick<
     "storage_path" | "width" | "height" | "caption" | "position"
   >[];
 };
+
+/** What the page of a listing shows of the lease: as public_listing_occupancy gives it. */
+type LeaseRow = Pick<
+  Tables["property_leases"]["Row"],
+  "lease_kind" | "rent_monthly_cents" | "end_date"
+>;
 
 const energyClass = (value: string | null): DpeClass | null =>
   DPE_CLASSES.find((letter) => letter === value) ?? null;
@@ -137,6 +147,7 @@ export function listingForPage(
         (rule?.excessiveClasses.includes(property.dpe_class) ?? false),
     },
     accompanied,
+    occupancy: listingOccupancy(property),
     photos: [...property.photos]
       .sort((a, b) => a.position - b.position)
       .map((photo) => ({
@@ -146,4 +157,15 @@ export function listingForPage(
         caption: photo.caption,
       })),
   };
+}
+
+/** Free or sold rented, as public_listing_occupancy gives it to a buyer. */
+function listingOccupancy(property: Pick<PropertyRow, "occupancy" | "lease">) {
+  const lease = (Array.isArray(property.lease) ? property.lease[0] : property.lease) ?? null;
+  return listingOccupancyOf({
+    occupancy: property.occupancy ?? null,
+    lease_kind: lease?.lease_kind ?? null,
+    rent_monthly_cents: lease?.rent_monthly_cents ?? null,
+    end_date: lease?.end_date ?? null,
+  });
 }

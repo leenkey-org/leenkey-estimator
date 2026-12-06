@@ -106,7 +106,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   const [result, notary] = await Promise.all([
     sellerSaleFile(
       property.id,
-      property.characteristics.type,
+      { type: property.characteristics.type, occupancy: property.characteristics.occupancy },
       property.characteristics.dpeExempt
         ? (property.characteristics.dpeExemptionReason ?? "")
         : null,
@@ -139,7 +139,10 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   );
   const changeHref = editHref(property, "characteristics");
   // What the rules ask of it (diagnostic_requirements, DECISIONS.md 2026-11-27).
-  const checked = checklistPropertyOf(property.characteristics.type, requirements);
+  const checked = checklistPropertyOf(
+    { type: property.characteristics.type, occupancy: property.characteristics.occupancy },
+    requirements,
+  );
   const now = new Date();
   // The types of the checklist first, then every other one.
   const required = requiredTypes(checked);
@@ -412,9 +415,11 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
                   </p>
                 ) : null}
               </div>
-              {group.category === "coownership" ? (
+              {group.category === "coownership" ||
+              // Asked of a property sold rented only: not for a lease filed besides.
+              (group.category === "location" && group.total > 0) ? (
                 <p className="text-lk-caption text-pretty text-lk-ink-3">
-                  {t.categoryHelp.coownership}
+                  {t.categoryHelp[group.category]}
                 </p>
               ) : null}
             </div>

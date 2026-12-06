@@ -151,6 +151,27 @@ export const frListing = {
     coproLots: "Lots de copropriété",
     votedWorks: "Travaux votés",
     procedures: "Procédures en cours",
+    // DECISIONS.md 2026-12-05 (avenant n° 2): a buyer knows a property is
+    // sold with a tenant; never the deposit nor the payments of the rent.
+    occupancy: "Occupation",
+    free: "Libre à la vente",
+    rented: "Vendu loué",
+    leaseKinds: {
+      vide: "location vide",
+      meuble: "location meublée",
+      commercial: "bail commercial",
+      professionnel: "bail professionnel",
+      autre: "autre bail",
+    },
+    rentValue: (amount: string) => `loyer ${amount} / mois hors charges`,
+    leaseEndValue: (day: string) => `échéance le ${day}`,
+    // The seller's own page only: never public.
+    residenceUse: "Pour vous, ce bien est",
+    residenceUses: {
+      principale: "Résidence principale",
+      secondaire: "Résidence secondaire",
+      locative: "Bien locatif",
+    },
   },
   // L1-65: the mentions a listing for sale carries (code de la construction
   // L126-33 ; Géorisques: Cédric, 2026-11-09). Wordings: DECISIONS Q77.

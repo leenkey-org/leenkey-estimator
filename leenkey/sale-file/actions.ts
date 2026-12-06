@@ -109,7 +109,7 @@ async function declareIfComplete(supabase: Client, propertyId: string, userId: s
   const [property, documents, exemptions] = await Promise.all([
     supabase
       .from("properties")
-      .select("type, dpe_exempt, dpe_exemption_reason")
+      .select("type, occupancy, dpe_exempt, dpe_exemption_reason")
       .eq("id", propertyId)
       .maybeSingle(),
     supabase
@@ -121,7 +121,7 @@ async function declareIfComplete(supabase: Client, propertyId: string, userId: s
   ]);
   if (property.error || !property.data || documents.error || exemptions.error) return;
   // What the rules ask of it (DECISIONS.md 2026-11-27).
-  const asked = await checklistPropertyFor(propertyId, property.data.type, supabase);
+  const asked = await checklistPropertyFor(propertyId, property.data, supabase);
   if (!asked.ok) return;
   const checklist = buildChecklist(
     asked.data,
@@ -240,12 +240,12 @@ async function coverableDiagnostics(
 ): Promise<DocumentType[] | null> {
   const { data, error } = await supabase
     .from("properties")
-    .select("type")
+    .select("type, occupancy")
     .eq("id", propertyId)
     .maybeSingle();
   if (error || !data) return null;
   // The diagnostic lines the rules ask of it (DECISIONS.md 2026-11-27).
-  const asked = await checklistPropertyFor(propertyId, data.type, supabase);
+  const asked = await checklistPropertyFor(propertyId, data, supabase);
   return asked.ok ? ddtDiagnostics(asked.data) : null;
 }
 
