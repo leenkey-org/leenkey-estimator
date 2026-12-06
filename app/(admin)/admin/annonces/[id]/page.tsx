@@ -27,6 +27,8 @@ import { OutOfZoneFlag } from "@/leenkey/admin/components/listing-place";
 import { ReviewPanel } from "@/leenkey/admin/components/listing-review";
 import { adminListing } from "@/leenkey/admin/queries";
 import { RegulatoryMentions } from "@/leenkey/listings/components/listing-body";
+import { ConsistencyPoints } from "@/leenkey/sale-file/components/consistency-points";
+import { teamPropertyConsistency } from "@/leenkey/sale-file/consistency-data";
 import { ListingDescription } from "@/leenkey/listings/components/listing-description";
 import { RevisionHistory } from "@/leenkey/listings/components/revision-history";
 import { listingRevisions } from "@/leenkey/listings/revisions";
@@ -100,7 +102,12 @@ export default async function AdminListingPage({ params }: Props) {
     (detail.status !== "pending" || !revisions.ok || revisions.data.entries.length > 0);
   const now = new Date();
   // The request to bring it into line (DECISIONS.md 2026-11-22).
-  const compliance = await listingCompliance(listing.id);
+  const [compliance, consistency] = await Promise.all([
+    listingCompliance(listing.id),
+    // What the seller declared against their documents (DECISIONS.md
+    // 2026-12-06), read only; a help: nothing shown when it cannot be read.
+    teamPropertyConsistency(detail.propertyId),
+  ]);
   const request = compliance.ok ? compliance.data : null;
   const reason =
     detail.status === "rejected"
@@ -187,6 +194,7 @@ export default async function AdminListingPage({ params }: Props) {
               />
             </Suspense>
           ) : null}
+          {consistency.ok ? <ConsistencyPoints points={consistency.data} reader="team" /> : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ListingModeration
               listingId={listing.id}

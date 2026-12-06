@@ -8,7 +8,9 @@ import { creationHref, editHref, photosEditable, sheetHref, statusActions } from
 // 1) listing refused, to correct; 2) offer received not read (L2);
 // 3) message of the advisor not read (L1-34); 4) visit to confirm (L3); 5) a buyer waiting for an answer for more
 // than 24 h; 6) the first task not done of the current step that the seller
-// can do; 7) else the advice of that step. The same for the three plans:
+// can do; 7) points to check in the sale file (DECISIONS.md 2026-12-06),
+// last because a difference may stay for a good reason (a rent revised):
+// it never hides a task; 8) else the advice of that step. The same for the three plans:
 // only the tasks change. Nothing once sold: the summary of the sale takes
 // its place (SPEC-V2 section 9).
 
@@ -21,6 +23,8 @@ export type SaleSituation = {
   waitingBuyers: readonly WaitingBuyer[];
   /** The conversation with the adviser when its last message is unread (L1-34). */
   advisorUnread?: { conversationId: string; since: string } | null;
+  /** How many points to check its sale file has (« Points à vérifier », DECISIONS.md 2026-12-06). */
+  pointsToCheck?: number;
 };
 
 export type NextAction =
@@ -29,6 +33,7 @@ export type NextAction =
   | { rule: "buyerWaiting"; href: string; firstName: string | null; since: string }
   /** href null: a task ticked by hand, from the list of the tasks (L1-24). */
   | { rule: "task"; step: Step; task: StepTask; href: string | null }
+  | { rule: "pointsToCheck"; href: string; count: number }
   | { rule: "advice"; step: Step };
 
 const ANSWER_WITHIN_MS = 24 * 60 * 60 * 1000;
@@ -103,7 +108,12 @@ export function getNextAction(situation: SaleSituation, now = new Date()): NextA
 
   const action = stepAction(progress, (task) => sellerCanDo(task, property));
   if (!action) return null;
-  if (action.kind === "advice") return { rule: "advice", step: action.step };
+  if (action.kind === "advice") {
+    const count = situation.pointsToCheck ?? 0;
+    return count > 0
+      ? { rule: "pointsToCheck", href: sheetHref(property.id, "documents"), count }
+      : { rule: "advice", step: action.step };
+  }
   return {
     rule: "task",
     step: action.step,

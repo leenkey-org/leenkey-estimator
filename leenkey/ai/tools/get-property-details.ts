@@ -1,5 +1,7 @@
 import "server-only";
 import type { AiTool } from "@/core/ai/tools/types";
+import { consistencySentence } from "@/leenkey/sale-file/consistency";
+import { propertyConsistency } from "@/leenkey/sale-file/consistency-data";
 import { frListingStatus } from "@/lib/i18n/sections/listingStatus";
 import { PROPERTY_NOT_FOUND, sellerPropertyById } from "../seller-data";
 import { parisDay, propertyInput, propertyInputSchema, type PropertyInput } from "./shared";
@@ -20,7 +22,9 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
     "and its lease (nature, dates, rent, charges, deposit, payments of the rent; the deposit and " +
     "the payments are never public), what it is for the seller (main or second home, rental; " +
     "never public), its listing (reference, title, full description, " +
-    "price, status, refusal reason) and its analysis of value (value and range, in euros).",
+    "price, status, refusal reason), its analysis of value (value and range, in euros) and the " +
+    "points to check of its sale file: where the seller's answers differ from what their " +
+    "analysed documents say (a point to check, never a fault; null when it could not be read).",
   input: propertyInput,
   inputSchema: propertyInputSchema,
   requiresConfirmation: false,
@@ -31,6 +35,8 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
     const property = found.data;
     if (!property) return { error: PROPERTY_NOT_FOUND };
     const { characteristics: c, listing, estimation } = property;
+    // DECISIONS.md 2026-12-06: the seller's own property only (sellerPropertyById).
+    const consistency = await propertyConsistency(property.id, c);
     return {
       propertyId: property.id,
       address: property.address,
@@ -87,6 +93,12 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
             highEuros: euros(estimation.highCents),
             madeOn: parisDay(estimation.madeAt),
           }
+        : null,
+      pointsToCheck: consistency.ok
+        ? consistency.data.map((point) => ({
+            field: point.field,
+            text: consistencySentence(point, "seller"),
+          }))
         : null,
     };
   },

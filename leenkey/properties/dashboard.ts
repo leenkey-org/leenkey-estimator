@@ -116,6 +116,14 @@ export function nextActionView(
           : { label: n.task.done, taskId: action.task.id, taskTitle: action.task.title },
         secondary: { label: n.task.secondary, href: links.steps },
       };
+    case "pointsToCheck":
+      return {
+        icon: "task",
+        title: n.points.title(action.count),
+        detail: n.points.text,
+        primary: { label: n.points.action, href: action.href },
+        secondary: { label: n.task.secondary, href: links.steps },
+      };
     case "advice":
       // Nothing for the seller to do: while Leenkey reviews the listing, when
       // it comes back; online, the listing as buyers see it.
