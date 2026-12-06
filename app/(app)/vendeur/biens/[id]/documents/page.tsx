@@ -27,7 +27,8 @@ import {
   requiredTypes,
   type ChecklistLine,
 } from "@/leenkey/sale-file/checklist";
-import { coownershipDisputeCheck } from "@/leenkey/sale-file/coownership-dispute";
+import { ConsistencyPoints } from "@/leenkey/sale-file/components/consistency-points";
+import { consistencyDocumentOf, consistencyPoints } from "@/leenkey/sale-file/consistency";
 import { checklistPropertyOf } from "@/leenkey/sale-file/requirements";
 import { propertyNotary, sellerSaleFile } from "@/leenkey/sale-file/queries";
 import {
@@ -122,21 +123,9 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
     );
   }
   const { checklist, documents, contacts, requests, requirements } = result.data;
-  // The dispute said at step 2 against the minutes read (DECISIONS.md 2026-12-04).
-  const disputeCheck = coownershipDisputeCheck(
-    property.characteristics.coOwnership,
-    property.characteristics.coproDispute,
-    documents
-      .filter((document) => document.type === "pv_ag")
-      .map((document) => ({
-        id: document.id,
-        title: document.title,
-        facts:
-          document.analysis?.analysis?.quality === "ok"
-            ? document.analysis.analysis.public_facts
-            : null,
-      })),
-  );
+  // What the seller declared against what the documents say (« Points à
+  // vérifier », DECISIONS.md 2026-12-06), the dispute among them.
+  const points = consistencyPoints(property.characteristics, documents.map(consistencyDocumentOf));
   const changeHref = editHref(property, "characteristics");
   // What the rules ask of it (diagnostic_requirements, DECISIONS.md 2026-11-27).
   const checked = checklistPropertyOf(
@@ -336,30 +325,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
         <p className="text-lk-caption text-pretty text-lk-ink-3">{t.disclaimer}</p>
       </div>
 
-      {disputeCheck ? (
-        <InlineAlert
-          tone="warning"
-          live={false}
-          action={
-            changeHref ? (
-              <a
-                href={changeHref}
-                className="font-semibold underline underline-offset-2 hover:no-underline"
-              >
-                {t.dispute.change}
-              </a>
-            ) : undefined
-          }
-        >
-          <strong className="block font-semibold">{t.dispute.title}</strong>
-          {disputeCheck.kind === "mentioned"
-            ? t.dispute.mentioned(
-                disputeCheck.declared === false,
-                disputeCheck.documents.map((document) => document.title),
-              )
-            : t.dispute.notFound}
-        </InlineAlert>
-      ) : null}
+      <ConsistencyPoints points={points} reader="seller" changeHref={changeHref} />
 
       <AccessRequests
         propertyId={property.id}
