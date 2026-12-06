@@ -55,6 +55,15 @@ export const frSaleDashboard = {
       title: "Nous relisons votre annonce",
       text: "Nous la relisons sous 24\u00A0h et vous prévenons par email.",
     },
+    // DECISIONS.md 2026-12-06: your answers against your documents.
+    points: {
+      title: (count: number) =>
+        count > 1
+          ? `${count} points à vérifier dans votre dossier`
+          : "1 point à vérifier dans votre dossier",
+      text: "Certaines de vos réponses diffèrent de ce qu'indiquent vos documents. Vérifiez-les : l'acquéreur et son notaire liront ces documents.",
+      action: "Voir les points à vérifier",
+    },
   },
   stats: {
     label: "Votre annonce en chiffres",
