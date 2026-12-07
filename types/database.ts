@@ -795,6 +795,52 @@ export type Database = {
           },
         ]
       }
+      document_freshness_notices: {
+        Row: {
+          created_at: string
+          document_id: string | null
+          document_type: Database["public"]["Enums"]["document_type"]
+          event: string
+          id: string
+          notified_at: string
+          property_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          document_id?: string | null
+          document_type: Database["public"]["Enums"]["document_type"]
+          event: string
+          id?: string
+          notified_at?: string
+          property_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          document_id?: string | null
+          document_type?: Database["public"]["Enums"]["document_type"]
+          event?: string
+          id?: string
+          notified_at?: string
+          property_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_freshness_notices_document_id_fkey"
+            columns: ["document_id"]
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_freshness_notices_property_id_fkey"
+            columns: ["property_id"]
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_shares: {
         Row: {
           buyer_id: string
@@ -4188,6 +4234,31 @@ export type Database = {
           p_document: string
         }
         Returns: undefined
+      }
+      document_freshness_candidates: {
+        Args: { p_types: Database["public"]["Enums"]["document_type"][] }
+        Returns: {
+          property_id: string
+          property_type: Database["public"]["Enums"]["property_type"] | null
+          occupancy: string | null
+          document_id: string
+          document_type: Database["public"]["Enums"]["document_type"]
+          title: string
+          created_at: string
+          document_date: string | null
+          requirement: Database["public"]["Enums"]["diagnostic_requirement"] | null
+          validity_months: number | null
+        }[]
+      }
+      document_freshness_notify: {
+        Args: {
+          p_property: string
+          p_type: Database["public"]["Enums"]["document_type"]
+          p_event: string
+          p_document?: string
+          p_facts?: Json
+        }
+        Returns: boolean
       }
       document_of_mine: {
         Args: { p_document: string }

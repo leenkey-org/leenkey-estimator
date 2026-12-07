@@ -7,6 +7,7 @@ import {
 } from "@/lib/config/documents";
 import { formatDay } from "@/lib/format";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
+import { Constants } from "@/types/database";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { saleFile: frSaleFile } as const;
@@ -378,4 +379,51 @@ export function planNotices(
     (notice) => notice.event === "incomplete" && !wantedKeys.has(noticeKey(notice)),
   );
   return { send, clear };
+}
+
+const REASONS: readonly FreshnessReason[] = [
+  "validity",
+  "tax_notice",
+  "months",
+  "minutes_count",
+  "minutes_age",
+];
+const STATES_OF_EVENTS: Record<FreshnessEvent, FreshnessState> = {
+  expired: "expired",
+  expiring: "soon",
+  incomplete: "incomplete",
+};
+
+const isDocumentType = (value: unknown): value is DocumentType =>
+  typeof value === "string" &&
+  Constants.public.Enums.document_type.some((candidate) => candidate === value);
+const dayOrNull = (value: unknown) => (typeof value === "string" && isDay(value) ? value : null);
+const integerOrNull = (value: unknown, max: number) =>
+  typeof value === "number" && Number.isInteger(value) && value >= 0 && value <= max ? value : null;
+
+/**
+ * A line of the list from the facts a notice carries (its notification, its
+ * email), checked again: null when they are not those of a notice.
+ */
+export function refreshItemOfFacts(data: Record<string, unknown>): RefreshItem | null {
+  const type = data.document_type;
+  const reason = REASONS.find((candidate) => candidate === data.reason);
+  const event = (["expired", "expiring", "incomplete"] as const).find(
+    (candidate) => candidate === data.event,
+  );
+  if (!isDocumentType(type) || !reason || !event) return null;
+  const id = typeof data.document_id === "string" ? data.document_id : null;
+  const title = typeof data.document_title === "string" ? data.document_title : null;
+  return {
+    type,
+    state: STATES_OF_EVENTS[event],
+    reason,
+    document: id && title ? { id, title } : null,
+    date: dayOrNull(data.date),
+    validUntil: dayOrNull(data.valid_until),
+    months: integerOrNull(data.months, 1200),
+    noticeYear: integerOrNull(data.notice_year, 9999),
+    filed: integerOrNull(data.filed, 1000) ?? 0,
+    expected: integerOrNull(data.expected, 1000),
+  };
 }

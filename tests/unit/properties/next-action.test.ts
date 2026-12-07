@@ -444,6 +444,20 @@ describe("next action of the seller (SPEC-V2 8.7)", () => {
     expect(getNextAction({ ...todo, pointsToCheck: 3 }, NOW)).toMatchObject({ rule: "task" });
   });
 
+  it("documents to refresh, after the tasks and before the points to check (DECISIONS.md 2026-12-08)", () => {
+    const sale = situation("pending", "publish", WRITTEN);
+    expect(getNextAction({ ...sale, documentsToRefresh: 3, pointsToCheck: 2 }, NOW)).toEqual({
+      rule: "documentsToRefresh",
+      href: `/vendeur/biens/${sale.property.id}/documents`,
+      count: 3,
+    });
+    expect(getNextAction({ ...sale, documentsToRefresh: 0, pointsToCheck: 2 }, NOW)).toMatchObject({
+      rule: "pointsToCheck",
+    });
+    const todo = situation(null, "prepare", []);
+    expect(getNextAction({ ...todo, documentsToRefresh: 3 }, NOW)).toMatchObject({ rule: "task" });
+  });
+
   it("nothing once sold: the summary of the sale takes its place", () => {
     expect(getNextAction(situation("sold", "closing", ONLINE), NOW)).toBeNull();
   });

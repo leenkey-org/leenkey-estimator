@@ -147,6 +147,7 @@ describe("wording of the notifications (from type and data)", () => {
         "document.access_requested",
         "document.needs_attention",
         "document.shared",
+        "document.to_refresh",
         "financing.checked",
         "identity.checked",
         "identity.refused",

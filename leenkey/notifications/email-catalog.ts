@@ -18,6 +18,8 @@ import {
   documentNeedsAttentionSubject,
 } from "@/emails/document-needs-attention";
 import { DocumentsSharedEmail, documentsSharedSubject } from "@/emails/documents-shared";
+import { DocumentsToRefreshEmail, documentsToRefreshSubject } from "@/emails/documents-to-refresh";
+import { refreshItemOfFacts, refreshText } from "@/leenkey/sale-file/freshness";
 import {
   OffersAcceptedEmail,
   offersAcceptedSubject,
@@ -53,6 +55,7 @@ import { frEmails } from "@/lib/i18n/sections/emails";
 import { frFinancingDocument } from "@/lib/i18n/sections/financingDocument";
 import { frFinancingStatus } from "@/lib/i18n/sections/financingStatus";
 import { frLegal } from "@/lib/i18n/sections/legal";
+import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { roleLabels } from "./catalog";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { adminListingsHref } from "@/lib/validations/admin";
@@ -136,6 +139,10 @@ const POLICIES: Record<string, EmailPolicy> = {
   // seller: the first at once, those found in the hour that follows together (a seller
   // files several documents in a row).
   "document.needs_attention": { audience: "recipient", throttleMinutes: 60 },
+  // DECISIONS.md 2026-12-08: documents to refresh or to complete (the daily task), to their
+  // seller: one email per property for those found together, the next ones an hour later at
+  // the earliest. Always sent, as the documents to check: about their own sale file.
+  "document.to_refresh": { audience: "recipient", throttleMinutes: 60 },
   // DECISIONS.md 2026-11-22: a request to bring a listing into line, its reminder, the
   // deletion once the deadline passed: at once, always sent (it is about their listing).
   "listing.compliance_requested": { audience: "recipient", throttleMinutes: 0 },
@@ -1035,6 +1042,48 @@ async function documentsNeedAttention(email: PlannedEmail): Promise<RenderedEmai
 }
 
 /**
+ * Documents to refresh or to complete (DECISIONS.md 2026-12-08), to their seller: each by the
+ * name the seller gave it (when it can go in an email), what is to do in our words, and the
+ * piece to provide.
+ */
+async function documentsToRefresh(email: PlannedEmail): Promise<RenderedEmail | null> {
+  const last = email.items.at(-1);
+  if (!last) return null;
+  const types = frSaleFile.types;
+  const documents = email.items.flatMap((item) => {
+    const refresh = refreshItemOfFacts(item.data);
+    if (!refresh) return [];
+    const words = refreshText(refresh);
+    return [
+      {
+        label: types[refresh.type],
+        title: refresh.reason === "minutes_count" ? null : emailSafeText(item.data.document_title),
+        state: words.state,
+        why: words.why,
+        piece: words.piece,
+      },
+    ];
+  });
+  const [first] = documents;
+  if (!first) return null;
+  const events = new Set(email.items.map((item) => item.data.event));
+  const only = events.size === 1 ? (email.items[0]?.data.event ?? null) : null;
+  return rendered(
+    documentsToRefreshSubject(
+      documents.length,
+      only === "expired" || only === "expiring" || only === "incomplete" ? only : null,
+    ),
+    DocumentsToRefreshEmail({
+      firstName: email.firstName,
+      property: emailSafeText(last.data.title),
+      documents,
+      documentsUrl: absoluteUrl(last.link ?? "/vendeur"),
+      siteUrl: siteUrl(),
+    }),
+  );
+}
+
+/**
  * The email of a group, ready to leave; null when its type has none. The
  * emails of a visit read it when they leave (its address, whether it is still
  * confirmed): they need the client of the cron, and send nothing without it.
@@ -1096,6 +1145,8 @@ export function renderNotificationEmail(
       return documentAccessRequested(email);
     case "document.needs_attention":
       return documentsNeedAttention(email);
+    case "document.to_refresh":
+      return documentsToRefresh(email);
     case "listing.compliance_requested":
     case "listing.compliance_reminder":
     case "listing.deleted":
