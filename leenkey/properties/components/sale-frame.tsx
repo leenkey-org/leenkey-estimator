@@ -187,10 +187,6 @@ export function SaleFrame({
                         <FacadeDrawing className="w-3/5 text-white/55" />
                       </span>
                     )}
-                    <StatusBadge
-                      status={property.status}
-                      className="absolute top-2 left-2 hidden shadow-lk-badge md:inline-flex"
-                    />
                   </div>
                   <div className="flex min-w-0 flex-col gap-1">
                     <p className="text-lk-caption font-medium text-white/75">{t.label}</p>
@@ -205,16 +201,14 @@ export function SaleFrame({
                     <p className="text-lk-caption text-white/60">{property.address}</p>
                   </div>
                 </div>
-                {/* Its status on a phone (on the photo from 768 px), « Changer de bien »
-                    below 1 024 px (in the column above). */}
-                <div
-                  className={cn(
-                    "flex flex-wrap items-center gap-3",
-                    several ? "lg:hidden" : "md:hidden",
-                  )}
-                >
-                  <StatusBadge status={property.status} className="shadow-lk-badge md:hidden" />
-                  {several ? <PropertySwitcher choices={choices} all={all} /> : null}
+                {/* Its status, then « Changer de bien » below 1 024 px (in the column above). */}
+                <div className="flex flex-wrap items-center gap-3">
+                  <StatusBadge status={property.status} className="shadow-lk-badge" />
+                  {several ? (
+                    <div className="lg:hidden">
+                      <PropertySwitcher choices={choices} all={all} />
+                    </div>
+                  ) : null}
                 </div>
               </div>
               {progress ? (

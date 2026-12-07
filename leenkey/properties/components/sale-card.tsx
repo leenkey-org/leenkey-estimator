@@ -102,10 +102,6 @@ export function SaleCard({ data }: { data: SaleCardData }) {
               <FacadeDrawing className="w-3/5 text-lk-ink-3" />
             </span>
           )}
-          <StatusBadge
-            status={property.listingStatus ?? "draft"}
-            className="absolute top-2 left-2 hidden shadow-lk-badge md:inline-flex"
-          />
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <h3 id={headingId} className="line-clamp-2 text-lk-title font-semibold text-lk-ink">
@@ -124,7 +120,7 @@ export function SaleCard({ data }: { data: SaleCardData }) {
             </p>
           ) : null}
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <StatusBadge status={property.listingStatus ?? "draft"} className="md:hidden" />
+            <StatusBadge status={property.listingStatus ?? "draft"} />
             {data.plan ? (
               <span className="rounded-full bg-lk-blue-tint px-2.5 py-1 text-lk-micro font-semibold text-lk-blue-dark">
                 {data.plan}
