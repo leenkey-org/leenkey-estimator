@@ -3,7 +3,7 @@
 // data for the bars of components/shared, which know no route of the site.
 
 import { loginPath } from "@/core/auth/next-path";
-import { matchesPath, type NavItem } from "@/components/shared/nav-items";
+import { matchesPath, pathnameOf, type NavItem } from "@/components/shared/nav-items";
 import { homePathForRoles } from "@/leenkey/auth/routes";
 import { frNav } from "@/lib/i18n/sections/nav";
 import { frSiteLinks } from "@/lib/i18n/sections/site/links";
@@ -47,15 +47,10 @@ const ADMIN_TABS: readonly NavItem[] = [
 export function bottomTabs(space: Space, signedIn = true): readonly NavItem[] {
   switch (space) {
     case "seller":
+      // « Mes ventes » (avenant n° 2, DECISIONS.md 2026-12-08): « Mon espace
+      // vendeur » and « Ma vente » of each property under it.
       return [
-        { href: ROUTES.seller, label: tabs.sale, icon: "dashboard" },
-        // The page of a property is the file of the sale (L1-14).
-        {
-          href: ROUTES.sellerFile,
-          label: tabs.file,
-          icon: "file",
-          match: [ROUTES.sellerProperties],
-        },
+        { href: ROUTES.seller, label: tabs.sales, icon: "dashboard" },
         { href: ROUTES.search, label: tabs.buy, icon: "search" },
         ...SHARED_TABS,
       ];
@@ -172,20 +167,15 @@ export function spaceSidebar(
         ],
       };
     case "seller":
+      // « Mon espace vendeur » (DECISIONS.md 2026-12-08): « Ma vente » and
+      // « Dossier » are one page now; « Ma vente » of a property has its own
+      // column (hasSpaceSidebar), its plan among its sections.
       return {
         label: sidebar.sellerLabel,
         groups: [
           [
-            { href: ROUTES.seller, label: tabs.sale, icon: "dashboard", exact: true },
-            // The page of a property is the file of the sale (L1-14).
-            {
-              href: ROUTES.sellerFile,
-              label: tabs.file,
-              icon: "file",
-              match: [ROUTES.sellerProperties],
-            },
+            { href: ROUTES.seller, label: sidebar.sellerSpace, icon: "layout-grid" },
             { href: ROUTES.messages, label: tabs.messages, icon: "message" },
-            { href: ROUTES.plan, label: fr.nav.menu.plans, icon: "tag" },
           ],
           [
             { href: ROUTES.search, label: tabs.buy, icon: "search" },
@@ -203,7 +193,19 @@ export function spaceSidebar(
  * the page of a conversation, which has another layout (G6).
  */
 export function hasSpaceSidebar(path: string): boolean {
-  return !matchesPath(path, ROUTES.messages);
+  return !matchesPath(path, ROUTES.messages) && !isSalePath(path);
+}
+
+/**
+ * A page of « Ma vente », the space of one property (/vendeur/biens/[id] and
+ * its sections, DECISIONS.md 2026-12-08): the column of the property takes
+ * the place of the column of the space. Not the creation of a property.
+ */
+export function isSalePath(path: string): boolean {
+  const segments = pathnameOf(path).split("/");
+  return (
+    matchesPath(path, ROUTES.sellerProperties) && segments.length >= 4 && segments[3] !== "nouveau"
+  );
 }
 
 /** « Vendre mon bien »: the two ways to start a sale, signed in or not (DECISIONS 2026-10-26). */
@@ -228,7 +230,7 @@ export function notificationBell(space: Space): {
   const empty = {
     seller: {
       emptyText: t.emptySeller,
-      emptyAction: { href: ROUTES.sellerFile, label: t.completeListing },
+      emptyAction: { href: ROUTES.seller, label: t.completeListing },
     },
     // DESIGN.md 10.7: an alert is created from a search (L3-06).
     buyer: {

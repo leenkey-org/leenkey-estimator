@@ -2,11 +2,6 @@
 // L1-10: pages whose screen comes with a later task (ComingSoon).
 
 export const frPlaceholders = {
-  // « Dossier » tab (L1-14): the page of the property, or the list of them.
-  sellerFile: {
-    metaTitle: "Dossier de vente · Leenkey",
-    title: "Dossier de vente",
-  },
   admin: {
     offers: {
       metaTitle: "Offres · Back office · Leenkey",

@@ -91,7 +91,7 @@ export async function linkEstimationToProperty(input: unknown): Promise<LinkEsti
   }
   // Someone else's, deleted, or suspended (read-only for the seller).
   if (!data) return { ok: false, error: "not_found" };
-  revalidatePath(sheetHref(propertyId));
+  revalidatePath(sheetHref(propertyId, "infos"));
   return {
     ok: true,
     data: {

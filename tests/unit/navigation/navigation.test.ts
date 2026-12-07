@@ -27,6 +27,7 @@ import {
   spaceFor,
   spaceSidebar,
   hasSpaceSidebar,
+  isSalePath,
   TOP_NAV_LINKS,
   type Space,
 } from "@/leenkey/navigation/config";
@@ -174,14 +175,14 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
     ]);
   });
 
-  it("seller: the sale, its file, the messages, the plan, then the other side and the account", () => {
+  it("seller: « Mon espace vendeur », the messages, then the other side and the account", () => {
+    // « Ma vente » and « Dossier » are one page (DECISIONS.md 2026-12-08); the
+    // plan of a property is a section of its « Ma vente ».
     expect(spaceSidebar("seller")?.label).toBe("Navigation de l'espace vendeur");
     expect(links("seller")).toEqual([
       [
-        ["Ma vente", "/vendeur"],
-        ["Dossier", "/vendeur/dossier"],
+        ["Mon espace vendeur", "/vendeur"],
         ["Messages", "/messages"],
-        ["Ma formule", "/vendeur/formule"],
       ],
       [
         ["Acheter", "/acheter"],
@@ -194,7 +195,7 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
     expect(spaceSidebar("admin")).toBeNull();
   });
 
-  it("the current item: the home on itself only, « Dossier » on the page of a property", () => {
+  it("the current item: the home on itself only, « Mon espace vendeur » under /vendeur", () => {
     const buyer = spaceSidebar("buyer")?.groups.flat() ?? [];
     expect(currentHref("/acquereur", buyer)).toBe("/acquereur");
     expect(currentHref("/acquereur/alertes", buyer)).toBe("/acquereur/alertes");
@@ -202,7 +203,7 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
     expect(currentHref("/offres/abc", buyer)).toBeNull();
     const seller = spaceSidebar("seller")?.groups.flat() ?? [];
     expect(currentHref("/vendeur?bien=abc", seller)).toBe("/vendeur");
-    expect(currentHref("/vendeur/biens/abc/etapes", seller)).toBe("/vendeur/dossier");
+    expect(currentHref("/vendeur/biens/abc/etapes", seller)).toBe("/vendeur");
   });
 
   it("not on the messaging, whose panes take the whole width", () => {
@@ -210,13 +211,25 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
     expect(hasSpaceSidebar("/acquereur/favoris")).toBe(true);
     expect(hasSpaceSidebar("/compte")).toBe(true);
   });
+
+  it("not in « Ma vente », which has the column of its property (DECISIONS.md 2026-12-08)", () => {
+    const id = "5eed1000-0000-4000-8000-000000000001";
+    expect(hasSpaceSidebar("/vendeur")).toBe(true);
+    expect(hasSpaceSidebar(`/vendeur/biens/${id}`)).toBe(false);
+    expect(hasSpaceSidebar(`/vendeur/biens/${id}/visites`)).toBe(false);
+    expect(isSalePath(`/vendeur/biens/${id}/photos?modifie=1`)).toBe(true);
+    // Not the creation of a property, nor the list.
+    expect(isSalePath("/vendeur/biens/nouveau")).toBe(false);
+    expect(isSalePath("/vendeur/biens")).toBe(false);
+    expect(isSalePath("/vendeur")).toBe(false);
+    expect(isSalePath("/vendeurs/biens/x")).toBe(false);
+  });
 });
 
 describe("bottom tabs (DESIGN.md 10.6)", () => {
-  it("seller: Ma vente, Dossier, Acheter, Messages, Compte", () => {
+  it("seller: Mes ventes, Acheter, Messages, Compte (DECISIONS.md 2026-12-08)", () => {
     expect(summary(bottomTabs("seller"))).toEqual([
-      { href: "/vendeur", label: "Ma vente", icon: "dashboard" },
-      { href: "/vendeur/dossier", label: "Dossier", icon: "file" },
+      { href: "/vendeur", label: "Mes ventes", icon: "dashboard" },
       { href: "/acheter", label: "Acheter", icon: "search" },
       { href: "/messages", label: "Messages", icon: "message" },
       { href: "/compte", label: "Compte", icon: "user" },
@@ -234,7 +247,7 @@ describe("bottom tabs (DESIGN.md 10.6)", () => {
   });
 
   it("every account buys and sells: the other side in the middle (DECISIONS 2026-10-19)", () => {
-    expect(bottomTabs("seller")[2]).toMatchObject({ href: "/acheter", label: "Acheter" });
+    expect(bottomTabs("seller")[1]).toMatchObject({ href: "/acheter", label: "Acheter" });
     expect(bottomTabs("buyer")[2]).toMatchObject({ href: "/vendeur", label: "Vendre" });
     // Signed out, on the search: the two ways to start a sale (DECISIONS 2026-10-26).
     expect(bottomTabs("buyer", false)[2]).toMatchObject({ href: "/vendre", label: "Vendre" });
@@ -246,7 +259,7 @@ describe("bottom tabs (DESIGN.md 10.6)", () => {
       "/compte",
     ]);
     // Messages and Compte stay in place from one side to the other.
-    expect(bottomTabs("seller").slice(3)).toEqual(bottomTabs("buyer").slice(3));
+    expect(bottomTabs("seller").slice(2)).toEqual(bottomTabs("buyer").slice(3));
   });
 
   it("admin: Annonces, Dossiers, Utilisateurs, Assistant", () => {
@@ -258,8 +271,8 @@ describe("bottom tabs (DESIGN.md 10.6)", () => {
     ]);
   });
 
-  it("five tabs for the seller and the buyer, four in the back office, a known icon each", () => {
-    expect(bottomTabs("seller")).toHaveLength(5);
+  it("four tabs for the seller, five for the buyer, four in the back office, a known icon each", () => {
+    expect(bottomTabs("seller")).toHaveLength(4);
     expect(bottomTabs("buyer")).toHaveLength(5);
     expect(bottomTabs("admin")).toHaveLength(4);
     for (const tabs of [...SPACES.map((space) => bottomTabs(space)), bottomTabs("buyer", false)]) {
@@ -366,15 +379,14 @@ describe("current item: longest prefix of the path", () => {
   it("the tab of a sub-page, the deeper tab when two match", () => {
     const seller = bottomTabs("seller");
     expect(currentHref("/vendeur", seller)).toBe("/vendeur");
-    // The page of a property is the file of the sale (L1-14).
+    // « Ma vente » of a property is under « Mes ventes » (DECISIONS.md 2026-12-08).
     expect(currentHref("/vendeur/biens/5eed1000-0000-4000-8000-000000000001", seller)).toBe(
-      "/vendeur/dossier",
+      "/vendeur",
     );
     expect(currentHref("/vendeur/biens/5eed1000-0000-4000-8000-000000000001/photos", seller)).toBe(
-      "/vendeur/dossier",
+      "/vendeur",
     );
-    expect(currentHref("/vendeur/dossier", seller)).toBe("/vendeur/dossier");
-    expect(currentHref("/vendeur/dossier/pieces", seller)).toBe("/vendeur/dossier");
+    expect(currentHref("/vendeur/dossier", seller)).toBe("/vendeur");
     expect(currentHref("/messages/123", seller)).toBe("/messages");
     expect(currentHref("/compte", seller)).toBe("/compte");
   });
@@ -459,8 +471,8 @@ describe("bell and account menu", () => {
   it("the empty panel speaks to its space, the gear leads to the preferences (L1-22)", () => {
     expect(notificationBell("seller")).toEqual({
       emptyText: fr.nav.notifications.emptySeller,
-      // « Compléter mon annonce » (DESIGN.md 10.7, L1-14): the « Dossier » tab.
-      emptyAction: { href: "/vendeur/dossier", label: "Compléter mon annonce" },
+      // « Compléter mon annonce » (DESIGN.md 10.7, L1-14): « Mon espace vendeur ».
+      emptyAction: { href: "/vendeur", label: "Compléter mon annonce" },
       settingsHref: "/compte/notifications",
     });
     // « Créer une alerte » (DESIGN.md 10.7, L3-06): an alert is created from a search.
