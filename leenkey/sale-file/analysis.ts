@@ -6,8 +6,10 @@ import {
   attachmentRequest,
   attachmentTooHeavy,
   encodeAttachment,
+  extractedTextRequest,
   generateFromAttachment,
   pdfPageCount,
+  type AttachmentGeneration,
   type AttachmentMediaType,
 } from "@/core/ai/attachment";
 import { createModelMessage, describeError, isAiConfigured, isAiMock } from "@/core/ai/client";
@@ -16,6 +18,7 @@ import type { TextCall } from "@/core/ai/generate";
 import { answerRow } from "@/core/ai/log";
 import { ATTACHMENT_SETTINGS, MODELS } from "@/core/ai/models";
 import { promptFile } from "@/core/ai/prompts";
+import { pdfTextByPage, visibleLength } from "@/core/documents/pdf-text";
 import { asData } from "@/leenkey/ai/suggestions";
 import type { DocumentType } from "@/lib/config/documents";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
@@ -32,8 +35,10 @@ const fr = { saleFile: frSaleFile } as const;
 // shared with. A document filed waits in the queue of the database; the
 // scheduled task claims it here (two runs never read the same one), reads its
 // file in the private bucket and gives it to the model as it is (a PDF or an
-// image, read natively: no text is extracted on our side), then records the
-// analysis, or why there is none. With the service role: never the seller,
+// image, read natively), then records the analysis, or why there is none. A
+// PDF longer than we send as a file goes as its text, read on our side, page
+// by page, when it has one (TEXT_MODE, DECISIONS.md 2026-12-07); a long scan
+// stays « too_long ». With the service role: never the seller,
 // who could otherwise type an « analysis » that buyers read.
 //
 // One run takes three documents at most, read together, one call of
@@ -133,6 +138,88 @@ export function analysisPrompt(document: {
     }
   }
   lines.push("Analyse le document joint et rends uniquement l'objet JSON demandé.");
+  return lines.join("\n");
+}
+
+/**
+ * A PDF too long to be sent as a file (more than ATTACHMENT_LIMITS.pdfPages
+ * pages, or a context the API says it does not fit) goes as its text, read
+ * on our side page by page (core/documents/pdf-text.ts, DECISIONS.md
+ * 2026-12-07): a DDT is often 100 to 250 pages.
+ *
+ * - Usable text: a page « has text » from `minPageChars` non-blank
+ *   characters (a scanned page gives none, or a few of a stamp); the text is
+ *   usable when at least `minPageShare` of the pages read have text. A scan
+ *   fails « too_long », with why.
+ * - `maxChars`: what is sent at most, page markers included, about 170 000
+ *   tokens of French with its figures (about 0.70 $ of input at the price of
+ *   MODELS.smart), far within its context of 1 M tokens, with room for the
+ *   rules and the 16 000 tokens of the answer. A 250-page DDT of about
+ *   2 000 characters a page fits; beyond, the text stops at a page and the
+ *   model is told so.
+ * - `timeoutMs`: the reading of the file, within the deadline of the run.
+ */
+export const TEXT_MODE = {
+  minPageChars: 200,
+  minPageShare: 0.5,
+  maxChars: 500_000,
+  timeoutMs: 15_000,
+} as const;
+
+/** The text read is worth sending: enough of its pages have text (not a scan). */
+export function usableText(pages: readonly string[]): boolean {
+  if (pages.length === 0) return false;
+  const withText = pages.filter((page) => visibleLength(page) >= TEXT_MODE.minPageChars).length;
+  return withText / pages.length >= TEXT_MODE.minPageShare;
+}
+
+/** « --- page 12 --- » before each page. */
+const pageMarker = (number: number) => `--- page ${number} ---`;
+
+/**
+ * The text given to the model: each page after its marker, within
+ * TEXT_MODE.maxChars; cut at a page, with a marker that says which are left out.
+ */
+export function documentText(
+  pages: readonly string[],
+  totalPages: number,
+): { text: string; lastPage: number; truncated: boolean } {
+  const parts: string[] = [];
+  let length = 0;
+  let lastPage = 0;
+  // Room kept for the closing marker.
+  const room = TEXT_MODE.maxChars - 200;
+  for (const [index, page] of pages.entries()) {
+    const part = `${pageMarker(index + 1)}\n${page === "" ? "[page sans texte lisible : image, plan ou page numérisée]" : page}\n`;
+    if (length + part.length > room) {
+      // A first page longer than all the room: its beginning, rather than nothing.
+      if (index === 0) {
+        parts.push(part.slice(0, room));
+        lastPage = 1;
+      }
+      break;
+    }
+    parts.push(part);
+    length += part.length;
+    lastPage = index + 1;
+  }
+  const truncated = lastPage < totalPages;
+  if (truncated) {
+    parts.push(`--- texte tronqué : pages ${lastPage + 1} à ${totalPages} non transmises ---`);
+  }
+  return { text: parts.join("\n"), lastPage, truncated };
+}
+
+/** Said to the model with the text: how it is given, where it stops. */
+export function textModeNote(lastPage: number, totalPages: number, truncated: boolean): string {
+  const lines = [
+    "Le document est donné sous forme de texte extrait, page par page (« --- page N --- ») : des tableaux peuvent y être désordonnés, les images et les plans y manquent.",
+  ];
+  if (truncated) {
+    lines.push(
+      `Le texte s'arrête à la page ${lastPage} sur ${totalPages} (limite de longueur) : analyse ce qui est donné, sans rien supposer des pages absentes.`,
+    );
+  }
   return lines.join("\n");
 }
 
@@ -257,9 +344,10 @@ async function analyzeOne(
   const data = new Uint8Array(await file.data.arrayBuffer());
   if (data.byteLength === 0) return failed("unreadable", true);
   if (attachmentTooHeavy(mediaType, data.byteLength)) return failed("too_heavy", true);
+  let pages: number | null = null;
   if (mediaType === "application/pdf") {
     // Our own limit, checked before anything is sent, when the pages can be counted.
-    const pages = pdfPageCount(data);
+    pages = pdfPageCount(data);
     if (pages !== null) {
       const { error } = await admin
         .from("documents")
@@ -271,7 +359,6 @@ async function analyzeOne(
           code: error.code,
         });
       }
-      if (pages > ATTACHMENT_LIMITS.pdfPages) return failed("too_long", true);
     }
   }
 
@@ -285,8 +372,11 @@ async function analyzeOne(
             maxRetries: ATTACHMENT_SETTINGS.maxRetries,
             signal,
           }));
-  // The last answer was not the JSON asked for: said to the model this time.
-  const again = document.last_error === "invalid";
+  const context = { admin, document, call, signal, pages };
+  // Longer than we send as a file: its text instead (DECISIONS.md 2026-12-07).
+  if (pages !== null && pages > ATTACHMENT_LIMITS.pdfPages) return analyzeText(context, data);
+
+  logMode(document, "file", pages, null);
   const prompt = analysisPrompt(document);
   const generation = await generateFromAttachment(
     call,
@@ -294,13 +384,89 @@ async function analyzeOne(
       MODELS.smart,
       analysisSystemPrompt(document.type),
       encodeAttachment(mediaType, data),
-      again ? `${prompt}\n\n${AGAIN}` : prompt,
+      withAgain(document, prompt),
     ),
     { userId: document.owner_id, entityId: document.document_id, kind: "document_analysis" },
   );
   // Its tokens are billed whatever came of it: logged, in the name of the owner.
   if (generation.message) await logAnalysis(admin, document, prompt, generation.message);
+  // A PDF whose pages could not be counted, too long for the model: its text instead.
+  if (!generation.ok && generation.error === "too_long" && mediaType === "application/pdf") {
+    return analyzeText(context, data);
+  }
+  return outcomeOf(document, generation);
+}
 
+type TextContext = {
+  admin: Admin;
+  document: Claimed;
+  call: TextCall;
+  signal: AbortSignal;
+  /** Counted in the file, when they could be. */
+  pages: number | null;
+};
+
+/** A PDF too long to be sent as a file: its text, read on our side, when it has one. */
+async function analyzeText(context: TextContext, data: Uint8Array): Promise<Outcome> {
+  const { admin, document, call, signal } = context;
+  const extracted = await pdfTextByPage(data, {
+    maxBytes: ATTACHMENT_LIMITS.pdfBytes,
+    timeoutMs: TEXT_MODE.timeoutMs,
+    // Read no further than what can be sent.
+    maxChars: TEXT_MODE.maxChars,
+    signal,
+  });
+  const totalPages = extracted?.totalPages ?? context.pages;
+  if (!extracted || !usableText(extracted.pages)) {
+    // A scan, or a file we cannot open: still too long, and now we know why.
+    logMode(document, "text_unusable", totalPages, extracted ? extractedChars(extracted.pages) : 0);
+    return failed("too_long", true);
+  }
+  const { text, lastPage, truncated } = documentText(extracted.pages, extracted.totalPages);
+  logMode(document, truncated ? "text_truncated" : "text", extracted.totalPages, text.length);
+  const prompt = `${textModeNote(lastPage, extracted.totalPages, truncated)}\n${analysisPrompt(document)}`;
+  const generation = await generateFromAttachment(
+    call,
+    extractedTextRequest(
+      MODELS.smart,
+      analysisSystemPrompt(document.type),
+      text,
+      withAgain(document, prompt),
+    ),
+    { userId: document.owner_id, entityId: document.document_id, kind: "document_analysis" },
+  );
+  if (generation.message) {
+    await logAnalysis(admin, document, prompt, generation.message, text.length);
+  }
+  return outcomeOf(document, generation);
+}
+
+const extractedChars = (pages: readonly string[]) =>
+  pages.reduce((sum, page) => sum + page.length, 0);
+
+/** How a document was given to the model: ids and sizes only, never its content. */
+function logMode(
+  document: Claimed,
+  mode: "file" | "text" | "text_truncated" | "text_unusable",
+  pages: number | null,
+  chars: number | null,
+): void {
+  console.info("[sale-file] analysis mode", {
+    entity_id: document.document_id,
+    mode,
+    pages,
+    chars,
+  });
+}
+
+/** The last answer was not the JSON asked for: said to the model this time. */
+function withAgain(document: Claimed, prompt: string): string {
+  return document.last_error === "invalid" ? `${prompt}\n\n${AGAIN}` : prompt;
+}
+
+/** What an answer of the model, or its absence, means for the document. */
+function outcomeOf(document: Claimed, generation: AttachmentGeneration): Outcome {
+  const again = document.last_error === "invalid";
   if (generation.ok) {
     const analysis = parseDocumentAnalysis(generation.text, document.type);
     if (analysis) return { kind: "analysed", analysis };
@@ -336,7 +502,10 @@ async function logAnalysis(
   document: Claimed,
   prompt: string,
   message: Anthropic.Message,
+  /** Characters of the text sent in place of the file (never the text itself). */
+  textChars?: number,
 ): Promise<void> {
+  const sent = textChars === undefined ? "" : `, texte extrait de ${textChars} caractères`;
   const conversation = await admin
     .from("ai_conversations")
     .insert({
@@ -362,7 +531,7 @@ async function logAnalysis(
       role: "user",
       content: {
         type: "request",
-        text: `document ${document.document_id} (${document.mime_type}, ${document.size_bytes} octets)\n\n${prompt}`,
+        text: `document ${document.document_id} (${document.mime_type}, ${document.size_bytes} octets${sent})\n\n${prompt}`,
       },
     },
     {
