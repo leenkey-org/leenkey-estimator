@@ -138,18 +138,17 @@ test("une annonce en ligne : informations, chiffres clés, annonce et photos, st
   );
 
   // Photos: the second sub-tab, « Annonce et photos » still the section.
-  await listingTabs(page).getByRole("link", { name: "Photos" }).click();
+  await listingTabs(page).getByRole("link", { name: "Photos", exact: true }).click();
   await expect(page).toHaveURL(`${sheet(1)}/photos`);
   await expect(page).toHaveTitle(`Photos · ${name} · Ma vente · Leenkey`);
-  await expect(listingTabs(page).getByRole("link", { name: "Photos" })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(
+    listingTabs(page).getByRole("link", { name: "Photos", exact: true }),
+  ).toHaveAttribute("aria-current", "page");
   await expect(tabs(page).getByRole("link", { name: "Annonce et photos" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(main.getByRole("heading", { level: 2, name: "Photos" })).toBeVisible();
+  await expect(main.getByRole("heading", { level: 2, name: "Photos", exact: true })).toBeVisible();
   // The five photos of this apartment in the seed (L1-46b), the façade first;
   // more are added here, the listing online (L1-14b).
   await expect(main.getByText("5 photos sur 15")).toBeAttached();

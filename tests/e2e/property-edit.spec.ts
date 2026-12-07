@@ -195,7 +195,7 @@ test("une photo ajoutée depuis l'onglet Photos est en ligne aussitôt", async (
       .toBuffer(),
   };
   await signIn(page, `${sheet}/photos`);
-  const tab = page.getByRole("main").getByRole("region", { name: "Photos" });
+  const tab = page.getByRole("main").getByRole("region", { name: "Photos", exact: true });
   await expect(tab.getByText(/^Votre annonce reste en ligne/)).toBeVisible();
   const tiles = tab.getByRole("button", { name: /^Photo \d+ sur \d+/ });
   const before = await tiles.count();

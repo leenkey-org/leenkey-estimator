@@ -95,7 +95,7 @@ test("photos de l'étape 2 : envoi, refus propres, ordre, légende, suppression,
   await expect(page).toHaveURL(/\/vendeur\/biens\/[0-9a-f-]{36}\/caracteristiques$/);
   const id = new URL(page.url()).pathname.split("/")[3];
 
-  const photos = page.getByRole("region", { name: "Photos" });
+  const photos = page.getByRole("region", { name: "Photos", exact: true });
   await expect(photos.getByText("0 photo sur 15")).toBeAttached();
   const upload = page.locator('input[type="file"]');
   const status = photos.getByRole("status");
@@ -226,10 +226,10 @@ test("photos de l'étape 2 : envoi, refus propres, ordre, légende, suppression,
   await expect(page).toHaveURL(`/vendeur/biens/${id}/annonce`);
   await page
     .getByRole("navigation", { name: "Annonce et photos" })
-    .getByRole("link", { name: "Photos" })
+    .getByRole("link", { name: "Photos", exact: true })
     .click();
   await expect(page).toHaveURL(`/vendeur/biens/${id}/photos`);
-  const tab = page.getByRole("main").getByRole("region", { name: "Photos" });
+  const tab = page.getByRole("main").getByRole("region", { name: "Photos", exact: true });
   await expect(tab.getByRole("heading", { level: 2 })).toHaveText("Photos");
   const sheetTiles = tab.getByRole("button", { name: /^Photo \d+ sur 15/ });
   await expect(sheetTiles).toHaveCount(15);
