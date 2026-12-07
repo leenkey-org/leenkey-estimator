@@ -55,6 +55,12 @@ export const INLINE_PDF_SOURCES = [
 export const PDF_CONTENT_SECURITY_POLICY =
   "base-uri 'self'; object-src 'self'; frame-ancestors 'none'; form-action 'self' https://checkout.stripe.com";
 
+/** The files a route that draws a PDF reads from the disk (outputFileTracingIncludes). */
+export const PDF_FILES = [
+  "./leenkey/offers/fonts/*.ttf",
+  "./node_modules/pdfkit/js/standard-fonts/*.cjs",
+];
+
 const nextConfig: NextConfig = {
   // No « X-Powered-By: Next.js » header (security audit of 2026-11-25).
   poweredByHeader: false,
@@ -79,8 +85,14 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/og/**": ["./public/brand/logo-white.svg"],
     "/**": ["./core/ai/prompts/**/*.md"],
-    // The font of the PDF of an offer (L2-03), read from the disk by its route.
-    "/offres/[id]/pdf": ["./leenkey/offers/fonts/*.ttf"],
+    // The PDF this site draws (offer L2-03, technical sheet of a visit,
+    // DECISIONS.md 2026-11-24): its fonts, read from the disk, and the
+    // standard fonts the PDF engine loads by a dynamic require (Helvetica,
+    // the default font of every document), which the tracing misses. Without
+    // them the route fails on Vercel only (« fiche technique vide », Cédric,
+    // 2026-12-06), never locally where node_modules is whole.
+    "/offres/[id]/pdf": PDF_FILES,
+    "/visites/[id]/fiche-technique": PDF_FILES,
   },
   // Its renderer loads its own fonts and layout engine: not bundled.
   serverExternalPackages: ["@react-pdf/renderer"],

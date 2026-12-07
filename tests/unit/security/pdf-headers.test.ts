@@ -91,3 +91,25 @@ describe("the PDF served inline", () => {
     }
   });
 });
+
+// « Fiche technique vide » again (Cédric, 2026-12-06): on Vercel each route
+// only ships the files it is traced with. The PDF engine loads its standard
+// fonts by a dynamic require the tracing misses, and our fonts are read from
+// the disk: the sheet failed on Vercel with « Cannot find module
+// …/pdfkit/js/standard-fonts/Helvetica.cjs », never locally. Every route that
+// draws a PDF must declare them.
+describe("files of the routes that draw a PDF", () => {
+  it("each route that renders a PDF declares the fonts in outputFileTracingIncludes", async () => {
+    const { default: config, PDF_FILES } = await import("@/next.config");
+    const includes = config.outputFileTracingIncludes ?? {};
+    const drawing = routeFiles(APP).filter((file) =>
+      readFileSync(file, "utf8").includes("renderOfferPdf"),
+    );
+    expect(drawing.length).toBeGreaterThanOrEqual(2);
+    for (const file of drawing) {
+      const route = urlOf(file).replace(/x1/g, "[id]");
+      expect(includes[route], route).toEqual(PDF_FILES);
+    }
+    expect(PDF_FILES).toContain("./node_modules/pdfkit/js/standard-fonts/*.cjs");
+  });
+});

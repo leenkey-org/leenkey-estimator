@@ -151,6 +151,9 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
       title: CARREZ,
       shown: "Résumé de l'assistant de test pour le vendeur (carrez).",
     });
+    // The synthesis first, the detail folded (Cédric, 2026-12-06).
+    await expect(seller.getByText("Points clés").first()).toBeHidden();
+    await seller.getByText("Voir le détail", { exact: true }).first().click();
     await expect(seller.getByText("Points clés").first()).toBeVisible();
     await expect(seller.getByText(MENTION).first()).toBeVisible();
     await expectNoSeriousViolation(seller);
