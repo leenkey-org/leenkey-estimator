@@ -28,7 +28,8 @@ import { ReviewPanel } from "@/leenkey/admin/components/listing-review";
 import { adminListing } from "@/leenkey/admin/queries";
 import { RegulatoryMentions } from "@/leenkey/listings/components/listing-body";
 import { ConsistencyPoints } from "@/leenkey/sale-file/components/consistency-points";
-import { teamPropertyConsistency } from "@/leenkey/sale-file/consistency-data";
+import { RefreshList } from "@/leenkey/sale-file/components/refresh-list";
+import { teamPropertyFileReview } from "@/leenkey/sale-file/consistency-data";
 import { ListingDescription } from "@/leenkey/listings/components/listing-description";
 import { RevisionHistory } from "@/leenkey/listings/components/revision-history";
 import { listingRevisions } from "@/leenkey/listings/revisions";
@@ -105,8 +106,9 @@ export default async function AdminListingPage({ params }: Props) {
   const [compliance, consistency] = await Promise.all([
     listingCompliance(listing.id),
     // What the seller declared against their documents (DECISIONS.md
-    // 2026-12-06), read only; a help: nothing shown when it cannot be read.
-    teamPropertyConsistency(detail.propertyId),
+    // 2026-12-06) and the documents to refresh or to complete (DECISIONS.md
+    // 2026-12-08), read only; a help: nothing shown when it cannot be read.
+    teamPropertyFileReview(detail.propertyId),
   ]);
   const request = compliance.ok ? compliance.data : null;
   const reason =
@@ -194,7 +196,12 @@ export default async function AdminListingPage({ params }: Props) {
               />
             </Suspense>
           ) : null}
-          {consistency.ok ? <ConsistencyPoints points={consistency.data} reader="team" /> : null}
+          {consistency.ok ? (
+            <>
+              <ConsistencyPoints points={consistency.data.points} reader="team" />
+              <RefreshList items={consistency.data.refresh} reader="team" />
+            </>
+          ) : null}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <ListingModeration
               listingId={listing.id}

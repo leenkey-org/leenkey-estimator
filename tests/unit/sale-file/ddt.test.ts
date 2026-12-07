@@ -146,7 +146,7 @@ describe("the checklist with a DDT", () => {
         state: "filed",
         documents: [],
         coveredBy: [file],
-        toRefresh: null,
+        freshness: null,
       });
     }
     // The DDT is not a line: no line more, none of its type.
@@ -228,10 +228,15 @@ describe("the checklist with a DDT", () => {
     const now = new Date("2026-11-23T12:00:00Z");
     const old = { ...ddt(["termites", "erp"]), documentDate: "2012-01-10" };
     const covered = buildChecklist(flat, [old], [], null, now);
-    expect(line(covered, "termites")).toMatchObject({ state: "filed", toRefresh: null });
+    expect(line(covered, "termites")).toMatchObject({ state: "filed", freshness: null });
     const own = { ...filed("termites"), documentDate: "2012-01-10" };
     const both = buildChecklist(flat, [old, own], [], null, now);
-    expect(line(both, "termites")?.toRefresh).toEqual({ date: "2012-01-10", months: 6 });
+    expect(line(both, "termites")?.freshness).toMatchObject({
+      state: "expired",
+      date: "2012-01-10",
+      validUntil: "2012-07-09",
+      months: 6,
+    });
   });
 
   it("two DDT: a line is provided by either", () => {

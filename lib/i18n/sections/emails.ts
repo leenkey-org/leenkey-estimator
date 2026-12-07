@@ -429,6 +429,28 @@ export const frEmails = {
         "Aide à la lecture générée automatiquement. Elle ne remplace ni le diagnostiqueur ni le notaire.",
       action: "Voir mes documents",
     },
+    // « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md
+    // 2026-12-08): documents of the sale file to bring up to date, soon or
+    // now, or the file to complete, to their seller.
+    toRefresh: {
+      subject: (count: number, event: "expired" | "expiring" | "incomplete" | null) =>
+        count > 1
+          ? `${count}\u00A0documents de votre dossier sont à actualiser ou à compléter`
+          : event === "expiring"
+            ? "Un document de votre dossier est à actualiser bientôt"
+            : event === "incomplete"
+              ? "Votre dossier de vente est à compléter"
+              : "Un document de votre dossier est à actualiser",
+      title: "Documents à actualiser ou à compléter",
+      text: (title: string | null) =>
+        `D'après les dates lues par notre assistant dans le dossier de vente${title ? ` de votre bien «\u00A0${title}\u00A0»` : ""}, des pièces sont à actualiser ou à compléter avant de les transmettre au notaire.`,
+      line: (label: string, title: string | null, state: string) =>
+        `${label}${title ? ` («\u00A0${title}\u00A0»)` : ""} : ${state}.`,
+      help: "Vérifiez avec le professionnel qui a établi chaque document, puis déposez la pièce à jour dans votre dossier.",
+      mention:
+        "Une aide pour préparer votre dossier : elle ne dit pas si un document est valable. Votre diagnostiqueur, votre syndic et votre notaire font foi.",
+      action: "Voir mes documents",
+    },
   },
   // L3-06: the daily digest of the alerts of a buyer (SPEC-V2 16 and 18), and
   // the listings similar to one sold. Public facts of the listings only.

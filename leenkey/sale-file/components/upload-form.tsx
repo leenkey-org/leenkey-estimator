@@ -29,20 +29,24 @@ export function UploadForm({
   propertyId,
   types,
   heading = t.title,
+  preselected = null,
 }: {
   propertyId: string;
   /** The types offered, the ones of the checklist first (never the DDT: it has its own deposit). */
   types: readonly DocumentType[];
   /** Its title (« Déposer un document »). */
   heading?: string;
+  /** The type chosen at first: a piece asked by « Documents à actualiser ou à compléter ». */
+  preselected?: DocumentType | null;
 }) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   // One type offered (the report of the DPE before the sending): chosen already.
   const only = types.length === 1 ? types[0] : null;
-  const [type, setType] = useState<DocumentType | "">(only ?? "");
-  const [title, setTitle] = useState(only ? fr.saleFile.types[only] : "");
+  const initial = only ?? (preselected && types.includes(preselected) ? preselected : null);
+  const [type, setType] = useState<DocumentType | "">(initial ?? "");
+  const [title, setTitle] = useState(initial ? fr.saleFile.types[initial] : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<UploadError | null>(null);
   const [added, setAdded] = useState(false);

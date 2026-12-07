@@ -295,4 +295,37 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
     await expect(seller.getByRole("link", { name: DPE, exact: true })).toHaveCount(0);
     await expect(points).toHaveCount(0);
   });
+
+  // « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md
+  // 2026-12-08): a DPE the model of the tests dates 10 January 2012 (a title
+  // with « ancien »), valid 10 years: « À actualiser » since 9 January 2022.
+  await test.step("un DPE ancien : il apparaît dans les documents à actualiser, puis disparaît une fois retiré", async () => {
+    const OLD = "DPE ancien test";
+    const card = seller.getByRole("region", { name: "Documents à actualiser ou à compléter" });
+    const item = card.locator("li", { hasText: OLD });
+    await expect(item).toHaveCount(0);
+    await fileAndAnalyse(seller, request, {
+      fileName: "dpe-ancien.pdf",
+      type: "dpe",
+      title: OLD,
+      shown: "Résumé de l'assistant de test pour le vendeur (dpe).",
+    });
+    await expect(item).toBeVisible();
+    await expect(item).toContainText("À actualiser");
+    await expect(item).toContainText(/valable jusqu'au 9\sjanvier\s2022/);
+    await expect(item).toContainText("à demander à votre diagnostiqueur");
+    // Never in the « Points à vérifier »: its values agree with LK-0001.
+    await expect(points).toHaveCount(0);
+    // « Déposer la pièce »: the form of the tab, its type chosen.
+    const upload = item.getByRole("link", { name: "Déposer la pièce : DPE" });
+    await expect(upload).toHaveAttribute("href", /\/documents\?piece=dpe#deposer$/);
+    await upload.click();
+    await expect(seller).toHaveURL(/\?piece=dpe#deposer$/);
+    await expect(seller.getByLabel("Type de document")).toHaveValue("dpe");
+    await expectNoSeriousViolation(seller);
+    await seller.getByRole("button", { name: `Retirer ${OLD}`, exact: true }).click();
+    await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
+    await expect(seller.getByRole("link", { name: OLD, exact: true })).toHaveCount(0);
+    await expect(item).toHaveCount(0);
+  });
 });
