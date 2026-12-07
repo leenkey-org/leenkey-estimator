@@ -568,7 +568,7 @@ test("un bien vendu loué en mobile : bail en cours, documents locatifs, « Vend
   await expectNoSeriousViolation(page);
 
   // The page of the property: the same row, and the residence use for the seller alone.
-  await page.goto(`/vendeur/biens/${id}`);
+  await page.goto(`/vendeur/biens/${id}/infos`);
   await expect(page.getByText("Pour vous, ce bien est")).toBeVisible();
   await expect(page.getByText("Bien locatif")).toBeVisible();
 
