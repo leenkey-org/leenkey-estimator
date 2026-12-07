@@ -2,7 +2,8 @@ import "server-only";
 import { toProgress } from "@/core/steps/progress";
 import type { Progress } from "@/core/steps/types";
 import { listConversations } from "@/leenkey/messaging/queries";
-import { propertyConsistency } from "@/leenkey/sale-file/consistency-data";
+import { propertyFileReview } from "@/leenkey/sale-file/consistency-data";
+import { refreshCount } from "@/leenkey/sale-file/freshness";
 import { createClient } from "@/lib/supabase/server";
 import type { SaleSituation, WaitingBuyer } from "./next-action";
 import type { QueryResult } from "./queries";
@@ -55,13 +56,14 @@ export async function saleProgress(propertyId: string): Promise<QueryResult<Prog
 export async function saleSituation(
   property: SaleSituation["property"],
 ): Promise<QueryResult<SaleSituation | null>> {
-  const [progress, conversations, consistency] = await Promise.all([
+  const [progress, conversations, review] = await Promise.all([
     saleProgress(property.id),
     listConversations(),
-    // The points to check of its file (DECISIONS.md 2026-12-06): a help, none when unread.
+    // The points to check of its file (DECISIONS.md 2026-12-06) and its documents to
+    // refresh or to complete (DECISIONS.md 2026-12-08): a help, none when unread.
     property.listingStatus === "sold"
       ? null
-      : propertyConsistency(property.id, property.characteristics),
+      : propertyFileReview(property.id, property.characteristics),
   ]);
   if (!progress.ok || !conversations.ok) return { ok: false, error: "unavailable" };
   if (!progress.data) return { ok: true, data: null };
@@ -91,9 +93,17 @@ export async function saleSituation(
   const advisorUnread = advisor
     ? { conversationId: advisor.id, since: advisor.lastMessageAt }
     : null;
-  const pointsToCheck = consistency?.ok ? consistency.data.length : 0;
+  const pointsToCheck = review?.ok ? review.data.points.length : 0;
+  const documentsToRefresh = review?.ok ? refreshCount(review.data.refresh) : 0;
   return {
     ok: true,
-    data: { property, progress: progress.data, waitingBuyers, advisorUnread, pointsToCheck },
+    data: {
+      property,
+      progress: progress.data,
+      waitingBuyers,
+      advisorUnread,
+      pointsToCheck,
+      documentsToRefresh,
+    },
   };
 }

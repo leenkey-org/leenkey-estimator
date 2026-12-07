@@ -1,13 +1,15 @@
 import "server-only";
 import type { AiTool } from "@/core/ai/tools/types";
 import { consistencySentence } from "@/leenkey/sale-file/consistency";
-import { propertyConsistency } from "@/leenkey/sale-file/consistency-data";
+import { propertyFileReview } from "@/leenkey/sale-file/consistency-data";
+import { refreshText } from "@/leenkey/sale-file/freshness";
+import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { frListingStatus } from "@/lib/i18n/sections/listingStatus";
 import { PROPERTY_NOT_FOUND, sellerPropertyById } from "../seller-data";
 import { parisDay, propertyInput, propertyInputSchema, type PropertyInput } from "./shared";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { listingStatus: frListingStatus } as const;
+const fr = { listingStatus: frListingStatus, saleFile: frSaleFile } as const;
 
 // get_property_details (SPEC-V2 section 12): a property of the seller, its
 // characteristics, its listing and its analysis of value.
@@ -24,7 +26,10 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
     "never public), its listing (reference, title, full description, " +
     "price, status, refusal reason), its analysis of value (value and range, in euros) and the " +
     "points to check of its sale file: where the seller's answers differ from what their " +
-    "analysed documents say (a point to check, never a fault; null when it could not be read).",
+    "analysed documents say (a point to check, never a fault; null when it could not be read), " +
+    "and the documents of its sale file to refresh or to complete, from the dates read in them " +
+    "(expired, expiring within 30 days, or incomplete; why and the piece to provide; a help, " +
+    "never a verdict on the validity of a document; null when it could not be read).",
   input: propertyInput,
   inputSchema: propertyInputSchema,
   requiresConfirmation: false,
@@ -36,7 +41,8 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
     if (!property) return { error: PROPERTY_NOT_FOUND };
     const { characteristics: c, listing, estimation } = property;
     // DECISIONS.md 2026-12-06: the seller's own property only (sellerPropertyById).
-    const consistency = await propertyConsistency(property.id, c);
+    // DECISIONS.md 2026-12-08: the documents to refresh or to complete, the same way.
+    const review = await propertyFileReview(property.id, c);
     return {
       propertyId: property.id,
       address: property.address,
@@ -94,11 +100,24 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
             madeOn: parisDay(estimation.madeAt),
           }
         : null,
-      pointsToCheck: consistency.ok
-        ? consistency.data.map((point) => ({
+      pointsToCheck: review.ok
+        ? review.data.points.map((point) => ({
             field: point.field,
             text: consistencySentence(point, "seller"),
           }))
+        : null,
+      documentsToRefresh: review.ok
+        ? review.data.refresh.map((item) => {
+            const text = refreshText(item);
+            return {
+              document: fr.saleFile.types[item.type],
+              title: item.document?.title ?? null,
+              state: text.state,
+              validUntil: item.validUntil,
+              why: text.why,
+              piece: text.piece,
+            };
+          })
         : null,
     };
   },
