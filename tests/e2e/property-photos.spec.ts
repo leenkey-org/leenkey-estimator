@@ -204,19 +204,28 @@ test("photos de l'étape 2 : envoi, refus propres, ordre, légende, suppression,
   // Then on « Ma vente », the main photo in the thumbnail of the draft.
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page).toHaveURL("/vendeur");
-  const row = page.locator(`a[href="/vendeur/biens/${id}"]`);
+  // « Mon espace vendeur » (DECISIONS.md 2026-12-08): the draft in « Brouillons ».
+  await page.goto("/vendeur?onglet=brouillons");
+  const row = page
+    .getByRole("article")
+    .filter({ has: page.locator(`a[href^="/vendeur/biens/${id}/"]`) });
   // Absolute once hydrated (Photo, as above).
   await expect(row.locator("img")).toHaveAttribute(
     "src",
     new RegExp(`^(?:https?://[^/]+)?/img/${id}/[0-9a-f-]{36}-1600\\.webp$`),
   );
 
-  // Its page (L1-14), tab Photos: the same 15, which change there too
-  // (L1-14b), the main one first, each one shown to its owner.
-  await row.click();
-  await expect(page).toHaveURL(`/vendeur/biens/${id}`);
+  // Its « Ma vente », « Annonce et photos », sub-tab Photos: the same 15,
+  // which change there too (L1-14b), the main one first, each one shown to
+  // its owner.
+  await page.goto(`/vendeur/biens/${id}`);
   await page
     .getByRole("navigation", { name: "Rubriques de votre bien" })
+    .getByRole("link", { name: "Annonce et photos" })
+    .click();
+  await expect(page).toHaveURL(`/vendeur/biens/${id}/annonce`);
+  await page
+    .getByRole("navigation", { name: "Annonce et photos" })
     .getByRole("link", { name: "Photos" })
     .click();
   await expect(page).toHaveURL(`/vendeur/biens/${id}/photos`);

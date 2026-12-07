@@ -136,7 +136,8 @@ test("le vendeur supprime son annonce en ligne, après confirmation", async ({
   const page = await openBrowser(browser, base, true);
   expect((await page.request.get(`/annonce/${slug}`)).status()).toBe(200);
 
-  await signIn(page, "seller_a", sheet);
+  // The actions on the listing: « Annonce et photos » of « Ma vente » (DECISIONS.md 2026-12-08).
+  await signIn(page, "seller_a", `${sheet}/annonce`);
   const actions = page.getByRole("main").getByRole("group", { name: "Actions sur votre annonce" });
   const opener = actions.getByRole("button", { name: "Supprimer l'annonce" });
   await opener.click();

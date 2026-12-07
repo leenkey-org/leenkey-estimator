@@ -1,7 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// L1-14: the page of a property of the seller (SPEC-V2 8.3), read on the
+// L1-14: the page of a property of the seller (SPEC-V2 8.3), the sections of
+// « Ma vente » since DECISIONS.md 2026-12-08 (« Informations du bien »,
+// « Annonce et photos »), read on the
 // seed in mobile and in desktop: figures, status, actions, tabs, the
 // « Dossier » tab and the empty notifications panel. Nothing is changed here:
 // the actions that change the seed are in property-status.spec.ts. Seed
@@ -51,41 +53,37 @@ async function seriousViolations(page: Page) {
 }
 
 const tabs = (page: Page) => page.getByRole("navigation", { name: "Rubriques de votre bien" });
+const listingTabs = (page: Page) => page.getByRole("navigation", { name: "Annonce et photos" });
 
-test("une annonce en ligne : statut, chiffres clés, actions et onglets @a11y", async ({
+test("une annonce en ligne : informations, chiffres clés, annonce et photos, statut et actions @a11y", async ({
   page,
   isMobile,
 }) => {
+  // « Gérer ma vente » on « Mon espace vendeur », then « Informations du
+  // bien » among the sections of « Ma vente » (DECISIONS.md 2026-12-08).
   await signIn(page, "seller_a", "/vendeur");
-  await page.locator(`a[href="${sheet(1)}"]`).click();
+  const name = "Appartement 3 pièces avec balcon, proche gare";
+  await page.getByRole("link", { name: `Gérer ma vente : ${name}` }).click();
   await expect(page).toHaveURL(sheet(1));
   const main = page.getByRole("main");
-  const name = "Appartement 3 pièces avec balcon, proche gare";
   await expect(main.getByRole("heading", { level: 1 })).toHaveText(name);
-  // Each tab has its title (streamed by Next.js after a navigation in the app:
-  // waited for before axe reads the page).
-  await expect(page).toHaveTitle(`${name} · Ma vente · Leenkey`);
-  await expect(
-    main.getByText("18 rue de la Gare · 91600 Savigny-sur-Orge · Réf. LK-0001"),
-  ).toBeVisible();
-  await expect(main.getByText("En ligne", { exact: true })).toBeVisible();
-  await expect(main.getByText("Votre annonce est en ligne")).toBeVisible();
+  await tabs(page).getByRole("link", { name: "Informations du bien" }).click();
+  await expect(page).toHaveURL(`${sheet(1)}/infos`);
+  // Each section has its title (streamed by Next.js after a navigation in the
+  // app: waited for before axe reads the page).
+  await expect(page).toHaveTitle(`Informations du bien · ${name} · Ma vente · Leenkey`);
+  await expect(main.getByText("18 rue de la Gare · 91600 Savigny-sur-Orge")).toBeVisible();
+  await expect(main.getByText("Réf. LK-0001")).toBeVisible();
+  await expect(main.getByText("En ligne", { exact: true }).filter({ visible: true })).toHaveCount(
+    1,
+  );
   // Surface, rooms, floor, price per m² (239 000 € for 68 m²).
   const figures = main.locator("dl").first();
   await expect(figures.locator("dd")).toHaveText(["68 m²", "3", "2e", "3 515 €"]);
 
-  const actions = main.getByRole("group", { name: "Actions sur votre annonce" });
-  await expect(actions.getByRole("link", { name: "Voir l'annonce en ligne" })).toHaveAttribute(
-    "href",
-    /^\/annonce\/.+lk0001$/,
-  );
-  await expect(actions.getByRole("button", { name: "Mettre en pause" })).toBeVisible();
-  await expect(actions.getByRole("button", { name: "Marquer comme vendu" })).toBeVisible();
-  await expect(actions.getByRole("button", { name: "Supprimer le brouillon" })).toHaveCount(0);
-
-  // Infos: the private address, which no longer changes once sent, and the
-  // table of the characteristics, which change from their page (L1-14b).
-  await expect(tabs(page).getByRole("link", { name: "Infos" })).toHaveAttribute(
+  // The private address, which no longer changes once sent, and the table
+  // of the characteristics, which change from their page (L1-14b).
+  await expect(tabs(page).getByRole("link", { name: "Informations du bien" })).toHaveAttribute(
     "aria-current",
     "page",
   );
@@ -100,10 +98,10 @@ test("une annonce en ligne : statut, chiffres clés, actions et onglets @a11y", 
     `${sheet(1)}/modifier/caracteristiques`,
   );
   if (isMobile) {
-    // The page of a property is the file of the sale: « Dossier » is current.
+    // « Ma vente » of a property is under « Mes ventes ».
     await expect(
       page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", {
-        name: "Dossier",
+        name: "Mes ventes",
       }),
     ).toHaveAttribute("aria-current", "page");
   }
@@ -112,15 +110,46 @@ test("une annonce en ligne : statut, chiffres clés, actions et onglets @a11y", 
   );
   expect(await seriousViolations(page)).toEqual([]);
 
-  // Photos, then Annonce: the same top, the tab current.
-  await tabs(page).getByRole("link", { name: "Photos" }).click();
-  await expect(page).toHaveURL(`${sheet(1)}/photos`);
-  await expect(page).toHaveTitle(`Photos · ${name} · Ma vente · Leenkey`);
-  await expect(tabs(page).getByRole("link", { name: "Photos" })).toHaveAttribute(
+  // « Annonce et photos »: the status of the listing and its actions, then
+  // its two sub-tabs, Annonce first.
+  await tabs(page).getByRole("link", { name: "Annonce et photos" }).click();
+  await expect(page).toHaveURL(`${sheet(1)}/annonce`);
+  await expect(page).toHaveTitle(`Annonce · ${name} · Ma vente · Leenkey`);
+  await expect(tabs(page).getByRole("link", { name: "Annonce et photos" })).toHaveAttribute(
     "aria-current",
     "page",
   );
-  await expect(main.getByRole("heading", { level: 2 })).toHaveText("Photos");
+  await expect(main.getByText("Votre annonce est en ligne")).toBeVisible();
+  const actions = main.getByRole("group", { name: "Actions sur votre annonce" });
+  await expect(actions.getByRole("link", { name: "Voir l'annonce en ligne" })).toHaveAttribute(
+    "href",
+    /^\/annonce\/.+lk0001$/,
+  );
+  await expect(actions.getByRole("button", { name: "Mettre en pause" })).toBeVisible();
+  await expect(actions.getByRole("button", { name: "Marquer comme vendu" })).toBeVisible();
+  await expect(actions.getByRole("button", { name: "Supprimer le brouillon" })).toHaveCount(0);
+  const listing = main.getByRole("region", { name: "Annonce", exact: true });
+  await expect(listing).toContainText("239 000 €");
+  await expect(listing).toContainText("soit 3 515 € le m²");
+  await expect(listing).toContainText("LK-0001");
+  await expect(listing.getByRole("link", { name: "Modifier l'annonce" })).toHaveAttribute(
+    "href",
+    `${sheet(1)}/modifier/annonce`,
+  );
+
+  // Photos: the second sub-tab, « Annonce et photos » still the section.
+  await listingTabs(page).getByRole("link", { name: "Photos" }).click();
+  await expect(page).toHaveURL(`${sheet(1)}/photos`);
+  await expect(page).toHaveTitle(`Photos · ${name} · Ma vente · Leenkey`);
+  await expect(listingTabs(page).getByRole("link", { name: "Photos" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(tabs(page).getByRole("link", { name: "Annonce et photos" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(main.getByRole("heading", { level: 2, name: "Photos" })).toBeVisible();
   // The five photos of this apartment in the seed (L1-46b), the façade first;
   // more are added here, the listing online (L1-14b).
   await expect(main.getByText("5 photos sur 15")).toBeAttached();
@@ -130,27 +159,18 @@ test("une annonce en ligne : statut, chiffres clés, actions et onglets @a11y", 
   ).toBeVisible();
   await expect(main.getByRole("button", { name: "Ajouter des photos" })).toBeVisible();
   await expect(main.getByText(/^Votre annonce reste en ligne/)).toBeVisible();
-  await tabs(page).getByRole("link", { name: "Annonce" }).click();
-  await expect(page).toHaveURL(`${sheet(1)}/annonce`);
-  await expect(page).toHaveTitle(`Annonce · ${name} · Ma vente · Leenkey`);
-  const listing = main.getByRole("region", { name: "Annonce" });
-  await expect(listing).toContainText("239 000 €");
-  await expect(listing).toContainText("soit 3 515 € le m²");
-  await expect(listing).toContainText("LK-0001");
-  await expect(listing.getByRole("link", { name: "Modifier l'annonce" })).toHaveAttribute(
-    "href",
-    `${sheet(1)}/modifier/annonce`,
-  );
   expect(await seriousViolations(page)).toEqual([]);
 });
 
 test("en relecture : ce que fait Leenkey, et la seule action : supprimer l'annonce", async ({
   page,
 }) => {
-  await signIn(page, "seller_a", sheet(6));
+  await signIn(page, "seller_a", `${sheet(6)}/annonce`);
   const main = page.getByRole("main");
   await expect(main.getByText("Nous relisons votre annonce")).toBeVisible();
-  await expect(main.getByText("En attente de validation", { exact: true })).toBeVisible();
+  await expect(
+    main.getByText("En attente de validation", { exact: true }).filter({ visible: true }).first(),
+  ).toBeVisible();
   // A listing in review is not changed, paused nor sold; its seller may
   // still delete it (DECISIONS.md 2026-11-22).
   const actions = main.getByRole("group", { name: "Actions sur votre annonce" });
@@ -159,7 +179,7 @@ test("en relecture : ce que fait Leenkey, et la seule action : supprimer l'annon
 });
 
 test("à corriger : la remarque de Leenkey et « Corriger mon annonce »", async ({ page }) => {
-  await signIn(page, "seller_b", sheet(16));
+  await signIn(page, "seller_b", `${sheet(16)}/annonce`);
   const main = page.getByRole("main");
   await expect(main.getByText("Votre annonce est à corriger")).toBeVisible();
   await expect(main.getByText(/^Notre remarque : /)).toBeVisible();
@@ -167,7 +187,8 @@ test("à corriger : la remarque de Leenkey et « Corriger mon annonce »", async
     "href",
     `${sheet(16)}/apercu`,
   );
-  // The steps of the creation change it again.
+  // The steps of the creation change it again (« Informations du bien »).
+  await page.goto(`${sheet(16)}/infos`);
   await expect(main.getByRole("link", { name: "Modifier les caractéristiques" })).toHaveAttribute(
     "href",
     `${sheet(16)}/caracteristiques`,
@@ -178,14 +199,15 @@ test("le bien d'un autre vendeur ou une adresse inconnue : 404", async ({ page }
   await signIn(page, "seller_a", "/vendeur");
   expect((await page.goto(sheet(8)))?.status()).toBe(404);
   expect((await page.goto(`${sheet(8)}/annonce`))?.status()).toBe(404);
+  expect((await page.goto(`${sheet(8)}/contacts`))?.status()).toBe(404);
   expect((await page.goto("/vendeur/biens/pas-un-id"))?.status()).toBe(404);
 });
 
-test("« Dossier » mène aux biens du vendeur", async ({ page }) => {
-  await signIn(page, "seller_a", "/vendeur/dossier");
-  // Several properties: the list, each one to its page. « Compléter mon
-  // annonce » of the empty panel leads here too: tests/e2e/design.spec.ts
-  // (the accounts of the seed have notifications since L1-22).
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dossier de vente");
-  await expect(page.locator(`a[href="${sheet(1)}"]`)).toBeVisible();
+test("« Dossier » mène à « Mon espace vendeur »", async ({ page }) => {
+  // The address of the « Dossier » tab stays for the links already sent
+  // (DECISIONS.md 2026-12-08): several properties, the list of the sales.
+  await signIn(page, "seller_a", "/vendeur");
+  await page.goto("/vendeur/dossier");
+  await expect(page).toHaveURL("/vendeur");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon espace vendeur");
 });

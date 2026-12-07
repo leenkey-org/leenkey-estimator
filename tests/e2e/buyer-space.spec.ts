@@ -15,7 +15,7 @@ const SEED_PASSWORD = process.env.SEED_PASSWORD;
 test.skip(!seeded || !SEED_PASSWORD, "comptes de seed requis (E2E_SEED=1 et SEED_PASSWORD)");
 
 const CHLOE_WITH_ALICE = "/messages/5eed2000-0000-4000-8000-000000000011";
-const LK0001 = "/vendeur?bien=5eed1000-0000-4000-8000-000000000001";
+const LK0001 = "/vendeur/biens/5eed1000-0000-4000-8000-000000000001";
 /** The amounts of Chloé, whatever the spaces between the digits. */
 const AMOUNTS = /\b(380|60|320)\s?(000\b|k)/;
 const STORED_KEY = "lk:search:last";

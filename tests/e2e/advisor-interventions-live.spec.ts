@@ -31,7 +31,7 @@ test.skip(
 test.describe.configure({ mode: "serial" });
 
 const LK0008 = "5eed1000-0000-4000-8000-000000000008";
-const DASHBOARD = `/vendeur?bien=${LK0008}`;
+const DASHBOARD = `/vendeur/biens/${LK0008}`;
 const REQUEST = `/vendeur/biens/${LK0008}/intervention`;
 const ADMIN = "/admin/messages/interventions";
 /** The conversation of LK-0008 with the adviser, for the team (supabase/seed/05_demo_data.sql). */

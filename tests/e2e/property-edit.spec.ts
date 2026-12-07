@@ -74,7 +74,9 @@ const publicHref = async (page: Page) => {
 test("ses caractéristiques changent, l'annonce reste en ligne ; son adresse ne change plus", async ({
   page,
 }) => {
-  await signIn(page, sheet);
+  // « Informations du bien » of « Ma vente » (DECISIONS.md 2026-12-08).
+  const infos = `${sheet}/infos`;
+  await signIn(page, infos);
   const main = page.getByRole("main");
   // The address no longer changes once sent: Leenkey corrects it.
   await expect(main.getByRole("link", { name: "Modifier l'adresse" })).toHaveCount(0);
@@ -85,6 +87,7 @@ test("ses caractéristiques changent, l'annonce reste en ligne ; son adresse ne 
   await page.goto(`${sheet}/adresse`);
   await expect(page).toHaveURL(sheet);
 
+  await page.goto(infos);
   await main.getByRole("link", { name: "Modifier les caractéristiques" }).click();
   await expect(page).toHaveURL(`${sheet}/modifier/caracteristiques`);
   await expect(page).toHaveTitle("Caractéristiques · Modifier votre bien · Leenkey");
@@ -108,8 +111,8 @@ test("ses caractéristiques changent, l'annonce reste en ligne ; son adresse ne 
   await page.getByLabel("Chambres").fill("4");
   await page.getByRole("button", { name: "Enregistrer" }).click();
 
-  // Back to its page, which says it; still online.
-  await expect(page).toHaveURL(sheet);
+  // Back to its information, which says it; still online.
+  await expect(page).toHaveURL(infos);
   await expect(page.locator(":focus")).toHaveText(saved);
   await expect(main.getByText("En ligne", { exact: true })).toBeVisible();
   const characteristics = main.getByRole("region", { name: "Caractéristiques" });
@@ -123,10 +126,11 @@ test("ses caractéristiques changent, l'annonce reste en ligne ; son adresse ne 
   await main.getByRole("link", { name: "Modifier les caractéristiques" }).click();
   await page.getByLabel("Chambres").fill("2");
   await page.getByRole("link", { name: "Annuler" }).click();
-  await expect(page).toHaveURL(sheet);
+  await expect(page).toHaveURL(infos);
   await expect(fact(characteristics, "Chambres")).toHaveText("4");
 
-  // The buyers see it at once.
+  // The buyers see it at once (its public page, from « Annonce et photos »).
+  await page.goto(`${sheet}/annonce`);
   await page.goto(await publicHref(page));
   await expect(page.getByRole("main")).toContainText(/114\sm²/);
 });
@@ -159,7 +163,7 @@ test("son prix, son titre et sa description changent, visibles aussitôt", async
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page).toHaveURL(`${sheet}/annonce`);
   await expect(page.locator(":focus")).toHaveText(saved);
-  const listing = main.getByRole("region", { name: "Annonce" });
+  const listing = main.getByRole("region", { name: "Annonce", exact: true });
   await expect(listing).toContainText("419 000 €");
   await expect(listing).toContainText("Maison familiale avec grand jardin");
   await expect(main.getByText("En ligne", { exact: true })).toBeVisible();
@@ -295,7 +299,7 @@ test("le résumé de l'assistant suit l'annonce : écrit, retiré à la modifica
   const note = page.getByText("Résumé par l'assistant", { exact: true }).locator("visible=true");
   const text = page.getByText(/^Résumé de l'assistant de test/).locator("visible=true");
 
-  await signIn(page, sheet);
+  await signIn(page, `${sheet}/annonce`);
   const href = await publicHref(page);
   await runTask();
   await page.goto(href);

@@ -79,7 +79,7 @@ async function shots(page: Page, name: string) {
 test("le tableau de bord : une proposition après le contenu utile, masquée pour de bon", async ({
   page,
 }) => {
-  await signIn(page, "seller_b", `/vendeur?bien=${LK0011}`);
+  await signIn(page, "seller_b", `/vendeur/biens/${LK0011}`);
   const proposal = page.getByRole("region", { name: "Faire le point sur votre prix" });
   await expect(proposal).toContainText(
     "Votre annonce génère peu de demandes. Faites le point sur votre prix et votre stratégie avec un conseiller Leenkey.",
@@ -116,7 +116,7 @@ test("le tableau de bord : une proposition après le contenu utile, masquée pou
       address.searchParams.get("bien") === LK0011 &&
       address.searchParams.get("formule") === "accompagne",
   );
-  await page.goto(`/vendeur?bien=${LK0011}`);
+  await page.goto(`/vendeur/biens/${LK0011}`);
   await expect(proposal).toBeVisible();
 
   await proposal.getByRole("button", { name: "Masquer cette proposition" }).click();
