@@ -25,7 +25,11 @@ export type ListingOccupancy = {
 const oneOf = <T extends string>(values: readonly T[], value: string | null): T | null =>
   values.find((candidate) => candidate === value) ?? null;
 
-/** A row of public_listing_occupancy; null when the seller has not said. */
+/**
+ * A row of public_listing_occupancy, as the listing shows it: only « Vendu
+ * loué » (Cédric, DECISIONS.md 2026-12-07: « Libre » is not shown); null when
+ * the property is free or the seller has not said.
+ */
 export function listingOccupancyOf(
   row: {
     occupancy: string | null;
@@ -35,20 +39,19 @@ export function listingOccupancyOf(
   } | null,
 ): ListingOccupancy | null {
   const status = oneOf(OCCUPANCY_OPTIONS, row?.occupancy ?? null);
-  if (!row || !status) return null;
-  return status === "libre"
-    ? { status, leaseKind: null, rentMonthlyCents: null, endDate: null }
-    : {
-        status,
-        leaseKind: oneOf(LEASE_KINDS, row.lease_kind),
-        rentMonthlyCents: row.rent_monthly_cents,
-        endDate: row.end_date,
-      };
+  if (!row || status !== "loue") return null;
+  return {
+    status,
+    leaseKind: oneOf(LEASE_KINDS, row.lease_kind),
+    rentMonthlyCents: row.rent_monthly_cents,
+    endDate: row.end_date,
+  };
 }
 
 /**
- * « Libre à la vente », or « Vendu loué · location meublée · loyer 780 € /
- * mois hors charges · échéance le 31 août 2027 » (what is known of the lease).
+ * « Vendu loué · location meublée · loyer 780 € / mois hors charges ·
+ * échéance le 31 août 2027 » (what is known of the lease); « Libre à la
+ * vente » only for the facts the seller's assistant reads, never the listing.
  */
 export function occupancyValue(occupancy: ListingOccupancy): string {
   if (occupancy.status === "libre") return t.free;

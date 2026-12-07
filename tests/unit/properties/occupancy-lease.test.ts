@@ -295,20 +295,18 @@ describe("what the listing says", () => {
     expect(bare && occupancyValue(bare)).toBe("Vendu loué");
   });
 
-  it("free: « Libre à la vente », whatever a lease row says; not said: nothing", () => {
+  // Cédric, DECISIONS.md 2026-12-07: only « Vendu loué » on the listing.
+  it("free: nothing on the listing, whatever a lease row says; not said: nothing", () => {
     const free = listingOccupancyOf({
       occupancy: "libre",
       lease_kind: "vide",
       rent_monthly_cents: 1,
       end_date: "2030-01-01",
     });
-    expect(free).toEqual({
-      status: "libre",
-      leaseKind: null,
-      rentMonthlyCents: null,
-      endDate: null,
-    });
-    expect(free && occupancyValue(free)).toBe("Libre à la vente");
+    expect(free).toBeNull();
+    expect(
+      occupancyValue({ status: "libre", leaseKind: null, rentMonthlyCents: null, endDate: null }),
+    ).toBe("Libre à la vente");
     expect(
       listingOccupancyOf({
         occupancy: null,

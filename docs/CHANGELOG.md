@@ -12,6 +12,10 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-07 · « Libre » retiré de l'annonce (réponse de Cédric)
+- Modifié : l'annonce publique, l'aperçu et le back office n'affichent l'occupation que pour un bien vendu loué (« Vendu loué · … ») ; plus de « Libre à la vente ».
+- Tests : `tests/unit/properties/occupancy-lease.test.ts`.
+
 ### 2026-12-07 · Fiche technique vide sur le site en ligne, aide à la lecture plus courte (corrections)
 - Corrigé : la fiche technique d'une visite (et le PDF d'une offre) échouait sur Vercel faute des polices du moteur PDF dans la fonction de la route (`Helvetica.cjs` introuvable) ; `PDF_FILES` déclaré pour chaque route qui dessine un PDF (`next.config.ts`), test unitaire dans `tests/unit/security/pdf-headers.test.ts`.
 - Modifié : l'aide à la lecture d'un document se lit en une synthèse de deux ou trois phrases ; points clés et points d'attention sous « Voir le détail » ; consigne de l'analyse resserrée (sans redite, points d'attention réservés à ce que le document signale).
