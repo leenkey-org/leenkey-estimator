@@ -236,6 +236,40 @@ export function documentToRefresh(months: number | null, date: string | null, no
   return end.getTime() < now.getTime();
 }
 
+/**
+ * « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md
+ * 2026-12-08, proposals to confirm with Cédric): the freshness of the
+ * documents that are not diagnostics, in code (never a value of an enum, nor
+ * a rule of /admin/diagnostics). Read from the date the analysis read in the
+ * document (quality « ok »); nothing without a date. A validity the team
+ * gives the type in /admin/diagnostics (diagnostic_rules.validity_months)
+ * wins over these rules, the PV d'AG count aside.
+ *
+ * - `tax_notice`: the notice of the property tax of year N is expected from
+ *   1 October of N (before, N - 1 is the current one); a notice of an
+ *   earlier year is « à actualiser ».
+ * - `months`: older than so many months, « à actualiser ».
+ * - `minutes`: the notary asks for the minutes of the last `count` general
+ *   meetings; fewer filed, or the most recent dated more than `months` ago,
+ *   the file is « incomplet ».
+ */
+export type FreshnessRule =
+  | { kind: "tax_notice"; month: number; day: number }
+  | { kind: "months"; months: number }
+  | { kind: "minutes"; count: number; months: number };
+
+export const FRESHNESS_RULES: Partial<Record<DocumentType, FreshnessRule>> = {
+  taxe_fonciere: { kind: "tax_notice", month: 10, day: 1 },
+  appel_charges: { kind: "months", months: 12 },
+  pv_ag: { kind: "minutes", count: 3, months: 15 },
+};
+
+/** « À actualiser bientôt »: so many days before the end of a document. */
+export const REFRESH_SOON_DAYS = 30;
+
+/** Only a document valid for at least so many months is said « bientôt » (and told so). */
+export const REFRESH_SOON_MIN_MONTHS = 3;
+
 /** Analysed documents per property at most (cost; also in document_analysis_claim). */
 export const ANALYSED_DOCUMENTS_MAX = 25;
 

@@ -1173,7 +1173,13 @@ describe("« À actualiser »", () => {
     const checklist = buildChecklist("maison", [filed("dpe", "2012-01-10")], [], null, now);
     expect(line(checklist, "dpe")).toMatchObject({
       state: "filed",
-      toRefresh: { date: "2012-01-10", months: 120 },
+      freshness: {
+        state: "expired",
+        reason: "validity",
+        date: "2012-01-10",
+        validUntil: "2022-01-09",
+        months: 120,
+      },
     });
     expect(checklist.done).toBe(1);
   });
@@ -1186,9 +1192,9 @@ describe("« À actualiser »", () => {
       null,
       now,
     );
-    expect(line(both, "dpe")?.toRefresh).toBeNull();
+    expect(line(both, "dpe")?.freshness).toBeNull();
     const unknown = buildChecklist("maison", [filed("dpe", null)], [], null, now);
-    expect(line(unknown, "dpe")?.toRefresh).toBeNull();
+    expect(line(unknown, "dpe")?.freshness).toBeNull();
     const ageless = buildChecklist(
       "maison",
       [filed("titre_propriete", "1990-01-01")],
@@ -1196,8 +1202,8 @@ describe("« À actualiser »", () => {
       null,
       now,
     );
-    expect(line(ageless, "titre_propriete")?.toRefresh).toBeNull();
-    expect(line(buildChecklist("maison", [], [], null, now), "dpe")?.toRefresh).toBeNull();
+    expect(line(ageless, "titre_propriete")?.freshness).toBeNull();
+    expect(line(buildChecklist("maison", [], [], null, now), "dpe")?.freshness).toBeNull();
   });
 });
 

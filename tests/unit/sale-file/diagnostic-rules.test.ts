@@ -105,7 +105,12 @@ describe("what holds a stage back", () => {
       ["dpe", true],
       ["audit_energetique", false],
     ]);
-    expect(lines[0]?.toRefresh).toEqual({ date: "2015-01-01", months: 120 });
+    expect(lines[0]?.freshness).toMatchObject({
+      state: "expired",
+      date: "2015-01-01",
+      validUntil: "2024-12-31",
+      months: 120,
+    });
     expect(checklist.total).toBe(1);
   });
 });

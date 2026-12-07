@@ -6,7 +6,6 @@ import {
   DOCUMENT_ORDER,
   DOCUMENT_STAGE,
   DOCUMENT_STAGES,
-  documentToRefresh,
   EXEMPTIBLE_DOCUMENTS,
   NOTARY_FILE_STAGES,
   RENTAL_DOCUMENTS,
@@ -16,6 +15,7 @@ import {
   type DocumentType,
   type PropertyType,
 } from "@/lib/config/documents";
+import { lineFreshness, parisDay, type LineFreshness } from "./freshness";
 
 // The checklist of the sale file (L3-04, SPEC-V2 15), pure and unit-tested:
 // from what the rules ask of the property (diagnostic_requirements: required,
@@ -28,8 +28,10 @@ import {
 // notaire : 12 / 18 pièces » and whether the notary file is complete
 // (DECISIONS.md 2026-11-23). A document « Non concerné » counts as present.
 // A line whose most recent dated document is older than the validity of its
-// type reads « À actualiser » (L3-05): it still counts as present, and
-// nothing is said of its legal validity.
+// type reads « À actualiser » (L3-05), « À actualiser bientôt » within 30
+// days of its end, and the minutes of the general meetings « incomplet »
+// (avenant n° 2, DECISIONS.md 2026-12-08, leenkey/sale-file/freshness.ts):
+// it still counts as present, and nothing is said of its legal validity.
 //
 // The DDT (DECISIONS.md 2026-11-23, level A): the one file of the
 // diagnostician is never a line. Each diagnostic line it covers
@@ -112,11 +114,11 @@ export type ChecklistLine = {
   coveredBy: FiledDocument[];
   reason: string | null;
   /**
-   * « À actualiser »: the most recent date read in the documents of the line
-   * and the validity of its type in months, when that date is older; null
+   * « À actualiser », « À actualiser bientôt » or « incomplet », with the
+   * date read, the end computed once (« valable jusqu'au … ») and why; null
    * otherwise (no date read, a type that does not age, a recent document).
    */
-  toRefresh: { date: string; months: number } | null;
+  freshness: LineFreshness | null;
 };
 
 /** Of the documents asked for: how many are filed or « Non concerné ». */
@@ -161,6 +163,7 @@ export function buildChecklist(
   const required = requiredTypes(property);
   const monthsOf = new Map(property.requirements.map((line) => [line.type, line.validityMonths]));
   const reasonOf = new Map(exemptions.map((exemption) => [exemption.type, exemption.reason]));
+  const today = parisDay(now);
   // What is asked for, then what is offered (« Facultatif »), then what the
   // seller filed besides, each in the order of the checklist.
   const offered = typesOf(property, "optional");
@@ -182,13 +185,6 @@ export function buildChecklist(
         : exemptible
           ? (reasonOf.get(type) ?? null)
           : null;
-    // The most recent date read: one recent document is enough for the line.
-    const latest = filed
-      .map((document) => document.documentDate ?? null)
-      .filter((date): date is string => date !== null)
-      .sort()
-      .at(-1);
-    const months = monthsOf.get(type) ?? null;
     return {
       type,
       required: required.includes(type),
@@ -200,10 +196,16 @@ export function buildChecklist(
       documents: filed,
       coveredBy,
       reason,
-      toRefresh:
-        latest !== undefined && months !== null && documentToRefresh(months, latest, now)
-          ? { date: latest, months }
-          : null,
+      // The most recent document of the line: one recent document is enough.
+      freshness: lineFreshness(
+        {
+          type,
+          documents: filed,
+          validityMonths: monthsOf.get(type) ?? null,
+          required: required.includes(type),
+        },
+        today,
+      ),
     };
   });
   const stages: ChecklistStage[] = DOCUMENT_STAGES.map((stage) => {
