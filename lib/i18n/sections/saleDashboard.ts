@@ -64,6 +64,13 @@ export const frSaleDashboard = {
       text: "Certaines de vos réponses diffèrent de ce qu'indiquent vos documents. Vérifiez-les : l'acquéreur et son notaire liront ces documents.",
       action: "Voir les points à vérifier",
     },
+    // « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md 2026-12-08).
+    refresh: {
+      title: (count: number) =>
+        count > 1 ? `${count} documents à actualiser` : "1 document à actualiser",
+      text: "D'après les dates lues dans votre dossier, des pièces sont à actualiser ou à compléter avant de les transmettre au notaire.",
+      action: "Voir les documents à actualiser",
+    },
   },
   stats: {
     label: "Votre annonce en chiffres",

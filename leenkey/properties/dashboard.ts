@@ -116,6 +116,14 @@ export function nextActionView(
           : { label: n.task.done, taskId: action.task.id, taskTitle: action.task.title },
         secondary: { label: n.task.secondary, href: links.steps },
       };
+    case "documentsToRefresh":
+      return {
+        icon: "task",
+        title: n.refresh.title(action.count),
+        detail: n.refresh.text,
+        primary: { label: n.refresh.action, href: action.href },
+        secondary: { label: n.task.secondary, href: links.steps },
+      };
     case "pointsToCheck":
       return {
         icon: "task",

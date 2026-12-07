@@ -26,7 +26,7 @@ import type { NotificationView } from "@/core/notifications/types";
 import type { Space } from "@/leenkey/navigation/spaces";
 import { legalDate } from "@/leenkey/billing/withdrawal";
 import { visitDateTime } from "@/leenkey/visits/dates";
-import { formatAmount, formatDateTime, formatPrice } from "@/lib/format";
+import { formatAmount, formatDateTime, formatDay, formatPrice } from "@/lib/format";
 import { frAdminUsers } from "@/lib/i18n/sections/adminUsers";
 import { frNotifications } from "@/lib/i18n/sections/notifications";
 
@@ -109,6 +109,16 @@ function amount(value: unknown): number | null {
 /** How many documents a statement shared; null when the facts do not say. */
 function documentCount(value: unknown): number | null {
   return typeof value === "number" && Number.isInteger(value) && value > 0 ? value : null;
+}
+
+/** « 2026-11-20 » as « 20 novembre 2026 »; null when the facts hold no day. */
+function day(value: unknown): string | null {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? formatDay(value) : null;
+}
+
+/** The event of a document to refresh: soon, now, or a file to complete. */
+function refreshEvent(value: unknown): "expired" | "expiring" | "incomplete" {
+  return value === "expiring" || value === "incomplete" ? value : "expired";
 }
 
 /** What is wrong with a document, in a few words; null when the facts do not say. */
@@ -582,6 +592,20 @@ const CATALOG: Record<string, Entry> = {
     title: () => t.documentNeedsAttention.title,
     detail: (data) =>
       t.documentNeedsAttention.detail(text(data.document_title), documentProblem(data.quality)),
+  },
+  // DECISIONS.md 2026-12-08: a document of the sale file to bring up to date,
+  // 30 days before its end or once it passed, or the file to complete, for
+  // its seller (the daily task document-freshness).
+  "document.to_refresh": {
+    icon: CalendarClock,
+    tone: "warning",
+    filters: [],
+    title: (data) => t.documentToRefresh.titles[refreshEvent(data.event)],
+    detail: (data) => {
+      if (refreshEvent(data.event) === "incomplete") return t.documentToRefresh.minutes;
+      const until = day(data.valid_until);
+      return until ? t.documentToRefresh.until(text(data.document_title), until) : null;
+    },
   },
   "step.advanced": {
     icon: Flag,

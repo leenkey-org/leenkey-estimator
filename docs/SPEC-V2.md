@@ -915,6 +915,24 @@ create table documents (
   deleted_at timestamptz
 );
 
+-- Ce qui a été dit au vendeur des documents à actualiser ou à compléter (DECISIONS.md 2026-12-08, avenant
+-- n° 2) : une fois par document et par événement (expiring : 30 jours avant sa fin ; expired : fin passée),
+-- une fois par bien et par type pour un dossier incomplet (incomplete, document_id null ; oublié quand il ne
+-- l'est plus). Écrite par la tâche quotidienne seule (rôle de service, document_freshness_notify, qui crée la
+-- notification document.to_refresh la première fois) ; lue par l'équipe ; rien pour les autres.
+create table document_freshness_notices (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references properties(id) on delete cascade,
+  document_id uuid references documents(id) on delete cascade,
+  document_type document_type not null,
+  event text not null check (event in ('expiring','expired','incomplete')),
+  notified_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz,
+  check ((event = 'incomplete') = (document_id is null))
+  -- uniques : (document_id, event) pour un document, (property_id, document_type, event) pour un dossier
+);
+
 -- Le notaire du vendeur pour un bien (DECISIONS.md 2026-12-02, correction de l'avenant n° 2) : un par bien,
 -- montré dans l'onglet « Documents » (« Votre notaire »), pour lui transmettre le dossier. Donnée personnelle
 -- d'un tiers : jamais lue par un acquéreur ni par core/ai ; rendue par account_export (« notaries ») ;
@@ -1250,6 +1268,7 @@ Matrice (L = lecture, E = écriture) :
 | `visit_invitations` | — | L/E ses biens | L les siennes | L |
 | `visits` | — | L ses biens, E feedback | L/E les siennes | L |
 | `documents` | — | L/E ses biens | L si `document_shares` | L |
+| `document_freshness_notices` | — | — | — | L (jamais E) ; écrite par la tâche `document-freshness` seule (rôle de service, `document_freshness_notify`) |
 | `property_notaries` | — | L/E le notaire de ses biens (écriture pour un bien non supprimé, depuis un compte actif ; le bien ne change jamais) | — | L (jamais E) |
 | `property_leases` | nature, loyer et échéance d'une annonce publiée, par `public_listing_occupancy` | L/E le bail de ses biens (écriture pour un bien non supprimé et « Loué », depuis un compte actif ; le bien ne change jamais) | idem visiteur | L (jamais E) |
 | `document_shares` | — | L/E ses biens | L les siennes | L |
@@ -1701,6 +1720,7 @@ Fonction unique `notify(profileId, type, payload)` dans `core/notifications/`. E
 | `document.shared` | oui | oui | Un email par bien et par jour |
 | `document.access_requested` | oui | oui | — |
 | `document.needs_attention` | oui | oui | Ajouté en L3-05 : document illisible, incomplet ou du mauvais type ; un email par bien pour ceux relevés dans l'heure |
+| `document.to_refresh` | oui | oui | Ajouté le 2026-12-08 (avenant n° 2) : un document du dossier à actualiser (fin passée, ou dans 30 jours) ou le dossier à compléter (PV d'AG), une fois par document et par événement ; un email par bien pour ceux relevés ensemble, toujours envoyé (son propre dossier, comme `document.needs_attention`) |
 | `case.created` (admin) | oui | oui | — |
 | `advisor.message` | oui | oui | Même regroupement que `message.new` |
 | `advisor.message_from_client` (admin) | oui | oui | Aussi pour une demande d'intervention du conseiller (2026-11-23) : « Demande d'intervention de … », lien vers `/admin/messages/interventions` |
@@ -2225,6 +2245,8 @@ Mention permanente sous chaque résumé : « Aide à la lecture générée autom
 
 > **Détection des incohérences (avenant n° 2, `DECISIONS.md` 2026-12-06).** L'analyse donne en plus, pour certains types, des **faits de contrôle** `checked_facts`, **jamais publics** : jamais sur l'annonce, jamais montrés à un acquéreur ni lus par son assistant ; une liste fermée de clés par type, chacune une valeur d'une liste fermée, un nombre ou une date, jamais un texte du modèle (`CHECKED_FACT_SCHEMAS` de `lib/validations/document-analysis.ts`, revérifiés à chaque lecture, la clé absente des analyses antérieures). DPE, et DDT qui contient un DPE : `classe_energie`, `classe_ges` (A à G), `conso_kwh_m2`, `emissions_kg_m2`, `surface_m2`. Bail : `nature` (`vide`, `meuble`, `commercial`, `professionnel`, `autre`), `loyer_mensuel` et `depot_garantie` (euros), `date_effet` (AAAA-MM-JJ). Le moteur `leenkey/sale-file/consistency.ts` compare ces faits et les faits publics aux réponses du vendeur (étape 2, bail en cours) : classes du DPE (exactes) ; consommation et émissions (5 %) ; surface habitable et surface du DPE (5 % et au moins 2 m²) ; surface Carrez déclarée et mesurage (1 % et au moins 0,5 m²) ; charges mensuelles et appel de charges ramené au mois (trimestre / 3, an / 12 ; 15 %) ; taxe foncière (10 %) ; pour un bien « Loué », nature du bail, loyer hors charges (2 %, « À vérifier (révision du loyer ?) »), dépôt de garantie et date d'effet (exacts) ; bien dit « Libre » avec un bail déposé ; bien dit hors copropriété avec un PV d'AG, un règlement ou un appel de charges déposé ; litige dans la copropriété (règle du 2026-12-04, reprise telle quelle). Rien quand un côté manque ; pour une valeur, le document le plus récent qui la donne fait référence. Chaque écart est un « point à vérifier », jamais une faute : carte « Points à vérifier » de l'onglet « Documents » du vendeur (avec « Modifier ma réponse »), prochaine action du tableau de bord quand le vendeur n'a pas d'autre tâche, outil `get_property_details` de l'assistant du vendeur, et page d'une annonce du back office (lecture seule). Aucune table, aucune migration, aucun email.
 
+> **Documents périmés ou incomplets (avenant n° 2, `DECISIONS.md` 2026-12-08).** Pour chaque ligne du dossier, à partir de la date lue par l'analyse dans le document le plus récent de la ligne (qualité « ok » seulement ; rien sans date) : la fin est calculée une fois (`leenkey/sale-file/freshness.ts`), jour d'émission + validité, et affichée « valable jusqu'au … ». **À actualiser** une fois cette fin passée (jour de Paris) ; **À actualiser bientôt** dans les 30 jours qui la précèdent, pour une validité d'au moins 3 mois. La validité est celle que l'équipe donne au type (`diagnostic_rules.validity_months`, `/admin/diagnostics`) ; à défaut, des règles en code à côté de la configuration des documents (`FRESHNESS_RULES`, `lib/config/documents.ts`, aucune valeur d'enum) : **taxe foncière**, l'avis de l'année N est attendu à partir du 1er octobre de N (avant, celui de N - 1 est le dernier), un avis plus ancien est à actualiser (« bientôt » en septembre) ; **appel de charges**, plus de 12 mois ; **PV d'AG**, le notaire demande les procès-verbaux des 3 dernières assemblées générales : moins de 3 déposés (datés ou non), ou le plus récent daté de plus de 15 mois, la ligne est **incomplète**, pièce à ajouter « les procès-verbaux des 3 dernières assemblées générales » (ou « le procès-verbal de la dernière assemblée générale »), pour un bien à qui la liste les demande. Durées proposées, à confirmer par Cédric (Q108). Une liste unique « Documents à actualiser ou à compléter » (chaque document, pourquoi, la pièce à fournir et qui la délivre, ce qui est à faire maintenant avant ce qui l'est bientôt) : carte de l'onglet « Documents » du vendeur, au style de « Points à vérifier », avec « Déposer la pièce » vers le formulaire de dépôt de l'onglet, son type choisi (`?piece=<type>#deposer`) ; prochaine action du tableau de bord « N documents à actualiser » (à actualiser et incomplets, pas « bientôt »), après les tâches et avant les points à vérifier ; page d'une annonce du back office, en lecture seule ; `documentsToRefresh` de l'outil `get_property_details` pour les biens du vendeur. Jamais montrée à un acquéreur. **Signalement au vendeur** : la tâche quotidienne `/api/cron/document-freshness` (section 19) prévient une fois quand un document devient à actualiser, une fois 30 jours avant sa fin (validité d'au moins 3 mois), une fois quand la ligne des PV d'AG devient incomplète (oubliée quand elle ne l'est plus, de nouveau signalée si elle le redevient) : notification `document.to_refresh` dans l'application et par email (section 10), ce qui a été dit gardé dans `document_freshness_notices` (section 4). Une aide : Leenkey ne dit jamais qu'un document est valable ou non.
+
 > **PDF de plus de 100 pages (`DECISIONS.md` 2026-12-07).** Un PDF de plus de 100 pages (un DDT, souvent) n'est pas envoyé comme fichier : son texte est extrait par `unpdf` (`core/documents/pdf-text.ts`) et envoyé au modèle page par page (« --- page N --- »), mêmes consignes et même JSON, dans la limite de 500 000 caractères (texte tronqué à une page au-delà, le modèle en est prévenu). Texte utilisable : au moins la moitié des pages avec 200 caractères ou plus ; sinon (document numérisé), « trop long » avec la raison et le conseil de déposer les diagnostics un par un. `extracted_text` reste vide (le texte n'est pas conservé).
 
 Côté acquéreur : résumé acquéreur des seuls documents partagés, sur la page annonce (connecté) et via l'outil `summarize_shared_documents`.
@@ -2376,6 +2398,7 @@ Voir `CLAUDE.md` section 13. Détail :
 | `/api/cron/send-push` | *(à chaque notification, sans horaire)* | Push d'une notification vers l'application mobile (APP-01) : appelée par le déclencheur `notifications_push` (pg_net), avec l'id de la notification ; une fois par notification (`pushed_at`) |
 | `/api/cron/listing-summaries` | `*/5 * * * *` | Résumés d'annonce demandés (L2-05) : 6 annonces au plus par passage, un appel du modèle rapide chacune |
 | `/api/cron/analyze-documents` | `*/5 * * * *` | Analyse des documents du dossier de vente en attente (L3-05) : 3 documents par passage, un appel de `MODELS.smart` chacun ; bornes sur 24 h glissantes (40 par bien, 60 par propriétaire, 500 pour le site) |
+| `/api/cron/document-freshness` | `20 5,6 * * *` | Documents périmés ou incomplets (avenant n° 2, `DECISIONS.md` 2026-12-08) : à 7 h 20 à Paris été comme hiver (la route ne fait rien à une autre heure de Paris) ; pour chaque bien non supprimé, non vendu, d'un compte actif, la liste « Documents à actualiser ou à compléter » ; notification `document.to_refresh` pour ce qui n'a jamais été dit (`document_freshness_notify`, clé unique par document et événement, par bien et type pour un dossier incomplet), oubli d'un dossier qui n'est plus incomplet |
 | `/api/cron/anonymize-deleted` | `0 2 * * 0` | Anonymisation des comptes supprimés depuis plus de 30 jours ; au même passage, suppression des fichiers de pièces d'identité restés après la fin de leur pièce ou jamais déclarés depuis plus d'une heure (`DECISIONS.md` 2026-11-23) |
 | *(en base, sans route)* `subscriptions-daily` | `23 7 * * *` | Formules (L1-40) : `subscriptions_daily()` remet la vente d'un bien dont la formule est échue sur la formule en vigueur (Autonomie) et prévient une fois le propriétaire d'une formule qui se termine dans 30 jours (`plan.ending`, email par le job des notifications) |
 | *(en base, sans route)* `purge-estimations` | `53 3 * * *` | Analyses de valeur faites sans compte : `estimations_purge()` supprime celles qui ont plus de 12 mois et ne sont rattachées ni à un compte ni à un bien (politique de confidentialité, `DECISIONS.md` 2026-11-09) |

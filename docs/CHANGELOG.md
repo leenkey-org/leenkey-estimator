@@ -12,6 +12,13 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-08 · Documents périmés ou incomplets (avenant n° 2)
+- Ajouté : fin de chaque document du dossier calculée une fois (date lue + validité), « À actualiser bientôt » dans les 30 jours qui la précèdent (« valable jusqu'au … »), règles en code pour la taxe foncière (avis attendu au 1er octobre), l'appel de charges (12 mois) et les PV d'AG (3 dernières assemblées, le plus récent de moins de 15 mois, sinon « Incomplet ») (`leenkey/sale-file/freshness.ts`, `FRESHNESS_RULES`).
+- Ajouté : liste « Documents à actualiser ou à compléter » sur l'onglet « Documents » (avec « Déposer la pièce », son type choisi), prochaine action « N documents à actualiser » du tableau de bord, lecture seule sur `/admin/annonces/[id]`, `documentsToRefresh` dans `get_property_details`.
+- Ajouté : tâche quotidienne `/api/cron/document-freshness` (7 h 20 à Paris) et notification `document.to_refresh` dans l'application et par email (`emails/documents-to-refresh.tsx`), une fois par document et par événement.
+- Migration : `20261208100000_document_freshness.sql` (table `document_freshness_notices`, fonctions `document_freshness_candidates` et `document_freshness_notify`, tâche pg_cron `document-freshness`).
+- Tests : `tests/unit/sale-file/freshness.test.ts`, `supabase/tests/rls_document_freshness.sql`, étape « DPE ancien » de `tests/e2e/document-analysis-live.spec.ts`.
+
 ### 2026-12-07 · Analyse des documents de plus de 100 pages (DDT)
 - Modifié : un PDF de plus de 100 pages (ou trop long pour le modèle) est analysé à partir de son texte, extrait page par page par `unpdf` (`core/documents/pdf-text.ts`) et envoyé avec des marqueurs « --- page N --- », dans la limite de 500 000 caractères (texte tronqué à une page au-delà, le modèle en est prévenu) ; mêmes consignes, même réponse JSON. Un long document numérisé (moins de la moitié des pages avec 200 caractères) reste « trop long », avec un texte qui dit pourquoi.
 - Ajouté : dépendance `unpdf` 2.2.3 (pré-approuvée, `DECISIONS.md` 2026-10-08), intégrée au bundle de `/api/cron/analyze-documents` (vérifié sur le build).

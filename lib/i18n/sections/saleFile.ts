@@ -131,6 +131,49 @@ export const frSaleFile = {
     },
     rentRevision: "À vérifier (révision du loyer ?)",
   },
+  // « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md
+  // 2026-12-08): the documents to bring up to date or to complete, from the
+  // dates read by the assistant. A help, never a verdict on the validity of
+  // a document; never shown to a buyer.
+  freshness: {
+    title: "Documents à actualiser ou à compléter",
+    intro:
+      "D'après les dates lues par notre assistant dans vos documents. Le notaire demande des pièces à jour : vérifiez avec le professionnel qui a établi chaque document.",
+    teamIntro:
+      "D'après les dates lues par l'assistant dans les documents du vendeur. Le vendeur voit cette liste dans son onglet « Documents ».",
+    states: {
+      expired: "À actualiser",
+      soon: "À actualiser bientôt",
+      incomplete: "Incomplet",
+    },
+    // Why, in one sentence.
+    validity: (date: string, until: string, age: string) =>
+      `Daté du ${date}, valable jusqu'au ${until} (${age}).`,
+    taxNotice: (date: string, until: string, noticeYear: number) =>
+      `Avis daté du ${date}, à jour jusqu'au ${until} : l'avis de ${noticeYear} est attendu à partir du 1er\u00A0octobre ${noticeYear}.`,
+    minutesCount: (filed: number, expected: number) =>
+      `${filed} ${filed > 1 ? "procès-verbaux déposés" : "procès-verbal déposé"} sur les ${expected} que demande le notaire.`,
+    minutesAge: (date: string, age: string) =>
+      `Le plus récent est daté du ${date}, il y a plus de ${age}.`,
+    // The piece to provide.
+    piece: (piece: string) => `Pièce à fournir : ${piece}.`,
+    pieces: {
+      update: "une version à jour",
+      taxNotice: (year: number) => `l'avis de taxe foncière ${year}`,
+      appel_charges: "le dernier appel de charges",
+      minutesCount: (expected: number) =>
+        `les procès-verbaux des ${expected} dernières assemblées générales`,
+      minutesAge: "le procès-verbal de la dernière assemblée générale",
+    },
+    sources: {
+      diagnostiqueur: "à demander à votre diagnostiqueur",
+      syndic: "à demander à votre syndic",
+      notaire: "à demander à votre notaire",
+      impots: "dans votre espace particulier sur impots.gouv.fr",
+    },
+    upload: "Déposer la pièce",
+    uploadAbout: (type: string) => `Déposer la pièce : ${type}`,
+  },
   seller: {
     metaTitle: "Documents",
     title: "Documents",

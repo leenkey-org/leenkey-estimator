@@ -292,6 +292,19 @@ export const frNotifications = {
         [document ? `«\u00A0${document}\u00A0»` : null, problem].filter(Boolean).join(" : ") ||
         null,
     },
+    // « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md
+    // 2026-12-08): a document of the sale file to bring up to date, soon or
+    // now, or the file to complete, for its seller.
+    documentToRefresh: {
+      titles: {
+        expired: "Un document de votre dossier est à actualiser",
+        expiring: "Un document de votre dossier est à actualiser bientôt",
+        incomplete: "Votre dossier de vente est à compléter",
+      },
+      until: (document: string | null, until: string) =>
+        `${document ? `«\u00A0${document}\u00A0» : ` : ""}valable jusqu'au ${until}`,
+      minutes: "Pièce à ajouter : les procès-verbaux des dernières assemblées générales",
+    },
     // L1-23: the sale reaches a step (SPEC-V2 section 9).
     stepAdvanced: {
       title: (step: string | null) =>

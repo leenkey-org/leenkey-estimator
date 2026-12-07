@@ -28,6 +28,8 @@ import {
   type ChecklistLine,
 } from "@/leenkey/sale-file/checklist";
 import { ConsistencyPoints } from "@/leenkey/sale-file/components/consistency-points";
+import { RefreshList } from "@/leenkey/sale-file/components/refresh-list";
+import { refreshList, refreshText } from "@/leenkey/sale-file/freshness";
 import { consistencyDocumentOf, consistencyPoints } from "@/leenkey/sale-file/consistency";
 import { checklistPropertyOf } from "@/leenkey/sale-file/requirements";
 import { propertyNotary, sellerSaleFile } from "@/leenkey/sale-file/queries";
@@ -39,7 +41,7 @@ import {
   type DocumentStage,
   type DocumentType,
 } from "@/lib/config/documents";
-import { formatDateShort, formatDay } from "@/lib/format";
+import { formatDateShort } from "@/lib/format";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +54,7 @@ export const metadata: Metadata = { title: t.metaTitle };
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ etape?: string | string[] }>;
+  searchParams: Promise<{ etape?: string | string[]; piece?: string | string[] }>;
 };
 
 // The stage in the address (« ?etape=compromis »): the filter of the list.
@@ -69,6 +71,7 @@ const card = "rounded-lk-xl border border-lk-line bg-lk-surface p-4";
 const sectionTitle = "text-lk-body font-semibold text-lk-ink";
 const stateTone = {
   filed: "bg-lk-success-bg text-lk-success-fg",
+  soon: "bg-lk-stone-2 text-lk-ink-2",
   exempt: "bg-lk-stone-2 text-lk-ink-2",
   missing: "bg-lk-warning-bg text-lk-warning-fg",
   optional: "bg-lk-stone-2 text-lk-ink-2",
@@ -101,7 +104,7 @@ const lineHelp = (type: DocumentType): string | null => lineHelps[type] ?? null;
 // house or a building outside a co-ownership whose DPE is in class E, F or
 // G, « Facultatif » otherwise.
 export default async function PropertyDocumentsPage({ params, searchParams }: Props) {
-  const [{ id }, { etape }] = await Promise.all([params, searchParams]);
+  const [{ id }, { etape, piece }] = await Promise.all([params, searchParams]);
   const property = await propertyForSheet(id);
   if (!property) return null;
   const [result, notary] = await Promise.all([
@@ -155,6 +158,11 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   const stageHref = (stage: DocumentStage | null) =>
     `${tab}${stage ? `?etape=${STAGE_PARAM[stage]}` : ""}#pieces`;
   const lines = checklist.groups.flatMap((group) => group.lines);
+  // « Documents à actualiser ou à compléter » (avenant n° 2, DECISIONS.md
+  // 2026-12-08): each with a link to the upload form, its type chosen.
+  const toRefresh = refreshList(lines);
+  const uploadHref = (type: DocumentType) => `${tab}?piece=${type}#deposer`;
+  const preselected = types.find((type) => type === piece) ?? null;
   const stagesWithLines = checklist.stages.filter((item) =>
     lines.some((line) => line.stage === item.stage),
   );
@@ -193,6 +201,12 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
     (document) => document.analysis?.status === "pending" && !document.analysis.delayed,
   );
 
+  // Why the line is « À actualiser » (or soon, or incomplete), and the piece to provide.
+  const freshnessLine = (line: ChecklistLine) => {
+    if (!line.freshness) return null;
+    const text = refreshText({ ...line.freshness, type: line.type });
+    return [text.why, text.piece].filter((part) => part !== null).join(" ");
+  };
   const renderLine = (line: ChecklistLine) => (
     <li key={line.type} className="flex flex-col gap-2 py-3">
       <div className="flex items-start justify-between gap-3">
@@ -211,15 +225,15 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
           </p>
         </div>
         <span className="flex max-w-[55%] shrink-0 flex-wrap justify-end gap-1.5">
-          {line.toRefresh ? (
+          {line.freshness ? (
             <span
               className={cn(
                 pillClassName,
                 "px-2.5 py-1.25 text-lk-micro font-semibold",
-                stateTone.missing,
+                line.freshness.state === "soon" ? stateTone.soon : stateTone.missing,
               )}
             >
-              {fr.saleFile.analysis.refresh.state}
+              {fr.saleFile.freshness.states[line.freshness.state]}
             </span>
           ) : null}
           <span
@@ -233,18 +247,8 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
           </span>
         </span>
       </div>
-      {line.toRefresh ? (
-        <p className="text-lk-caption text-pretty text-lk-ink-2">
-          {fr.saleFile.analysis.refresh.text(
-            formatDay(line.toRefresh.date),
-            fr.saleFile.analysis.refresh.age(line.toRefresh.months),
-            DIAGNOSTIC_TYPES.includes(line.type)
-              ? "diagnostiqueur"
-              : line.type === "pre_etat_date" || line.type === "etat_date"
-                ? "syndic"
-                : "notaire",
-          )}
-        </p>
+      {line.freshness ? (
+        <p className="text-lk-caption text-pretty text-lk-ink-2">{freshnessLine(line)}</p>
       ) : null}
       {line.documents.map((document) => (
         <div key={document.id} className="flex flex-col gap-2">
@@ -327,6 +331,8 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
 
       <ConsistencyPoints points={points} reader="seller" changeHref={changeHref} />
 
+      <RefreshList items={toRefresh} reader="seller" uploadHref={uploadHref} />
+
       <AccessRequests
         propertyId={property.id}
         requests={requests}
@@ -346,8 +352,14 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
         </section>
       ) : null}
 
-      <div className={cn(card, "flex flex-col gap-3")}>
-        <UploadForm propertyId={property.id} types={types} />
+      <div id="deposer" className={cn(card, "flex scroll-mt-24 flex-col gap-3")}>
+        {/* Remounted for a piece asked from « Documents à actualiser ou à compléter ». */}
+        <UploadForm
+          key={preselected ?? "none"}
+          propertyId={property.id}
+          types={types}
+          preselected={preselected}
+        />
         <p className="text-lk-caption text-pretty text-lk-ink-3">{fr.saleFile.analysis.notice}</p>
       </div>
 

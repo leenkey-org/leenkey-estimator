@@ -263,6 +263,22 @@ describe("the step and the next action in words", () => {
     );
   });
 
+  it("documents to refresh: how many, a link to the tab (DECISIONS.md 2026-12-08)", () => {
+    const view = nextActionView(
+      { rule: "documentsToRefresh", href: "/vendeur/biens/p1/documents", count: 3 },
+      links,
+      NOW,
+    );
+    expect(view.title).toBe("3 documents à actualiser");
+    expect(view.primary).toEqual({
+      label: "Voir les documents à actualiser",
+      href: "/vendeur/biens/p1/documents",
+    });
+    expect(
+      nextActionView({ rule: "documentsToRefresh", href: "/d", count: 1 }, links, NOW).title,
+    ).toBe("1 document à actualiser");
+  });
+
   it("a task: what to do, where; by hand, the task to tick", () => {
     const sale = progress("notary", []);
     const step = sale.steps[1];
