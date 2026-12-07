@@ -431,6 +431,19 @@ describe("next action of the seller (SPEC-V2 8.7)", () => {
     expect(getNextAction(sale, NOW)).toMatchObject({ rule: "advice" });
   });
 
+  it("7) points to check in the sale file, never before a task (DECISIONS.md 2026-12-06)", () => {
+    const sale = situation("pending", "publish", WRITTEN);
+    expect(getNextAction({ ...sale, pointsToCheck: 2 }, NOW)).toEqual({
+      rule: "pointsToCheck",
+      href: `/vendeur/biens/${sale.property.id}/documents`,
+      count: 2,
+    });
+    expect(getNextAction({ ...sale, pointsToCheck: 0 }, NOW)).toMatchObject({ rule: "advice" });
+    // A task to do comes first.
+    const todo = situation(null, "prepare", []);
+    expect(getNextAction({ ...todo, pointsToCheck: 3 }, NOW)).toMatchObject({ rule: "task" });
+  });
+
   it("nothing once sold: the summary of the sale takes its place", () => {
     expect(getNextAction(situation("sold", "closing", ONLINE), NOW)).toBeNull();
   });

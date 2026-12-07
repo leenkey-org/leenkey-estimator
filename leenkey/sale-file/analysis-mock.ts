@@ -3,6 +3,7 @@ import type { TextCall } from "@/core/ai/generate";
 import { mockAnswer } from "@/leenkey/ai/mock";
 import type { DocumentType } from "@/lib/config/documents";
 import {
+  readCheckedFacts,
   readPublicFacts,
   type DocumentAnalysis,
   type DocumentQuality,
@@ -12,7 +13,11 @@ import {
 // for the same type and title, no call to the API, the file not read. The
 // title of the document plays the scenarios: « illisible », « incomplet »,
 // « mauvais type » give a document to check; « ancien » a document dated
-// 2012 (« À actualiser » for a type that ages).
+// 2012 (« À actualiser » for a type that ages). The values read agree with
+// LK-0001 of seller_a (a flat of 68 m², DPE D / D, 215 kWh and 40 kg, 210 €
+// of charges a month, 1 150 € of property tax); a title with « ecart » gives
+// values that differ from it (« Détection des incohérences », DECISIONS.md
+// 2026-12-06).
 
 const plain = (value: string) =>
   value.toLocaleLowerCase("fr-FR").normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -43,14 +48,52 @@ const MOCK_PUBLIC_FACTS = {
   travaux_votes: "oui",
   procedure_en_cours: "non",
   destination: "habitation",
-  charges: { montant: 450, periode: "trimestre" },
+  charges: { montant: 630, periode: "trimestre" },
   fonds_travaux: { montant: 60, periode: "trimestre" },
   taxe_fonciere: { montant: 1150, annee: 2025 },
+} as const;
+
+/** A value for every checked fact (never public): the model of the tests keeps those of the type. */
+const MOCK_CHECKED_FACTS = {
+  classe_energie: "D",
+  classe_ges: "D",
+  conso_kwh_m2: 215,
+  emissions_kg_m2: 40,
+  surface_m2: 68,
+  nature: "vide",
+  loyer_mensuel: 850,
+  depot_garantie: 850,
+  date_effet: "2024-09-01",
+} as const;
+
+/** The same, with values that differ from LK-0001 beyond every tolerance (a title with « ecart »). */
+const MOCK_CHECKED_FACTS_APART = {
+  classe_energie: "E",
+  classe_ges: "E",
+  conso_kwh_m2: 290,
+  emissions_kg_m2: 60,
+  surface_m2: 61,
+  nature: "meuble",
+  loyer_mensuel: 920,
+  depot_garantie: 1840,
+  date_effet: "2023-07-01",
+} as const;
+
+/** The public facts that differ too with « ecart » (the Carrez surface, the charges, the tax). */
+const MOCK_PUBLIC_FACTS_APART = {
+  surface_carrez: 61.2,
+  charges: { montant: 900, periode: "trimestre" },
+  taxe_fonciere: { montant: 1480, annee: 2025 },
 } as const;
 
 /** The analysis the model of the tests writes for a document. */
 export function mockAnalysis(type: DocumentType, title: string): DocumentAnalysis {
   const quality = mockQuality(title);
+  const apart = plain(title).includes("ecart");
+  const checked =
+    quality === "ok"
+      ? readCheckedFacts(type, apart ? MOCK_CHECKED_FACTS_APART : MOCK_CHECKED_FACTS)
+      : {};
   return {
     type_detected: quality === "wrong_type" ? "autre" : type,
     date: plain(title).includes("ancien") ? "2012-01-10" : "2025-03-14",
@@ -66,10 +109,12 @@ export function mockAnalysis(type: DocumentType, title: string): DocumentAnalysi
       quality === "ok"
         ? readPublicFacts(type, {
             ...MOCK_PUBLIC_FACTS,
+            ...(apart ? MOCK_PUBLIC_FACTS_APART : {}),
             // A title with « litige »: minutes that mention a dispute (DECISIONS.md 2026-12-04).
             procedure_en_cours: plain(title).includes("litige") ? "oui" : "non",
           })
         : {},
+    ...(Object.keys(checked).length > 0 ? { checked_facts: checked } : {}),
     quality,
     quality_note: quality === "ok" ? null : NOTES[quality],
   };

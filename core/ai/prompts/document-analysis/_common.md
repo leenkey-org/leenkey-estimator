@@ -19,7 +19,7 @@ Avant tout, dis ce que vaut le fichier, dans `quality` :
 - `incomplete` : il manque visiblement des pages ou des parties (un rapport sans ses conclusions, une seule page d'un document qui en annonce plusieurs) ;
 - `wrong_type` : ce n'est pas le type de document annoncé par le vendeur.
 
-Quand `quality` n'est pas `ok`, explique-le en une phrase courte et factuelle dans `quality_note` (sinon `null`), extrais seulement ce qui est lisible et sûr, et laisse `public_facts` vide.
+Quand `quality` n'est pas `ok`, explique-le en une phrase courte et factuelle dans `quality_note` (sinon `null`), extrais seulement ce qui est lisible et sûr, et laisse `public_facts` et `checked_facts` vides.
 
 # Réponse
 
@@ -33,6 +33,7 @@ Rends uniquement un objet JSON, sans texte avant ni après, sans bloc de code :
   "summary_seller": "résumé pour le vendeur",
   "summary_buyer": "résumé pour un acquéreur à qui le document est partagé",
   "public_facts": {"cle": "valeur d'une liste fermée, ou nombre"},
+  "checked_facts": {"cle": "valeur d'une liste fermée, nombre ou date AAAA-MM-JJ"},
   "quality": "ok, illegible, incomplete ou wrong_type",
   "quality_note": "une phrase, ou null"
 }
@@ -42,3 +43,4 @@ Rends uniquement un objet JSON, sans texte avant ni après, sans bloc de code :
 - `summary_seller` et `summary_buyer` : la synthèse, la seule partie que le lecteur voit d'abord. Deux ou trois phrases courtes, 350 caractères au plus : la conclusion du document et ce qu'elle change concrètement, l'essentiel en premier, sans détail chiffré secondaire ni reprise de chaque point. Exemple de longueur et de ton : « Le raccordement aux eaux usées est conforme par dérogation : le point d'accès se trouve sur le terrain privé. En cas de bouchon, le débouchage revient au propriétaire. » Le même contenu factuel, adressé à chacun ; le résumé de l'acquéreur ne contient aucune information sur le vendeur.
 - Pas de redite : une information figure une seule fois, dans la synthèse si elle est essentielle, sinon dans un point clé.
 - `public_facts` : uniquement les clés indiquées pour ce type de document, chacune avec exactement l'une des valeurs permises (un mot d'une liste fermée, ou un nombre), jamais une phrase ni un texte libre. Ces faits peuvent être affichés sur l'annonce publique si le vendeur le décide. Omets une clé quand le document ne donne pas l'information sans ambiguïté ; rends `{}` quand aucune clé n'est indiquée pour ce type de document.
+- `checked_facts` : uniquement les clés indiquées pour ce type de document, chacune avec exactement une valeur permise (un mot d'une liste fermée, un nombre sans unité ni texte, ou une date au format AAAA-MM-JJ), jamais une phrase. Ces valeurs ne sont jamais publiées ni montrées à un acquéreur : elles servent seulement à comparer le document à ce que le vendeur a déclaré. Omets la clé si le document ne la donne pas sans ambiguïté ; rends `{}` quand aucune clé n'est indiquée pour ce type de document.

@@ -12,9 +12,27 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-07 · Analyse des documents de plus de 100 pages (DDT)
+- Modifié : un PDF de plus de 100 pages (ou trop long pour le modèle) est analysé à partir de son texte, extrait page par page par `unpdf` (`core/documents/pdf-text.ts`) et envoyé avec des marqueurs « --- page N --- », dans la limite de 500 000 caractères (texte tronqué à une page au-delà, le modèle en est prévenu) ; mêmes consignes, même réponse JSON. Un long document numérisé (moins de la moitié des pages avec 200 caractères) reste « trop long », avec un texte qui dit pourquoi.
+- Ajouté : dépendance `unpdf` 2.2.3 (pré-approuvée, `DECISIONS.md` 2026-10-08), intégrée au bundle de `/api/cron/analyze-documents` (vérifié sur le build).
+- Tests : `tests/unit/documents-pdf-text.test.ts`, `tests/unit/sale-file/document-analysis.test.ts` (PDF de test écrits dans le test, `tests/unit/sale-file/pdf-fixture.ts`).
+
+### 2026-12-07 · « Libre » retiré de l'annonce (réponse de Cédric)
+- Modifié : l'annonce publique, l'aperçu et le back office n'affichent l'occupation que pour un bien vendu loué (« Vendu loué · … ») ; plus de « Libre à la vente ».
+- Tests : `tests/unit/properties/occupancy-lease.test.ts`.
+
 ### 2026-12-07 · Fiche technique vide sur le site en ligne, aide à la lecture plus courte (corrections)
 - Corrigé : la fiche technique d'une visite (et le PDF d'une offre) échouait sur Vercel faute des polices du moteur PDF dans la fonction de la route (`Helvetica.cjs` introuvable) ; `PDF_FILES` déclaré pour chaque route qui dessine un PDF (`next.config.ts`), test unitaire dans `tests/unit/security/pdf-headers.test.ts`.
 - Modifié : l'aide à la lecture d'un document se lit en une synthèse de deux ou trois phrases ; points clés et points d'attention sous « Voir le détail » ; consigne de l'analyse resserrée (sans redite, points d'attention réservés à ce que le document signale).
+
+### 2026-12-06 · Détection des incohérences (avenant n° 2)
+- Ajouté : l'assistant compare les documents analysés aux réponses du vendeur (`leenkey/sale-file/consistency.ts`) : classes, consommation, émissions et surface du DPE (ou d'un DDT qui en contient un), surface Carrez, charges de copropriété ramenées au mois, taxe foncière, bail d'un bien loué (nature, loyer avec « révision du loyer ? », dépôt de garantie, date d'effet), bien dit libre avec un bail déposé, bien dit hors copropriété avec des documents de copropriété, litige dans la copropriété (repris de la règle du 2026-12-04). Tolérances du `DECISIONS.md` 2026-12-06 ; rien quand un côté manque ; le document le plus récent fait référence.
+- Ajouté : onglet « Documents » du vendeur, carte « Points à vérifier » (« Vous avez indiqué X ; le document « titre » indique Y. ») avec « Modifier ma réponse », à la place de l'alerte du litige ; prochaine action du tableau de bord « N points à vérifier dans votre dossier » quand aucune tâche n'attend ; même liste en lecture seule sur la page d'une annonce du back office ; l'outil `get_property_details` de l'assistant du vendeur la donne pour ses biens.
+- Ajouté : faits de contrôle `checked_facts` de l'analyse, jamais publics (DPE et DDT : classes, consommation, émissions, surface ; bail : nature, loyer, dépôt, date d'effet), validés par type (`lib/validations/document-analysis.ts`) ; règles `_common.md`, `dpe.md`, `generic.md`, `bail.md` ; modèle de test : valeurs d'accord avec LK-0001, écartées pour un titre contenant « ecart » (charges du modèle de test passées à 630 € par trimestre, soit 210 € par mois comme LK-0001).
+- Supprimé : `leenkey/sale-file/coownership-dispute.ts` et son test (repris dans le moteur).
+- Migration : aucune.
+- Tests : unitaires `tests/unit/sale-file/consistency.test.ts` (nouveau : comparaisons, tolérances, conversions, côtés manquants, document le plus récent, litige, faits de contrôle, modèle de test), `next-action.test.ts`, `dashboard.test.ts` ; E2E `document-analysis-live.spec.ts` (litige dans la carte « Points à vérifier », DPE « ecart » qui fait apparaître les points puis retiré).
+- Décision du 2026-12-06 (`DECISIONS.md`), SPEC-V2 section 15.
 
 ### 2026-12-05 · Bien libre ou occupé, bail en cours, résidence du vendeur, documents locatifs (avenant n° 2)
 - Ajouté : à l'étape 2 et dans « Modifier les caractéristiques », pour tout type sauf le terrain, « À la vente, le bien sera : » (Libre / Loué) et « Pour vous, ce bien est : » (Résidence principale / Résidence secondaire / Bien locatif, jamais publique). « Loué » ouvre le bloc « Le bail en cours » : nature du bail, début, prochaine échéance, loyer hors charges, charges locatives, dépôt de garantie, paiement des loyers (À jour / Retards / Impayés), enregistré avec les caractéristiques. Un bail commencé doit être complet ; rien n'est exigé pour l'envoi en validation. Aucun nom ni contact du locataire.

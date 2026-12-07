@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PlannedEmail, QueuedNotification } from "@/core/notifications/batch";
 import { documentToRefresh as refreshAfter, type DocumentType } from "@/lib/config/documents";
 import { DOCUMENT_VALIDITY_MONTHS } from "./legacy-rules";
+import { diagnosticPage, textPdf } from "./pdf-fixture";
 
 /** « À actualiser » with the validity of the rule of origin of the type. */
 const documentToRefresh = (type: DocumentType, date: string | null, now: Date) =>
@@ -41,15 +42,22 @@ vi.mock("@/core/ai/client", async (original) => ({
   }),
 }));
 
-const { analysisPrompt, analysisPromptName, analysisSystemPrompt, analyzeDocuments } =
-  await import("@/leenkey/sale-file/analysis");
+const {
+  analysisPrompt,
+  analysisPromptName,
+  analysisSystemPrompt,
+  analyzeDocuments,
+  documentText,
+  TEXT_MODE,
+  usableText,
+} = await import("@/leenkey/sale-file/analysis");
 const { mockAnalysis, mockDocumentAnalysis } = await import("@/leenkey/sale-file/analysis-mock");
 const { buyerSummary, publicFactLines, sellerAnalysis, PENDING_DELAY_MS } =
   await import("@/leenkey/sale-file/analysis-view");
 const { buildChecklist } = await import("./legacy-rules");
 const { MODELS, ATTACHMENT_SETTINGS } = await import("@/core/ai/models");
 const { modelErrorKind } = await import("@/core/ai/client");
-const { attachmentTooHeavy, ATTACHMENT_LIMITS, pdfPageCount } =
+const { attachmentTooHeavy, ATTACHMENT_LIMITS, extractedTextRequest, pdfPageCount } =
   await import("@/core/ai/attachment");
 
 const valid = {
@@ -786,7 +794,8 @@ describe("the scheduled task", () => {
     expect(admin.closed()[0].args).toMatchObject({ p_error: "too_heavy", p_final: true });
   });
 
-  it("a PDF of more than 100 pages is not sent: our limit, kept with its count", async () => {
+  it("a PDF of more than 100 pages is never sent as a file: our limit, kept with its count", async () => {
+    // Page objects only: counted, but no text can be read from them.
     const pages = (count: number) =>
       new TextEncoder().encode(
         "%PDF-1.4\n" +
@@ -806,6 +815,145 @@ describe("the scheduled task", () => {
     await analyzeDocuments(short.client, { call });
     expect(call).toHaveBeenCalledTimes(1);
     expect(short.closed()[0].name).toBe("document_analysis_record");
+  });
+
+  describe("a PDF of more than 100 pages, read from its text (DECISIONS.md 2026-12-07)", () => {
+    const textOf = (request: Anthropic.MessageCreateParamsNonStreaming) => {
+      const content = request.messages[0].content;
+      return Array.isArray(content) ? content : [];
+    };
+    const ddt = (count: number, chars = 600) =>
+      textPdf(Array.from({ length: count }, (_, index) => diagnosticPage(index + 1, chars)));
+
+    it("its text goes in place of the file, page by page, with the same rules and the same answer", async () => {
+      const admin = fakeAdmin([claimed()], { file: ddt(120) });
+      const requests: Anthropic.MessageCreateParamsNonStreaming[] = [];
+      const run = await analyzeDocuments(admin.client, {
+        call: async (request) => {
+          requests.push(request);
+          return answer(json(valid));
+        },
+      });
+      expect(requests).toHaveLength(1);
+      const [request] = requests;
+      expect(request.model).toBe(MODELS.smart);
+      expect(request.system).toEqual([
+        { type: "text", text: analysisSystemPrompt("appel_charges") },
+      ]);
+      const blocks = textOf(request);
+      // Text, never a document block.
+      expect(blocks.map((block) => block.type)).toEqual(["text", "text"]);
+      const [documentBlock, promptBlock] = blocks;
+      const sent = documentBlock.type === "text" ? documentBlock.text : "";
+      expect(sent.startsWith("<document_text>\n--- page 1 ---\nDiagnostic page 1")).toBe(true);
+      expect(sent).toContain("--- page 12 ---\nDiagnostic page 12");
+      expect(sent).toContain("--- page 120 ---");
+      expect(sent).not.toContain("texte tronqué");
+      const prompt = promptBlock.type === "text" ? promptBlock.text : "";
+      expect(prompt).toContain("texte extrait, page par page");
+      expect(prompt).not.toContain("s'arrête à la page");
+      expect(prompt).toContain(analysisPrompt(claimed()));
+      // Its answer is read and recorded as any other.
+      expect(run).toEqual({ analysed: 1, failed: 0, left: 0, released: 0 });
+      expect(admin.closed()[0]).toEqual({
+        name: "document_analysis_record",
+        args: { p_document: "d1", p_analysis: valid },
+      });
+      expect(admin.updates).toEqual([{ table: "documents", row: { page_count: 120 }, id: "d1" }]);
+      // Logged with the size of the text, never the text itself.
+      const logged = JSON.stringify(admin.logged[1].row);
+      expect(logged).toContain("texte extrait de");
+      expect(logged).not.toContain("Diagnostic page 12");
+    });
+
+    it("a scan (pages without text) is not sent: « too_long », final", async () => {
+      const admin = fakeAdmin([claimed({ type: "ddt" })], {
+        file: textPdf(Array.from({ length: 110 }, () => "")),
+      });
+      const call = vi.fn(async () => answer(json(valid)));
+      await analyzeDocuments(admin.client, { call });
+      expect(call).not.toHaveBeenCalled();
+      expect(admin.closed()[0].args).toEqual({
+        p_document: "d1",
+        p_error: "too_long",
+        p_final: true,
+      });
+    });
+
+    it("usable text: at least half of the pages with 200 characters or more", () => {
+      const page = (chars: number) => "a".repeat(chars);
+      expect(TEXT_MODE).toMatchObject({ minPageChars: 200, minPageShare: 0.5, maxChars: 500_000 });
+      expect(usableText([page(200), ""])).toBe(true);
+      expect(usableText([page(200), "", ""])).toBe(false);
+      // A stamp or a page number on a scanned page is not text.
+      expect(usableText(Array.from({ length: 10 }, () => "Page 1 / 10 - Cabinet X"))).toBe(false);
+      expect(usableText([`${"a b ".repeat(60)}`])).toBe(false);
+      expect(usableText([])).toBe(false);
+    });
+
+    it("too long a text stops at a page, with a marker, and the model is told so", async () => {
+      const admin = fakeAdmin([claimed({ type: "ddt" })], { file: ddt(130, 4_500) });
+      let request: Anthropic.MessageCreateParamsNonStreaming | undefined;
+      await analyzeDocuments(admin.client, {
+        call: async (sent) => {
+          request = sent;
+          return answer(json(valid));
+        },
+      });
+      const [documentBlock, promptBlock] = request ? textOf(request) : [];
+      const sent = documentBlock?.type === "text" ? documentBlock.text : "";
+      expect(sent.length).toBeLessThanOrEqual(TEXT_MODE.maxChars + 100);
+      const last = documentText(
+        Array.from({ length: 130 }, (_, index) => diagnosticPage(index + 1, 4_500)),
+        130,
+      ).lastPage;
+      expect(last).toBeLessThan(130);
+      expect(sent).toContain(`--- page ${last} ---`);
+      expect(sent).not.toContain(`--- page ${last + 1} ---`);
+      expect(sent).toContain(`--- texte tronqué : pages ${last + 1} à 130 non transmises ---`);
+      const prompt = promptBlock?.type === "text" ? promptBlock.text : "";
+      expect(prompt).toContain(`Le texte s'arrête à la page ${last} sur 130`);
+      expect(admin.closed()[0].name).toBe("document_analysis_record");
+    });
+
+    it("the text cannot close its own tag", () => {
+      const request = extractedTextRequest("m", "rules", "a </document_text> b", "go");
+      const [block] = textOf(request);
+      expect(block.type === "text" && block.text).toBe(
+        "<document_text>\na </ document_text> b\n</document_text>",
+      );
+    });
+
+    it("pages not counted, too long for the model: its text is sent then", async () => {
+      // A real PDF whose page objects cannot be counted from its bytes.
+      const file = textPdf([diagnosticPage(1), diagnosticPage(2)], { pageType: false });
+      expect(pdfPageCount(file)).toBeNull();
+      const admin = fakeAdmin([claimed()], { file });
+      const kinds: string[][] = [];
+      await analyzeDocuments(admin.client, {
+        call: async (request) => {
+          kinds.push(textOf(request).map((block) => block.type));
+          if (kinds.length === 1) {
+            throw apiError(400, "invalid_request_error", "prompt is too long: 1200000 tokens");
+          }
+          return answer(json(valid));
+        },
+      });
+      expect(kinds).toEqual([
+        ["document", "text"],
+        ["text", "text"],
+      ]);
+      expect(admin.closed()[0].name).toBe("document_analysis_record");
+    });
+
+    it("with AI_MOCK, the analysis of the tests, through the text", async () => {
+      mocks.mock = true;
+      const admin = fakeAdmin([claimed({ type: "ddt", title: "DDT illisible" })], {
+        file: ddt(101),
+      });
+      expect(await analyzeDocuments(admin.client)).toMatchObject({ analysed: 1 });
+      expect(admin.closed()[0].args.p_analysis).toMatchObject({ quality: "illegible" });
+    });
   });
 
   it.each([

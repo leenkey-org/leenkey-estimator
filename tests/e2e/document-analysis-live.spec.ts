@@ -238,10 +238,12 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
   });
 
   // DECISIONS.md 2026-12-04: minutes that mention a dispute, when the seller
-  // has not said one is in progress (LK-0001, a flat, nothing said in the seed).
+  // has not said one is in progress (LK-0001, a flat, nothing said in the
+  // seed); since 2026-12-06 one of the « Points à vérifier ».
+  const points = seller.getByRole("heading", { name: "Points à vérifier" });
   await test.step("un PV d'AG qui mentionne une procédure : le vendeur est invité à vérifier sa réponse", async () => {
     const DISPUTE = "PV litige test";
-    const alert = seller.getByText("Litige dans la copropriété : à vérifier");
+    const alert = points;
     await expect(alert).toHaveCount(0);
     await fileAndAnalyse(seller, request, {
       fileName: "pv-litige.pdf",
@@ -250,6 +252,7 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
       shown: "Résumé de l'assistant de test pour le vendeur (pv_ag).",
     });
     await expect(alert).toBeVisible();
+    await expect(seller.getByText("Litige dans la copropriété", { exact: true })).toBeVisible();
     await expect(
       seller.getByText(/« PV litige test » mentionne une procédure en cours/),
     ).toBeVisible();
@@ -262,5 +265,34 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
     await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
     await expect(seller.getByRole("link", { name: DISPUTE, exact: true })).toHaveCount(0);
     await expect(alert).toHaveCount(0);
+  });
+
+  // « Détection des incohérences » (DECISIONS.md 2026-12-06): a DPE whose
+  // values differ from what LK-0001 declares (D / D, 215 kWh, 40 kg, 68 m²);
+  // the model of the tests reads them apart from a title with « ecart ».
+  await test.step("un DPE qui diffère des réponses du vendeur : les points à vérifier s'affichent", async () => {
+    const DPE = "DPE ecart test";
+    await expect(points).toHaveCount(0);
+    await fileAndAnalyse(seller, request, {
+      fileName: "dpe-ecart.pdf",
+      type: "dpe",
+      title: DPE,
+      shown: "Résumé de l'assistant de test pour le vendeur (dpe).",
+    });
+    await expect(points).toBeVisible();
+    await expect(seller.getByText("Classe énergie (DPE)", { exact: true })).toBeVisible();
+    await expect(
+      seller.getByText("Vous avez indiqué D ; le document « DPE ecart test » indique E."),
+    ).toHaveCount(2); // the energy class and the climate class
+    await expect(seller.getByText(/indique 290 kWh\/m²\/an\./)).toBeVisible();
+    await expect(seller.getByRole("link", { name: "Modifier ma réponse" })).toHaveAttribute(
+      "href",
+      /\/vendeur\/biens\/5eed1000-0000-4000-8000-000000000001\/(modifier\/)?caracteristiques$/,
+    );
+    await expectNoSeriousViolation(seller);
+    await seller.getByRole("button", { name: `Retirer ${DPE}`, exact: true }).click();
+    await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
+    await expect(seller.getByRole("link", { name: DPE, exact: true })).toHaveCount(0);
+    await expect(points).toHaveCount(0);
   });
 });

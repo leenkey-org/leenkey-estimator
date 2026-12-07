@@ -247,6 +247,22 @@ describe("the step and the next action in words", () => {
     expect(view.primary).toEqual({ label: "Répondre", href: "/messages/c1" });
   });
 
+  it("points to check: how many, and the tab « Documents » (DECISIONS.md 2026-12-06)", () => {
+    const view = nextActionView(
+      { rule: "pointsToCheck", href: "/vendeur/biens/p1/documents", count: 2 },
+      links,
+      NOW,
+    );
+    expect(view.title).toBe("2 points à vérifier dans votre dossier");
+    expect(view.primary).toEqual({
+      label: "Voir les points à vérifier",
+      href: "/vendeur/biens/p1/documents",
+    });
+    expect(nextActionView({ rule: "pointsToCheck", href: "/d", count: 1 }, links, NOW).title).toBe(
+      "1 point à vérifier dans votre dossier",
+    );
+  });
+
   it("a task: what to do, where; by hand, the task to tick", () => {
     const sale = progress("notary", []);
     const step = sale.steps[1];

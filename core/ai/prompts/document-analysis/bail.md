@@ -7,3 +7,5 @@ Le locataire est une personne : ne recopie jamais son nom, sa date de naissance,
 Points d'attention : un terme proche, un congé mentionné, une clause particulière, un loyer ou un dépôt de garantie qui ne figure pas, tels qu'écrits. Tu ne dis pas si le bail est conforme, ni ce qu'il implique pour la vente : c'est le rôle du notaire.
 
 `public_facts` : aucun, rends `{}`.
+
+`checked_facts`, clés permises (jamais publiées), d'après le bail initial (pas un avenant qui ne les reprend pas) : `nature` (`vide`, `meuble`, `commercial`, `professionnel` ou `autre`), `loyer_mensuel` (le loyer mensuel hors charges en euros, un nombre ; pour un loyer écrit par trimestre ou par an, omets la clé), `depot_garantie` (le dépôt de garantie en euros, un nombre ; `0` s'il est écrit qu'il n'y en a pas), `date_effet` (la date d'effet du bail, AAAA-MM-JJ). Omets la clé si le document ne la donne pas sans ambiguïté.

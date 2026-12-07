@@ -49,18 +49,89 @@ export const frSaleFile = {
     agreement: "Avant le compromis",
     deed: "Avant la signature",
   },
-  seller: {
-    // DECISIONS.md 2026-12-04: the dispute said at step 2 against the
-    // minutes of the general meetings read by the assistant. A point to
-    // check, never a fault.
-    dispute: {
-      title: "Litige dans la copropriété : à vérifier",
-      mentioned: (saidNo: boolean, titles: string[]) =>
-        `${titles.length > 1 ? "Les procès-verbaux" : "Le procès-verbal"} d'assemblée générale « ${titles.join(" », « ")} » ${titles.length > 1 ? "mentionnent" : "mentionne"} une procédure en cours, ${saidNo ? "alors que vous avez indiqué qu'aucun litige n'est en cours" : "et vous n'avez pas encore indiqué si un litige est en cours"}. Vérifiez auprès de votre syndic et corrigez votre réponse si besoin : l'acquéreur et son notaire liront ces documents.`,
-      notFound:
-        "Vous avez indiqué qu'un litige est en cours dans la copropriété, et aucun procès-verbal d'assemblée générale analysé n'en parle. Ajoutez le document qui le mentionne (procès-verbal, courrier du syndic) pour que votre dossier soit complet.",
-      change: "Modifier ma réponse",
+  // « Détection des incohérences » (DECISIONS.md 2026-12-06, avenant n° 2):
+  // what the seller declared against what the assistant read in the
+  // documents. A point to check, never a fault; never shown to a buyer.
+  consistency: {
+    title: "Points à vérifier",
+    intro:
+      "Nous avons comparé vos réponses aux documents lus par notre assistant. Un écart n'est pas une faute : il peut venir d'une réponse à mettre à jour ou d'un document ancien. Vérifiez-le et corrigez votre réponse si besoin : l'acquéreur et son notaire liront ces documents.",
+    teamIntro:
+      "Les réponses du vendeur comparées aux documents lus par l'assistant. Des points à vérifier, pas des fautes ; le vendeur les voit dans son onglet « Documents ».",
+    change: "Modifier ma réponse",
+    fields: {
+      dpe_class: "Classe énergie (DPE)",
+      ges_class: "Classe climat (GES)",
+      energy: "Consommation d'énergie",
+      emissions: "Émissions de gaz à effet de serre",
+      surface: "Surface habitable",
+      carrez: "Surface loi Carrez",
+      charges: "Charges de copropriété",
+      property_tax: "Taxe foncière",
+      lease_kind: "Nature du bail",
+      rent: "Loyer hors charges",
+      deposit: "Dépôt de garantie",
+      lease_start: "Début du bail",
+      occupancy: "Occupation à la vente",
+      dispute: "Litige dans la copropriété",
+      coownership: "Copropriété",
     },
+    values: {
+      kwh: (value: string) => `${value} kWh/m²/an`,
+      kg: (value: string) => `${value} kg CO₂/m²/an`,
+      monthly: (value: string) => `${value} par mois`,
+      yearly: (value: string) => `${value} par an`,
+      taxYear: (value: string, year: number) => `${value} pour ${year}`,
+      recurring: (value: string, period: "trimestre" | "an", monthly: string) =>
+        `${value} par ${period}, soit ${monthly} par mois`,
+      leaseKinds: {
+        vide: "une location vide",
+        meuble: "une location meublée",
+        commercial: "un bail commercial",
+        professionnel: "un bail professionnel",
+        autre: "un autre bail",
+      },
+      yes: "« Oui »",
+      no: "« Non »",
+      free: "« Libre »",
+      notCoOwnership: "« Non » (pas en copropriété)",
+      dispute: "une procédure en cours",
+      lease: "un bail de location",
+      coOwnershipDocument: "un document de copropriété",
+    },
+    /** « Vous avez indiqué X ; le document « titre » indique Y. » */
+    sentence: (
+      reader: "seller" | "team",
+      kind: string,
+      declared: string | null,
+      titles: readonly string[],
+      found: string | null,
+    ) => {
+      const many = titles.length > 1;
+      const quoted = `« ${titles.join(" », « ")} »`;
+      const named = `${many ? "les documents" : "le document"} ${quoted}`;
+      const seller = reader === "seller";
+      const said =
+        declared === null
+          ? seller
+            ? "Vous n'avez pas encore répondu"
+            : "Le vendeur n'a pas encore répondu"
+          : `${seller ? "Vous avez indiqué" : "Le vendeur a indiqué"} ${declared}`;
+      switch (kind) {
+        case "dispute_mentioned":
+          return `${said} ; ${named} ${many ? "mentionnent" : "mentionne"} ${found ?? ""}.${seller ? " Vérifiez auprès de votre syndic." : ""}`;
+        case "dispute_not_found":
+          return `${said} ; aucun procès-verbal d'assemblée générale analysé n'en parle (${quoted}).${seller ? " Ajoutez le document qui le mentionne (procès-verbal, courrier du syndic) pour que votre dossier soit complet." : ""}`;
+        case "occupancy":
+        case "coownership":
+          return `${said} ; ${named} ${many ? "sont" : "est"} ${found ?? ""}.`;
+        default:
+          return `${said} ; ${named} ${many ? "indiquent" : "indique"} ${found ?? ""}.`;
+      }
+    },
+    rentRevision: "À vérifier (révision du loyer ?)",
+  },
+  seller: {
     metaTitle: "Documents",
     title: "Documents",
     intro:
@@ -339,7 +410,9 @@ export const frSaleFile = {
       refused: "Notre assistant n'a pas analysé ce document.",
       unreadable:
         "Notre assistant n'a pas pu lire ce fichier. Vérifiez qu'il s'ouvre sans mot de passe.",
-      too_long: "Ce document est trop long pour être analysé : notre limite est de 100 pages.",
+      // A long PDF with a text is read from its text (DECISIONS.md 2026-12-07): only a long scan stays here.
+      too_long:
+        "Ce document est trop long pour être analysé tel quel (plus de 100 pages) et son texte ne peut pas être lu (document numérisé). Déposez les diagnostics un par un pour qu'ils soient analysés.",
       too_heavy: "Ce fichier est trop lourd pour être analysé.",
       limit: "25 documents de ce bien sont déjà analysés : celui-ci ne l'est pas.",
     },
