@@ -12,6 +12,10 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-07 · Fiche technique vide sur le site en ligne, aide à la lecture plus courte (corrections)
+- Corrigé : la fiche technique d'une visite (et le PDF d'une offre) échouait sur Vercel faute des polices du moteur PDF dans la fonction de la route (`Helvetica.cjs` introuvable) ; `PDF_FILES` déclaré pour chaque route qui dessine un PDF (`next.config.ts`), test unitaire dans `tests/unit/security/pdf-headers.test.ts`.
+- Modifié : l'aide à la lecture d'un document se lit en une synthèse de deux ou trois phrases ; points clés et points d'attention sous « Voir le détail » ; consigne de l'analyse resserrée (sans redite, points d'attention réservés à ce que le document signale).
+
 ### 2026-12-06 · Détection des incohérences (avenant n° 2)
 - Ajouté : l'assistant compare les documents analysés aux réponses du vendeur (`leenkey/sale-file/consistency.ts`) : classes, consommation, émissions et surface du DPE (ou d'un DDT qui en contient un), surface Carrez, charges de copropriété ramenées au mois, taxe foncière, bail d'un bien loué (nature, loyer avec « révision du loyer ? », dépôt de garantie, date d'effet), bien dit libre avec un bail déposé, bien dit hors copropriété avec des documents de copropriété, litige dans la copropriété (repris de la règle du 2026-12-04). Tolérances du `DECISIONS.md` 2026-12-06 ; rien quand un côté manque ; le document le plus récent fait référence.
 - Ajouté : onglet « Documents » du vendeur, carte « Points à vérifier » (« Vous avez indiqué X ; le document « titre » indique Y. ») avec « Modifier ma réponse », à la place de l'alerte du litige ; prochaine action du tableau de bord « N points à vérifier dans votre dossier » quand aucune tâche n'attend ; même liste en lecture seule sur la page d'une annonce du back office ; l'outil `get_property_details` de l'assistant du vendeur la donne pour ses biens.
