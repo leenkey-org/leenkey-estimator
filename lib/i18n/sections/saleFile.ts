@@ -355,6 +355,8 @@ export const frSaleFile = {
     },
     documentDate: (date: string) => `Document daté du ${date}`,
     facts: "Points clés",
+    // Cédric, 2026-12-06: the synthesis first, the detail folded.
+    details: "Voir le détail",
     points: "Points d'attention",
     levels: { info: "À noter", attention: "Attention" },
     quality: {

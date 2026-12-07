@@ -55,38 +55,48 @@ function Findings({
     <>
       {date ? <p className={caption}>{t.documentDate(formatDay(date))}</p> : null}
       <p className="text-lk-secondary text-pretty text-lk-ink-2">{summary}</p>
-      {keyFacts.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <p className="text-lk-caption font-semibold text-lk-ink">{t.facts}</p>
-          <dl className="flex flex-col gap-1 text-lk-caption">
-            {keyFacts.map((fact, index) => (
-              <div key={index} className="flex flex-col sm:flex-row sm:gap-2">
-                <dt className="shrink-0 text-lk-ink-3 sm:w-2/5">{fact.label}</dt>
-                <dd className="min-w-0 text-lk-ink">{fact.value}</dd>
+      {keyFacts.length > 0 || points.length > 0 ? (
+        // The synthesis is what is read; the detail stays at hand (Cédric, 2026-12-06).
+        <details className="group">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center text-lk-caption font-semibold text-lk-blue-dark underline-offset-4 hover:underline">
+            {t.details}
+          </summary>
+          <div className="flex flex-col gap-2 pb-1">
+            {keyFacts.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <p className="text-lk-caption font-semibold text-lk-ink">{t.facts}</p>
+                <dl className="flex flex-col gap-1 text-lk-caption">
+                  {keyFacts.map((fact, index) => (
+                    <div key={index} className="flex flex-col sm:flex-row sm:gap-2">
+                      <dt className="shrink-0 text-lk-ink-3 sm:w-2/5">{fact.label}</dt>
+                      <dd className="min-w-0 text-lk-ink">{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
               </div>
-            ))}
-          </dl>
-        </div>
-      ) : null}
-      {points.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <p className="text-lk-caption font-semibold text-lk-ink">{t.points}</p>
-          <ul className="flex flex-col gap-1 text-lk-caption text-lk-ink-2">
-            {points.map((point, index) => (
-              <li key={index}>
-                <span
-                  className={cn(
-                    "font-semibold",
-                    point.level === "attention" ? "text-lk-warning-fg" : "text-lk-ink",
-                  )}
-                >
-                  {t.levels[point.level]} :
-                </span>{" "}
-                {point.text}
-              </li>
-            ))}
-          </ul>
-        </div>
+            ) : null}
+            {points.length > 0 ? (
+              <div className="flex flex-col gap-1">
+                <p className="text-lk-caption font-semibold text-lk-ink">{t.points}</p>
+                <ul className="flex flex-col gap-1 text-lk-caption text-lk-ink-2">
+                  {points.map((point, index) => (
+                    <li key={index}>
+                      <span
+                        className={cn(
+                          "font-semibold",
+                          point.level === "attention" ? "text-lk-warning-fg" : "text-lk-ink",
+                        )}
+                      >
+                        {t.levels[point.level]} :
+                      </span>{" "}
+                      {point.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        </details>
       ) : null}
     </>
   );

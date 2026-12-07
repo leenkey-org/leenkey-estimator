@@ -12,6 +12,10 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-07 · Fiche technique vide sur le site en ligne, aide à la lecture plus courte (corrections)
+- Corrigé : la fiche technique d'une visite (et le PDF d'une offre) échouait sur Vercel faute des polices du moteur PDF dans la fonction de la route (`Helvetica.cjs` introuvable) ; `PDF_FILES` déclaré pour chaque route qui dessine un PDF (`next.config.ts`), test unitaire dans `tests/unit/security/pdf-headers.test.ts`.
+- Modifié : l'aide à la lecture d'un document se lit en une synthèse de deux ou trois phrases ; points clés et points d'attention sous « Voir le détail » ; consigne de l'analyse resserrée (sans redite, points d'attention réservés à ce que le document signale).
+
 ### 2026-12-05 · Bien libre ou occupé, bail en cours, résidence du vendeur, documents locatifs (avenant n° 2)
 - Ajouté : à l'étape 2 et dans « Modifier les caractéristiques », pour tout type sauf le terrain, « À la vente, le bien sera : » (Libre / Loué) et « Pour vous, ce bien est : » (Résidence principale / Résidence secondaire / Bien locatif, jamais publique). « Loué » ouvre le bloc « Le bail en cours » : nature du bail, début, prochaine échéance, loyer hors charges, charges locatives, dépôt de garantie, paiement des loyers (À jour / Retards / Impayés), enregistré avec les caractéristiques. Un bail commencé doit être complet ; rien n'est exigé pour l'envoi en validation. Aucun nom ni contact du locataire.
 - Ajouté : sur l'annonce publique, à l'aperçu et dans le back office, la ligne « Occupation » : « Libre à la vente » ou « Vendu loué · nature du bail · loyer hors charges · échéance » ; jamais le dépôt de garantie, la situation des paiements ni la résidence. Onglet Infos de la fiche du bien : la même ligne, puis « Pour vous, ce bien est » (vendeur seul).
