@@ -12,6 +12,11 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-07 · Analyse des documents de plus de 100 pages (DDT)
+- Modifié : un PDF de plus de 100 pages (ou trop long pour le modèle) est analysé à partir de son texte, extrait page par page par `unpdf` (`core/documents/pdf-text.ts`) et envoyé avec des marqueurs « --- page N --- », dans la limite de 500 000 caractères (texte tronqué à une page au-delà, le modèle en est prévenu) ; mêmes consignes, même réponse JSON. Un long document numérisé (moins de la moitié des pages avec 200 caractères) reste « trop long », avec un texte qui dit pourquoi.
+- Ajouté : dépendance `unpdf` 2.2.3 (pré-approuvée, `DECISIONS.md` 2026-10-08), intégrée au bundle de `/api/cron/analyze-documents` (vérifié sur le build).
+- Tests : `tests/unit/documents-pdf-text.test.ts`, `tests/unit/sale-file/document-analysis.test.ts` (PDF de test écrits dans le test, `tests/unit/sale-file/pdf-fixture.ts`).
+
 ### 2026-12-07 · « Libre » retiré de l'annonce (réponse de Cédric)
 - Modifié : l'annonce publique, l'aperçu et le back office n'affichent l'occupation que pour un bien vendu loué (« Vendu loué · … ») ; plus de « Libre à la vente ».
 - Tests : `tests/unit/properties/occupancy-lease.test.ts`.

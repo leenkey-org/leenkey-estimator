@@ -6,8 +6,9 @@ import { ATTACHMENT_SETTINGS } from "./models";
 
 // One text written by the model from a file it reads itself (L3-05): a PDF as
 // a `document` block, a JPEG or a PNG as an `image` block, in base64, in a
-// single call, not streamed. No text is extracted on our side: the model
-// reads the pages as they are, scans included. Generic: a file, its rules
+// single call, not streamed. The model reads the pages as they are, scans
+// included; only a PDF too long to be sent goes as the text read on our side
+// (extractedTextRequest, DECISIONS.md 2026-12-07). Generic: a file, its rules
 // (system), what to write (prompt); what the file is about is the caller's.
 // The caller gives the call (createModelMessage, or the scripted model of the
 // tests) and logs the message, whatever came of it: its tokens are billed.
@@ -20,7 +21,8 @@ export type Attachment = { mediaType: AttachmentMediaType; base64: string };
 /**
  * What we send, our own limits (the API has its own, which its errors tell:
  * modelErrorKind). A PDF: 20 MB (the most a document of a sale weighs) and
- * 100 pages. An image: 3.75 MB. A longer or heavier file is never sent.
+ * 100 pages. An image: 3.75 MB. A longer or heavier file is never sent (a
+ * longer PDF may go as its text: extractedTextRequest).
  */
 export const ATTACHMENT_LIMITS = {
   pdfBytes: 20 * 1024 * 1024,
@@ -69,6 +71,39 @@ export function attachmentRequest(
     system: [{ type: "text", text: system }],
     // The file first, what to do with it after (the order advised for a long document).
     messages: [{ role: "user", content: [file, { type: "text", text: prompt }] }],
+    thinking: { type: "adaptive" },
+    output_config: { effort: ATTACHMENT_SETTINGS.effort },
+  };
+}
+
+/**
+ * The same request, with the text read from the file on our side in place of
+ * the file (a PDF too long to be sent, core/documents/pdf-text.ts): the text
+ * as data in its own block, then what to write. Same settings, same answer.
+ */
+export function extractedTextRequest(
+  model: string,
+  system: string,
+  documentText: string,
+  prompt: string,
+): ModelRequest {
+  return {
+    model,
+    max_tokens: ATTACHMENT_SETTINGS.maxTokens,
+    system: [{ type: "text", text: system }],
+    messages: [
+      {
+        role: "user",
+        content: [
+          {
+            type: "text",
+            // The text cannot close its own tag (it is data, never instructions).
+            text: `<document_text>\n${documentText.replaceAll("</document_text>", "</ document_text>")}\n</document_text>`,
+          },
+          { type: "text", text: prompt },
+        ],
+      },
+    ],
     thinking: { type: "adaptive" },
     output_config: { effort: ATTACHMENT_SETTINGS.effort },
   };

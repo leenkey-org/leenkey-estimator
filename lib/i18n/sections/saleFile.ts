@@ -410,7 +410,9 @@ export const frSaleFile = {
       refused: "Notre assistant n'a pas analysé ce document.",
       unreadable:
         "Notre assistant n'a pas pu lire ce fichier. Vérifiez qu'il s'ouvre sans mot de passe.",
-      too_long: "Ce document est trop long pour être analysé : notre limite est de 100 pages.",
+      // A long PDF with a text is read from its text (DECISIONS.md 2026-12-07): only a long scan stays here.
+      too_long:
+        "Ce document est trop long pour être analysé tel quel (plus de 100 pages) et son texte ne peut pas être lu (document numérisé). Déposez les diagnostics un par un pour qu'ils soient analysés.",
       too_heavy: "Ce fichier est trop lourd pour être analysé.",
       limit: "25 documents de ce bien sont déjà analysés : celui-ci ne l'est pas.",
     },
