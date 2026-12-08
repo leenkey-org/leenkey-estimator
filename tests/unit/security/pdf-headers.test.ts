@@ -110,6 +110,6 @@ describe("files of the routes that draw a PDF", () => {
       const route = urlOf(file).replace(/x1/g, "[id]");
       expect(includes[route], route).toEqual(PDF_FILES);
     }
-    expect(PDF_FILES).toContain("./node_modules/pdfkit/js/standard-fonts/*.cjs");
+    expect(PDF_FILES).toContain("./node_modules/pdfkit/js/standard-fonts/**/*.cjs");
   });
 });
