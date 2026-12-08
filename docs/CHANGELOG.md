@@ -12,6 +12,13 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-08 · Refonte des e-mails (avenant n° 2)
+- Ajouté : le vrai logo Leenkey dans l'en-tête de tous les emails (`public/brand/logo-email.png`, PNG 248 × 64 sur fond nuit, généré par `npm run email:logo` depuis `logo-white.svg`, adresse absolue du site), exempté du mot de passe de la préprod pour que les clients mail l'affichent.
+- Ajouté : blocs communs (`emails/components/email-layout.tsx`) : faits clés (`EmailFacts`, montants et dates en gros), listes à puces (`EmailList`), bouton (`EmailButton`), bloc final des détails et mentions contractuelles ; `VisitFacts` pour les visites.
+- Modifié : les 31 modèles de `emails/` réordonnés, l'essentiel d'abord (ce qui s'est passé, les faits clés, le bouton), puis le complément, puis les mentions contractuelles ; prestations incluses, conservées ou arrêtées en listes ; carte de 600 px. Sujets, liens et mentions légales inchangés (récapitulatif de commande, formulaire de rétractation, médiateur, facture et avoir).
+- Modifié : les quatre modèles de Supabase Auth (`supabase/templates/`), même en-tête et mêmes blocs : à recoller dans les projets Supabase de préprod et de prod.
+- Tests : `tests/unit/notifications/email-layout.test.ts` (logo, faits clés, listes, ordre des blocs, modèles d'Auth), exemples de tous les modèles dans `email-samples.ts` (export HTML avec `EMAIL_EXPORT_DIR`).
+
 ### 2026-12-08 · Fiche technique vide (correction, suite)
 - Corrigé : la police par défaut du moteur PDF requiert un fichier de son sous-dossier `chunks`, absent de la fonction de la route sur Vercel ; `PDF_FILES` déclare tout `pdfkit/js/standard-fonts`. Vérifié sur une copie isolée des seuls fichiers tracés de la route.
 
