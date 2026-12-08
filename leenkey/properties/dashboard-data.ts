@@ -21,30 +21,38 @@ export type SaleDashboardData = {
   views: { count: number }[];
 };
 
+/** The views of a listing over the last seven days, by day (listing_views, RLS: its owner). */
+export async function listingViews(
+  property: Pick<SellerProperty, "id" | "listing">,
+  now = new Date(),
+): Promise<QueryResult<{ count: number }[]>> {
+  if (!property.listing) return { ok: true, data: [] };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("listing_views")
+    .select("count")
+    .eq("listing_id", property.listing.id)
+    .gte("day", weekStart(now));
+  if (error) {
+    console.error("[properties] listing views read failed", {
+      entity_id: property.id,
+      code: error.code,
+    });
+    return { ok: false, error: "unavailable" };
+  }
+  return { ok: true, data };
+}
+
 export async function saleDashboard(
   property: SellerProperty,
   now = new Date(),
 ): Promise<QueryResult<SaleDashboardData>> {
-  const supabase = await createClient();
   const [situation, conversations, views] = await Promise.all([
     saleSituation(property),
     listConversations(),
-    property.listing
-      ? supabase
-          .from("listing_views")
-          .select("count")
-          .eq("listing_id", property.listing.id)
-          .gte("day", weekStart(now))
-      : Promise.resolve({ data: [], error: null }),
+    listingViews(property, now),
   ]);
-  if (!situation.ok || !conversations.ok) return { ok: false, error: "unavailable" };
-  if (views.error) {
-    console.error("[properties] listing views read failed", {
-      entity_id: property.id,
-      code: views.error.code,
-    });
-    return { ok: false, error: "unavailable" };
-  }
+  if (!situation.ok || !conversations.ok || !views.ok) return { ok: false, error: "unavailable" };
   return {
     ok: true,
     data: {

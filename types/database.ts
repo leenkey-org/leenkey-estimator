@@ -5158,6 +5158,37 @@ export type Database = {
           city: string
         }[]
       }
+      seller_diagnostic_requirements: {
+        Args: { p_properties: string[] }
+        Returns: {
+          property_id: string
+          diagnostic: Database["public"]["Enums"]["document_type"]
+          requirement: Database["public"]["Enums"]["diagnostic_requirement"]
+          blocking_stage: Database["public"]["Enums"]["diagnostic_stage"]
+          validity_months: number
+          part_of_ddt: boolean
+          filed: boolean
+          exempt: boolean
+          filed_at: string
+          expired: boolean
+          satisfied: boolean
+          rule_id: string
+        }[]
+      }
+      seller_document_analyses: {
+        Args: { p_properties: string[] }
+        Returns: {
+          property_id: string
+          document_id: string
+          status: string
+          error: string
+          analyzed_at: string
+          analysis: Json
+          public_facts_approved_at: string
+          retries_left: number
+          waiting_since: string
+        }[]
+      }
       shared_document_answers: {
         Args: { p_listing?: string }
         Returns: {

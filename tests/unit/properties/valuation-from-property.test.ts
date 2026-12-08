@@ -273,7 +273,7 @@ describe("« Mon avis de valeur » on the page of the property", () => {
 
   it("its wizard and the way back", () => {
     expect(valuationHref(id)).toBe(`/vendeur/biens/${id}/valorisation`);
-    expect(valuationBackHref(id)).toBe(`/vendeur/biens/${id}#valorisation`);
+    expect(valuationBackHref(id)).toBe(`/vendeur/biens/${id}/infos#valorisation`);
   });
 
   it("for every property but a suspended or sold one", () => {
@@ -391,7 +391,7 @@ describe("the analysis attached to the property", () => {
       ["owner_id", "a11ce000-0000-4000-8000-000000000001"],
       ["deleted_at", null],
     ]);
-    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/vendeur/biens/${propertyId}`);
+    expect(mocks.revalidatePath).toHaveBeenCalledWith(`/vendeur/biens/${propertyId}/infos`);
   });
 
   it("refuses: signed out, invalid, an analysis they cannot read, a property not theirs or suspended", async () => {

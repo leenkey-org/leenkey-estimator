@@ -1,52 +1,117 @@
 import type { KeyFact } from "@/components/shared/key-facts-table";
 import type { KeyFigure } from "@/components/shared/key-figures";
+import type { NavIconName } from "@/components/shared/nav-items";
 import { listingKeyFacts } from "@/leenkey/listings/key-facts";
 import { listingSummary } from "@/leenkey/listings/presentation";
 import { formatPrice, formatSurface } from "@/lib/format";
 import { frListing } from "@/lib/i18n/sections/listing";
 import { frProperties } from "@/lib/i18n/sections/properties";
+import { frSellerSpace } from "@/lib/i18n/sections/sellerSpace";
 import { missingCharacteristics } from "@/lib/validations/property";
 import type { Database } from "@/types/database";
 import { creationStep, editableOnceSent, inCreation } from "./creation";
 import type { SellerProperty } from "./queries";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { listing: frListing, properties: frProperties } as const;
+const fr = { listing: frListing, properties: frProperties, sellerSpace: frSellerSpace } as const;
 
 // Rules of the page of a property (L1-14, SPEC-V2 8.3): its tabs, its key
 // figures and the actions its status allows. Pure: unit tested.
 
 type ListingStatus = Database["public"]["Enums"]["listing_status"];
 
+/**
+ * The sections of « Ma vente » (avenant n° 2, DECISIONS.md 2026-12-08), in
+ * the address: the dashboard is the page of the property itself; the
+ * information of the property moved under /infos (it was the page itself
+ * before); « Annonce et photos » is /annonce and /photos.
+ */
 export type SheetTab =
-  | "infos"
-  | "photos"
-  | "annonce"
+  | "tableau"
   | "etapes"
-  | "offres"
+  | "infos"
+  | "annonce"
+  | "photos"
+  | "contacts"
   | "visites"
-  | "documents";
+  | "offres"
+  | "documents"
+  | "conseiller";
 
-/** Address of a tab of the page of a property; Infos is the page itself. */
-export function sheetHref(propertyId: string, tab: SheetTab = "infos"): string {
+/** Address of a section of « Ma vente »; the dashboard is the page of the property itself. */
+export function sheetHref(propertyId: string, tab: SheetTab = "tableau"): string {
   const base = `/vendeur/biens/${propertyId}`;
-  return tab === "infos" ? base : `${base}/${tab}`;
+  return tab === "tableau" ? base : `${base}/${tab}`;
 }
 
-export function sheetTabs(propertyId: string): { href: string; label: string }[] {
-  const t = fr.properties.sheet.tabs;
+/** The plans of a property (/vendeur/formule, L1-26): the section « Formule » leads there. */
+export function planHref(propertyId: string): string {
+  return `/vendeur/formule?bien=${propertyId}`;
+}
+
+/** A section of « Ma vente », as the column and the tabs list it. */
+export type SaleSection = {
+  key: SheetTab | "formule";
+  href: string;
+  label: string;
+  icon: NavIconName;
+  /** Current on its own path only (the dashboard, above its sections). */
+  exact?: boolean;
+  /** Other paths that make it current (« Annonce et photos » on /photos). */
+  match?: string[];
+};
+
+/**
+ * The ten sections of « Ma vente », in the order of the maquette
+ * (docs/maquettes/MaVente.dc.html): the dashboard, the steps, the
+ * information, the listing and its photos, the contacts, the visits, the
+ * offers, the documents, the adviser, the plan.
+ */
+export function saleSections(propertyId: string): SaleSection[] {
+  const t = fr.sellerSpace.sale.sections;
   return [
-    { href: sheetHref(propertyId), label: t.infos },
-    { href: sheetHref(propertyId, "photos"), label: t.photos },
-    { href: sheetHref(propertyId, "annonce"), label: t.listing },
-    // All the steps of the sale (L1-24, « Toutes les étapes » of « Ma vente »).
-    { href: sheetHref(propertyId, "etapes"), label: t.steps },
-    // The offers received on the property, with their history (L2-04a).
-    { href: sheetHref(propertyId, "offres"), label: t.offers },
+    {
+      key: "tableau",
+      href: sheetHref(propertyId),
+      label: t.dashboard,
+      icon: "layout-grid",
+      exact: true,
+    },
+    // All the steps of the sale (L1-24, « Toutes les étapes »).
+    { key: "etapes", href: sheetHref(propertyId, "etapes"), label: t.steps, icon: "list-checks" },
+    { key: "infos", href: sheetHref(propertyId, "infos"), label: t.infos, icon: "info" },
+    {
+      key: "annonce",
+      href: sheetHref(propertyId, "annonce"),
+      label: t.listing,
+      icon: "megaphone",
+      match: [sheetHref(propertyId, "photos")],
+    },
+    // The conversations of this property (the messaging keeps all of them).
+    {
+      key: "contacts",
+      href: sheetHref(propertyId, "contacts"),
+      label: t.contacts,
+      icon: "message",
+    },
     // Slots, invitations and visits (L3-02).
-    { href: sheetHref(propertyId, "visites"), label: t.visits },
+    { key: "visites", href: sheetHref(propertyId, "visites"), label: t.visits, icon: "calendar" },
+    // The offers received on the property, with their history (L2-04a).
+    { key: "offres", href: sheetHref(propertyId, "offres"), label: t.offers, icon: "hand-coins" },
     // The sale file: checklist, shares, access requests (L3-04).
-    { href: sheetHref(propertyId, "documents"), label: t.documents },
+    {
+      key: "documents",
+      href: sheetHref(propertyId, "documents"),
+      label: t.documents,
+      icon: "folder-open",
+    },
+    {
+      key: "conseiller",
+      href: sheetHref(propertyId, "conseiller"),
+      label: t.advisor,
+      icon: "headset",
+    },
+    { key: "formule", href: planHref(propertyId), label: t.plan, icon: "tag" },
   ];
 }
 

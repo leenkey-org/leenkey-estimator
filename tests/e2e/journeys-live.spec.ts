@@ -387,7 +387,7 @@ test("parcours 3, paiement : Sérénité commandée, activée par le webhook, do
   });
 
   await test.step("son conseiller apparaît dans « Ma vente »", async () => {
-    await page.goto(`/vendeur?bien=${state.propertyId}`);
+    await page.goto(`/vendeur/biens/${state.propertyId}`);
     const adviser = page.getByRole("region", { name: "Mon conseiller Leenkey" });
     await expect(adviser.getByRole("link", { name: "Écrire à mon conseiller" })).toBeVisible();
     await expect(adviser.getByText("Accessible avec la formule Accompagné")).toHaveCount(0);
@@ -431,8 +431,8 @@ test("parcours 7, permissions : un autre vendeur et l'acquéreur sont refusés",
     ]) {
       expect((await other.goto(path))?.status(), path).toBe(404);
     }
-    // « Ma vente » of another seller's property: their own sale, never this one.
-    await other.goto(`/vendeur?bien=${state.propertyId}`);
+    // « Ma vente » of another seller's property: a 404, never this one (DECISIONS.md 2026-12-08).
+    await other.goto(`/vendeur/biens/${state.propertyId}`);
     await expect(other.getByText(title)).toHaveCount(0);
     await other.context().close();
   });

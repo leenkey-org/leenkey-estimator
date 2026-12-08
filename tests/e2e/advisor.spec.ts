@@ -64,7 +64,7 @@ test("« Mon conseiller Leenkey » épinglé en tête des conversations de son b
 test("le tableau de bord : le message du conseiller d'abord, sa carte ; l'invitation en Autonomie", async ({
   page,
 }) => {
-  await signIn(page, "seller_a", `/vendeur?bien=${LK0001}`);
+  await signIn(page, "seller_a", `/vendeur/biens/${LK0001}`);
   // Rule 3 of the next action (SPEC 8.7): the welcome is not read yet.
   const next = page.getByRole("region", { name: "Prochaine action" });
   await expect(next).toContainText("Votre conseiller Leenkey vous a écrit");
@@ -81,7 +81,7 @@ test("le tableau de bord : le message du conseiller d'abord, sa carte ; l'invita
   await expectNoSeriousViolation(page);
 
   // Autonomie (2026-11-11): the adviser greyed, with the way to the plans; nothing to write to.
-  await page.goto(`/vendeur?bien=${LK0003}`);
+  await page.goto(`/vendeur/biens/${LK0003}`);
   const locked = page.getByRole("region", { name: "Mon conseiller Leenkey" });
   await expect(locked).toContainText("Accessible avec la formule Accompagné");
   await expect(locked).toContainText("répond sous 2");

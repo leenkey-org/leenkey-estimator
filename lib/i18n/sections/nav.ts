@@ -20,8 +20,8 @@ export const frNav = {
   signIn: "Mon compte",
   favourites: "Favoris",
   tabs: {
-    sale: "Ma vente",
-    file: "Dossier",
+    // « Mon espace vendeur » and « Ma vente » of each property (DECISIONS.md 2026-12-08).
+    sales: "Mes ventes",
     messages: "Messages",
     account: "Compte",
     search: "Chercher",
@@ -61,6 +61,7 @@ export const frNav = {
   sidebar: {
     buyerLabel: "Navigation de l'espace acquéreur",
     sellerLabel: "Navigation de l'espace vendeur",
+    sellerSpace: "Mon espace vendeur",
     overview: "Vue d'ensemble",
     favourites: "Mes favoris",
     // As the titles of their pages (alerts.ts, buyerSpace.ts, saleFile.ts):

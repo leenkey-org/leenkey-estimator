@@ -71,11 +71,11 @@ test.describe("catalogue /design", () => {
     await expect(panel).toContainText("des réponses des vendeurs");
     await page.keyboard.press("Escape");
     await expect(panel).toBeHidden();
-    // The empty panel of a seller: « Compléter mon annonce » to the « Dossier » tab.
+    // The empty panel of a seller: « Compléter mon annonce » to « Mon espace vendeur ».
     await section.getByRole("button", { name: "Notifications", exact: true }).last().click();
     await expect(panel.getByRole("link", { name: "Compléter mon annonce" })).toHaveAttribute(
       "href",
-      "/vendeur/dossier",
+      "/vendeur",
     );
     await page.keyboard.press("Escape");
 

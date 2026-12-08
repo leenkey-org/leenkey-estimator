@@ -87,7 +87,8 @@ async function expectTopNavFits(page: Page) {
 }
 
 const BUYER_TABS = ["Chercher", "Favoris", "Vendre", "Messages", "Compte"];
-const SELLER_TABS = ["Ma vente", "Dossier", "Acheter", "Messages", "Compte"];
+// « Mes ventes » (DECISIONS.md 2026-12-08): « Mon espace vendeur » and « Ma vente ».
+const SELLER_TABS = ["Mes ventes", "Acheter", "Messages", "Compte"];
 
 /** The tabs of the BottomNav, in order, each label whole (never cut). */
 async function expectTabs(page: Page, labels: string[], current: string | null) {
@@ -420,13 +421,13 @@ async function conversationLink(page: Page, isMobile: boolean, name: string) {
 test.describe("comptes connectés (base de seed)", () => {
   test.skip(!seeded || !SEED_PASSWORD, SEED_REQUIRED);
 
-  test("vendeur : onglets « Ma vente » et cloche en mobile, barre haute en desktop", async ({
+  test("vendeur : onglets « Mes ventes » et cloche en mobile, barre haute en desktop", async ({
     page,
     isMobile,
   }) => {
     await signIn(page, "seller_a", "/vendeur");
-    // « Ma vente » (L1-24): the greeting above the title.
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ma vente");
+    // « Mon espace vendeur » (DECISIONS.md 2026-12-08): the greeting above the title.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon espace vendeur");
     await expect(page.getByText("Bonjour Alice", { exact: true })).toBeVisible();
     await expectFooter(page);
     const bell = page.getByRole("button", { name: "Notifications", exact: true });
@@ -434,12 +435,16 @@ test.describe("comptes connectés (base de seed)", () => {
     await expect(bell).toHaveCount(1);
     await expect(bell).toBeVisible();
     if (isMobile) {
-      await expectTabs(page, SELLER_TABS, "Ma vente");
+      await expectTabs(page, SELLER_TABS, "Mes ventes");
       await expect(page.getByRole("button", { name: "Menu du compte" })).toBeHidden();
-      await mainNav(page).getByRole("link", { name: "Dossier" }).click();
-      await expect(page).toHaveURL("/vendeur/dossier");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dossier de vente");
-      await expectTabs(page, SELLER_TABS, "Dossier");
+      // « Ma vente » of a property: still under « Mes ventes ».
+      await page
+        .getByRole("link", {
+          name: "Gérer ma vente : Appartement 3 pièces avec balcon, proche gare",
+        })
+        .click();
+      await expect(page).toHaveURL("/vendeur/biens/5eed1000-0000-4000-8000-000000000001");
+      await expectTabs(page, SELLER_TABS, "Mes ventes");
       // The bell is on every page of the area, not only on its home (Q26).
       await expect(bell).toBeVisible();
       // The seller buys too (DECISIONS 2026-10-19): the listings, then back.
@@ -449,7 +454,7 @@ test.describe("comptes connectés (base de seed)", () => {
       await expectTabs(page, BUYER_TABS, "Chercher");
       await mainNav(page).getByRole("link", { name: "Vendre" }).click();
       await expect(page).toHaveURL("/vendeur");
-      await expectTabs(page, SELLER_TABS, "Ma vente");
+      await expectTabs(page, SELLER_TABS, "Mes ventes");
     } else {
       await expect(mainNav(page).getByRole("link")).toHaveText([...TOP_NAV[1280]]);
       await expect(page.getByRole("link", { name: "Vendre mon bien" })).toHaveAttribute(
@@ -462,21 +467,19 @@ test.describe("comptes connectés (base de seed)", () => {
       );
       await expect(page.getByRole("button", { name: "Menu du compte" })).toHaveText("A");
       // No tab of the BottomNav, no way to sign in; the column of the space
-      // (from 1 024 px) has its own « Ma vente » and « Mon compte ».
-      await expect(mainNav(page).getByRole("link", { name: "Ma vente" })).toBeHidden();
+      // (from 1 024 px) has its own « Mon espace vendeur » and « Mon compte ».
+      await expect(mainNav(page).getByRole("link", { name: "Mes ventes" })).toBeHidden();
       await expect(page.getByRole("banner").getByRole("link", { name: "Mon compte" })).toHaveCount(
         0,
       );
       const column = page.getByRole("navigation", { name: "Navigation de l'espace vendeur" });
       await expect(column.getByRole("link")).toHaveText([
-        "Ma vente",
-        "Dossier",
+        "Mon espace vendeur",
         "Messages",
-        "Ma formule",
         "Acheter",
         "Mon compte",
       ]);
-      await expect(column.getByRole("link", { name: "Ma vente" })).toHaveAttribute(
+      await expect(column.getByRole("link", { name: "Mon espace vendeur" })).toHaveAttribute(
         "aria-current",
         "page",
       );
@@ -528,7 +531,7 @@ test.describe("comptes connectés (base de seed)", () => {
       // The buyer sells too (DECISIONS 2026-10-19): the seller area, empty.
       await mainNav(page).getByRole("link", { name: "Vendre" }).click();
       await expect(page).toHaveURL("/vendeur");
-      await expectTabs(page, SELLER_TABS, "Ma vente");
+      await expectTabs(page, SELLER_TABS, "Mes ventes");
       await expect(page.getByRole("link", { name: "Créer mon annonce" })).toHaveAttribute(
         "href",
         "/vendeur/biens/nouveau",
@@ -796,7 +799,8 @@ test.describe("comptes connectés (base de seed)", () => {
   }) => {
     await signIn(page, "seller_a", "/vendeur");
     for (const [path, title] of [
-      ["/vendeur/dossier", "Dossier de vente"],
+      // « Dossier » is part of « Mon espace vendeur » (DECISIONS.md 2026-12-08).
+      ["/vendeur", "Mon espace vendeur"],
       ["/messages", "Messages"],
       ["/acquereur/favoris", "Favoris"],
       ["/compte", "Mon compte"],

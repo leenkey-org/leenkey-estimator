@@ -207,7 +207,7 @@ test("payer Accompagné : retour de Stripe, confirmation par le webhook, une seu
   expect((await page.request.get("/vendeur/formule/document")).status()).toBe(404);
 
   // The seller's bell says it.
-  await page.goto(`/vendeur?bien=${LK0009}`);
+  await page.goto(`/vendeur/biens/${LK0009}`);
   await page
     .getByRole("button", { name: /^Notifications/ })
     .locator("visible=true")
@@ -217,7 +217,7 @@ test("payer Accompagné : retour de Stripe, confirmation par le webhook, une seu
 
   // L1-34: the payment opened the conversation with the adviser, with its welcome
   // (no immediate start asked: from the end of the 14 days).
-  await page.goto(`/vendeur?bien=${LK0009}`);
+  await page.goto(`/vendeur/biens/${LK0009}`);
   const adviser = page.getByRole("region", { name: "Mon conseiller Leenkey" });
   await expect(adviser).toContainText("Bonjour, je suis votre conseiller Leenkey");
   await adviser.getByRole("link", { name: "Écrire à mon conseiller" }).click();

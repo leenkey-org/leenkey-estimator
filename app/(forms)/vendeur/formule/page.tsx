@@ -18,6 +18,7 @@ import { withdrawalView } from "@/leenkey/billing/withdrawal-view";
 import { parisDay } from "@/leenkey/billing/orders";
 import { planPage } from "@/leenkey/billing/queries";
 import { ROUTES } from "@/leenkey/navigation/spaces";
+import { sheetHref } from "@/leenkey/properties/sheet";
 import { paidPlansOrderable, SALES_TERMS } from "@/lib/config/sales";
 import { formatDate, formatDateShort, formatDay } from "@/lib/format";
 import { frBilling } from "@/lib/i18n/sections/billing";
@@ -67,7 +68,7 @@ export default async function PlanPage({ searchParams }: Props) {
   const requested = first(query.bien) ?? null;
   const [result, features] = await Promise.all([planPage(profile.id, requested), planFeatures()]);
   const data = result.ok ? result.data : null;
-  const backHref = data ? `${ROUTES.seller}?bien=${data.property.id}` : ROUTES.seller;
+  const backHref = data ? sheetHref(data.property.id) : ROUTES.seller;
   const header = (
     <AppHeader
       title={t.header}

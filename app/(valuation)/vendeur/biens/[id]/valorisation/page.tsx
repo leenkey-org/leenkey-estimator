@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PropertyValuationPage({ params }: Props) {
   const [{ id }, profile] = await Promise.all([params, requireProfile()]);
   const property = await propertyForSheet(id);
-  if (!property || !canValue(property.listingStatus)) redirect(sheetHref(id));
+  if (!property || !canValue(property.listingStatus)) redirect(sheetHref(id, "infos"));
   const user = await getUser();
   const answers = estimatorAnswersFromProperty(property, {
     firstName: profile.firstName,

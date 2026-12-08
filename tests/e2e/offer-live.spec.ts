@@ -322,7 +322,7 @@ test("un acquéreur fait une offre en sept étapes et l'envoie ; son vendeur la 
   const seller = await sellerContext.newPage();
 
   await test.step("le vendeur reçoit l'offre : sa synthèse, les coordonnées masquées (L2-04a)", async () => {
-    await signIn(seller, "seller_a", `/vendeur?bien=${PROPERTY}`);
+    await signIn(seller, "seller_a", `/vendeur/biens/${PROPERTY}`);
     // Their own listing takes no offer from them.
     expect((await seller.request.get(`/offres/nouvelle?listing=${listingId}`)).status()).toBe(404);
     const card = seller.getByRole("article").filter({ hasText: "Nouvelle offre reçue" });
@@ -473,7 +473,7 @@ test("un acquéreur fait une offre en sept étapes et l'envoie ; son vendeur la 
     await expect(row).toContainText("Offre acceptée par le vendeur");
     await shots(seller, "seller-offers-tab");
     expect(await seriousViolations(seller)).toEqual([]);
-    await seller.goto(`/vendeur?bien=${PROPERTY}`);
+    await seller.goto(`/vendeur/biens/${PROPERTY}`);
     await expect(seller.getByText("Nouvelle offre reçue")).toHaveCount(0);
   });
 

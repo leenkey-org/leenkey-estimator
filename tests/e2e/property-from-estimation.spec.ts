@@ -263,7 +263,8 @@ test("« Valoriser ce bien » ouvre l'analyse de valeur avec les informations du
 }) => {
   // LK-0001 of seller_a: an apartment, 18 rue de la Gare, Savigny-sur-Orge (seed).
   const property = "5eed1000-0000-4000-8000-000000000001";
-  await signIn(page, "seller_a@test.leenkey.fr", `/vendeur/biens/${property}`);
+  // « Informations du bien » of « Ma vente » (DECISIONS.md 2026-12-08).
+  await signIn(page, "seller_a@test.leenkey.fr", `/vendeur/biens/${property}/infos`);
   const section = page.getByRole("region", { name: "Mon avis de valeur" });
   await expect(section).toBeVisible();
   await expectNoSeriousViolation(page);

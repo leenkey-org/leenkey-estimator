@@ -22,6 +22,13 @@ export const NAV_ICONS = [
   "wallet",
   "tag",
   "clipboard-check",
+  "list-checks",
+  "info",
+  "megaphone",
+  "calendar",
+  "hand-coins",
+  "headset",
+  "folder-open",
 ] as const;
 
 export type NavIconName = (typeof NAV_ICONS)[number];

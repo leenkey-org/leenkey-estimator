@@ -1,5 +1,6 @@
 import { stepAction } from "@/core/steps/next-action";
 import type { Progress, Step, StepTask } from "@/core/steps/types";
+import type { ConversationSummary } from "@/leenkey/messaging/types";
 import { inCreation } from "./creation";
 import type { SellerProperty } from "./queries";
 import { creationHref, editHref, photosEditable, sheetHref, statusActions } from "./sheet";
@@ -44,6 +45,50 @@ export type NextAction =
   | { rule: "pointsToCheck"; href: string; count: number }
   | { rule: "advice"; step: Step };
 
+/**
+ * The situation of a sale from what was read for it: the conversations of
+ * the seller (all their properties: only this one's are kept) and the review
+ * of its file (null when unread or sold: a help, never a block).
+ */
+export function situationOf(
+  property: SaleSituation["property"],
+  progress: Progress,
+  conversations: readonly ConversationSummary[],
+  review: { points: number; refresh: number } | null,
+): SaleSituation {
+  // The conversations about this property where the buyer spoke last.
+  const waitingBuyers: WaitingBuyer[] = conversations
+    .filter(
+      (conversation) =>
+        conversation.kind === "listing" &&
+        conversation.role === "seller" &&
+        conversation.propertyId === property.id &&
+        !conversation.closed &&
+        !conversation.lastMessageMine,
+    )
+    .map((conversation) => ({
+      conversationId: conversation.id,
+      firstName: conversation.counterpartFirstName,
+      since: conversation.lastMessageAt,
+    }));
+  // The adviser wrote and the seller has not read it (L1-34; closed: no more).
+  const advisor = conversations.find(
+    (conversation) =>
+      conversation.kind === "advisor" &&
+      conversation.propertyId === property.id &&
+      conversation.unread &&
+      !conversation.closed,
+  );
+  return {
+    property,
+    progress,
+    waitingBuyers,
+    advisorUnread: advisor ? { conversationId: advisor.id, since: advisor.lastMessageAt } : null,
+    pointsToCheck: review?.points ?? 0,
+    documentsToRefresh: review?.refresh ?? 0,
+  };
+}
+
 const ANSWER_WITHIN_MS = 24 * 60 * 60 * 1000;
 
 /**
@@ -69,7 +114,9 @@ export function taskHref(code: string, property: SaleSituation["property"]): str
     case "visit_slots_opened":
       return sheetHref(property.id, "visites");
     case "deed_signed":
-      return statusActions(property.listingStatus).includes("sold") ? sheetHref(property.id) : null;
+      return statusActions(property.listingStatus).includes("sold")
+        ? sheetHref(property.id, "annonce")
+        : null;
     default:
       return null;
   }

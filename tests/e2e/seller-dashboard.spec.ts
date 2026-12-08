@@ -1,8 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-// L1-24: « Ma vente » (SPEC-V2 8.7, docs/DESIGN.md 12.3), read on the seed in
-// mobile and in desktop; nothing is changed. Seed properties: 1 (LK-0001,
+// L1-24: « Ma vente » (SPEC-V2 8.7, docs/DESIGN.md 12.3), the dashboard of
+// a property since « Espace vendeur à deux niveaux » (DECISIONS.md
+// 2026-12-08, /vendeur/biens/[id]), read on the seed in mobile and in
+// desktop; nothing is changed. Seed properties: 1 (LK-0001,
 // published, Accompagné, two contacts: Chloé, financing declared, and David)
 // and 2 (published) of seller_a; 15 (pending) and 16 (rejected) of seller_b.
 // The property shown by default (chooseProperty) is unit-tested: the specs
@@ -14,7 +16,7 @@ const SEED_PASSWORD = process.env.SEED_PASSWORD;
 test.skip(!seeded || !SEED_PASSWORD, "comptes de seed requis (E2E_SEED=1 et SEED_PASSWORD)");
 
 const property = (n: number) => `5eed1000-0000-4000-8000-${String(n).padStart(12, "0")}`;
-const dashboard = (n: number) => `/vendeur?bien=${property(n)}`;
+const dashboard = (n: number) => `/vendeur/biens/${property(n)}`;
 
 /** Signs a seed seller in and lands on `path` (terms gate as in navigation.spec.ts). */
 async function signIn(page: Page, account: "seller_a" | "seller_b", path: string) {
@@ -50,20 +52,22 @@ async function seriousViolations(page: Page) {
     }));
 }
 
-const header = (page: Page) =>
-  page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "Ma vente" }) });
+// The header of the property in « Ma vente »: its name is the title of the page.
+const header = (page: Page) => page.getByRole("main").locator("header");
 const nextAction = (page: Page) => page.getByRole("region", { name: "Prochaine action" });
 
 test("une vente en ligne : en-tête, prochaine action, chiffres, à faire, conversations @a11y", async ({
   page,
 }) => {
   await signIn(page, "seller_a", dashboard(1));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ma vente");
-  await expect(page.getByText("Bonjour Alice", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Appartement 3 pièces avec balcon, proche gare",
+  );
+  await expect(page.getByRole("heading", { level: 2, name: "Tableau de bord" })).toBeVisible();
 
-  // The header: the property, its price and its publication, its step, its plan.
+  // The header: « Ma vente », the property, its price and its publication, its step, its plan.
   const top = header(page);
-  await expect(top.getByText("Appartement 3 pièces avec balcon, proche gare")).toBeVisible();
+  await expect(top.getByText("Ma vente", { exact: true })).toBeVisible();
   // « publié le 16 oct. », with its year when it was published the year before.
   await expect(top.getByText(/^239\s000\s€ · publié le \d{1,2} \S+( \d{4})?$/)).toBeVisible();
   // Its status: under the title on a phone, on the right from 768 px.
@@ -109,10 +113,19 @@ test("une vente en ligne : en-tête, prochaine action, chiffres, à faire, conve
   await expect(rows.nth(1)).toContainText("Chloé");
   await expect(
     conversations.getByRole("link", { name: "Toutes les conversations" }),
-  ).toHaveAttribute("href", "/messages");
+  ).toHaveAttribute("href", `/vendeur/biens/${property(1)}/contacts`);
 
-  // Then the properties of the seller.
-  await expect(page.getByRole("heading", { level: 2, name: "Vos biens" })).toBeVisible();
+  // What waits (avenant n° 2): the unread conversations, each line to its
+  // section; the documents of the sale file, to the tab « Documents ».
+  await expect(page.getByRole("region", { name: "Démarches en attente" })).toBeVisible();
+  const documents = page.getByRole("region", { name: "Documents", exact: true });
+  await expect(documents.getByRole("link", { name: "Voir mes documents" })).toHaveAttribute(
+    "href",
+    `/vendeur/biens/${property(1)}/documents`,
+  );
+  await expect(documents).toContainText(/dossier notaire/);
+  // No list of the properties here any more: « Mon espace vendeur » has them.
+  await expect(page.getByRole("heading", { level: 2, name: "Vos biens" })).toHaveCount(0);
   // Nothing wider than the screen (the previews cut at the end of their line).
   expect(
     await page.evaluate(
@@ -168,17 +181,20 @@ test("une vente en ligne : en-tête, prochaine action, chiffres, à faire, conve
   expect(await seriousViolations(page)).toEqual([]);
 });
 
-test("plusieurs biens : le sélecteur sous la salutation change le bien du tableau de bord", async ({
-  page,
-}) => {
+test("plusieurs biens : « Changer de bien » change le bien de « Ma vente »", async ({ page }) => {
   await signIn(page, "seller_a", dashboard(1));
   const top = header(page);
-  await top.getByRole("button", { name: "Changer de bien" }).click();
-  const menu = page.getByRole("menu", { name: "Changer de bien" });
+  // In the header below 1 024 px, at the top of the column of the property above.
+  const trigger = page.getByRole("button", { name: /^Changer de bien/ }).filter({ visible: true });
+  await trigger.click();
+  const menu = page.getByRole("menu", { name: /^Changer de bien/ });
   const items = menu.getByRole("menuitem");
   await expect(items.first()).toBeVisible();
-  // The seven properties of seller_a in the seed, at least (others may be added).
-  expect(await items.count()).toBeGreaterThanOrEqual(7);
+  // The seven properties of seller_a in the seed, at least (others may be
+  // added), then « Toutes mes ventes ».
+  expect(await items.count()).toBeGreaterThanOrEqual(8);
+  await expect(items.last()).toHaveText("Toutes mes ventes");
+  await expect(items.last()).toHaveAttribute("href", "/vendeur");
   await expect(menu.locator('[aria-current="page"]')).toHaveText(
     /Appartement 3 pièces avec balcon, proche gare/,
   );
@@ -189,18 +205,17 @@ test("plusieurs biens : le sélecteur sous la salutation change le bien du table
   await expect(top.getByText("Maison familiale 5 pièces avec jardin")).toBeVisible();
   await expect(top.getByText("Autonomie", { exact: true })).toBeVisible();
   // Escape closes the menu and gives the focus back to its button.
-  await top.getByRole("button", { name: "Changer de bien" }).click();
+  await trigger.click();
   await expect(menu).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
-  await expect(top.getByRole("button", { name: "Changer de bien" })).toBeFocused();
+  await expect(trigger).toBeFocused();
 });
 
 test("une annonce refusée, puis une annonce en relecture : la prochaine action le dit", async ({
   page,
 }) => {
   await signIn(page, "seller_b", dashboard(16));
-  await expect(page.getByText("Bonjour Bruno", { exact: true })).toBeVisible();
   const next = nextAction(page);
   await expect(next.getByText("Corrigez votre annonce")).toBeVisible();
   // The remark of Leenkey, word for word.
@@ -211,7 +226,7 @@ test("une annonce refusée, puis une annonce en relecture : la prochaine action 
   );
   await expect(next.getByRole("link", { name: "Voir le bien" })).toHaveAttribute(
     "href",
-    `/vendeur/biens/${property(16)}`,
+    `/vendeur/biens/${property(16)}/infos`,
   );
   await expect(
     header(page).getByText("À corriger", { exact: true }).filter({ visible: true }),
@@ -227,10 +242,10 @@ test("une annonce refusée, puis une annonce en relecture : la prochaine action 
     "Étape 2 sur 6 · Créer et publier mon annonce",
   );
 
-  // A property that is not theirs: their own sale, never an error.
-  await page.goto(dashboard(1));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ma vente");
-  await expect(header(page).getByText("Appartement 3 pièces avec balcon, proche gare")).toHaveCount(
-    0,
-  );
+  // A property that is not theirs: a 404 (« Ma vente » is the space of one
+  // property, DECISIONS.md 2026-12-08); its old address, their own sales.
+  expect((await page.goto(dashboard(1)))?.status()).toBe(404);
+  await page.goto(`/vendeur?bien=${property(1)}`);
+  await expect(page).toHaveURL((url) => url.pathname === "/vendeur");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon espace vendeur");
 });

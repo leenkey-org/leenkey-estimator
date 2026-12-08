@@ -25,7 +25,7 @@ export default async function EditCharacteristicsPage({ params }: Props) {
     propertyForEdit(id, "caracteristiques"),
     getDpeSettings(),
   ]);
-  const back = sheetHref(id);
+  const back = sheetHref(id, "infos");
   return (
     <>
       <EditHeader backHref={back} />

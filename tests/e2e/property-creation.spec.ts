@@ -185,11 +185,17 @@ test("créer un bien en mobile : adresse, caractéristiques, reprise depuis Ma v
   // from which its creation resumes.
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page).toHaveURL("/vendeur");
-  // Earlier runs left drafts of the same name: this one, by its address.
-  const draft = page.locator(`a[href="/vendeur/biens/${id}"]`);
-  await expect(draft).toHaveAccessibleName(/^Maison\s3\spièces/);
-  await draft.click();
-  await expect(page).toHaveURL(`/vendeur/biens/${id}`);
+  // « Mon espace vendeur » (DECISIONS.md 2026-12-08): the draft in
+  // « Brouillons ». Earlier runs left drafts of the same name: this one, by
+  // the address its button leads to.
+  const drafts = "/vendeur?onglet=brouillons";
+  await page.goto(drafts);
+  const draft = page
+    .getByRole("article")
+    .filter({ has: page.locator(`a[href^="/vendeur/biens/${id}/"]`) });
+  await expect(draft.getByRole("heading")).toHaveText(/^Maison\s3\spièces/);
+  // Its « Ma vente »: the way back to the creation.
+  await page.goto(`/vendeur/biens/${id}`);
   await page.getByRole("link", { name: "Reprendre la création" }).click();
   await expect(page).toHaveURL(`/vendeur/biens/${id}/prix`);
   await page.goto(`/vendeur/biens/${id}/caracteristiques`);
@@ -235,6 +241,7 @@ test("créer un bien en mobile : adresse, caractéristiques, reprise depuis Ma v
   await expect(next).toBeFocused();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page).toHaveURL("/vendeur");
+  await page.goto(drafts);
   await expect(draft).toContainText("8 Avenue Carnot · Savigny-sur-Orge");
 });
 
@@ -283,7 +290,7 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
   // « Enregistrer »: the listing is created, the draft resumes at step 4.
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page).toHaveURL("/vendeur");
-  await page.locator(`a[href="/vendeur/biens/${id}"]`).click();
+  await page.goto(`/vendeur/biens/${id}`);
   await page.getByRole("link", { name: "Reprendre la création" }).click();
   await expect(page).toHaveURL(`/vendeur/biens/${id}/apercu`);
 
@@ -561,7 +568,7 @@ test("un bien vendu loué en mobile : bail en cours, documents locatifs, « Vend
   await expectNoSeriousViolation(page);
 
   // The page of the property: the same row, and the residence use for the seller alone.
-  await page.goto(`/vendeur/biens/${id}`);
+  await page.goto(`/vendeur/biens/${id}/infos`);
   await expect(page.getByText("Pour vous, ce bien est")).toBeVisible();
   await expect(page.getByText("Bien locatif")).toBeVisible();
 

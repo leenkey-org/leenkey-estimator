@@ -51,7 +51,8 @@ describe("what changes once the listing is sent", () => {
   });
 
   it("a change leads back to its tab, which says it is saved", () => {
-    expect(savedHref(id)).toBe(`/vendeur/biens/${id}?modifie=1`);
+    // « Informations du bien » of « Ma vente » (DECISIONS.md 2026-12-08).
+    expect(savedHref(id)).toBe(`/vendeur/biens/${id}/infos?modifie=1`);
     expect(savedHref(id, "annonce")).toBe(`/vendeur/biens/${id}/annonce?modifie=1`);
   });
 });
