@@ -315,7 +315,7 @@ export const frNotifications = {
     fallback: "Nouvelle notification",
   },
   preferences: {
-    metaTitle: "Notifications · Mon compte",
+    metaTitle: "Notifications · Mon compte · Leenkey",
     title: "Notifications",
     lead: "Choisissez les emails que vous recevez. Dans l'application, la cloche vous prévient de tout.",
     legend: "Emails",

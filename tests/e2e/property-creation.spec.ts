@@ -453,7 +453,7 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
 
   // Sent: it waits for the review, and the steps no longer change it: they
   // lead to its page (L1-14), which says so.
-  await page.getByRole("link", { name: "Retour à Ma vente" }).click();
+  await page.getByRole("link", { name: "Retour à mon espace vendeur" }).click();
   await expect(page).toHaveURL("/vendeur");
   await page.goto(`/vendeur/biens/${id}/prix`);
   await expect(page).toHaveURL(`/vendeur/biens/${id}`);

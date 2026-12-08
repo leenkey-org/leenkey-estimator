@@ -175,7 +175,7 @@ export const frSaleFile = {
     uploadAbout: (type: string) => `Déposer la pièce : ${type}`,
   },
   seller: {
-    metaTitle: "Documents",
+    metaTitle: "Documents · Ma vente · Leenkey",
     title: "Documents",
     intro:
       "Rassemblez ici les pièces de votre vente. Vous choisissez ce que vous partagez, et avec qui : un acquéreur ne voit un document que si vous le partagez avec lui.",
@@ -552,7 +552,7 @@ export const frSaleFile = {
     },
   },
   buyer: {
-    metaTitle: "Documents partagés",
+    metaTitle: "Documents partagés · Leenkey",
     title: "Documents partagés",
     intro:
       "Les documents que les vendeurs ont choisi de partager avec vous. Ils sont transmis par le vendeur : Leenkey ne garantit ni leur contenu ni leur exhaustivité.",

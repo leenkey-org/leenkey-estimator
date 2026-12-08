@@ -37,7 +37,8 @@ export const frAccount = {
   roles: {
     seller: {
       label: "Je vends",
-      open: "Ma vente",
+      // /vendeur is « Mon espace vendeur » since 2026-12-08 (audit UX).
+      open: "Mon espace vendeur",
       hint: "Publier un bien et suivre sa vente.",
     },
     buyer: {

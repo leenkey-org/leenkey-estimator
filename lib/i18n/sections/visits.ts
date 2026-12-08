@@ -3,7 +3,7 @@
 // of a visit, the visits of the buyer home.
 export const frVisits = {
   seller: {
-    metaTitle: "Visites",
+    metaTitle: "Visites · Ma vente · Leenkey",
     title: "Visites",
     intro:
       "Ouvrez des créneaux, puis invitez les acquéreurs qui vous ont écrit ou fait une offre. Personne ne réserve sans votre invitation.",
@@ -132,7 +132,7 @@ export const frVisits = {
     },
   },
   booking: {
-    metaTitle: "Réserver une visite",
+    metaTitle: "Réserver une visite · Leenkey",
     title: "Réserver une visite",
     about: (title: string, city: string) => [title, city].filter(Boolean).join(" · "),
     intro: "Choisissez un créneau. L'adresse exacte vous est donnée une fois la visite confirmée.",
@@ -177,7 +177,7 @@ export const frVisits = {
     },
   },
   visit: {
-    metaTitle: "Ma visite",
+    metaTitle: "Ma visite · Leenkey",
     title: "Visite",
     booked: "Votre visite est réservée. Vous la retrouvez ici et sur votre accueil.",
     when: "Date et heure",
