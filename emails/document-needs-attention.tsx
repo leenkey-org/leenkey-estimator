@@ -1,6 +1,13 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, EmailList, emailSmallText, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailList,
+  emailSmallText,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -16,6 +23,8 @@ export type DocumentNeedsAttentionEmailProps = {
   firstName: string | null;
   /** The title of the listing; null when it cannot go in an email. */
   property: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** The name of each document (null when it cannot go in an email) and what is wrong with it. */
   documents: { title: string | null; problem: string }[];
   documentsUrl: string;
@@ -27,6 +36,7 @@ export const documentNeedsAttentionSubject = (count: number) => t.subject(count)
 export function DocumentNeedsAttentionEmail({
   firstName,
   property,
+  propertyLine,
   documents,
   documentsUrl,
   siteUrl,
@@ -46,6 +56,7 @@ export function DocumentNeedsAttentionEmail({
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
+      {propertyLine ? <EmailFacts items={[propertyFact(propertyLine, property)]} /> : null}
       <EmailList
         items={documents.map((document) => t.line(document.title ?? t.unnamed, document.problem))}
       />

@@ -6,7 +6,7 @@
 // « vérifié », never « validé »), the gap to the asking price, nor a summary.
 
 export const frOffer = {
-  metaTitle: "Faire une offre",
+  metaTitle: "Faire une offre · Leenkey",
   header: {
     title: "Faire une offre",
     backToListing: "Retour à l'annonce",
@@ -263,7 +263,7 @@ export const frOffer = {
 
   // The page of an offer, for its buyer.
   page: {
-    metaTitle: "Mon offre d'achat",
+    metaTitle: "Mon offre d'achat · Leenkey",
     title: "Votre offre d'achat",
     sent: "Votre offre a été envoyée au vendeur.",
     sentOn: (date: string) => `Envoyée le ${date}`,
@@ -398,7 +398,7 @@ export const frOffer = {
   // The offer as its seller reads it and answers it (SPEC-V2 13, « Côté
   // vendeur », « Acceptation par le vendeur »).
   seller: {
-    metaTitle: "Offre reçue",
+    metaTitle: "Offre reçue · Leenkey",
     title: "Offre reçue",
     received: "Nouvelle offre reçue",
     from: (name: string, city: string) => (city ? `${name}, ${city}` : name),
@@ -440,7 +440,7 @@ export const frOffer = {
       cancel: "Annuler",
     },
     acceptScreen: {
-      metaTitle: "Accepter l'offre",
+      metaTitle: "Accepter l'offre · Leenkey",
       header: "Accepter l'offre",
       title: "Vous êtes sur le point d'accepter cette offre",
       price: "Prix proposé",
@@ -494,7 +494,7 @@ export const frOffer = {
       message: (text: string) => `Message du vendeur : « ${text} »`,
     },
     tab: {
-      metaTitle: "Offres",
+      metaTitle: "Offres · Ma vente · Leenkey",
       title: "Offres reçues",
       empty:
         "Aucune offre reçue pour ce bien. Dès qu'un acquéreur en envoie une, elle apparaît ici.",

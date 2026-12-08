@@ -49,6 +49,8 @@ async function signIn(page: Page, path: string) {
 }
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   // Nothing waits below the screen (DESIGN.md 9): axe reads the whole page.
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -453,7 +455,7 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
 
   // Sent: it waits for the review, and the steps no longer change it: they
   // lead to its page (L1-14), which says so.
-  await page.getByRole("link", { name: "Retour à Ma vente" }).click();
+  await page.getByRole("link", { name: "Retour à mon espace vendeur" }).click();
   await expect(page).toHaveURL("/vendeur");
   await page.goto(`/vendeur/biens/${id}/prix`);
   await expect(page).toHaveURL(`/vendeur/biens/${id}`);

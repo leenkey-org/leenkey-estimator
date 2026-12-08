@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailFacts, EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, propertyFact, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -19,6 +19,8 @@ export type VisitInvitedEmailProps = {
   property: string | null;
   /** The town, when the title does not carry it already. */
   city: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « samedi 21 novembre à 10 h 30 » */
   validUntil: string | null;
   bookingUrl: string;
@@ -32,6 +34,7 @@ export function VisitInvitedEmail({
   sellerFirstName,
   property,
   city,
+  propertyLine,
   validUntil,
   bookingUrl,
   siteUrl,
@@ -52,12 +55,15 @@ export function VisitInvitedEmail({
       <Text style={emailText}>{text}</Text>
       <EmailFacts
         items={[
-          property || city
-            ? {
-                label: facts.property,
-                value: [property, city].filter(Boolean).join(" · "),
-              }
-            : null,
+          // The line says the town: the title of the listing under it.
+          propertyLine
+            ? propertyFact(propertyLine, property)
+            : property || city
+              ? {
+                  label: facts.property,
+                  value: [property, city].filter(Boolean).join(" · "),
+                }
+              : null,
           validUntil ? { label: facts.validUntil, value: validUntil, strong: true } : null,
         ]}
       />

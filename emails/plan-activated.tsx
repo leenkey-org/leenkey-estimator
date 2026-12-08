@@ -8,6 +8,7 @@ import {
   emailLink,
   emailSmallText,
   emailText,
+  propertyFact,
 } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -40,6 +41,8 @@ export type PlanActivatedEmailProps = {
   upgrade?: boolean;
   /** « LK-0001 », or the town of a property without a listing yet. */
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « 990 € » */
   amount: string;
   /** « 8 novembre 2026 » */
@@ -77,6 +80,7 @@ export function PlanActivatedEmail({
   planName,
   upgrade = false,
   property,
+  propertyLine,
   amount,
   orderedOn,
   endsOn,
@@ -174,7 +178,7 @@ export function PlanActivatedEmail({
       <EmailFacts
         items={[
           { label: facts.plan, value: planName, strong: true, note: facts.planActiveUntil(endsOn) },
-          { label: facts.property, value: property },
+          propertyFact(propertyLine, property),
           { label: facts.amountPaid, value: amount, strong: true, note: t.vat },
           { label: facts.orderedOn, value: orderedOn },
         ]}

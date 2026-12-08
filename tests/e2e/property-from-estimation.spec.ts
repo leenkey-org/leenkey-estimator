@@ -68,6 +68,8 @@ async function signIn(page: Page, email: string, path: string) {
 }
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   // Nothing waits below the screen (DESIGN.md 9): axe reads the whole page.
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -7,6 +7,7 @@ import {
   EmailList,
   emailSmallText,
   emailText,
+  propertyFact,
 } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -24,6 +25,8 @@ export type WithdrawalReceivedEmailProps = {
   firstName: string | null;
   planName: string;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « 10 novembre 2026 à 14:05 » */
   requestedAt: string;
   /** « 8 novembre 2026 » */
@@ -47,6 +50,7 @@ export function WithdrawalReceivedEmail({
   firstName,
   planName,
   property,
+  propertyLine,
   requestedAt,
   orderedOn,
   amount,
@@ -95,7 +99,7 @@ export function WithdrawalReceivedEmail({
       <EmailFacts
         items={[
           { label: facts.plan, value: planName },
-          { label: facts.property, value: property },
+          propertyFact(propertyLine, property),
           { label: facts.requestedAt, value: requestedAt, strong: true },
           { label: facts.toRefund, value: amount, strong: true },
         ]}

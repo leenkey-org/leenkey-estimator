@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { propertyLine } from "@/leenkey/properties/property-line";
 import { AccountNoticeEmail } from "@/emails/account-notice";
 import { AccountSuspendedEmail } from "@/emails/account-suspended";
 import { AccountsCreatedEmail } from "@/emails/accounts-created";
@@ -38,12 +39,21 @@ import { WithdrawalsToProcessEmail } from "@/emails/withdrawals-to-process";
 
 export const SITE = "https://leenkey.fr";
 const CONTACT = "contact@leenkey.fr";
-const PROPERTY = "Appartement 3 pièces · Épinay-sur-Orge";
+/** The title of the listing, as its seller wrote it. */
+const PROPERTY = "Bel appartement lumineux avec balcon";
+/** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09). */
+export const PROPERTY_LINE = propertyLine({
+  type: "appartement",
+  rooms: 3,
+  surfaceM2: 68,
+  city: "Épinay-sur-Orge",
+});
 
 export const planActivatedSample = {
   firstName: "Bruno",
   planName: "Accompagné",
   property: "LK-0009",
+  propertyLine: PROPERTY_LINE,
   amount: "990 €",
   orderedOn: "2 novembre 2026",
   endsOn: "2 novembre 2027",
@@ -68,6 +78,7 @@ export const planRefundedSample = {
   firstName: "Bruno",
   planName: "Accompagné",
   property: "LK-0009",
+  propertyLine: PROPERTY_LINE,
   amount: "990 €",
   issuedOn: "9 novembre 2026",
   withdrawnOn: "5 novembre 2026",
@@ -81,6 +92,7 @@ export const offerReceivedSample = {
   firstName: "Bruno",
   buyerFirstName: "Chloé",
   property: PROPERTY,
+  propertyLine: PROPERTY_LINE,
   price: "338 000 €",
   asking: "350 000 €",
   gap: "−12 000 € · −3,4 %",
@@ -95,6 +107,7 @@ export const visitBookedSample = {
   seller: false,
   buyerFirstName: "Chloé",
   property: PROPERTY,
+  propertyLine: PROPERTY_LINE,
   date: "samedi 21 novembre à 10 h 30",
   address: "12 rue des Lilas, 91360 Épinay-sur-Orge",
   sheetUrl: `${SITE}/visites/v1/fiche`,
@@ -106,6 +119,7 @@ export const newMessagesSample = {
   firstName: "Bruno",
   senderName: "Chloé",
   listingTitle: PROPERTY,
+  propertyLine: PROPERTY_LINE,
   excerpt: "Bonjour, l'appartement est-il toujours disponible ? Je peux visiter samedi matin.",
   count: 2,
   recipient: "seller" as const,
@@ -117,6 +131,7 @@ export const withdrawalReceivedSample = {
   firstName: "Bruno",
   planName: "Sérénité",
   property: "LK-0009",
+  propertyLine: PROPERTY_LINE,
   requestedAt: "26 novembre 2026 à 10:05",
   orderedOn: "25 novembre 2026",
   amount: "1 500 €",
@@ -130,15 +145,17 @@ export const withdrawalReceivedSample = {
 
 const listings = [
   {
-    title: "Appartement 3 pièces",
+    title: PROPERTY,
     city: "Épinay-sur-Orge",
+    line: PROPERTY_LINE,
     price: "239 000 €",
     facts: "68 m² · 3 pièces",
     url: `${SITE}/annonce/appartement-lk0042`,
   },
   {
-    title: "Maison 5 pièces",
+    title: "Maison familiale avec jardin",
     city: "Savigny-sur-Orge",
+    line: propertyLine({ type: "maison", rooms: 5, surfaceM2: 110, city: "Savigny-sur-Orge" }),
     price: "389 000 €",
     facts: "110 m² · 5 pièces",
     url: `${SITE}/annonce/maison-lk0043`,
@@ -223,6 +240,7 @@ export function emailSamples(): EmailSample[] {
         firstName: "Bruno",
         buyerFirstName: "Chloé",
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         financing: "Justificatif vérifié",
         requestUrl: `${site}/vendeur/biens/p1/documents`,
         siteUrl: site,
@@ -233,6 +251,7 @@ export function emailSamples(): EmailSample[] {
       element: DocumentNeedsAttentionEmail({
         firstName: "Bruno",
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         documents: [
           { title: "PV 2024", problem: "illisible" },
           { title: null, problem: "ne semble pas correspondre au type choisi" },
@@ -246,8 +265,9 @@ export function emailSamples(): EmailSample[] {
       element: DocumentsSharedEmail({
         firstName: "Chloé",
         count: 3,
-        property: "Appartement 3 pièces",
+        property: PROPERTY,
         city: "Épinay-sur-Orge",
+        propertyLine: PROPERTY_LINE,
         documentsUrl: `${site}/acquereur/documents`,
         siteUrl: site,
       }),
@@ -257,6 +277,7 @@ export function emailSamples(): EmailSample[] {
       element: DocumentsToRefreshEmail({
         firstName: "Bruno",
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         documents: [
           {
             label: "DPE",
@@ -276,6 +297,8 @@ export function emailSamples(): EmailSample[] {
         decision,
         firstName: "Bruno",
         title: PROPERTY,
+        propertyLine: PROPERTY_LINE,
+        reference: "LK-0042",
         reason: decision === "published" ? undefined : "Les photos sont floues : à remplacer.",
         listingUrl: `${site}/annonce/appartement-lk0042`,
         sellerUrl: `${site}/vendeur`,
@@ -288,6 +311,8 @@ export function emailSamples(): EmailSample[] {
       element: ListingReceivedEmail({
         firstName: "Bruno",
         title: PROPERTY,
+        propertyLine: PROPERTY_LINE,
+        reference: "LK-0042",
         sellerUrl: `${site}/vendeur`,
         siteUrl: site,
       }),
@@ -297,6 +322,7 @@ export function emailSamples(): EmailSample[] {
       element: ListingToReviewEmail({
         title: PROPERTY,
         reference: "LK-0042",
+        propertyLine: PROPERTY_LINE,
         place: "Épinay-sur-Orge (91360)",
         price: "239 000 €",
         sellerName: "Bruno",
@@ -330,6 +356,7 @@ export function emailSamples(): EmailSample[] {
         firstName: "Chloé",
         accepted: true,
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         price: "338 000 €",
         message: "Merci pour votre offre, nous en parlons avec notre notaire.",
         offerUrl: `${site}/offres/o1`,
@@ -342,6 +369,7 @@ export function emailSamples(): EmailSample[] {
         firstName: "Chloé",
         seller: false,
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         price: "338 000 €",
         expiredAt: "18/11/2026 à 14:00",
         offerUrl: `${site}/offres/o1`,
@@ -355,6 +383,7 @@ export function emailSamples(): EmailSample[] {
         firstName: "Bruno",
         buyerFirstName: "Chloé",
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         price: "338 000 €",
         withdrawnAt: "14/11/2026 à 10:12",
         offerUrl: `${site}/vendeur/offres/o1`,
@@ -378,6 +407,7 @@ export function emailSamples(): EmailSample[] {
         firstName: "Bruno",
         planName: "Sérénité",
         property: "LK-0009",
+        propertyLine: PROPERTY_LINE,
         endsOn: "2 décembre 2026",
         planUrl: `${site}/vendeur/formule`,
         siteUrl: site,
@@ -389,6 +419,7 @@ export function emailSamples(): EmailSample[] {
         planName: "Sérénité",
         upgrade: true,
         property: "LK-0009",
+        propertyLine: PROPERTY_LINE,
         seller: "Bruno Lefèvre",
         amount: "510 €",
         earlyStart: true,
@@ -432,6 +463,7 @@ export function emailSamples(): EmailSample[] {
         seller: false,
         buyerFirstName: "Chloé",
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         date: "samedi 21 novembre à 10 h 30",
         visitUrl: `${site}/visites/v1`,
         siteUrl: site,
@@ -444,6 +476,7 @@ export function emailSamples(): EmailSample[] {
         seller: false,
         buyerFirstName: "Chloé",
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         date: "samedi 21 novembre à 10 h 30",
         visitUrl: `${site}/visites/v1`,
         siteUrl: site,
@@ -454,8 +487,9 @@ export function emailSamples(): EmailSample[] {
       element: VisitInvitedEmail({
         firstName: "Chloé",
         sellerFirstName: "Bruno",
-        property: "Appartement 3 pièces",
+        property: PROPERTY,
         city: "Épinay-sur-Orge",
+        propertyLine: PROPERTY_LINE,
         validUntil: "mercredi 25 novembre à 18 h",
         bookingUrl: `${site}/visites/invitation/t1`,
         siteUrl: site,
@@ -468,6 +502,7 @@ export function emailSamples(): EmailSample[] {
         seller: false,
         buyerFirstName: "Chloé",
         property: PROPERTY,
+        propertyLine: PROPERTY_LINE,
         date: "samedi 21 novembre à 10 h 30",
         address: "12 rue des Lilas, 91360 Épinay-sur-Orge",
         visitUrl: `${site}/visites/v1`,

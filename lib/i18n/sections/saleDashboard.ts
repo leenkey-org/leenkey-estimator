@@ -1,6 +1,11 @@
 // Texts of the interface, part « saleDashboard » (CLAUDE.md section 9; lib/i18n/fr.ts gathers them).
 // « Ma vente », the dashboard of a sale (L1-24, SPEC-V2 8.7, DESIGN.md 12.3).
 
+// « Message reçu le 18 nov. » or « Message reçu hier. »: a short date takes
+// « le » and already ends with its period (audit UX, 2026-12: « 18 nov.. »).
+const received = (since: string) =>
+  `Message reçu ${/^\d/.test(since) ? "le " : ""}${since}${since.endsWith(".") ? "" : "."}`;
+
 export const frSaleDashboard = {
   title: "Ma vente",
   switch: { trigger: "Changer de bien" },
@@ -21,14 +26,13 @@ export const frSaleDashboard = {
     // Rule 3 (L1-34): the adviser wrote, the seller has not read it yet.
     advisor: {
       title: "Votre conseiller Leenkey vous a écrit",
-      text: (since: string) => `Message reçu ${since}.`,
+      text: (since: string) => received(since),
       action: "Lire le message",
     },
     waiting: {
       title: (firstName: string | null) =>
         firstName ? `Répondez à ${firstName}` : "Répondez à un acquéreur",
-      text: (since: string) =>
-        `Message reçu ${since}. Une réponse rapide garde l'acquéreur intéressé.`,
+      text: (since: string) => `${received(since)} Une réponse rapide garde l'acquéreur intéressé.`,
       action: "Répondre",
       secondary: "Toutes les conversations",
     },
@@ -113,12 +117,14 @@ export const frSaleDashboard = {
     contacts: (count: number) => (count > 1 ? "contacts" : "contact"),
   },
   steps: {
-    metaTitle: "Toutes les étapes · Leenkey",
+    metaTitle: "Toutes les étapes · Ma vente · Leenkey",
     title: "Toutes les étapes",
     back: "Ma vente",
     current: "Étape en cours",
     done: "Terminée",
-    count: (done: number, total: number) => `${done} sur ${total}`,
+    // As « À faire » of the dashboard (audit UX, 2026-12): « 5 tâches sur 6 faites ».
+    count: (done: number, total: number) =>
+      done > 1 ? `${done} tâches sur ${total} faites` : `${done} tâche sur ${total} faite`,
     // The steps side by side, swiped (Younes, DECISIONS 2026-11-07).
     region: "Étapes de la vente",
     previous: "Voir l'étape précédente",

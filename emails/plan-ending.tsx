@@ -1,7 +1,13 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
 import { frLegal } from "@/lib/i18n/sections/legal";
-import { EmailFacts, EmailLayout, EmailList, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailList,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails, legal: frLegal } as const;
@@ -17,6 +23,8 @@ export type PlanEndingEmailProps = {
   firstName: string | null;
   planName: string;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « 8 novembre 2027 » */
   endsOn: string;
   planUrl: string;
@@ -29,6 +37,7 @@ export function PlanEndingEmail({
   firstName,
   planName,
   property,
+  propertyLine,
   endsOn,
   planUrl,
   siteUrl,
@@ -53,7 +62,7 @@ export function PlanEndingEmail({
       <EmailFacts
         items={[
           { label: facts.plan, value: planName },
-          property ? { label: facts.property, value: property } : null,
+          propertyFact(propertyLine, property),
           { label: facts.endsOn, value: endsOn, strong: true },
         ]}
       />

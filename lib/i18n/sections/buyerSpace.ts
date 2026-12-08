@@ -58,12 +58,14 @@ export const frBuyerSpace = {
   profile: {
     metaTitle: "Mon projet d'achat · Leenkey",
     title: "Mon projet d'achat",
-    back: "Espace acquéreur",
+    // As « Mes alertes » and « Documents partagés » (audit UX, 2026-12).
+    back: "Mon espace",
     formTitle: "Votre recherche et votre financement",
-    status: "Votre dossier de financement",
+    // The name of the buyer home (« Votre dossier acquéreur », audit UX, 2026-12).
+    status: "Votre dossier acquéreur",
     declaredRule:
       "Projet, budget, apport et besoin de prêt renseignés : votre dossier passe à « Informations déclarées ».",
-    note: "Le vendeur voit le statut de votre dossier de financement (déclaré, justificatif fourni, justificatif vérifié). Il ne voit ni votre justificatif ni les montants de votre profil. Les montants figurent uniquement dans les offres que vous choisissez d'envoyer.",
+    note: "Le vendeur voit le statut de votre dossier (déclaré, justificatif fourni, justificatif vérifié). Il ne voit ni votre justificatif ni les montants de votre profil. Les montants figurent uniquement dans les offres que vous choisissez d'envoyer.",
     project: "Votre projet",
     projects: {
       residence_principale: "Résidence principale",

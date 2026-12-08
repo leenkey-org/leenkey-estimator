@@ -21,6 +21,7 @@ import {
   withdrawalResultSchema,
   withdrawSchema,
 } from "@/lib/validations/billing";
+import { readPropertyLine } from "@/leenkey/properties/property-line";
 import { emailWithdrawalReceived } from "./emails";
 import type { Database } from "@/types/database";
 import { checkoutMetadata, planChoice } from "./orders";
@@ -340,6 +341,8 @@ export async function withdrawPlan(input: unknown): Promise<WithdrawResult> {
       sellerFirstName: profile.firstName ?? null,
       planName: recorded.plan_name ?? "",
       property: recorded.reference ?? "",
+      // Their own property, read with their session (DECISIONS.md 2026-12-09).
+      propertyLine: await readPropertyLine(supabase, recorded.property_id),
       propertyId: recorded.property_id,
       amountCents:
         recorded.refund_due_cents ??

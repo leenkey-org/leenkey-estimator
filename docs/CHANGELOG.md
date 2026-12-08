@@ -12,6 +12,17 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-09 · Audit UX et corrections (avenant n° 2)
+- Ajouté : `docs/AUDIT-UX-2026-12.md`, revue de 76 écrans à 390 et 1 280 px (axe sans violation sérieuse, aucun défilement horizontal) : 24 constats avec gravité et statut, 10 propositions pour Cédric (Q109).
+- Corrigé : back office, le tableau des annonces tient dans l'écran à 1 280 px (« Pré-analyse » et « Valider et publier » étaient hors cadre) ; « Investissement » ne déborde plus à 390 px (`SegmentedPicker` : une option jamais plus étroite que son mot le plus long) ; champs de fichier au style de la charte (`Input`, pièces du dossier, justificatif, pièce d'identité) ; « Message reçu le 18 nov. » au lieu de « Message reçu 18 nov.. ».
+- Modifié : vocabulaire harmonisé : « Votre dossier acquéreur » (au lieu de « Votre dossier de financement »), « Retour à mon espace vendeur » et « Mon espace vendeur » (Mon compte) là où le lien mène à `/vendeur`, « Mon espace » comme retour du projet d'achat, « 5 tâches sur 6 faites » sur les étapes ; titres d'onglet de 13 pages complétés ; rubrique Documents, la réserve sur la liste passe en fin de page ; espace insécable devant les deux-points de l'adresse.
+- Tests : `tests/unit/properties/dashboard.test.ts` ; specs E2E `buyer-space.spec.ts` et `property-creation.spec.ts` (libellés des liens de retour).
+
+### 2026-12-09 · Description du bien dans les e-mails
+- Ajouté : `leenkey/properties/property-line.ts` : la ligne d'un bien, « Appartement · 3 pièces · Épinay-sur-Orge » (« Terrain · 650 m² · ville », « Autre bien · 120 m² · ville »), et sa lecture en une requête pour un lot d'e-mails (biens supprimés exclus, ville seulement si elle ne peut pas devenir un lien).
+- Modifié : les e-mails qui parlent d'un bien l'affichent dans leurs faits clés (« Bien »), le titre de l'annonce ou la référence en dessous : offres, visites, documents, nouveaux messages, fin de formule, mise en conformité et modification par l'équipe, annonce reçue, à valider et décision, souscription, rétractation, remboursement, achat pour l'équipe ; la sélection des alertes en tête de chaque annonce. Sans ligne, l'e-mail est celui d'avant. Lecture une fois par passage dans `send-emails.ts` (`readEmailProperties`, `email-catalog.ts`) ; aucune fonction SQL ni migration changée ; sujets et mentions légales inchangés.
+- Tests : `tests/unit/properties/property-line.test.ts`, `tests/unit/notifications/email-properties.test.ts` (lecture unique, correspondance par type, repli), `email-layout.test.ts` et `refund-emails.test.ts` mis à jour (ligne et référence dans les faits clés).
+
 ### 2026-12-10 · Audit de sécurité et actions de protection (avenant n° 2)
 - Ajouté : `docs/SECURITE.md`, section « Audit du 2026-12-10 » : contrôles, 14 constats (gravité, statut), actions de Younes (dont la rotation du `CRON_SECRET` de la préprod).
 - Corrigé : le fichier d'une pièce d'identité n'est plus lisible par l'équipe par l'API de stockage sans sa ligne `identity.opened` des 10 dernières minutes (S-01) ; `/api/send-report` et `/api/contact` n'attachent qu'un PDF sous un nom nettoyé (S-02) ; code INSEE de `/api/dvf-comparables` vérifié (S-03) ; cookies de session `Secure` hors de la pile locale (S-04).

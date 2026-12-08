@@ -326,7 +326,6 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
         {checklist.stages.some((item) => item.stage === "deed" && item.total > 0) ? (
           <p className="text-lk-caption text-pretty text-lk-ink-3">{t.notaryScope}</p>
         ) : null}
-        <p className="text-lk-caption text-pretty text-lk-ink-3">{t.disclaimer}</p>
       </div>
 
       <ConsistencyPoints points={points} reader="seller" changeHref={changeHref} />
@@ -570,6 +569,11 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
           </>
         )}
       </section>
+
+      {/* The reserve on the list, at the end of the page: the pieces and the
+          stages come first (audit UX, 2026-12, « l'information essentielle
+          d'abord »). */}
+      <p className="text-lk-caption text-pretty text-lk-ink-3">{t.disclaimer}</p>
     </div>
   );
 }

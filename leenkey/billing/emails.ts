@@ -35,6 +35,8 @@ export type PaidOrder = {
   upgrade: boolean;
   /** « LK-0001 », or the town of a property without a listing yet. */
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), null when not known. */
+  propertyLine?: string | null;
   propertyId: string;
   amountCents: number;
   earlyStart: boolean;
@@ -77,6 +79,7 @@ export async function emailPlanActivated(
         planName: order.planName,
         upgrade: order.upgrade,
         property: order.property,
+        propertyLine: order.propertyLine,
         amount: formatAmount(order.amountCents),
         orderedOn: legalDate(order.activatedAt),
         endsOn: legalDate(endsAt),
@@ -125,6 +128,7 @@ export async function emailPlanPurchased(
         planName: order.planName,
         upgrade: order.upgrade,
         property: order.property,
+        propertyLine: order.propertyLine,
         seller: order.sellerName,
         amount: formatAmount(order.amountCents),
         earlyStart: order.earlyStart,
@@ -154,6 +158,8 @@ export type WithdrawalRequest = {
   sellerFirstName: string | null;
   planName: string;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), null when not known. */
+  propertyLine?: string | null;
   propertyId: string;
   amountCents: number;
   activatedAt: string;
@@ -179,6 +185,7 @@ export async function emailWithdrawalReceived(request: WithdrawalRequest): Promi
         firstName: request.sellerFirstName,
         planName: request.planName,
         property: request.property,
+        propertyLine: request.propertyLine,
         requestedAt: legalDateTime(request.requestedAt),
         orderedOn: legalDate(request.activatedAt),
         amount: formatAmount(request.amountCents),
@@ -217,6 +224,8 @@ export type RefundNotice = {
   planName: string;
   /** « LK-0001 », or the town of a property without a listing yet; may be empty. */
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), null when not known. */
+  propertyLine?: string | null;
   propertyId: string;
   /** The amount of this refund: the one of its credit note. */
   amountCents: number;
@@ -251,6 +260,7 @@ export async function emailPlanRefunded(
         firstName: refund.sellerFirstName,
         planName: refund.planName,
         property: refund.property,
+        propertyLine: refund.propertyLine,
         amount: formatAmount(refund.amountCents),
         issuedOn: legalDate(refund.issuedAt),
         withdrawnOn: refund.withdrawnAt ? legalDate(refund.withdrawnAt) : null,

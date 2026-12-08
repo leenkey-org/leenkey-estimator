@@ -172,7 +172,7 @@ test("accueil acquéreur : reprendre la dernière recherche, avec ses nouveaux b
 test("mon projet d'achat : statut, encart, valeurs déclarées @a11y", async ({ page }) => {
   await signIn(page, "buyer_c", "/acquereur/profil");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon projet d'achat");
-  await expect(page.getByRole("link", { name: "Espace acquéreur", exact: true })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Mon espace", exact: true })).toHaveAttribute(
     "href",
     "/acquereur",
   );

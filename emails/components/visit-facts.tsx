@@ -1,5 +1,5 @@
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailFacts } from "./email-layout";
+import { EmailFacts, propertyFact } from "./email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const facts = frEmails.facts;
@@ -13,6 +13,7 @@ export function VisitFacts({
   date,
   dateLabel = facts.visitDate,
   property,
+  propertyLine = null,
   address = null,
   buyer = null,
 }: {
@@ -20,6 +21,8 @@ export function VisitFacts({
   date: string;
   dateLabel?: string;
   property: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   address?: string | null;
   buyer?: string | null;
 }) {
@@ -27,7 +30,7 @@ export function VisitFacts({
     <EmailFacts
       items={[
         { label: dateLabel, value: date, strong: true },
-        property ? { label: facts.property, value: property } : null,
+        propertyFact(propertyLine, property),
         address ? { label: facts.address, value: address } : null,
         buyer ? { label: facts.buyer, value: buyer } : null,
       ]}

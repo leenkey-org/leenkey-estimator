@@ -286,6 +286,26 @@ export type EmailFact = {
 };
 
 /**
+ * The property of an email (DECISIONS.md 2026-12-09): its line (« Appartement
+ * · 3 pièces · Épinay-sur-Orge ») with what the email said of it until then
+ * (the title of its listing, its reference) under it; without a line, what
+ * the email said of it, as before. Null when there is nothing to say.
+ */
+export function propertyFact(
+  line: string | null | undefined,
+  said: string | null | undefined,
+): EmailFact | null {
+  const shown = line?.trim() || null;
+  const before = said?.trim() || null;
+  if (!shown) return before ? { label: t.facts.property, value: before } : null;
+  return {
+    label: t.facts.property,
+    value: shown,
+    note: before && before !== shown ? before : null,
+  };
+}
+
+/**
  * The key facts of an email (the amount, the date, the property, the plan),
  * one per row, the label above its value: one column, read at a glance on a
  * phone. In the plain text, « Libellé : valeur ».

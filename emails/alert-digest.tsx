@@ -18,6 +18,11 @@ export type AlertEmailListing = {
   title: string | null;
   /** Null when its name cannot go in an email. */
   city: string | null;
+  /**
+   * « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09),
+   * first, its title under it; without it, the title and the town.
+   */
+  line?: string | null;
   /** « 350 000 € » */
   price: string;
   /** « 82 m² · 4 pièces » */
@@ -40,8 +45,13 @@ function Listings({ listings }: { listings: readonly AlertEmailListing[] }) {
           }}
         >
           <Text style={{ ...emailText, margin: "0 0 4px", fontWeight: 600 }}>
-            {[listing.title, listing.city].filter(Boolean).join(" · ")}
+            {listing.line ?? [listing.title, listing.city].filter(Boolean).join(" · ")}
           </Text>
+          {listing.line && listing.title ? (
+            <Text style={{ ...emailText, margin: "0 0 4px", fontSize: "13px", color: "#334155" }}>
+              {listing.title}
+            </Text>
+          ) : null}
           <Text style={{ ...emailText, margin: "0 0 4px", color: "#334155" }}>
             <strong style={{ fontSize: "18px", color: "#0F172A" }}>{listing.price}</strong>
             {listing.facts ? ` · ${listing.facts}` : ""}

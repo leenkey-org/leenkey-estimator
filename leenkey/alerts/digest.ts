@@ -1,5 +1,6 @@
 import { slugify } from "@/lib/slug";
 import type { SqlSearchFilters } from "@/leenkey/search/sql-filters";
+import type { Database } from "@/types/database";
 
 // What the daily digest of the alerts says (L3-06, SPEC-V2 16), as pure
 // functions: the listings of an alert published since its last digest, the
@@ -18,6 +19,8 @@ export type DigestListing = {
   slug: string;
   title: string;
   city: string;
+  /** Its type, for the line of the property in the email (DECISIONS.md 2026-12-09). */
+  type?: Database["public"]["Enums"]["property_type"] | null;
   priceCents: number;
   surfaceM2: number | null;
   rooms: number | null;

@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailFacts, EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText, propertyFact } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -16,6 +16,8 @@ export type OfferWithdrawnEmailProps = {
   firstName: string | null;
   buyerFirstName: string | null;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « 338 000 € » */
   price: string;
   /** « 14/11/2026 à 10:12 » */
@@ -30,6 +32,7 @@ export function OfferWithdrawnEmail({
   firstName,
   buyerFirstName,
   property,
+  propertyLine,
   price,
   withdrawnAt,
   offerUrl,
@@ -50,7 +53,7 @@ export function OfferWithdrawnEmail({
       <EmailFacts
         items={[
           { label: facts.offer, value: price, strong: true },
-          { label: facts.property, value: property },
+          propertyFact(propertyLine, property),
           withdrawnAt ? { label: facts.withdrawnAt, value: withdrawnAt } : null,
         ]}
       />

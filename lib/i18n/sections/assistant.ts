@@ -193,7 +193,8 @@ export const frAssistant = {
     noteTitle: "À vérifier avant d'envoyer",
     noteHelp: "Cette note vous est destinée : elle n'est pas envoyée à l'acquéreur.",
   },
-  back: "Retour à Ma vente",
+  // It leads to /vendeur, « Mon espace vendeur » since 2026-12-08 (audit UX).
+  back: "Retour à mon espace vendeur",
   // The assistant of the buyer (L2-06): what differs from the one of the seller.
   buyer: {
     intro:

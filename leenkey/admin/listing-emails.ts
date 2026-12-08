@@ -9,6 +9,7 @@ import {
 } from "@/emails/listing-decision";
 import { createClient } from "@/lib/supabase/server";
 import { frLegal } from "@/lib/i18n/sections/legal";
+import { readPropertyLine } from "@/leenkey/properties/property-line";
 import { sheetHref } from "@/leenkey/properties/sheet";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 
@@ -44,10 +45,14 @@ export async function emailSellerAboutDecision({
     const seller = contact.data[0];
     if (!seller?.email || !listing.data) throw new Error("no seller email or listing");
 
+    // « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09).
+    const propertyLine = await readPropertyLine(supabase, listing.data.property_id);
     const element = ListingDecisionEmail({
       decision,
       firstName: seller.first_name,
       title: listing.data.title,
+      propertyLine,
+      reference: listing.data.reference,
       reason,
       listingUrl: absoluteUrl(`/annonce/${listing.data.slug}`),
       // The page of the property: the decision, its motive, what to do (L1-14).
