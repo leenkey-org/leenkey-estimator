@@ -29,18 +29,24 @@ export function isAuthorized(header: string | null, user: string, password: stri
   return userOk && passwordOk;
 }
 
-/** The two files Apple and Android read to tie the site to its mobile application (APP-01). */
-const APP_LINK_FILES = new Set([
+/**
+ * The two files Apple and Android read to tie the site to its mobile
+ * application (APP-01), and the logo of the emails, which a mail client
+ * fetches without the password of the preprod (« Refonte des e-mails »,
+ * DECISIONS.md 2026-12-08).
+ */
+const PUBLIC_FILES = new Set([
   "/.well-known/apple-app-site-association",
   "/.well-known/assetlinks.json",
+  "/brand/logo-email.png",
 ]);
 
 // Paths that carry their own authentication (Stripe signature, CRON_SECRET),
-// and the two files of the mobile application: public, no secret in them.
+// and the public files above: no secret in them.
 export function isExemptPath(pathname: string): boolean {
   return (
     pathname.startsWith("/api/webhooks/") ||
     pathname.startsWith("/api/cron/") ||
-    APP_LINK_FILES.has(pathname)
+    PUBLIC_FILES.has(pathname)
   );
 }
