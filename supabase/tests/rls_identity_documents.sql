@@ -9,7 +9,7 @@
 -- (metadata), closure, anonymisation. Fixtures in postal code 99988.
 begin;
 \ir _helpers.psql
-select plan(121);
+select plan(126);
 \ir _plan.psql
 -- The storage service deletes a file this way (storage.protect_delete): as
 -- the user, under the RLS.
@@ -232,13 +232,39 @@ select ok((select file_deleted_at is not null from identity_documents where id =
 \set who admin
 \ir _as.psql
 select is((select count(*) from identity_documents where id = :'doc2')::int, 1, 'admin: reads the document');
-select is((select count(*) from storage.objects where bucket_id = 'documents' and name = :'path2')::int, 1,
-          'and its file');
+-- Audit of 2026-12-10 (S-01): the file is read by the team only once its
+-- opening is in the audit log, never directly through the storage API.
+select is((select count(*) from storage.objects where bucket_id = 'documents' and name = :'path2')::int, 0,
+          'admin: not its file before the opening is recorded (storage API)');
+select is(identity_file_opened_by_me(:'path2'), false, 'admin: no opening recorded yet');
 delete from storage.objects where bucket_id = 'documents' and name = :'path2';
+reset role;
 select is((select count(*) from storage.objects where bucket_id = 'documents' and name = :'path2')::int, 1,
           'admin: does not delete the file of a document not yet decided');
+\set who admin
+\ir _as.psql
 select lives_ok(format($$select identity_document_opened(%L)$$, :'doc2'),
                 'admin: the opening of the file is recorded');
+select is((select count(*) from storage.objects where bucket_id = 'documents' and name = :'path2')::int, 1,
+          'admin: then reads its file (the signed URL of the route)');
+\set who seller_a
+\ir _as.psql
+select is(identity_file_opened_by_me(:'path2'), false,
+          'seller_a: the function says no to who is not of the team');
+select is((select count(*) from storage.objects where bucket_id = 'documents' and name = :'path2')::int, 0,
+          'seller_a: never the file, opening of the team or not');
+reset role;
+update audit_log set created_at = now() - interval '11 minutes'
+ where action = 'identity.opened' and entity_id = :'doc2';
+\set who admin
+\ir _as.psql
+select is((select count(*) from storage.objects where bucket_id = 'documents' and name = :'path2')::int, 0,
+          'admin: an opening older than 10 minutes no longer opens the file');
+reset role;
+update audit_log set created_at = now()
+ where action = 'identity.opened' and entity_id = :'doc2';
+\set who admin
+\ir _as.psql
 select throws_ok(format($$select identity_document_opened(%L)$$, gen_random_uuid()), '42501', null,
                  'not of a document that does not exist');
 reset role;
