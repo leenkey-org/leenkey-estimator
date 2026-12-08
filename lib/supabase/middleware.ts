@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import type { Database } from "@/types/database";
+import { sessionCookieOptions } from "./config";
 
 // Session refresh in the middleware (Edge runtime), as recommended by
 // @supabase/ssr: the auth cookies are renewed before any Server Component
@@ -26,6 +27,7 @@ export async function updateSession(
   if (!url || !key || !hasAuthCookie(request)) return { response, userId: null };
 
   const supabase = createServerClient<Database>(url, key, {
+    cookieOptions: sessionCookieOptions(),
     cookies: {
       getAll() {
         return request.cookies.getAll();
