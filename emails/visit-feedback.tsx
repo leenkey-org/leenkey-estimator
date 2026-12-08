@@ -48,11 +48,11 @@ export function VisitFeedbackEmail({
         label: seller ? t.feedback.sellerAction : t.feedback.buyerAction,
       }}
       why={seller ? t.sellerWhy : t.feedback.buyerWhy}
+      more={<Text style={emailText}>{t.feedback.delay}</Text>}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
       <Text style={emailText}>{seller ? t.feedback.sellerNext : t.feedback.buyerNext}</Text>
-      <Text style={emailText}>{t.feedback.delay}</Text>
     </EmailLayout>
   );
 }

@@ -1,7 +1,14 @@
-import { Heading, Link, Text } from "@react-email/components";
+import { Link, Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
 import { frLegal } from "@/lib/i18n/sections/legal";
-import { EmailLayout, emailLink, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailList,
+  emailLink,
+  emailSmallText,
+  emailText,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails, legal: frLegal } as const;
@@ -13,9 +20,6 @@ const fr = { emails: frEmails, legal: frLegal } as const;
 // credit note is recorded, once per credit note.
 
 const t = fr.emails.planRefunded;
-
-const heading = { margin: "8px 0 8px", fontSize: "17px", lineHeight: "1.4", color: "#0F172A" };
-const small = { ...emailText, fontSize: "14px" };
 
 export type PlanRefundedEmailProps = {
   firstName: string | null;
@@ -51,37 +55,56 @@ export function PlanRefundedEmail({
   documentsUrl,
   siteUrl,
 }: PlanRefundedEmailProps) {
+  const facts = fr.emails.facts;
   return (
     <EmailLayout
       preview={t.text(amount, planName, property)}
       title={t.title}
       siteUrl={siteUrl}
       action={{ href: documentsUrl, label: t.action }}
+      more={
+        <>
+          {creditNoteAttached ? (
+            <Text style={emailText}>{t.creditNoteAttached(creditNoteNumber, issuedOn)}</Text>
+          ) : (
+            <Text style={emailText}>
+              {t.creditNoteLink(creditNoteNumber, issuedOn)}{" "}
+              <Link href={documentsUrl} style={emailLink}>
+                {t.creditNoteLinkLabel}
+              </Link>
+              .
+            </Text>
+          )}
+          <EmailList title={t.keepsTitle} items={fr.emails.kept} />
+          <Text style={emailText}>{t.keepsNote}</Text>
+        </>
+      }
+      details={{
+        title: fr.emails.details.more,
+        content: (
+          <>
+            {withdrawnOn ? <Text style={emailSmallText}>{t.withdrawal(withdrawnOn)}</Text> : null}
+            <Text style={emailSmallText}>{t.bank}</Text>
+            <Text style={emailSmallText}>{fr.emails.planActivated.vat}</Text>
+            <Text style={emailSmallText}>{t.contact(fr.legal.contactEmail)}</Text>
+          </>
+        ),
+      }}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
-      <Text style={emailText}>
-        {t.text(amount, planName, property)} {fr.emails.planActivated.vat}
-      </Text>
-      {withdrawnOn ? <Text style={emailText}>{t.withdrawal(withdrawnOn)}</Text> : null}
-      <Text style={emailText}>{t.bank}</Text>
-
-      <Heading as="h2" style={heading}>
-        {t.keepsTitle}
-      </Heading>
-      <Text style={emailText}>{t.keeps}</Text>
-
-      {creditNoteAttached ? (
-        <Text style={emailText}>{t.creditNoteAttached(creditNoteNumber, issuedOn)}</Text>
-      ) : (
-        <Text style={emailText}>
-          {t.creditNoteLink(creditNoteNumber, issuedOn)}{" "}
-          <Link href={documentsUrl} style={emailLink}>
-            {t.creditNoteLinkLabel}
-          </Link>
-          .
-        </Text>
-      )}
-      <Text style={small}>{t.contact(fr.legal.contactEmail)}</Text>
+      <Text style={emailText}>{t.text(amount, planName, property)}</Text>
+      <EmailFacts
+        items={[
+          { label: facts.refunded, value: amount, strong: true },
+          { label: facts.plan, value: planName },
+          property ? { label: facts.property, value: property } : null,
+          {
+            label: facts.creditNote,
+            value: creditNoteNumber,
+            note: facts.issuedOn(issuedOn),
+          },
+        ]}
+      />
     </EmailLayout>
   );
 }

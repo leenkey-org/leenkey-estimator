@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, EmailQuote, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, EmailQuote, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -42,11 +42,17 @@ export function OfferAnsweredEmail({
       siteUrl={siteUrl}
       action={{ href: offerUrl, label: t.action }}
       why={t.why}
+      more={<Text style={emailText}>{accepted ? t.acceptedNext : t.declinedNext}</Text>}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{t.text(accepted, price, property)}</Text>
+      <EmailFacts
+        items={[
+          { label: fr.emails.facts.yourOffer, value: price, strong: true },
+          { label: fr.emails.facts.property, value: property },
+        ]}
+      />
       {message ? <EmailQuote label={t.message} text={message} /> : null}
-      <Text style={emailText}>{accepted ? t.acceptedNext : t.declinedNext}</Text>
     </EmailLayout>
   );
 }

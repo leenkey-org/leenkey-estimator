@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -10,6 +10,7 @@ const fr = { emails: frEmails } as const;
 // address, never a contact detail of the seller.
 
 const t = fr.emails.visit;
+const facts = fr.emails.facts;
 
 export type VisitInvitedEmailProps = {
   firstName: string | null;
@@ -43,13 +44,24 @@ export function VisitInvitedEmail({
       siteUrl={siteUrl}
       action={{ href: bookingUrl, label: t.invited.action }}
       why={t.buyerWhy}
+      more={
+        validUntil ? <Text style={emailText}>{t.invited.validity(validUntil)}</Text> : undefined
+      }
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      <Text style={emailText}>
-        {t.invited.next}
-        {validUntil ? ` ${t.invited.validity(validUntil)}` : null}
-      </Text>
+      <EmailFacts
+        items={[
+          property || city
+            ? {
+                label: facts.property,
+                value: [property, city].filter(Boolean).join(" · "),
+              }
+            : null,
+          validUntil ? { label: facts.validUntil, value: validUntil, strong: true } : null,
+        ]}
+      />
+      <Text style={emailText}>{t.invited.next}</Text>
     </EmailLayout>
   );
 }

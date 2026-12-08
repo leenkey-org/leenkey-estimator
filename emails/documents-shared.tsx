@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailSmallText, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -43,10 +43,24 @@ export function DocumentsSharedEmail({
       siteUrl={siteUrl}
       action={{ href: documentsUrl, label: t.action }}
       why={t.why}
+      details={{
+        title: fr.emails.details.more,
+        content: <Text style={emailSmallText}>{t.disclaimer}</Text>,
+      }}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      <Text style={emailText}>{t.disclaimer}</Text>
+      <EmailFacts
+        items={[
+          property || city
+            ? {
+                label: fr.emails.facts.property,
+                value: [property, city].filter(Boolean).join(" · "),
+              }
+            : null,
+          { label: fr.emails.facts.documents, value: String(count), strong: true },
+        ]}
+      />
     </EmailLayout>
   );
 }

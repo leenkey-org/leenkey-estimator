@@ -42,6 +42,7 @@ export function OffersAcceptedEmail({
       siteUrl={siteUrl}
       internal
       action={{ href: url, label: t.action(count) }}
+      more={<Text style={emailText}>{t.next}</Text>}
     >
       <Text style={emailText}>{t.text(count)}</Text>
       {items.map((item, index) => (
@@ -51,7 +52,6 @@ export function OffersAcceptedEmail({
           text={item.price ? t.price(item.price) : t.noPrice}
         />
       ))}
-      <Text style={emailText}>{t.next}</Text>
     </EmailLayout>
   );
 }

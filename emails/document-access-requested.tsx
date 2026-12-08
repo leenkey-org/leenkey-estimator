@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -44,9 +44,13 @@ export function DocumentAccessRequestedEmail({
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      <Text style={emailText}>
-        {t.financing} : {financing}
-      </Text>
+      <EmailFacts
+        items={[
+          buyerFirstName ? { label: fr.emails.facts.buyer, value: buyerFirstName } : null,
+          property ? { label: fr.emails.facts.property, value: property } : null,
+          { label: t.financing, value: financing },
+        ]}
+      />
       <Text style={emailText}>{t.choice}</Text>
     </EmailLayout>
   );

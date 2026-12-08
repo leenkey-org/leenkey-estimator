@@ -252,9 +252,11 @@ describe("« Annonce à valider »", () => {
       planned([listing("l1", "LK-0042", "Maison 5 pièces")], { audience: "team", email: null }),
     );
     expect(email?.subject).toBe("Annonce à valider (LK-0042)");
-    expect(email?.text).toContain(
-      `LK-0042 · Savigny-sur-Orge (91600) · ${formatPrice(23_900_000)} · Alice`,
-    );
+    // The key facts of the listing (« Refonte des e-mails », avenant n° 2).
+    expect(email?.text).toContain("Annonce : LK-0042");
+    expect(email?.text).toContain("Commune : Savigny-sur-Orge (91600)");
+    expect(email?.text).toContain(`Prix : ${formatPrice(23_900_000)}`);
+    expect(email?.text).toContain("Vendeur : Alice");
     expect(email?.text).toContain("https://leenkey-v2.vercel.app/admin/annonces/l1");
     expect(email?.text).toContain("Notification interne du back office de Leenkey.");
   });

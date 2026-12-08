@@ -65,19 +65,21 @@ export function NewMessagesEmail({
       }}
       internal={recipient === "team"}
       why={recipient === "buyer" ? t.footer.whyBuyer : t.footer.why}
+      more={
+        <Text style={emailText}>
+          {intervention
+            ? copy.advisorTeamIntervention
+            : recipient === "team"
+              ? copy.advisorTeamReply
+              : copy.replyHint}
+        </Text>
+      }
     >
       <Text style={emailText}>{t.greeting(firstName)}</Text>
       {listingTitle ? <Text style={emailText}>{copy.about(listingTitle)}</Text> : null}
       {excerpt ? <Text style={emailQuote}>{excerpt}</Text> : null}
       {excerptHidden ? <Text style={emailText}>{copy.hidden}</Text> : null}
       {count > 1 ? <Text style={emailText}>{copy.more(count - 1)}</Text> : null}
-      <Text style={emailText}>
-        {intervention
-          ? copy.advisorTeamIntervention
-          : recipient === "team"
-            ? copy.advisorTeamReply
-            : copy.replyHint}
-      </Text>
     </EmailLayout>
   );
 }

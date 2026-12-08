@@ -5,8 +5,8 @@ import {
   Container,
   Head,
   Heading,
-  Hr,
   Html,
+  Img,
   Link,
   Preview,
   Section,
@@ -19,18 +19,26 @@ import { frLegal } from "@/lib/i18n/sections/legal";
 const fr = { emails: frEmails, legal: frLegal } as const;
 
 // Common template of the emails (docs/DESIGN.md 14, SPEC-V2 section 18), in
-// the brand of the site since 2026-11-23 (charte D, DECISIONS.md): light
-// background, white card of 560 px with a 16 px radius, night band with
-// « Leenkey » in white, Sora with an Arial fallback (mail clients rarely load
-// a web font), one pill button in the brand gradient over a solid blue (the
-// clients that drop gradients keep the blue), footer with the notification
-// settings and the legal identity. Inline styles only: mail clients drop
-// style sheets. Colours of the palette (DESIGN.md 2.1).
+// the brand of the site since 2026-11-23 (charte D, DECISIONS.md), in blocks
+// since the « Refonte des e-mails » (avenant n° 2, DECISIONS.md 2026-12-08):
+// the night band with the logo of Leenkey (a PNG: mail clients show no SVG),
+// then the essential (the title, what happened, the key facts, the button),
+// then what complements it, then the details and the contractual mentions,
+// smaller, on their own tinted block, at the bottom of the card. Then the
+// footer: the notification settings and the legal identity.
+//
+// For every mail client: tables and inline styles only (no flex, no grid, no
+// style sheet), 600 px at most, one column that reads at 390 px, an explicit
+// background behind every text (a client in dark mode that recolours a
+// transparent zone leaves no white text on white), Sora with an Arial
+// fallback (mail clients rarely load a web font). Colours of the palette
+// (DESIGN.md 2.1).
 
 const t = fr.emails;
 
 const FONT = "Sora, Arial, Helvetica, sans-serif";
 const INK = "#0F172A";
+const INK_2 = "#334155";
 const MUTED = "#5B6880";
 const NIGHT = "#020D21";
 // Under white text: the AA tones of the gradient (DESIGN.md 2.1).
@@ -40,18 +48,49 @@ const BUTTON_GRADIENT = "linear-gradient(90deg, #2563EB, #7C3AED)";
 const BLUE = "#4338CA";
 const BLUE_TINT = "#EEF2FF";
 const LINE = "#E2E8F0";
+const PANEL = "#F8FAFC";
 const BACKGROUND = "#F1F5F9";
+const WHITE = "#FFFFFF";
+
+/** Horizontal padding of the card: 318 px of text are left on a phone of 390 px. */
+const GUTTER = "28px";
+
+/** The logo of the header (public/brand/logo-email.png, drawn at twice this size). */
+export const EMAIL_LOGO = { path: "/brand/logo-email.png", width: 124, height: 32 } as const;
 
 export const emailText = { margin: "0 0 16px", fontSize: "15px", lineHeight: "1.6", color: INK };
+/** A text of the details block: smaller, and a step back from the essential. */
+export const emailSmallText = {
+  margin: "0 0 12px",
+  fontSize: "13px",
+  lineHeight: "1.55",
+  color: INK_2,
+};
 
 /**
  * Options of render() for the plain text version: the titles keep their case
- * (html-to-text writes them in capitals by default, DESIGN.md 16).
+ * (html-to-text writes them in capitals by default, DESIGN.md 16), and a key
+ * fact reads « Libellé : valeur » on one line.
  */
 export const EMAIL_PLAIN_TEXT = {
   plainText: true,
   htmlToTextOptions: {
-    selectors: ["h1", "h2", "h3"].map((selector) => ({ selector, options: { uppercase: false } })),
+    formatters: {
+      lkFactLabel: (
+        elem: { children: unknown[] },
+        walk: (nodes: unknown[], builder: unknown) => void,
+        builder: { addInline: (text: string, options?: { noWordTransform?: boolean }) => void },
+      ) => {
+        walk(elem.children, builder);
+        builder.addInline(" : ", { noWordTransform: true });
+      },
+    },
+    selectors: [
+      ...["h1", "h2", "h3"].map((selector) => ({ selector, options: { uppercase: false } })),
+      { selector: "[data-fact=label]", format: "lkFactLabel" },
+      { selector: "[data-fact=value]", format: "inline" },
+      { selector: "[data-fact=note]", format: "block" },
+    ],
   },
 } as const;
 export const emailLink = { color: BLUE, textDecoration: "underline" };
@@ -67,14 +106,19 @@ export type EmailLayoutProps = {
   /** Line shown by the inbox after the subject. */
   preview: string;
   title: string;
-  /** Address of the site, for the links of the footer. */
+  /** Address of the site, for the logo and the links of the footer. */
   siteUrl: string;
   action?: { href: string; label: string };
   /** A notification for the team of Leenkey: its own footer, no preferences. */
   internal?: boolean;
   /** Why the recipient gets it, when they do not sell (a buyer, L1-22). */
   why?: string;
+  /** The essential: what happened and its key facts, before the button. */
   children: ReactNode;
+  /** What complements it, after the button. */
+  more?: ReactNode;
+  /** The details and the contractual mentions, last, on their own block. */
+  details?: { title: string; content: ReactNode };
 };
 
 export function EmailLayout({
@@ -85,28 +129,44 @@ export function EmailLayout({
   internal = false,
   why = t.footer.why,
   children,
+  more,
+  details,
 }: EmailLayoutProps) {
   return (
     <Html lang="fr">
-      <Head />
+      <Head>
+        {/* Light only: the colours are chosen for it (dark mode keeps them). */}
+        <meta name="color-scheme" content="light" />
+        <meta name="supported-color-schemes" content="light" />
+      </Head>
       <Preview>{preview}</Preview>
       <Body
-        style={{ margin: 0, padding: "24px 12px", backgroundColor: BACKGROUND, fontFamily: FONT }}
+        style={{ margin: 0, padding: "24px 8px", backgroundColor: BACKGROUND, fontFamily: FONT }}
       >
         <Container
           style={{
-            maxWidth: "560px",
-            backgroundColor: "#FFFFFF",
+            maxWidth: "600px",
+            backgroundColor: WHITE,
             borderRadius: "16px",
             overflow: "hidden",
           }}
         >
-          <Section style={{ padding: "22px 32px", backgroundColor: NIGHT }}>
-            <Text style={{ margin: 0, fontSize: "20px", fontWeight: 700, color: "#FFFFFF" }}>
-              {t.brand}
-            </Text>
+          <Section
+            data-block="header"
+            style={{ padding: `20px ${GUTTER}`, backgroundColor: NIGHT }}
+          >
+            <Img
+              src={`${siteUrl}${EMAIL_LOGO.path}`}
+              width={EMAIL_LOGO.width}
+              height={EMAIL_LOGO.height}
+              alt={t.logoAlt}
+              style={{ display: "block", border: 0, backgroundColor: NIGHT, color: WHITE }}
+            />
           </Section>
-          <Section style={{ padding: "28px 32px 32px" }}>
+          <Section
+            data-block="essential"
+            style={{ padding: `28px ${GUTTER} 8px`, backgroundColor: WHITE }}
+          >
             <Heading
               as="h1"
               style={{
@@ -120,30 +180,45 @@ export function EmailLayout({
               {title}
             </Heading>
             {children}
-            {action ? (
-              <Button
-                href={action.href}
-                style={{
-                  display: "inline-block",
-                  margin: "8px 0 24px",
-                  padding: "14px 28px",
-                  borderRadius: "999px",
-                  backgroundColor: BUTTON_BLUE,
-                  backgroundImage: BUTTON_GRADIENT,
-                  color: "#FFFFFF",
-                  fontSize: "15px",
-                  fontWeight: 600,
-                  lineHeight: "20px",
-                  textDecoration: "none",
-                }}
-              >
-                {action.label}
-              </Button>
-            ) : null}
+            {action ? <EmailButton href={action.href} label={action.label} /> : null}
+          </Section>
+          {more ? (
+            <Section
+              data-block="more"
+              style={{ padding: `8px ${GUTTER} 0`, backgroundColor: WHITE }}
+            >
+              {more}
+            </Section>
+          ) : null}
+          <Section style={{ padding: `8px ${GUTTER} 28px`, backgroundColor: WHITE }}>
             <Text style={{ ...emailText, margin: 0 }}>{t.signature}</Text>
           </Section>
+          {details ? (
+            <Section
+              data-block="details"
+              style={{
+                padding: `20px ${GUTTER} 12px`,
+                backgroundColor: PANEL,
+                borderTop: `1px solid ${LINE}`,
+              }}
+            >
+              <Heading
+                as="h2"
+                style={{
+                  margin: "0 0 12px",
+                  fontSize: "14px",
+                  lineHeight: "1.4",
+                  fontWeight: 700,
+                  color: INK,
+                }}
+              >
+                {details.title}
+              </Heading>
+              {details.content}
+            </Section>
+          ) : null}
         </Container>
-        <Container style={{ maxWidth: "560px", padding: "16px 32px 0" }}>
+        <Container style={{ maxWidth: "600px", padding: `16px ${GUTTER} 0` }}>
           <Text style={{ margin: "0 0 8px", fontSize: "12px", lineHeight: "1.5", color: MUTED }}>
             {internal ? (
               t.footer.internal
@@ -159,13 +234,217 @@ export function EmailLayout({
               </>
             )}
           </Text>
-          <Hr style={{ margin: "8px 0", borderColor: LINE }} />
-          <Text style={{ margin: 0, fontSize: "12px", lineHeight: "1.5", color: MUTED }}>
+          <Text
+            style={{
+              margin: 0,
+              paddingTop: "8px",
+              borderTop: `1px solid ${LINE}`,
+              fontSize: "12px",
+              lineHeight: "1.5",
+              color: MUTED,
+            }}
+          >
             {fr.legal.company} · {fr.legal.address}
           </Text>
         </Container>
       </Body>
     </Html>
+  );
+}
+
+/** The primary button: a pill in the gradient of the brand, over a solid blue. */
+export function EmailButton({ href, label }: { href: string; label: string }) {
+  return (
+    <Button
+      href={href}
+      style={{
+        display: "inline-block",
+        margin: "4px 0 20px",
+        padding: "14px 28px",
+        borderRadius: "999px",
+        backgroundColor: BUTTON_BLUE,
+        backgroundImage: BUTTON_GRADIENT,
+        color: WHITE,
+        fontSize: "15px",
+        fontWeight: 600,
+        lineHeight: "20px",
+        textDecoration: "none",
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
+export type EmailFact = {
+  label: string;
+  value: ReactNode;
+  /** An amount or a date that matters: large and bold. */
+  strong?: boolean;
+  /** A short line under the value (« jusqu'au 2 novembre 2027 »). */
+  note?: string | null;
+};
+
+/**
+ * The key facts of an email (the amount, the date, the property, the plan),
+ * one per row, the label above its value: one column, read at a glance on a
+ * phone. In the plain text, « Libellé : valeur ».
+ */
+export function EmailFacts({ items }: { items: readonly (EmailFact | null | false)[] }) {
+  const facts = items.filter((item): item is EmailFact => Boolean(item));
+  if (facts.length === 0) return null;
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      data-block="facts"
+      style={{
+        width: "100%",
+        margin: "0 0 20px",
+        borderCollapse: "separate",
+        backgroundColor: PANEL,
+        border: `1px solid ${LINE}`,
+        borderRadius: "12px",
+      }}
+    >
+      <tbody>
+        {facts.map((fact, index) => (
+          <tr key={`${fact.label}-${index}`}>
+            <td
+              data-fact="row"
+              style={{
+                padding: "12px 16px",
+                borderTop: index > 0 ? `1px solid ${LINE}` : undefined,
+                fontFamily: FONT,
+              }}
+            >
+              <p style={{ margin: 0 }}>
+                <span
+                  data-fact="label"
+                  style={{
+                    display: "block",
+                    fontSize: "12px",
+                    lineHeight: "1.4",
+                    fontWeight: 600,
+                    color: MUTED,
+                  }}
+                >
+                  {fact.label}
+                </span>
+                <span
+                  data-fact="value"
+                  style={{
+                    display: "block",
+                    marginTop: "2px",
+                    fontSize: fact.strong ? "20px" : "16px",
+                    lineHeight: "1.35",
+                    fontWeight: fact.strong ? 700 : 600,
+                    color: INK,
+                  }}
+                >
+                  {fact.value}
+                </span>
+                {fact.note ? (
+                  <span
+                    data-fact="note"
+                    style={{
+                      display: "block",
+                      marginTop: "2px",
+                      fontSize: "13px",
+                      lineHeight: "1.45",
+                      color: INK_2,
+                    }}
+                  >
+                    {fact.note}
+                  </span>
+                ) : null}
+              </p>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/**
+ * A list of short items (the services a plan includes, keeps or stops, the
+ * documents to check): a title, then a bullet list. Real list items: a screen
+ * reader counts them, the plain text writes them one per line.
+ */
+export function EmailList({
+  title,
+  items,
+  muted = false,
+}: {
+  title?: string | null;
+  items: readonly ReactNode[];
+  /** What stops: the items a step back, in the secondary ink. */
+  muted?: boolean;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <>
+      {title ? <EmailSubheading>{title}</EmailSubheading> : null}
+      <ul
+        data-block="list"
+        style={{ margin: "0 0 16px 22px", padding: 0, color: muted ? INK_2 : INK }}
+      >
+        {items.map((item, index) => (
+          <li
+            key={index}
+            style={{
+              margin: "0 0 6px",
+              paddingLeft: "2px",
+              fontSize: "15px",
+              lineHeight: "1.5",
+              color: muted ? INK_2 : INK,
+            }}
+          >
+            {item}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** The title of a block of the email (« Ce que comprend votre formule »). */
+export function EmailSubheading({ children }: { children: ReactNode }) {
+  return (
+    <Heading
+      as="h2"
+      style={{
+        margin: "8px 0 8px",
+        fontSize: "17px",
+        lineHeight: "1.4",
+        fontWeight: 700,
+        color: INK,
+      }}
+    >
+      {children}
+    </Heading>
+  );
+}
+
+/** Where to contest a decision of the team: a sentence around a mailto link. */
+export function EmailContest({
+  contest,
+  email,
+}: {
+  contest: { before: string; after: string };
+  email: string;
+}) {
+  return (
+    <Text style={emailText}>
+      {contest.before}
+      <Link href={`mailto:${email}`} style={emailLink}>
+        {email}
+      </Link>
+      {contest.after}
+    </Text>
   );
 }
 

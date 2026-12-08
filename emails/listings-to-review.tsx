@@ -1,6 +1,6 @@
 import { Link, Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailLink, emailText } from "./components/email-layout";
+import { EmailLayout, EmailList, emailLink, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -39,18 +39,20 @@ export function ListingsToReviewEmail({ items, listUrl, siteUrl }: ListingsToRev
       title={copy.title(items.length)}
       siteUrl={siteUrl}
       action={{ href: listUrl, label: copy.action }}
+      more={<Text style={emailText}>{t.listingToReview.deadline}</Text>}
     >
       <Text style={emailText}>{copy.text}</Text>
-      {items.map((item) => (
-        <Text key={item.adminUrl} style={emailText}>
-          <Link href={item.adminUrl} style={emailLink}>
-            {item.title}
-          </Link>
-          <br />
-          {item.details}
-        </Text>
-      ))}
-      <Text style={emailText}>{t.listingToReview.deadline}</Text>
+      <EmailList
+        items={items.map((item) => (
+          <span key={item.adminUrl}>
+            <Link href={item.adminUrl} style={{ ...emailLink, fontWeight: 600 }}>
+              {item.title}
+            </Link>
+            <br />
+            {item.details}
+          </span>
+        ))}
+      />
     </EmailLayout>
   );
 }

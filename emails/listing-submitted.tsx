@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -11,6 +11,7 @@ const fr = { emails: frEmails } as const;
 // sent by the cron of the notifications (leenkey/notifications/email-catalog.ts).
 
 const t = fr.emails;
+const facts = fr.emails.facts;
 
 export function listingReceivedSubject(reference: string): string {
   return t.listingReceived.subject(reference);
@@ -79,10 +80,17 @@ export function ListingToReviewEmail({
       title={copy.title}
       siteUrl={siteUrl}
       action={{ href: adminUrl, label: copy.action }}
+      more={<Text style={emailText}>{copy.deadline}</Text>}
     >
       <Text style={emailText}>{copy.text(title)}</Text>
-      <Text style={emailText}>{copy.details(reference, place, price, sellerName)}</Text>
-      <Text style={emailText}>{copy.deadline}</Text>
+      <EmailFacts
+        items={[
+          { label: facts.listing, value: reference },
+          place ? { label: facts.place, value: place } : null,
+          price ? { label: facts.price, value: price, strong: true } : null,
+          sellerName ? { label: facts.seller, value: sellerName } : null,
+        ]}
+      />
     </EmailLayout>
   );
 }
