@@ -12,6 +12,11 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-09 · Description du bien dans les e-mails
+- Ajouté : `leenkey/properties/property-line.ts` : la ligne d'un bien, « Appartement · 3 pièces · Épinay-sur-Orge » (« Terrain · 650 m² · ville », « Autre bien · 120 m² · ville »), et sa lecture en une requête pour un lot d'e-mails (biens supprimés exclus, ville seulement si elle ne peut pas devenir un lien).
+- Modifié : les e-mails qui parlent d'un bien l'affichent dans leurs faits clés (« Bien »), le titre de l'annonce ou la référence en dessous : offres, visites, documents, nouveaux messages, fin de formule, mise en conformité et modification par l'équipe, annonce reçue, à valider et décision, souscription, rétractation, remboursement, achat pour l'équipe ; la sélection des alertes en tête de chaque annonce. Sans ligne, l'e-mail est celui d'avant. Lecture une fois par passage dans `send-emails.ts` (`readEmailProperties`, `email-catalog.ts`) ; aucune fonction SQL ni migration changée ; sujets et mentions légales inchangés.
+- Tests : `tests/unit/properties/property-line.test.ts`, `tests/unit/notifications/email-properties.test.ts` (lecture unique, correspondance par type, repli), `email-layout.test.ts` et `refund-emails.test.ts` mis à jour (ligne et référence dans les faits clés).
+
 ### 2026-12-10 · Audit de sécurité et actions de protection (avenant n° 2)
 - Ajouté : `docs/SECURITE.md`, section « Audit du 2026-12-10 » : contrôles, 14 constats (gravité, statut), actions de Younes (dont la rotation du `CRON_SECRET` de la préprod).
 - Corrigé : le fichier d'une pièce d'identité n'est plus lisible par l'équipe par l'API de stockage sans sa ligne `identity.opened` des 10 dernières minutes (S-01) ; `/api/send-report` et `/api/contact` n'attachent qu'un PDF sous un nom nettoyé (S-02) ; code INSEE de `/api/dvf-comparables` vérifié (S-03) ; cookies de session `Secure` hors de la pile locale (S-04).
