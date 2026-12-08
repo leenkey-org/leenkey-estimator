@@ -12,6 +12,18 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-10 · Audit de sécurité et actions de protection (avenant n° 2)
+- Ajouté : `docs/SECURITE.md`, section « Audit du 2026-12-10 » : contrôles, 14 constats (gravité, statut), actions de Younes (dont la rotation du `CRON_SECRET` de la préprod).
+- Corrigé : le fichier d'une pièce d'identité n'est plus lisible par l'équipe par l'API de stockage sans sa ligne `identity.opened` des 10 dernières minutes (S-01) ; `/api/send-report` et `/api/contact` n'attachent qu'un PDF sous un nom nettoyé (S-02) ; code INSEE de `/api/dvf-comparables` vérifié (S-03) ; cookies de session `Secure` hors de la pile locale (S-04).
+- Migration : `20261210100000_security_audit.sql` (politique `documents_identity_select` resserrée, fonction `identity_file_opened_by_me`) ; politique RLS existante modifiée, signalée ici.
+
+### 2026-12-08 · Refonte des e-mails (avenant n° 2)
+- Ajouté : le vrai logo Leenkey dans l'en-tête de tous les emails (`public/brand/logo-email.png`, PNG 248 × 64 sur fond nuit, généré par `npm run email:logo` depuis `logo-white.svg`, adresse absolue du site), exempté du mot de passe de la préprod pour que les clients mail l'affichent.
+- Ajouté : blocs communs (`emails/components/email-layout.tsx`) : faits clés (`EmailFacts`, montants et dates en gros), listes à puces (`EmailList`), bouton (`EmailButton`), bloc final des détails et mentions contractuelles ; `VisitFacts` pour les visites.
+- Modifié : les 31 modèles de `emails/` réordonnés, l'essentiel d'abord (ce qui s'est passé, les faits clés, le bouton), puis le complément, puis les mentions contractuelles ; prestations incluses, conservées ou arrêtées en listes ; carte de 600 px. Sujets, liens et mentions légales inchangés (récapitulatif de commande, formulaire de rétractation, médiateur, facture et avoir).
+- Modifié : les quatre modèles de Supabase Auth (`supabase/templates/`), même en-tête et mêmes blocs : à recoller dans les projets Supabase de préprod et de prod.
+- Tests : `tests/unit/notifications/email-layout.test.ts` (logo, faits clés, listes, ordre des blocs, modèles d'Auth), exemples de tous les modèles dans `email-samples.ts` (export HTML avec `EMAIL_EXPORT_DIR`).
+
 ### 2026-12-08 · Fiche technique vide (correction, suite)
 - Corrigé : la police par défaut du moteur PDF requiert un fichier de son sous-dossier `chunks`, absent de la fonction de la route sur Vercel ; `PDF_FILES` déclare tout `pdfkit/js/standard-fonts`. Vérifié sur une copie isolée des seuls fichiers tracés de la route.
 

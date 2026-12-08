@@ -1,6 +1,6 @@
 import { Link, Section, Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailLink, emailText } from "./components/email-layout";
+import { EmailLayout, EmailList, emailLink, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -33,16 +33,18 @@ function Listings({ listings }: { listings: readonly AlertEmailListing[] }) {
           key={listing.url}
           style={{
             margin: "0 0 12px",
-            padding: "12px 16px",
-            border: "1px solid #D9DBD3",
-            borderRadius: "4px",
+            padding: "14px 16px",
+            backgroundColor: "#F8FAFC",
+            border: "1px solid #E2E8F0",
+            borderRadius: "12px",
           }}
         >
           <Text style={{ ...emailText, margin: "0 0 4px", fontWeight: 600 }}>
             {[listing.title, listing.city].filter(Boolean).join(" · ")}
           </Text>
-          <Text style={{ ...emailText, margin: "0 0 4px" }}>
-            {[listing.price, listing.facts].filter(Boolean).join(" · ")}
+          <Text style={{ ...emailText, margin: "0 0 4px", color: "#334155" }}>
+            <strong style={{ fontSize: "18px", color: "#0F172A" }}>{listing.price}</strong>
+            {listing.facts ? ` · ${listing.facts}` : ""}
           </Text>
           <Text style={{ ...emailText, margin: 0 }}>
             <Link href={listing.url} style={emailLink}>
@@ -90,6 +92,23 @@ export function AlertDigestEmail({
           : { href: alertsUrl, label: t.digest.actionAlerts }
       }
       why={t.why}
+      more={
+        <>
+          <EmailList
+            title={t.digest.searches}
+            items={alerts.map((alert) => (
+              <Link key={alert.url + alert.name} href={alert.url} style={emailLink}>
+                {t.digest.alertCount(alert.name, alert.count)}
+              </Link>
+            ))}
+          />
+          <Text style={emailText}>
+            <Link href={alertsUrl} style={emailLink}>
+              {t.manage}
+            </Link>
+          </Text>
+        </>
+      }
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>
@@ -97,21 +116,6 @@ export function AlertDigestEmail({
         {total > listings.length ? ` ${t.digest.more(listings.length)}` : ""}
       </Text>
       <Listings listings={listings} />
-      <Text style={{ ...emailText, margin: "16px 0 4px", fontWeight: 600 }}>
-        {t.digest.searches}
-      </Text>
-      {alerts.map((alert) => (
-        <Text key={alert.url + alert.name} style={{ ...emailText, margin: "0 0 4px" }}>
-          <Link href={alert.url} style={emailLink}>
-            {t.digest.alertCount(alert.name, alert.count)}
-          </Link>
-        </Text>
-      ))}
-      <Text style={{ ...emailText, margin: "12px 0 16px" }}>
-        <Link href={alertsUrl} style={emailLink}>
-          {t.manage}
-        </Link>
-      </Text>
     </EmailLayout>
   );
 }
@@ -146,15 +150,17 @@ export function SimilarListingsEmail({
       siteUrl={siteUrl}
       action={{ href: searchUrl, label: t.similar.action }}
       why={t.why}
+      more={
+        <Text style={emailText}>
+          <Link href={alertsUrl} style={emailLink}>
+            {t.manage}
+          </Link>
+        </Text>
+      }
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
       <Listings listings={listings} />
-      <Text style={{ ...emailText, margin: "12px 0 16px" }}>
-        <Link href={alertsUrl} style={emailLink}>
-          {t.manage}
-        </Link>
-      </Text>
     </EmailLayout>
   );
 }

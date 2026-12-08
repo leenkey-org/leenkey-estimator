@@ -37,6 +37,11 @@ function inseeArrondissement(codePostal: string): string | null {
   return null;
 }
 
+/** Un code de commune INSEE : 5 chiffres, ou 2A / 2B suivis de 3 chiffres (Corse). */
+export function isCodeInsee(value: unknown): value is string {
+  return typeof value === "string" && /^(\d{5}|2[AB]\d{3})$/i.test(value);
+}
+
 /** Résout le code INSEE via la Base Adresse Nationale, déjà utilisée par le formulaire. */
 async function resoudreInsee(codePostal: string, ville?: string): Promise<string | null> {
   const arr = inseeArrondissement(codePostal);
@@ -352,7 +357,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const surfaceMax = surface > 0 ? Math.round(surface * 1.3) : 9999;
 
     // Les fichiers geo-dvf sont publiés par commune : il faut son code INSEE.
-    const insee = body.codeInsee || (await resoudreInsee(codePostal, body.ville));
+    // Le code INSEE entre dans l'adresse du fichier téléchargé : seulement un
+    // code de commune (5 chiffres, 2A/2B pour la Corse), sinon il est résolu
+    // depuis le code postal (audit de sécurité du 2026-12-10, S-03).
+    const insee =
+      (isCodeInsee(body.codeInsee) ? body.codeInsee.toUpperCase() : null) ||
+      (await resoudreInsee(codePostal, typeof body.ville === "string" ? body.ville : undefined));
     if (!insee) {
       return res.status(200).json({
         available: false,

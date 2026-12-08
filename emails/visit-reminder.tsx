@@ -1,6 +1,7 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
 import { EmailLayout, emailText } from "./components/email-layout";
+import { VisitFacts } from "./components/visit-facts";
 
 // The reminder of a visit (L3-02, SPEC-V2 14 and 18), the day before, to its
 // buyer and to the seller of the property, with the calendar file attached.
@@ -51,11 +52,16 @@ export function VisitReminderEmail({
         label: seller ? t.reminder.sellerAction : t.reminder.buyerAction,
       }}
       why={seller ? t.sellerWhy : t.buyerWhy}
+      more={<Text style={emailText}>{t.calendar}</Text>}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      {!seller && address ? <Text style={emailText}>{t.address(address)}</Text> : null}
-      <Text style={emailText}>{t.calendar}</Text>
+      <VisitFacts
+        date={date}
+        property={property}
+        address={seller ? null : address}
+        buyer={seller ? buyerFirstName : null}
+      />
     </EmailLayout>
   );
 }

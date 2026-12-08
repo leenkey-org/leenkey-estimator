@@ -321,7 +321,8 @@ describe("emails of a plan", () => {
       }),
       EMAIL_PLAIN_TEXT,
     );
-    expect(text).toContain("Bruno Lefèvre · 990 € payés.");
+    expect(text).toContain("Vendeur : Bruno Lefèvre");
+    expect(text).toMatch(/Montant payé : 990\s€/);
     expect(text).toContain("15e\u00A0jour");
     expect(text).not.toContain("À vérifier");
   });
@@ -350,8 +351,8 @@ describe("emails of a plan", () => {
     );
     expect(text).toContain("Paiement à vérifier");
     expect(text).toContain("elle n'est pas activée");
-    expect(text).toContain("· passage payé sans la formule inférieure en vigueur");
-    expect(text).toContain("· paiement gardé, formule non activée");
+    expect(text).toContain(" * passage payé sans la formule inférieure en vigueur");
+    expect(text).toContain(" * paiement gardé, formule non activée");
     expect(text).not.toContain("premier contact");
     expect(text).not.toMatch(/\bon\b/i);
   });

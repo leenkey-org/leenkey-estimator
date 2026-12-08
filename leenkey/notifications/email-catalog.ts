@@ -450,11 +450,9 @@ async function financingChecked(email: PlannedEmail): Promise<RenderedEmail | nu
     AccountNoticeEmail({
       firstName: email.firstName,
       title: t.title,
-      paragraphs: [
-        t.text(isFinancingDocumentType(type) ? frFinancingDocument.types[type] : null),
-        t.next,
-        t.scope,
-      ],
+      paragraphs: [t.text(isFinancingDocumentType(type) ? frFinancingDocument.types[type] : null)],
+      more: [t.next],
+      notes: [t.scope],
       action: { href: absoluteUrl(last.link ?? "/acquereur/profil"), label: t.action },
       why: t.why,
       siteUrl: siteUrl(),
@@ -478,7 +476,8 @@ async function identityDecided(email: PlannedEmail): Promise<RenderedEmail | nul
       AccountNoticeEmail({
         firstName: email.firstName,
         title: t.title,
-        paragraphs: [t.text, t.next],
+        paragraphs: [t.text],
+        more: [t.next],
         action: { href: link, label: t.action },
         why: t.why,
         siteUrl: siteUrl(),
@@ -493,7 +492,8 @@ async function identityDecided(email: PlannedEmail): Promise<RenderedEmail | nul
     AccountNoticeEmail({
       firstName: email.firstName,
       title: t.title,
-      paragraphs: [t.text, ...(reason ? [t.reason(reason)] : []), t.next],
+      paragraphs: [t.text, ...(reason ? [t.reason(reason)] : [])],
+      more: [t.next],
       action: { href: link, label: t.action },
       why: t.why,
       siteUrl: siteUrl(),
@@ -512,7 +512,8 @@ async function reportHandled(email: PlannedEmail): Promise<RenderedEmail | null>
       firstName: email.firstName,
       title: t.title,
       // Written by a seller: made safe for a mail client.
-      paragraphs: [t.text(emailSafeText(last.data.listing_title)), t.next],
+      paragraphs: [t.text(emailSafeText(last.data.listing_title))],
+      more: [t.next],
       action: { href: absoluteUrl(last.link ?? "/messages"), label: t.action },
       why: t.why,
       siteUrl: siteUrl(),
@@ -552,7 +553,12 @@ async function listingCompliance(email: PlannedEmail): Promise<RenderedEmail | n
     AccountNoticeEmail({
       firstName: email.firstName,
       title: kind.title,
-      paragraphs: [first, ...(reason ? [t.reason(reason)] : []), kind.next],
+      paragraphs: [first, ...(reason ? [t.reason(reason)] : [])],
+      facts: [
+        { label: fr.emails.facts.listing, value: reference },
+        ...(due ? [{ label: fr.emails.facts.deadline, value: due, strong: true }] : []),
+      ],
+      more: [kind.next],
       action: {
         href: absoluteUrl(last.link ?? "/vendeur"),
         label: kind.action,
@@ -606,8 +612,8 @@ async function listingTeamEdited(email: PlannedEmail): Promise<RenderedEmail | n
           ? [t.price(formatPrice(before), formatPrice(after))]
           : []),
         ...reasons,
-        t.next,
       ],
+      more: [t.next],
       action: { href: absoluteUrl(last.link ?? "/vendeur"), label: t.action },
       why: t.why,
       siteUrl: siteUrl(),

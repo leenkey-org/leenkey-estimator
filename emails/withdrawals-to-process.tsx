@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailLayout, EmailList, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -47,14 +47,15 @@ export function WithdrawalsToProcessEmail({
       siteUrl={siteUrl}
       action={{ href: casesUrl, label: t.action }}
     >
+      <EmailList
+        items={items.map(
+          (item) =>
+            `${t.item(item.planName, item.property, item.amount, item.requestedAt)}${
+              item.backTo ? ` · ${t.backTo(item.backTo)}` : ""
+            }${item.earlyStart ? ` (${t.early})` : ""}`,
+        )}
+      />
       <Text style={emailText}>{t.text}</Text>
-      {items.map((item) => (
-        <Text key={`${item.property}-${item.requestedAt}`} style={emailText}>
-          {t.item(item.planName, item.property, item.amount, item.requestedAt)}
-          {item.backTo ? ` · ${t.backTo(item.backTo)}` : ""}
-          {item.earlyStart ? ` (${t.early})` : ""}
-        </Text>
-      ))}
     </EmailLayout>
   );
 }

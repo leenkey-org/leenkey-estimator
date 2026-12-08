@@ -1,6 +1,7 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
 import { EmailLayout, emailText } from "./components/email-layout";
+import { VisitFacts } from "./components/visit-facts";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -47,10 +48,18 @@ export function VisitCancelledEmail({
         label: seller ? t.cancelled.sellerAction : t.cancelled.buyerAction,
       }}
       why={seller ? t.sellerWhy : t.buyerWhy}
+      more={
+        <Text style={emailText}>{seller ? t.cancelled.sellerNext : t.cancelled.buyerNext}</Text>
+      }
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      <Text style={emailText}>{seller ? t.cancelled.sellerNext : t.cancelled.buyerNext}</Text>
+      <VisitFacts
+        date={date}
+        dateLabel={fr.emails.facts.plannedDate}
+        property={property}
+        buyer={seller ? buyerFirstName : null}
+      />
     </EmailLayout>
   );
 }

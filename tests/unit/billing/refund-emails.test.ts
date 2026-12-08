@@ -161,9 +161,15 @@ describe("emailPlanRefunded", () => {
     expect(body.text).toContain(
       "Ce remboursement fait suite à l'exercice de votre droit de rétractation, le 5 novembre 2026.",
     );
-    expect(body.text).toContain(
-      "Votre annonce, vos documents, vos messages et l'avancement de votre vente restent en place",
-    );
+    // What the seller keeps, as a list (« Refonte des e-mails », avenant n° 2).
+    expect(body.text).toContain("Ce que vous conservez");
+    for (const kept of ["Votre annonce", "Vos documents", "Vos messages"]) {
+      expect(body.text).toContain(` * ${kept}`);
+    }
+    expect(body.text).toContain(" * L'avancement de votre vente");
+    expect(body.text).toContain("Rien n'est supprimé.");
+    expect(body.text).toMatch(/Montant remboursé : 990\s€/);
+    expect(body.text).toContain("Avoir : LK-0001-CN-01");
     // The date is the one of the credit note, said as such (not the day of the refund).
     expect(body.text).toContain(
       "Votre avoir LK-0001-CN-01, émis le 10 novembre 2026, est joint à cet email.",

@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -10,6 +10,7 @@ const fr = { emails: frEmails } as const;
 // detail of the buyer.
 
 const t = fr.emails.offerWithdrawn;
+const facts = fr.emails.facts;
 
 export type OfferWithdrawnEmailProps = {
   firstName: string | null;
@@ -42,10 +43,17 @@ export function OfferWithdrawnEmail({
       siteUrl={siteUrl}
       action={{ href: offerUrl, label: t.action }}
       why={t.why}
+      more={<Text style={emailText}>{t.next}</Text>}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      <Text style={emailText}>{t.next}</Text>
+      <EmailFacts
+        items={[
+          { label: facts.offer, value: price, strong: true },
+          { label: facts.property, value: property },
+          withdrawnAt ? { label: facts.withdrawnAt, value: withdrawnAt } : null,
+        ]}
+      />
     </EmailLayout>
   );
 }

@@ -4402,6 +4402,10 @@ export type Database = {
         Args: { p_name: string }
         Returns: boolean
       }
+      identity_file_opened_by_me: {
+        Args: { p_name: string }
+        Returns: boolean
+      }
       identity_file_waiting: {
         Args: { p_name: string }
         Returns: boolean

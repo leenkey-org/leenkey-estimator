@@ -1,6 +1,7 @@
 import { Link, Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
 import { EmailLayout, emailLink, emailText } from "./components/email-layout";
+import { VisitFacts } from "./components/visit-facts";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -56,21 +57,30 @@ export function VisitBookedEmail({
         label: seller ? t.booked.sellerAction : t.booked.buyerAction,
       }}
       why={seller ? t.sellerWhy : t.buyerWhy}
+      more={
+        <>
+          {!seller && sheetUrl ? (
+            <Text style={emailText}>
+              {t.booked.sheetText}{" "}
+              <Link href={sheetUrl} style={emailLink}>
+                {t.booked.sheetLink}
+              </Link>
+            </Text>
+          ) : null}
+          <Text style={emailText}>
+            {seller ? t.booked.sellerNext : t.booked.buyerCancel} {t.calendar}
+          </Text>
+        </>
+      }
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      {!seller && address ? <Text style={emailText}>{t.address(address)}</Text> : null}
-      {!seller && sheetUrl ? (
-        <Text style={emailText}>
-          {t.booked.sheetText}{" "}
-          <Link href={sheetUrl} style={emailLink}>
-            {t.booked.sheetLink}
-          </Link>
-        </Text>
-      ) : null}
-      <Text style={emailText}>
-        {seller ? t.booked.sellerNext : t.booked.buyerCancel} {t.calendar}
-      </Text>
+      <VisitFacts
+        date={date}
+        property={property}
+        address={seller ? null : address}
+        buyer={seller ? buyerFirstName : null}
+      />
     </EmailLayout>
   );
 }

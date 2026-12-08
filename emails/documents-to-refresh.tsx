@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailLayout, EmailList, emailSmallText, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -50,17 +50,22 @@ export function DocumentsToRefreshEmail({
       title={t.title}
       siteUrl={siteUrl}
       action={{ href: documentsUrl, label: t.action }}
+      more={<Text style={emailText}>{t.help}</Text>}
+      details={{
+        title: fr.emails.details.more,
+        content: <Text style={emailSmallText}>{t.mention}</Text>,
+      }}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      {documents.map((document, index) => (
-        <Text key={index} style={emailText}>
-          <strong>{t.line(document.label, document.title, document.state)}</strong>
-          {document.why ? ` ${document.why}` : ""} {document.piece}
-        </Text>
-      ))}
-      <Text style={emailText}>{t.help}</Text>
-      <Text style={emailText}>{t.mention}</Text>
+      <EmailList
+        items={documents.map((document, index) => (
+          <span key={index}>
+            <strong>{t.line(document.label, document.title, document.state)}</strong>
+            {document.why ? ` ${document.why}` : ""} {document.piece}
+          </span>
+        ))}
+      />
     </EmailLayout>
   );
 }

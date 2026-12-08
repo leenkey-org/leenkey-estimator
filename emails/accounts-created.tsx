@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailLayout, EmailList, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -30,11 +30,9 @@ export function AccountsCreatedEmail({ items, url, siteUrl }: AccountsCreatedEma
       action={{ href: url, label: t.action(count) }}
     >
       <Text style={emailText}>{t.text(count)}</Text>
-      {items.map((item, index) => (
-        <Text key={index} style={emailText}>
-          {item.roles ? `${item.name} · ${item.roles}` : item.name}
-        </Text>
-      ))}
+      <EmailList
+        items={items.map((item) => (item.roles ? `${item.name} · ${item.roles}` : item.name))}
+      />
     </EmailLayout>
   );
 }

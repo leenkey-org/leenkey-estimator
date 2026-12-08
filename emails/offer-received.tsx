@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -11,6 +11,7 @@ const fr = { emails: frEmails } as const;
 // detail of the buyer, never an advice to accept or decline.
 
 const t = fr.emails.offerReceived;
+const facts = fr.emails.facts;
 
 export type OfferReceivedEmailProps = {
   firstName: string | null;
@@ -50,28 +51,25 @@ export function OfferReceivedEmail({
       title={t.title}
       siteUrl={siteUrl}
       action={{ href: offerUrl, label: t.action }}
+      more={
+        <>
+          {validUntil ? <Text style={emailText}>{t.validity(validUntil)}</Text> : null}
+          <Text style={emailText}>{t.read}</Text>
+        </>
+      }
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{t.text(buyerFirstName, property)}</Text>
-      <Text style={emailText}>
-        {asking ? (
-          <>
-            {t.asking} : {asking}
-            <br />
-          </>
-        ) : null}
-        {t.offer} : <strong>{price}</strong>
-        {asking ? (
-          <>
-            <br />
-            {t.gap} : {gap ?? t.noGap}
-          </>
-        ) : null}
-        <br />
-        {t.financing} : {financing}
-      </Text>
-      {validUntil ? <Text style={emailText}>{t.validity(validUntil)}</Text> : null}
-      <Text style={emailText}>{t.read}</Text>
+      <EmailFacts
+        items={[
+          { label: t.offer, value: price, strong: true },
+          asking ? { label: t.asking, value: asking } : null,
+          asking ? { label: t.gap, value: gap ?? t.noGap } : null,
+          { label: facts.property, value: property },
+          { label: t.financing, value: financing },
+          validUntil ? { label: facts.validUntil, value: validUntil, strong: true } : null,
+        ]}
+      />
     </EmailLayout>
   );
 }
