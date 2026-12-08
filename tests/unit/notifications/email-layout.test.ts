@@ -32,6 +32,12 @@ import { NewMessagesEmail } from "@/emails/new-messages";
 const html = (element: Parameters<typeof render>[0]) => render(element);
 const text = (element: Parameters<typeof render>[0]) => render(element, EMAIL_PLAIN_TEXT);
 
+/** The plain text with plain spaces (« 3 pièces » and « 990 € » carry non-breaking ones). */
+const spaced = (value: string) => value.replace(/[\u00A0\u202F]/g, " ");
+
+/** The line of the property of the samples (DECISIONS.md 2026-12-09). */
+const LINE = "Bien : Appartement · 3 pièces · Épinay-sur-Orge";
+
 /** The position of a marker in the HTML, -1 when it is missing. */
 function at(page: string, marker: string): number {
   return page.indexOf(marker);
@@ -139,7 +145,8 @@ describe("the key facts, before the button", () => {
     const plain = await text(PlanActivatedEmail(planActivatedSample));
     expect(plain).toContain("Formule : Accompagné");
     expect(plain).toContain("Active jusqu'au 2 novembre 2027");
-    expect(plain).toContain("Bien : LK-0009");
+    // The property in one line, its reference under it (DECISIONS.md 2026-12-09).
+    expect(spaced(plain)).toContain(`${LINE}\n\nLK-0009`);
     expect(plain).toMatch(/Montant payé : 990\s€/);
     expect(plain).toContain("Date de souscription : 2 novembre 2026");
     const page = await html(PlanActivatedEmail(planActivatedSample));
@@ -154,7 +161,7 @@ describe("the key facts, before the button", () => {
     const plain = await text(PlanRefundedEmail(planRefundedSample));
     expect(plain).toMatch(/Montant remboursé : 990\s€/);
     expect(plain).toContain("Formule : Accompagné");
-    expect(plain).toContain("Bien : LK-0009");
+    expect(spaced(plain)).toContain(`${LINE}\n\nLK-0009`);
     expect(plain).toContain("Avoir : LK-0001-CN-01");
     expect(plain).toContain("Émis le 9 novembre 2026");
   });
@@ -164,7 +171,8 @@ describe("the key facts, before the button", () => {
     expect(plain).toMatch(/Offre reçue : 338\s000\s€/);
     expect(plain).toMatch(/Prix demandé : 350\s000\s€/);
     expect(plain).toContain("Écart : −12 000 € · −3,4 %");
-    expect(plain).toContain("Bien : Appartement 3 pièces · Épinay-sur-Orge");
+    // The line of the property, the title of the listing under it.
+    expect(spaced(plain)).toContain(`${LINE}\n\nBel appartement lumineux avec balcon`);
     expect(plain).toContain("Financement : Justificatif vérifié");
     expect(plain).toContain("Valable jusqu'au : 18/11/2026 à 14:00");
     expect(plain.indexOf("Offre reçue :")).toBeLessThan(plain.indexOf("Prix demandé :"));
@@ -173,7 +181,7 @@ describe("the key facts, before the button", () => {
   it("the visit: its date first, the property, the address for the buyer", async () => {
     const plain = await text(VisitBookedEmail(visitBookedSample));
     expect(plain).toContain("Date et heure : samedi 21 novembre à 10 h 30");
-    expect(plain).toContain("Bien : Appartement 3 pièces · Épinay-sur-Orge");
+    expect(spaced(plain)).toContain(`${LINE}\n\nBel appartement lumineux avec balcon`);
     expect(plain).toContain("Adresse : 12 rue des Lilas, 91360 Épinay-sur-Orge");
     const seller = await text(
       VisitBookedEmail({ ...visitBookedSample, seller: true, address: null, sheetUrl: null }),
@@ -190,6 +198,28 @@ describe("the key facts, before the button", () => {
     expect(excerpt).toBeGreaterThan(-1);
     expect(excerpt).toBeLessThan(button);
     expect(hint).toBeGreaterThan(button);
+    // The property in the key facts, before the button.
+    expect(spaced(await text(NewMessagesEmail(newMessagesSample)))).toContain(LINE);
+    expect(at(page, 'data-block="facts"')).toBeLessThan(button);
+  });
+
+  it("the property without its line: what the email said of it, as before", async () => {
+    const plan = await text(PlanActivatedEmail({ ...planActivatedSample, propertyLine: null }));
+    expect(plan).toContain("Bien : LK-0009");
+    expect(plan).not.toContain("Appartement ·");
+    const offer = await text(OfferReceivedEmail({ ...offerReceivedSample, propertyLine: null }));
+    expect(offer).toContain("Bien : Bel appartement lumineux avec balcon");
+    const visit = await text(VisitBookedEmail({ ...visitBookedSample, propertyLine: undefined }));
+    expect(visit).toContain("Bien : Bel appartement lumineux avec balcon");
+    const messages = await html(NewMessagesEmail({ ...newMessagesSample, propertyLine: null }));
+    expect(messages).not.toContain('data-block="facts"');
+  });
+
+  it("the property of a buyer: its town, never its address", async () => {
+    const plain = spaced(await text(VisitBookedEmail(visitBookedSample)));
+    const fact = plain.slice(plain.indexOf("Bien :"), plain.indexOf("Adresse :"));
+    expect(fact).toContain("Épinay-sur-Orge");
+    expect(fact).not.toContain("rue des Lilas");
   });
 });
 

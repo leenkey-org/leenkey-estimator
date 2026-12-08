@@ -1,6 +1,12 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailFacts, EmailLayout, EmailQuote, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailQuote,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -15,6 +21,8 @@ export type OfferAnsweredEmailProps = {
   firstName: string | null;
   accepted: boolean;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « 338 000 € » */
   price: string;
   /** Written by the seller: shown as a quote, never as markup. */
@@ -30,6 +38,7 @@ export function OfferAnsweredEmail({
   firstName,
   accepted,
   property,
+  propertyLine,
   price,
   message,
   offerUrl,
@@ -49,7 +58,7 @@ export function OfferAnsweredEmail({
       <EmailFacts
         items={[
           { label: fr.emails.facts.yourOffer, value: price, strong: true },
-          { label: fr.emails.facts.property, value: property },
+          propertyFact(propertyLine, property),
         ]}
       />
       {message ? <EmailQuote label={t.message} text={message} /> : null}

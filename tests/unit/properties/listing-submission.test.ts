@@ -328,6 +328,8 @@ describe("submitListing (step 4)", () => {
       listingId,
       reference: "LK-0042",
       title: input.title,
+      // DECISIONS.md 2026-12-09: the property in one line, in the email.
+      propertyLine: "Appartement · 3\u00A0pièces · Épinay-sur-Orge",
       seller: { email: "alice@exemple.test", firstName: "Alice" },
     });
   });

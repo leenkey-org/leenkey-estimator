@@ -24,6 +24,8 @@ export type SubmittedListing = {
   listingId: string;
   reference: string;
   title: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), null when not known. */
+  propertyLine?: string | null;
   seller: { email: string | null; firstName: string | null };
 };
 
@@ -37,6 +39,8 @@ async function toSeller(listing: SubmittedListing): Promise<EmailDelivery> {
   const element = ListingReceivedEmail({
     firstName: listing.seller.firstName,
     title: listing.title,
+    propertyLine: listing.propertyLine,
+    reference: listing.reference,
     sellerUrl: absoluteUrl(sheetHref(listing.propertyId)),
     siteUrl: siteUrl(),
   });

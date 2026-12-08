@@ -18,6 +18,8 @@ export type VisitCancelledEmailProps = {
   seller: boolean;
   buyerFirstName: string | null;
   property: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « samedi 21 novembre à 10 h 30 » */
   date: string;
   visitUrl: string;
@@ -31,6 +33,7 @@ export function VisitCancelledEmail({
   seller,
   buyerFirstName,
   property,
+  propertyLine,
   date,
   visitUrl,
   siteUrl,
@@ -58,6 +61,7 @@ export function VisitCancelledEmail({
         date={date}
         dateLabel={fr.emails.facts.plannedDate}
         property={property}
+        propertyLine={propertyLine}
         buyer={seller ? buyerFirstName : null}
       />
     </EmailLayout>

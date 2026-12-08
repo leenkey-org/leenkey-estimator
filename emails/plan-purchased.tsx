@@ -1,6 +1,12 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailFacts, EmailLayout, EmailList, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailList,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -16,6 +22,8 @@ export type PlanPurchasedEmailProps = {
   planName: string;
   upgrade: boolean;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   seller: string;
   amount: string;
   earlyStart: boolean;
@@ -38,6 +46,7 @@ export function PlanPurchasedEmail({
   planName,
   upgrade,
   property,
+  propertyLine,
   seller,
   amount,
   earlyStart,
@@ -59,7 +68,7 @@ export function PlanPurchasedEmail({
       <EmailFacts
         items={[
           { label: facts.seller, value: seller },
-          { label: facts.property, value: property },
+          propertyFact(propertyLine, property),
           { label: facts.plan, value: planName },
           { label: facts.amountPaid, value: amount, strong: true },
         ]}

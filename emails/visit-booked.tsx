@@ -21,6 +21,8 @@ export type VisitBookedEmailProps = {
   seller: boolean;
   buyerFirstName: string | null;
   property: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « samedi 21 novembre à 10 h 30 » */
   date: string;
   /** « 12 rue des Lilas, 91600 Savigny-sur-Orge »: the buyer only. */
@@ -38,6 +40,7 @@ export function VisitBookedEmail({
   seller,
   buyerFirstName,
   property,
+  propertyLine,
   date,
   address,
   sheetUrl,
@@ -78,6 +81,7 @@ export function VisitBookedEmail({
       <VisitFacts
         date={date}
         property={property}
+        propertyLine={propertyLine}
         address={seller ? null : address}
         buyer={seller ? buyerFirstName : null}
       />

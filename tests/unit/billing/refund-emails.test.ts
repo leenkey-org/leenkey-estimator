@@ -248,7 +248,7 @@ function database(notes: NoteRow[], options: { email?: string | null } = {}) {
     },
     plans: { name: "Accompagné" },
     listings: { reference: "LK-0009" },
-    properties: { city: "Savigny-sur-Orge" },
+    properties: { type: "maison", rooms: 5, surface_m2: 110, city: "Savigny-sur-Orge" },
     profiles: { first_name: "Bruno" },
   };
   const supabase = {
@@ -321,6 +321,10 @@ describe("emailCreditNotes", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(sent(0).body.text).toMatch(/remboursé 510\s€/);
     expect(sent(0).body.text).toContain("Votre avoir LK-0001-CN-01");
+    // The property in one line, its reference under it (DECISIONS.md 2026-12-09).
+    expect(sent(0).body.text.replace(/[\u00A0\u202F]/g, " ")).toContain(
+      "Bien : Maison · 5 pièces · Savigny-sur-Orge\n\nLK-0009",
+    );
     expect(sent(1).body.text).toMatch(/remboursé 990\s€/);
     expect(sent(1).headers["Idempotency-Key"]).toBe("plan-refunded-cn_2-link");
     // No address of the PDF: the link, never a lost email.

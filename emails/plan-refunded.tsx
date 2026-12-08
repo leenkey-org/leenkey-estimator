@@ -8,6 +8,7 @@ import {
   emailLink,
   emailSmallText,
   emailText,
+  propertyFact,
 } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -26,6 +27,8 @@ export type PlanRefundedEmailProps = {
   planName: string;
   /** « LK-0001 », or the town of a property without a listing yet; may be empty. */
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « 990 € », the amount of this refund. */
   amount: string;
   /** « 26 novembre 2026 », when Stripe issued the credit note. */
@@ -47,6 +50,7 @@ export function PlanRefundedEmail({
   firstName,
   planName,
   property,
+  propertyLine,
   amount,
   issuedOn,
   withdrawnOn,
@@ -97,7 +101,7 @@ export function PlanRefundedEmail({
         items={[
           { label: facts.refunded, value: amount, strong: true },
           { label: facts.plan, value: planName },
-          property ? { label: facts.property, value: property } : null,
+          propertyFact(propertyLine, property),
           {
             label: facts.creditNote,
             value: creditNoteNumber,
