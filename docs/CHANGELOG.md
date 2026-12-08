@@ -12,6 +12,9 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-08 · Fiche technique vide (correction, suite)
+- Corrigé : la police par défaut du moteur PDF requiert un fichier de son sous-dossier `chunks`, absent de la fonction de la route sur Vercel ; `PDF_FILES` déclare tout `pdfkit/js/standard-fonts`. Vérifié sur une copie isolée des seuls fichiers tracés de la route.
+
 ### 2026-12-08 · Espace vendeur à deux niveaux (avenant n° 2)
 - Ajouté : « Mon espace vendeur » (`/vendeur`) : tuiles (biens en ligne, vendus, actions à faire), onglets « En cours », « Brouillons », « Terminées », une carte par vente (statut, formule, étape, prochaine action, conversations non lues, offres à traiter, visites à venir, documents manquants ou à actualiser, « Gérer ma vente » / « Reprendre la création » / « Voir le bilan de ma vente »), dernières notifications (`leenkey/properties/components/sale-card.tsx`, `leenkey/notifications/components/recent-notifications.tsx`).
 - Ajouté : « Ma vente » (`/vendeur/biens/[id]`), l'espace d'un bien : en-tête du bien, colonne du bien à partir de 1 024 px (retour, « Changer de bien », dix rubriques), onglets en dessous (`sale-frame.tsx`, `sale-nav.tsx`) ; tableau de bord (le cockpit de `/vendeur` déplacé) avec « Démarches en attente » et « Documents » ; nouvelles rubriques « Contacts » et « Conseiller Leenkey » ; « Annonce et photos » en une rubrique à deux sous-onglets, avec le statut de l'annonce et ses actions.

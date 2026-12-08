@@ -58,7 +58,8 @@ export const PDF_CONTENT_SECURITY_POLICY =
 /** The files a route that draws a PDF reads from the disk (outputFileTracingIncludes). */
 export const PDF_FILES = [
   "./leenkey/offers/fonts/*.ttf",
-  "./node_modules/pdfkit/js/standard-fonts/*.cjs",
+  // The fonts and the chunks they require (« ./chunks/standardGlyphNames-*.cjs »).
+  "./node_modules/pdfkit/js/standard-fonts/**/*.cjs",
 ];
 
 const nextConfig: NextConfig = {
