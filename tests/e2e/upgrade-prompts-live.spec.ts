@@ -34,6 +34,8 @@ const LK0011 = "5eed1000-0000-4000-8000-000000000011";
 const LK0016 = "5eed1000-0000-4000-8000-000000000016";
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page }).analyze();

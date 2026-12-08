@@ -66,6 +66,8 @@ const feedback = (page: Page, text: string | RegExp) =>
 const EMAIL_NOTE = /Email non envoyé : environnement local\.|Email envoyé à la boîte de test/;
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   // Nothing waits below the screen (DESIGN.md 9): axe reads the whole page.
   await page.emulateMedia({ reducedMotion: "reduce" });
