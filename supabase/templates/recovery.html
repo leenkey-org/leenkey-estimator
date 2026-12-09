@@ -9,7 +9,8 @@
   </head>
   <!-- Supabase Auth template (Reset password). docs/DESIGN.md 14 (charte D, 2026-11-23;
        blocks since the « Refonte des e-mails », avenant n° 2, 2026-12-08): #F1F5F9
-       background, 600 px white card with a 16 px radius, night band #020D21 with the
+       background, 600 px white card with a 16 px radius, gradient band (#2563EB
+       to #7C3AED, solid #2563EB in Outlook; 2026-12-09) with the white
        logo (PNG, /brand/logo-email.png of the site, 124 × 32), the essential and the
        pill button in the brand gradient (solid #2563EB where gradients are dropped),
        then the details on a #F8FAFC block. Sora with an Arial fallback.
@@ -22,8 +23,8 @@
         <td align="center" style="padding:24px 8px;">
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:16px;overflow:hidden;">
             <tr>
-              <td style="padding:20px 28px;background:#020D21;">
-                <img src="{{ .SiteURL }}/brand/logo-email.png" width="124" height="32" alt="Leenkey" style="display:block;border:0;background:#020D21;color:#FFFFFF;font-family:Sora,Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;" />
+              <td bgcolor="#2563EB" style="padding:20px 28px;background-color:#2563EB;background-image:linear-gradient(135deg, #2563EB, #7C3AED);">
+                <img src="{{ .SiteURL }}/brand/logo-email.png" width="124" height="32" alt="Leenkey" style="display:block;border:0;color:#FFFFFF;font-family:Sora,Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;" />
               </td>
             </tr>
             <tr>

@@ -112,4 +112,15 @@ describe("files of the routes that draw a PDF", () => {
     }
     expect(PDF_FILES).toContain("./node_modules/pdfkit/js/standard-fonts/**/*.cjs");
   });
+
+  // The logo of the header (DECISIONS.md 2026-12-09) is read from the disk too.
+  it("declares the logo the renderer reads, and the file exists", async () => {
+    const { PDF_FILES } = await import("@/next.config");
+    expect(PDF_FILES).toContain("./public/brand/logo-pdf.png");
+    expect(
+      readFileSync(path.join(process.cwd(), "public/brand/logo-pdf.png")).length,
+    ).toBeGreaterThan(1000);
+    const renderer = readFileSync(path.join(process.cwd(), "leenkey/offers/pdf.tsx"), "utf8");
+    expect(renderer).toContain('"public/brand/logo-pdf.png"');
+  });
 });

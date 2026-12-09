@@ -617,11 +617,13 @@ describe("offer document", () => {
     expect(formatNumericDateTime("2026-07-01T16:30:00Z")).toBe("01/07/2026 à 18:30");
   });
 
-  it("draws a PDF", async () => {
+  it("draws a PDF, the logo of Leenkey at the top (DECISIONS.md 2026-12-09)", async () => {
     const { renderOfferPdf } = await import("@/leenkey/offers/pdf");
     const pdf = await renderOfferPdf(document);
     expect(pdf.subarray(0, 5).toString("latin1")).toBe("%PDF-");
     expect(pdf.length).toBeGreaterThan(5000);
+    // One image object, drawn once on the first page.
+    expect(pdf.toString("latin1").match(/\/Subtype\s*\/Image/g)).toHaveLength(1);
   }, 30_000);
 
   it("has a glyph in its fonts for every letter the form takes", async () => {

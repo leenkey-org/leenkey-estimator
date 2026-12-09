@@ -109,7 +109,8 @@ export function sheetVisitDate(startsAt: string, endsAt: string): string {
 /**
  * The sheet as a document: the property, the visit, then the characteristics
  * of the listing page in its groups (only those with a value), and the
- * regulatory mentions of the listing page as its notice.
+ * regulatory mentions of the listing page as its notice. In the compact
+ * layout of the PDF: one page of A4.
  */
 export function buildVisitSheet(
   listing: SheetListing,
@@ -117,8 +118,8 @@ export function buildVisitSheet(
   now: Date = new Date(),
 ): OfferDocument {
   const property: Row[] = [
+    // The reference is in the header of the sheet (Cédric, DECISIONS.md 2026-12-09).
     { label: t.listing, value: listing.title },
-    { label: t.reference, value: listing.reference },
     { label: t.price, value: formatPrice(listing.priceCents) },
     { label: t.town, value: `${listing.postalCode} ${listing.city}`.trim() },
   ];
@@ -171,5 +172,7 @@ export function buildVisitSheet(
       ],
     },
     footer: t.footer(listing.reference),
+    // On one page (Cédric, DECISIONS.md 2026-12-09).
+    layout: "compact",
   };
 }

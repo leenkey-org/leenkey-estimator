@@ -3,7 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
 import { render } from "@react-email/components";
-import { EMAIL_LOGO, EMAIL_PLAIN_TEXT } from "@/emails/components/email-layout";
+import {
+  EMAIL_LOGO,
+  EMAIL_PLAIN_TEXT,
+  HEADER_BLUE,
+  HEADER_GRADIENT,
+} from "@/emails/components/email-layout";
 import { PlanActivatedEmail } from "@/emails/plan-activated";
 import { PlanEndingEmail } from "@/emails/plan-ending";
 import { WithdrawalReceivedEmail } from "@/emails/withdrawal-received";
@@ -50,8 +55,47 @@ describe("the logo of the emails", () => {
     expect(meta.format).toBe("png");
     expect(meta.width).toBe(EMAIL_LOGO.width * 2);
     expect(meta.height).toBe(EMAIL_LOGO.height * 2);
-    // Opaque, on the night of the header: a client in dark mode does not lose it.
-    expect(meta.hasAlpha).toBe(false);
+    // White on a transparent background (DECISIONS.md 2026-12-09): it sits on
+    // the gradient of the header, no band of another colour around it.
+    expect(meta.hasAlpha).toBe(true);
+    const { data, info } = await sharp(await readFile(file))
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let transparent = 0;
+    let darkOpaque = 0;
+    for (let index = 0; index < data.length; index += info.channels) {
+      const [red = 0, green = 0, blue = 0, alpha = 0] = data.subarray(index, index + 4);
+      if (alpha === 0) transparent += 1;
+      else if (alpha > 200 && red + green + blue < 3 * 128) darkOpaque += 1;
+    }
+    // Its corners and most of it are transparent, nothing opaque is dark.
+    expect(data[3]).toBe(0);
+    expect(transparent).toBeGreaterThan((info.width * info.height) / 2);
+    expect(darkOpaque).toBe(0);
+  });
+
+  it("heads every email with the gradient of the brand, over a solid blue for Outlook", async () => {
+    expect(HEADER_BLUE).toBe("#2563EB");
+    expect(HEADER_GRADIENT).toBe("linear-gradient(135deg, #2563EB, #7C3AED)");
+    for (const sample of emailSamples()) {
+      const page = await html(sample.element);
+      // From the <table> of the band to the essential.
+      const header = page.slice(
+        page.lastIndexOf("<table", at(page, 'data-block="header"')),
+        at(page, 'data-block="essential"'),
+      );
+      expect(header, sample.name).toContain('bgcolor="#2563EB"');
+      // The solid colour first, the gradient over it, on the band and on its cell.
+      expect(
+        header.match(
+          /background-color:#2563EB;background-image:linear-gradient\(135deg, #2563EB, #7C3AED\)/g,
+        ),
+        sample.name,
+      ).toHaveLength(2);
+      expect(header, sample.name).toContain("/brand/logo-email.png");
+      // The night of the previous header is gone.
+      expect(page, sample.name).not.toContain("#020D21");
+    }
   });
 
   it("heads every email, from the address of the site, with its size and « Leenkey »", async () => {
@@ -129,6 +173,11 @@ describe("the templates of Supabase Auth", () => {
       expect(logo, name).toContain('width="124"');
       expect(logo, name).toContain('height="32"');
       expect(page, name).toContain("max-width:600px");
+      // The header of the emails of the site (DECISIONS.md 2026-12-09).
+      expect(page, name).toContain(
+        '<td bgcolor="#2563EB" style="padding:20px 28px;background-color:#2563EB;background-image:linear-gradient(135deg, #2563EB, #7C3AED);">',
+      );
+      expect(page, name).not.toMatch(/background:\s*#020D21/i);
       // The details block comes after the button.
       expect(page.indexOf("À savoir"), name).toBeGreaterThan(page.indexOf("border-radius:999px"));
       // The E2E specs read the first link to /auth/confirm: the button's.

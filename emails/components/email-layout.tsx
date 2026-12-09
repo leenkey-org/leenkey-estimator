@@ -21,7 +21,8 @@ const fr = { emails: frEmails, legal: frLegal } as const;
 // Common template of the emails (docs/DESIGN.md 14, SPEC-V2 section 18), in
 // the brand of the site since 2026-11-23 (charte D, DECISIONS.md), in blocks
 // since the « Refonte des e-mails » (avenant n° 2, DECISIONS.md 2026-12-08):
-// the night band with the logo of Leenkey (a PNG: mail clients show no SVG),
+// the band in the gradient of the brand with the white logo of Leenkey (a
+// PNG: mail clients show no SVG; the gradient since 2026-12-09, Cédric),
 // then the essential (the title, what happened, the key facts, the button),
 // then what complements it, then the details and the contractual mentions,
 // smaller, on their own tinted block, at the bottom of the card. Then the
@@ -40,7 +41,10 @@ const FONT = "Sora, Arial, Helvetica, sans-serif";
 const INK = "#0F172A";
 const INK_2 = "#334155";
 const MUTED = "#5B6880";
-const NIGHT = "#020D21";
+// The band of the header (Cédric, DECISIONS.md 2026-12-09): the gradient of
+// the brand under white, as the V1 emails had it, the white logo on it.
+export const HEADER_BLUE = "#2563EB";
+export const HEADER_GRADIENT = "linear-gradient(135deg, #2563EB, #7C3AED)";
 // Under white text: the AA tones of the gradient (DESIGN.md 2.1).
 const BUTTON_BLUE = "#2563EB";
 const BUTTON_GRADIENT = "linear-gradient(90deg, #2563EB, #7C3AED)";
@@ -151,18 +155,50 @@ export function EmailLayout({
             overflow: "hidden",
           }}
         >
-          <Section
+          {/* The band of the brand: the gradient, over its solid blue for the
+              clients that drop gradients (Outlook on Windows reads the
+              bgcolor attribute and ignores background-image). */}
+          <table
+            role="presentation"
+            width="100%"
+            cellPadding={0}
+            cellSpacing={0}
+            bgcolor={HEADER_BLUE}
             data-block="header"
-            style={{ padding: `20px ${GUTTER}`, backgroundColor: NIGHT }}
+            style={{
+              width: "100%",
+              borderCollapse: "collapse",
+              backgroundColor: HEADER_BLUE,
+              backgroundImage: HEADER_GRADIENT,
+            }}
           >
-            <Img
-              src={`${siteUrl}${EMAIL_LOGO.path}`}
-              width={EMAIL_LOGO.width}
-              height={EMAIL_LOGO.height}
-              alt={t.logoAlt}
-              style={{ display: "block", border: 0, backgroundColor: NIGHT, color: WHITE }}
-            />
-          </Section>
+            <tbody>
+              <tr>
+                <td
+                  style={{
+                    padding: `20px ${GUTTER}`,
+                    backgroundColor: HEADER_BLUE,
+                    backgroundImage: HEADER_GRADIENT,
+                  }}
+                >
+                  <Img
+                    src={`${siteUrl}${EMAIL_LOGO.path}`}
+                    width={EMAIL_LOGO.width}
+                    height={EMAIL_LOGO.height}
+                    alt={t.logoAlt}
+                    style={{
+                      display: "block",
+                      border: 0,
+                      color: WHITE,
+                      fontFamily: FONT,
+                      fontSize: "20px",
+                      fontWeight: 700,
+                    }}
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
           <Section
             data-block="essential"
             style={{ padding: `28px ${GUTTER} 8px`, backgroundColor: WHITE }}

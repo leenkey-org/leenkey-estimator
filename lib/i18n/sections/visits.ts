@@ -208,7 +208,6 @@ export const frVisits = {
     issued: (date: string) => `Fiche établie le ${date}`,
     sections: { property: "Le bien", visit: "La visite" },
     listing: "Annonce",
-    reference: "Référence",
     price: "Prix",
     town: "Commune",
     at: "à",

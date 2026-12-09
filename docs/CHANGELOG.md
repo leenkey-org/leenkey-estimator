@@ -12,6 +12,12 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-09 · Fiche technique sur une page, logo ; en-tête des e-mails (retours de Cédric)
+- Modifié : fiche technique d'une visite (PDF) sur une seule page A4 (mise en page compacte, caractéristiques en deux colonnes, mentions réglementaires conservées), logo Leenkey en tête, ligne « Référence » retirée de « 1. Le bien » (déjà en tête). Le PDF de l'offre porte aussi le logo (en-tête commun).
+- Modifié : en-tête des e-mails au dégradé de la marque `#2563EB` → `#7C3AED` (fond plein `#2563EB` et `bgcolor` pour Outlook), logo blanc sur fond transparent (`npm run email:logo`) ; mêmes changements dans les modèles de `supabase/templates/`, à recoller dans Supabase (préprod, puis prod au lancement).
+- Ajouté : `public/brand/logo-pdf.png` (`npm run pdf:logo`), déclaré dans `PDF_FILES` (`next.config.ts`) pour les routes qui dessinent un PDF.
+- Corrigé : le pied de page des PDF (référence, version, « Page n sur N ») n'était jamais dessiné.
+
 ### 2026-12-09 · Audit UX et corrections (avenant n° 2)
 - Ajouté : `docs/AUDIT-UX-2026-12.md`, revue de 76 écrans à 390 et 1 280 px (axe sans violation sérieuse, aucun défilement horizontal) : 24 constats avec gravité et statut, 10 propositions pour Cédric (Q109).
 - Corrigé : back office, le tableau des annonces tient dans l'écran à 1 280 px (« Pré-analyse » et « Valider et publier » étaient hors cadre) ; « Investissement » ne déborde plus à 390 px (`SegmentedPicker` : une option jamais plus étroite que son mot le plus long) ; champs de fichier au style de la charte (`Input`, pièces du dossier, justificatif, pièce d'identité) ; « Message reçu le 18 nov. » au lieu de « Message reçu 18 nov.. ».

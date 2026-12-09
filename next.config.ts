@@ -58,6 +58,8 @@ export const PDF_CONTENT_SECURITY_POLICY =
 /** The files a route that draws a PDF reads from the disk (outputFileTracingIncludes). */
 export const PDF_FILES = [
   "./leenkey/offers/fonts/*.ttf",
+  // The logo of the header (DECISIONS.md 2026-12-09), read from the disk.
+  "./public/brand/logo-pdf.png",
   // The fonts and the chunks they require (« ./chunks/standardGlyphNames-*.cjs »).
   "./node_modules/pdfkit/js/standard-fonts/**/*.cjs",
 ];
@@ -87,7 +89,7 @@ const nextConfig: NextConfig = {
     "/api/og/**": ["./public/brand/logo-white.svg"],
     "/**": ["./core/ai/prompts/**/*.md"],
     // The PDF this site draws (offer L2-03, technical sheet of a visit,
-    // DECISIONS.md 2026-11-24): its fonts, read from the disk, and the
+    // DECISIONS.md 2026-11-24): its fonts and its logo, read from the disk, and the
     // standard fonts the PDF engine loads by a dynamic require (Helvetica,
     // the default font of every document), which the tracing misses. Without
     // them the route fails on Vercel only (« fiche technique vide », Cédric,
