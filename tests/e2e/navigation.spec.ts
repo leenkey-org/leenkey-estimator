@@ -541,8 +541,13 @@ test.describe("comptes connectés (base de seed)", () => {
         "aria-current",
         "page",
       );
-      // A conversation keeps it too.
-      await page.locator('main a[href^="/messages/"]:visible').first().click();
+      // A conversation keeps it too. Not the one with the adviser: opening it
+      // marks its welcome read, which the seller space tests expect unread.
+      await page
+        .locator('main a[href^="/messages/"]:visible')
+        .filter({ hasNotText: "Mon conseiller Leenkey" })
+        .first()
+        .click();
       await expect(page).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
       await expect(column).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
