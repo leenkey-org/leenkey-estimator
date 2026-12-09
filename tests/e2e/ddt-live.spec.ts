@@ -103,6 +103,8 @@ async function signIn(page: Page, account: "seller_a" | "buyer_c", path: string)
 }
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page }).analyze();
@@ -308,7 +310,17 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
   });
 
   await test.step("partagé avec les diagnostics, l'acquéreur lit un document et ce qu'il couvre", async () => {
-    await seller.getByRole("button", { name: "Partager les diagnostics avec Chloé" }).click();
+    // The choice of the documents (DECISIONS.md 2026-12-09): « Les diagnostics » ticks the DDT.
+    await seller
+      .getByRole("button", { name: "Choisir les documents à partager avec Chloé" })
+      .click();
+    const choice = seller.getByRole("dialog", { name: "Partager avec Chloé" });
+    await choice.getByRole("button", { name: "Les diagnostics" }).click();
+    await expect(
+      choice.getByRole("checkbox", { name: new RegExp(`^${DDT.replace(/[()]/g, "\\$&")}`) }),
+    ).toBeChecked();
+    await choice.getByRole("button", { name: "Partager 1 document" }).click();
+    await expect(seller.getByRole("dialog")).toHaveCount(0);
     await expect(seller.getByText("1 document partagé avec Chloé.")).toBeVisible();
     await signIn(buyer, "buyer_c", "/acquereur/documents");
     await expect(

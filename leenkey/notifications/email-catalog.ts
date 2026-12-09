@@ -5,7 +5,7 @@ import { render } from "@react-email/components";
 import type { EmailPolicy, PlannedEmail, QueuedNotification } from "@/core/notifications/batch";
 import type { EmailAttachment } from "@/core/notifications/email";
 import { emailSafeText } from "@/core/notifications/user-text";
-import { EMAIL_PLAIN_TEXT } from "@/emails/components/email-layout";
+import { EMAIL_PLAIN_TEXT, propertyFact, type EmailFact } from "@/emails/components/email-layout";
 import { AccountNoticeEmail } from "@/emails/account-notice";
 import { AccountsCreatedEmail, accountsCreatedSubject } from "@/emails/accounts-created";
 import { CaseRequestsEmail, caseRequestsSubject } from "@/emails/case-requests";
@@ -50,6 +50,7 @@ import { gapLabel, offerGap } from "@/leenkey/offers/figures";
 import { visitDateTime } from "@/leenkey/visits/dates";
 import { visitIcs } from "@/leenkey/visits/ics";
 import { visitSheetPath } from "@/leenkey/visits/sheet";
+import { idChunks, isUuid, readPropertyLines } from "@/leenkey/properties/property-line";
 import { frAdminUsers } from "@/lib/i18n/sections/adminUsers";
 import { frEmails } from "@/lib/i18n/sections/emails";
 import { frFinancingDocument } from "@/lib/i18n/sections/financingDocument";
@@ -168,6 +169,100 @@ export type RenderedEmail = {
 /** The base an email reads when it leaves (the service role client of the cron). */
 export type EmailDatabase = Pick<SupabaseClient<Database>, "rpc">;
 
+/**
+ * The properties the emails of a run speak of (DECISIONS.md 2026-12-09): the
+ * line of each (« Appartement · 3 pièces · Épinay-sur-Orge »), by property,
+ * and the property of each conversation whose messages are told.
+ */
+export type EmailProperties = {
+  lines: ReadonlyMap<string, string>;
+  conversations: ReadonlyMap<string, string>;
+};
+
+export const NO_EMAIL_PROPERTIES: EmailProperties = { lines: new Map(), conversations: new Map() };
+
+const MESSAGE_TYPES = new Set(["message.new", "advisor.message", "advisor.message_from_client"]);
+
+/** The property of a plan ending: its facts carry none, its link does (« ?bien=<id> »). */
+function linkedProperty(link: string | null): string | null {
+  if (!link) return null;
+  const query = link.indexOf("?");
+  if (query < 0) return null;
+  const id = new URLSearchParams(link.slice(query + 1)).get("bien");
+  return isUuid(id) ? id : null;
+}
+
+/**
+ * The property a notification speaks of, from its facts as the database wrote
+ * them: property_id (offers, visits, documents, listings), the link of a plan
+ * ending, the conversation of a message (its facts carry only the conversation).
+ */
+export function notificationPropertyId(
+  item: QueuedNotification,
+  conversations: ReadonlyMap<string, string> = new Map(),
+): string | null {
+  if (isUuid(item.data.property_id)) return item.data.property_id;
+  if (item.type === "plan.ending") return linkedProperty(item.link);
+  if (MESSAGE_TYPES.has(item.type) && isUuid(item.data.conversation_id)) {
+    return conversations.get(item.data.conversation_id) ?? null;
+  }
+  return null;
+}
+
+/** The reader of the properties: the client of the cron. */
+export type EmailPropertyReader = Pick<SupabaseClient<Database>, "from">;
+
+/**
+ * The properties of the emails of a run, read once: the conversations of the
+ * messages (one query), then the lines of every property (one query). A base
+ * that does not answer leaves the emails as they were (their title or their
+ * reference): never an email held back for its line.
+ */
+export async function readEmailProperties(
+  supabase: EmailPropertyReader,
+  emails: readonly PlannedEmail[],
+): Promise<EmailProperties> {
+  const items = emails.flatMap((email) => email.items);
+  const conversationIds = [
+    ...new Set(
+      items.flatMap((item) =>
+        MESSAGE_TYPES.has(item.type) &&
+        !isUuid(item.data.property_id) &&
+        isUuid(item.data.conversation_id)
+          ? [item.data.conversation_id]
+          : [],
+      ),
+    ),
+  ];
+  const conversations = new Map<string, string>();
+  try {
+    for (const part of idChunks(conversationIds)) {
+      const { data, error } = await supabase
+        .from("conversations")
+        .select("id, property_id")
+        .in("id", part);
+      if (error) throw new Error(`conversations: ${error.code}`);
+      for (const row of data ?? []) conversations.set(row.id, row.property_id);
+    }
+    const propertyIds = items.flatMap((item) => {
+      const id = notificationPropertyId(item, conversations);
+      return id ? [id] : [];
+    });
+    return { lines: await readPropertyLines(supabase, propertyIds), conversations };
+  } catch (error) {
+    console.error("[notifications] properties of the emails not read", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return NO_EMAIL_PROPERTIES;
+  }
+}
+
+/** The line of the property of a notification, when known. */
+function lineOf(item: QueuedNotification, properties: EmailProperties): string | null {
+  const id = notificationPropertyId(item, properties.conversations);
+  return id ? (properties.lines.get(id) ?? null) : null;
+}
+
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
@@ -178,7 +273,10 @@ async function rendered(subject: string, element: ReactElement, replyTo?: string
 }
 
 /** The new messages of a conversation: the excerpt of the last one. */
-async function newMessages(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function newMessages(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   if (!last) return null;
   // Written by the other party: a first name or words a mail client would make a link of stay
@@ -193,6 +291,7 @@ async function newMessages(email: PlannedEmail): Promise<RenderedEmail | null> {
       firstName: email.firstName,
       senderName,
       listingTitle: emailSafeText(last.data.listing_title),
+      propertyLine: lineOf(last, properties),
       excerpt: excerpt ? `${excerpt}${last.data.truncated === true ? "…" : ""}` : null,
       excerptHidden: Boolean(words) && !excerpt,
       count,
@@ -210,7 +309,10 @@ async function newMessages(email: PlannedEmail): Promise<RenderedEmail | null> {
  * the team, as « Nouveau message de votre conseiller Leenkey »; to the team,
  * the messages of a seller, with the reference of their property.
  */
-async function advisorMessages(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function advisorMessages(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const latest = email.items.at(-1);
   if (!latest) return null;
   const count = email.items.length;
@@ -238,6 +340,7 @@ async function advisorMessages(email: PlannedEmail): Promise<RenderedEmail | nul
       firstName: team ? null : email.firstName,
       senderName,
       listingTitle: emailSafeText(last.data.listing_title) ?? reference,
+      propertyLine: lineOf(last, properties),
       excerpt: excerpt ? `${excerpt}${last.data.truncated === true ? "…" : ""}` : null,
       excerptHidden: Boolean(words) && !excerpt,
       count,
@@ -272,7 +375,10 @@ function listingTitle(item: QueuedNotification): string {
 }
 
 /** Listings sent for review: one email for one, a list for several. */
-async function listingsToReview(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function listingsToReview(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const [first, ...others] = email.items;
   if (!first) return null;
   const reference = text(first.data.reference) ?? "";
@@ -283,6 +389,7 @@ async function listingsToReview(email: PlannedEmail): Promise<RenderedEmail | nu
       ListingToReviewEmail({
         title,
         reference,
+        propertyLine: lineOf(first, properties),
         place: place(first),
         price: price(first),
         sellerName: emailSafeText(first.data.seller_first_name),
@@ -450,11 +557,9 @@ async function financingChecked(email: PlannedEmail): Promise<RenderedEmail | nu
     AccountNoticeEmail({
       firstName: email.firstName,
       title: t.title,
-      paragraphs: [
-        t.text(isFinancingDocumentType(type) ? frFinancingDocument.types[type] : null),
-        t.next,
-        t.scope,
-      ],
+      paragraphs: [t.text(isFinancingDocumentType(type) ? frFinancingDocument.types[type] : null)],
+      more: [t.next],
+      notes: [t.scope],
       action: { href: absoluteUrl(last.link ?? "/acquereur/profil"), label: t.action },
       why: t.why,
       siteUrl: siteUrl(),
@@ -478,7 +583,8 @@ async function identityDecided(email: PlannedEmail): Promise<RenderedEmail | nul
       AccountNoticeEmail({
         firstName: email.firstName,
         title: t.title,
-        paragraphs: [t.text, t.next],
+        paragraphs: [t.text],
+        more: [t.next],
         action: { href: link, label: t.action },
         why: t.why,
         siteUrl: siteUrl(),
@@ -493,7 +599,8 @@ async function identityDecided(email: PlannedEmail): Promise<RenderedEmail | nul
     AccountNoticeEmail({
       firstName: email.firstName,
       title: t.title,
-      paragraphs: [t.text, ...(reason ? [t.reason(reason)] : []), t.next],
+      paragraphs: [t.text, ...(reason ? [t.reason(reason)] : [])],
+      more: [t.next],
       action: { href: link, label: t.action },
       why: t.why,
       siteUrl: siteUrl(),
@@ -512,11 +619,22 @@ async function reportHandled(email: PlannedEmail): Promise<RenderedEmail | null>
       firstName: email.firstName,
       title: t.title,
       // Written by a seller: made safe for a mail client.
-      paragraphs: [t.text(emailSafeText(last.data.listing_title)), t.next],
+      paragraphs: [t.text(emailSafeText(last.data.listing_title))],
+      more: [t.next],
       action: { href: absoluteUrl(last.link ?? "/messages"), label: t.action },
       why: t.why,
       siteUrl: siteUrl(),
     }),
+  );
+}
+
+/** A listing said by its reference: the line of its property first when known, the reference under it. */
+function listingFact(line: string | null, reference: string): EmailFact {
+  return (
+    (line ? propertyFact(line, reference) : null) ?? {
+      label: fr.emails.facts.listing,
+      value: reference,
+    }
   );
 }
 
@@ -525,7 +643,10 @@ async function reportHandled(email: PlannedEmail): Promise<RenderedEmail | null>
  * the deadline passed (DECISIONS.md 2026-11-22), to its seller: the reason of
  * the team, the deadline, a link; an answer goes to Leenkey.
  */
-async function listingCompliance(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function listingCompliance(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const reference = text(last?.data.reference);
   if (!last || !reference) return null;
@@ -552,7 +673,12 @@ async function listingCompliance(email: PlannedEmail): Promise<RenderedEmail | n
     AccountNoticeEmail({
       firstName: email.firstName,
       title: kind.title,
-      paragraphs: [first, ...(reason ? [t.reason(reason)] : []), kind.next],
+      paragraphs: [first, ...(reason ? [t.reason(reason)] : [])],
+      facts: [
+        listingFact(lineOf(last, properties), reference),
+        ...(due ? [{ label: fr.emails.facts.deadline, value: due, strong: true }] : []),
+      ],
+      more: [kind.next],
       action: {
         href: absoluteUrl(last.link ?? "/vendeur"),
         label: kind.action,
@@ -569,7 +695,10 @@ async function listingCompliance(email: PlannedEmail): Promise<RenderedEmail | n
  * what changed, the price before and after, the reason; an answer goes to
  * Leenkey.
  */
-async function listingTeamEdited(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function listingTeamEdited(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const reference = text(last?.data.reference);
   if (!last || !reference) return null;
@@ -594,6 +723,7 @@ async function listingTeamEdited(email: PlannedEmail): Promise<RenderedEmail | n
   const priced = email.items.filter((item) => typeof item.data.old_price_cents === "number");
   const before = priced.length > 0 ? (priced[0].data.old_price_cents as number) : null;
   const after = typeof last.data.price_cents === "number" ? last.data.price_cents : null;
+  const line = lineOf(last, properties);
   return rendered(
     t.subject(reference),
     AccountNoticeEmail({
@@ -606,8 +736,9 @@ async function listingTeamEdited(email: PlannedEmail): Promise<RenderedEmail | n
           ? [t.price(formatPrice(before), formatPrice(after))]
           : []),
         ...reasons,
-        t.next,
       ],
+      facts: line ? [listingFact(line, reference)] : [],
+      more: [t.next],
       action: { href: absoluteUrl(last.link ?? "/vendeur"), label: t.action },
       why: t.why,
       siteUrl: siteUrl(),
@@ -650,7 +781,10 @@ async function withdrawalsToProcess(email: PlannedEmail): Promise<RenderedEmail 
 }
 
 /** A plan ending within 30 days (L1-40), to its owner; an answer goes to Leenkey. */
-async function planEnding(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function planEnding(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const endsAt = text(last?.data.ends_at);
   if (!last || !endsAt) return null;
@@ -662,6 +796,7 @@ async function planEnding(email: PlannedEmail): Promise<RenderedEmail | null> {
       firstName: email.firstName,
       planName,
       property: text(last.data.reference) ?? "",
+      propertyLine: lineOf(last, properties),
       endsOn,
       planUrl: absoluteUrl(last.link ?? "/vendeur/formule"),
       siteUrl: siteUrl(),
@@ -677,7 +812,10 @@ const isFinancingStatus = (value: unknown): value is keyof typeof frFinancingSta
   typeof value === "string" && value in frFinancingStatus;
 
 /** An offer received (L2-04a), to its seller: amount, gap, financing status, a link; no PDF. */
-async function offerReceived(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function offerReceived(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const price = cents(last?.data.price_cents);
   const reference = text(last?.data.reference);
@@ -692,6 +830,7 @@ async function offerReceived(email: PlannedEmail): Promise<RenderedEmail | null>
       firstName: email.firstName,
       buyerFirstName: emailSafeText(last.data.buyer_first_name),
       property: emailSafeText(last.data.title) ?? reference,
+      propertyLine: lineOf(last, properties),
       price: formatPrice(price),
       asking: asking ? formatPrice(asking) : null,
       gap: gap ? gapLabel(gap) : null,
@@ -704,7 +843,10 @@ async function offerReceived(email: PlannedEmail): Promise<RenderedEmail | null>
 }
 
 /** The answer of the seller (L2-04a), to the buyer of the offer, with its message. */
-async function offerAnswered(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function offerAnswered(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const price = cents(last?.data.price_cents);
   const reference = text(last?.data.reference);
@@ -716,6 +858,7 @@ async function offerAnswered(email: PlannedEmail): Promise<RenderedEmail | null>
       firstName: email.firstName,
       accepted,
       property: emailSafeText(last.data.title) ?? reference,
+      propertyLine: lineOf(last, properties),
       price: formatPrice(price),
       message: emailSafeText(last.data.message),
       offerUrl: absoluteUrl(last.link ?? "/acquereur"),
@@ -725,7 +868,10 @@ async function offerAnswered(email: PlannedEmail): Promise<RenderedEmail | null>
 }
 
 /** An offer withdrawn by its buyer (L2-04b), to the seller: the date and the time of the withdrawal. */
-async function offerWithdrawn(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function offerWithdrawn(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const price = cents(last?.data.price_cents);
   const reference = text(last?.data.reference);
@@ -737,6 +883,7 @@ async function offerWithdrawn(email: PlannedEmail): Promise<RenderedEmail | null
       firstName: email.firstName,
       buyerFirstName: emailSafeText(last.data.buyer_first_name),
       property: emailSafeText(last.data.title) ?? reference,
+      propertyLine: lineOf(last, properties),
       price: formatPrice(price),
       withdrawnAt: withdrawnAt ? formatNumericDateTime(withdrawnAt) : null,
       offerUrl: absoluteUrl(last.link ?? "/vendeur"),
@@ -746,7 +893,10 @@ async function offerWithdrawn(email: PlannedEmail): Promise<RenderedEmail | null
 }
 
 /** An offer past its validity (L2-04b), to its buyer or to its seller (`role`). */
-async function offerExpired(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function offerExpired(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const price = cents(last?.data.price_cents);
   const reference = text(last?.data.reference);
@@ -759,6 +909,7 @@ async function offerExpired(email: PlannedEmail): Promise<RenderedEmail | null> 
       firstName: email.firstName,
       seller,
       property: emailSafeText(last.data.title) ?? reference,
+      propertyLine: lineOf(last, properties),
       price: formatPrice(price),
       expiredAt: expiredAt ? formatNumericDateTime(expiredAt) : null,
       offerUrl: absoluteUrl(last.link ?? (seller ? "/vendeur" : "/acquereur")),
@@ -784,7 +935,10 @@ function instant(value: unknown): string | null {
 }
 
 /** An invitation to visit (L3-02), to the buyer: the link to book, until when. Never the address. */
-async function visitInvited(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function visitInvited(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   // Without its link (the token), the invitation leads nowhere.
   if (!last?.link) return null;
@@ -797,6 +951,7 @@ async function visitInvited(email: PlannedEmail): Promise<RenderedEmail | null> 
       sellerFirstName: emailSafeText(last.data.seller_first_name),
       property,
       city,
+      propertyLine: lineOf(last, properties),
       validUntil: expiresAt ? visitDateTime(expiresAt) : null,
       bookingUrl: absoluteUrl(last.link),
       siteUrl: siteUrl(),
@@ -868,6 +1023,7 @@ function visitAttachment(
 async function visitBooked(
   email: PlannedEmail,
   supabase: EmailDatabase | undefined,
+  properties: EmailProperties,
 ): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   if (!last) return null;
@@ -884,6 +1040,7 @@ async function visitBooked(
       seller,
       buyerFirstName: emailSafeText(last.data.buyer_first_name),
       property: emailSafeText(last.data.title),
+      propertyLine: lineOf(last, properties),
       date,
       address: seller ? null : visit.address,
       // Read on the site, signed in (DECISIONS.md 2026-11-24): never a file here.
@@ -897,7 +1054,10 @@ async function visitBooked(
 }
 
 /** A visit cancelled (L3-02), to the party who did not cancel: no address. */
-async function visitCancelled(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function visitCancelled(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const startsAt = instant(last?.data.starts_at);
   if (!last || !startsAt) return null;
@@ -910,6 +1070,7 @@ async function visitCancelled(email: PlannedEmail): Promise<RenderedEmail | null
       seller,
       buyerFirstName: emailSafeText(last.data.buyer_first_name),
       property: emailSafeText(last.data.title),
+      propertyLine: lineOf(last, properties),
       date,
       visitUrl: absoluteUrl(last.link ?? (seller ? "/vendeur" : "/acquereur")),
       siteUrl: siteUrl(),
@@ -921,6 +1082,7 @@ async function visitCancelled(email: PlannedEmail): Promise<RenderedEmail | null
 async function visitReminder(
   email: PlannedEmail,
   supabase: EmailDatabase | undefined,
+  properties: EmailProperties,
 ): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   if (!last) return null;
@@ -935,6 +1097,7 @@ async function visitReminder(
       seller,
       buyerFirstName: emailSafeText(last.data.buyer_first_name),
       property: emailSafeText(last.data.title),
+      propertyLine: lineOf(last, properties),
       date: visitDateTime(visit.startsAt),
       address: seller ? null : visit.address,
       visitUrl: url,
@@ -945,7 +1108,10 @@ async function visitReminder(
 }
 
 /** The request for feedback (L3-03), the day after a visit, to each party: no address. */
-async function visitFeedbackRequested(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function visitFeedbackRequested(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   const startsAt = instant(last?.data.starts_at);
   if (!last || !startsAt) return null;
@@ -957,6 +1123,7 @@ async function visitFeedbackRequested(email: PlannedEmail): Promise<RenderedEmai
       seller,
       buyerFirstName: emailSafeText(last.data.buyer_first_name),
       property: emailSafeText(last.data.title),
+      propertyLine: lineOf(last, properties),
       date: visitDateTime(startsAt),
       visitUrl: absoluteUrl(last.link ?? (seller ? "/vendeur" : "/acquereur")),
       siteUrl: siteUrl(),
@@ -968,7 +1135,10 @@ async function visitFeedbackRequested(email: PlannedEmail): Promise<RenderedEmai
  * Documents shared (L3-04), to the buyer: one email per property and per day,
  * with the number shared by every row it covers. Never the name of a document.
  */
-async function documentsShared(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function documentsShared(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   if (!last) return null;
   // A row whose facts carry no number still says one document at least.
@@ -986,6 +1156,7 @@ async function documentsShared(email: PlannedEmail): Promise<RenderedEmail | nul
       count,
       property,
       city,
+      propertyLine: lineOf(last, properties),
       documentsUrl: absoluteUrl(last.link ?? "/acquereur/documents"),
       siteUrl: siteUrl(),
     }),
@@ -997,7 +1168,10 @@ async function documentsShared(email: PlannedEmail): Promise<RenderedEmail | nul
  * the buyer, the status of the financing in its exact words, a link. Never an
  * amount, never a contact detail of the buyer.
  */
-async function documentAccessRequested(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function documentAccessRequested(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   if (!last) return null;
   const buyerFirstName = emailSafeText(last.data.buyer_first_name);
@@ -1008,6 +1182,7 @@ async function documentAccessRequested(email: PlannedEmail): Promise<RenderedEma
       firstName: email.firstName,
       buyerFirstName,
       property: emailSafeText(last.data.title),
+      propertyLine: lineOf(last, properties),
       financing: frFinancingStatus[isFinancingStatus(status) ? status : "not_provided"],
       requestUrl: absoluteUrl(last.link ?? "/vendeur"),
       siteUrl: siteUrl(),
@@ -1020,7 +1195,10 @@ async function documentAccessRequested(email: PlannedEmail): Promise<RenderedEma
  * can go in an email) and what is wrong in fixed words. Never what the assistant wrote about
  * it: read from a file, it does not go in an email.
  */
-async function documentsNeedAttention(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function documentsNeedAttention(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   if (!last) return null;
   const problems: Record<string, string> = fr.emails.documents.needsAttention.problems;
@@ -1034,6 +1212,7 @@ async function documentsNeedAttention(email: PlannedEmail): Promise<RenderedEmai
     DocumentNeedsAttentionEmail({
       firstName: email.firstName,
       property: emailSafeText(last.data.title),
+      propertyLine: lineOf(last, properties),
       documents,
       documentsUrl: absoluteUrl(last.link ?? "/vendeur"),
       siteUrl: siteUrl(),
@@ -1046,7 +1225,10 @@ async function documentsNeedAttention(email: PlannedEmail): Promise<RenderedEmai
  * name the seller gave it (when it can go in an email), what is to do in our words, and the
  * piece to provide.
  */
-async function documentsToRefresh(email: PlannedEmail): Promise<RenderedEmail | null> {
+async function documentsToRefresh(
+  email: PlannedEmail,
+  properties: EmailProperties,
+): Promise<RenderedEmail | null> {
   const last = email.items.at(-1);
   if (!last) return null;
   const types = frSaleFile.types;
@@ -1076,6 +1258,7 @@ async function documentsToRefresh(email: PlannedEmail): Promise<RenderedEmail | 
     DocumentsToRefreshEmail({
       firstName: email.firstName,
       property: emailSafeText(last.data.title),
+      propertyLine: lineOf(last, properties),
       documents,
       documentsUrl: absoluteUrl(last.link ?? "/vendeur"),
       siteUrl: siteUrl(),
@@ -1091,33 +1274,34 @@ async function documentsToRefresh(email: PlannedEmail): Promise<RenderedEmail | 
 export function renderNotificationEmail(
   email: PlannedEmail,
   supabase?: EmailDatabase,
+  properties: EmailProperties = NO_EMAIL_PROPERTIES,
 ): Promise<RenderedEmail | null> {
   switch (email.type) {
     case "message.new":
-      return newMessages(email);
+      return newMessages(email, properties);
     case "advisor.message":
     case "advisor.message_from_client":
-      return advisorMessages(email);
+      return advisorMessages(email, properties);
     case "listing.pending":
-      return listingsToReview(email);
+      return listingsToReview(email, properties);
     case "report.created":
       return reportsToReview(email);
     case "plan.withdrawn":
       return withdrawalsToProcess(email);
     case "plan.ending":
-      return planEnding(email);
+      return planEnding(email, properties);
     case "account.created":
       return accountsCreated(email);
     case "case.created":
       return caseRequests(email);
     case "offer.received":
-      return offerReceived(email);
+      return offerReceived(email, properties);
     case "offer.answered":
-      return offerAnswered(email);
+      return offerAnswered(email, properties);
     case "offer.withdrawn":
-      return offerWithdrawn(email);
+      return offerWithdrawn(email, properties);
     case "offer.expired":
-      return offerExpired(email);
+      return offerExpired(email, properties);
     case "offer.accepted_team":
       return offersAccepted(email);
     case "offer.received_team":
@@ -1130,29 +1314,29 @@ export function renderNotificationEmail(
     case "identity.refused":
       return identityDecided(email);
     case "visit.invited":
-      return visitInvited(email);
+      return visitInvited(email, properties);
     case "visit.booked":
-      return visitBooked(email, supabase);
+      return visitBooked(email, supabase, properties);
     case "visit.cancelled":
-      return visitCancelled(email);
+      return visitCancelled(email, properties);
     case "visit.reminder":
-      return visitReminder(email, supabase);
+      return visitReminder(email, supabase, properties);
     case "visit.feedback_requested":
-      return visitFeedbackRequested(email);
+      return visitFeedbackRequested(email, properties);
     case "document.shared":
-      return documentsShared(email);
+      return documentsShared(email, properties);
     case "document.access_requested":
-      return documentAccessRequested(email);
+      return documentAccessRequested(email, properties);
     case "document.needs_attention":
-      return documentsNeedAttention(email);
+      return documentsNeedAttention(email, properties);
     case "document.to_refresh":
-      return documentsToRefresh(email);
+      return documentsToRefresh(email, properties);
     case "listing.compliance_requested":
     case "listing.compliance_reminder":
     case "listing.deleted":
-      return listingCompliance(email);
+      return listingCompliance(email, properties);
     case "listing.team_edited":
-      return listingTeamEdited(email);
+      return listingTeamEdited(email, properties);
     default:
       return Promise.resolve(null);
   }

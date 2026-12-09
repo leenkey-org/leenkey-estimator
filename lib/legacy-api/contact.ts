@@ -1,4 +1,5 @@
 import type { LegacyRequest as VercelRequest, LegacyResponse as VercelResponse } from "./adapter";
+import { pdfAttachment } from "./attachment";
 
 /**
  * Endpoint générique de réception des formulaires (contact, investir, etc.)
@@ -67,8 +68,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const source = body.source ?? "inconnu";
     const data = body.data ?? {};
-    const pdfBase64 = body.pdfBase64;
-    const pdfFilename = body.pdfFilename ?? "Rapport-Leenkey.pdf";
+    // Un PDF seulement, sous un nom nettoyé (audit de sécurité du 2026-12-10, S-02).
+    const piece = pdfAttachment(body.pdfBase64, body.pdfFilename, "Rapport-Leenkey.pdf");
+    if (piece === "invalid") return res.status(400).json({ error: "Pièce jointe invalide" });
+    const pdfBase64 = piece?.content;
     const sendToClient = body.sendToClient !== false; // par défaut on envoie aussi au client
     const clientEmail = String((data as Record<string, unknown>).email ?? "").trim();
 
@@ -122,7 +125,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const subject = `${headerIcon} Leenkey — ${headerLabel} · ${nomComplet}`;
 
     // Attachments pour Resend
-    const attachments = pdfBase64 ? [{ filename: pdfFilename, content: pdfBase64 }] : undefined;
+    const attachments = piece ? [piece] : undefined;
 
     // ───── EMAIL 1 : Admin ─────
     const htmlAdmin = `

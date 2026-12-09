@@ -406,10 +406,14 @@ describe("next action of the seller (SPEC-V2 8.7)", () => {
     });
   });
 
-  it("the deed signed is the listing marked as sold, from the page of the property", () => {
+  it("the deed signed is the listing marked as sold, from « Annonce et photos »", () => {
     expect(
       getNextAction(situation("published", "closing", [...ONLINE, "conditions_lifted"]), NOW),
-    ).toMatchObject({ rule: "task", task: { code: "deed_signed" }, href: `/vendeur/biens/${id}` });
+    ).toMatchObject({
+      rule: "task",
+      task: { code: "deed_signed" },
+      href: `/vendeur/biens/${id}/annonce`,
+    });
     // Suspended by Leenkey: it cannot be marked as sold.
     expect(
       getNextAction(situation("suspended", "closing", [...ONLINE, "conditions_lifted"]), NOW),

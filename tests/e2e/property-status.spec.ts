@@ -46,7 +46,8 @@ const actions = (page: Page) =>
   page.getByRole("main").getByRole("group", { name: "Actions sur votre annonce" });
 
 test("mettre en pause puis remettre en ligne", async ({ page }) => {
-  await signIn(page, "seller_a", sheet(3));
+  // The actions on the listing: « Annonce et photos » of « Ma vente » (DECISIONS.md 2026-12-08).
+  await signIn(page, "seller_a", `${sheet(3)}/annonce`);
   const publicHref = await actions(page)
     .getByRole("link", { name: "Voir l'annonce en ligne" })
     .getAttribute("href");
@@ -66,7 +67,7 @@ test("mettre en pause puis remettre en ligne", async ({ page }) => {
 });
 
 test("marquer comme vendu : confirmation, prix final facultatif et vérifié", async ({ page }) => {
-  await signIn(page, "seller_a", sheet(5));
+  await signIn(page, "seller_a", `${sheet(5)}/annonce`);
   const opener = actions(page).getByRole("button", { name: "Marquer comme vendu" });
   await opener.click();
   const dialog = page.getByRole("dialog", { name: "Marquer votre bien comme vendu ?" });
@@ -140,12 +141,17 @@ test("une annonce suspendue par Leenkey : en lecture seule, avec son motif", asy
   await page.goto(`${sheet(13)}/photos`);
   await expect(main.getByText("3 photos", { exact: true })).toBeVisible();
   await expect(main.getByText("Photo principale", { exact: true })).toHaveCount(1);
-  const first = main.getByRole("region", { name: "Photos" }).getByRole("listitem").first();
+  const first = main
+    .getByRole("region", { name: "Photos", exact: true })
+    .getByRole("listitem")
+    .first();
   await expect(first).toContainText("Photo principale");
   await expect(first).toContainText("Double séjour");
   await expect(main.getByRole("button", { name: "Ajouter des photos" })).toHaveCount(0);
   // Read only: no button to move or remove a photo either.
-  await expect(main.getByRole("region", { name: "Photos" }).getByRole("button")).toHaveCount(0);
+  await expect(
+    main.getByRole("region", { name: "Photos", exact: true }).getByRole("button"),
+  ).toHaveCount(0);
   await page.close();
 });
 
@@ -162,7 +168,8 @@ test("supprimer un brouillon, après confirmation", async ({ page }) => {
   await expect(page).toHaveURL(/\/vendeur\/biens\/[0-9a-f-]{36}\/caracteristiques$/);
   const id = new URL(page.url()).pathname.split("/")[3];
 
-  await page.goto(`/vendeur/biens/${id}`);
+  // A draft: its status and its actions in « Annonce et photos » (DECISIONS.md 2026-12-08).
+  await page.goto(`/vendeur/biens/${id}/annonce`);
   await expect(page.getByText("Votre annonce n'est pas encore envoyée")).toBeVisible();
   await expect(page.getByRole("link", { name: "Reprendre la création" })).toHaveAttribute(
     "href",

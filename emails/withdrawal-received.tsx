@@ -1,7 +1,14 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
 import { frLegal } from "@/lib/i18n/sections/legal";
-import { EmailLayout, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailList,
+  emailSmallText,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails, legal: frLegal } as const;
@@ -18,6 +25,8 @@ export type WithdrawalReceivedEmailProps = {
   firstName: string | null;
   planName: string;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « 10 novembre 2026 à 14:05 » */
   requestedAt: string;
   /** « 8 novembre 2026 » */
@@ -41,6 +50,7 @@ export function WithdrawalReceivedEmail({
   firstName,
   planName,
   property,
+  propertyLine,
   requestedAt,
   orderedOn,
   amount,
@@ -51,24 +61,49 @@ export function WithdrawalReceivedEmail({
   planUrl,
   siteUrl,
 }: WithdrawalReceivedEmailProps) {
+  const facts = fr.emails.facts;
   return (
     <EmailLayout
       preview={t.text(requestedAt, planName, property, orderedOn)}
       title={t.title}
       siteUrl={siteUrl}
       action={{ href: planUrl, label: t.action }}
+      more={
+        <>
+          <Text style={emailText}>{t.refund(amount)}</Text>
+          {replaced ? (
+            <Text style={emailText}>{t.replaced(replaced.planName, replaced.orderedOn)}</Text>
+          ) : null}
+          {keptPlanName ? <Text style={emailText}>{t.kept(keptPlanName)}</Text> : null}
+          {stops.length > 0 ? (
+            <EmailList title={t.stopsTitle} items={stops} muted />
+          ) : (
+            <Text style={emailText}>{t.stopsAll}</Text>
+          )}
+          <EmailList title={t.keepsTitle} items={fr.emails.kept} />
+          <Text style={emailText}>{t.keepsNote}</Text>
+        </>
+      }
+      details={{
+        title: fr.emails.details.more,
+        content: (
+          <>
+            {earlyStart ? <Text style={emailSmallText}>{t.early}</Text> : null}
+            <Text style={emailSmallText}>{t.contact(fr.legal.contactEmail)}</Text>
+          </>
+        ),
+      }}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{t.text(requestedAt, planName, property, orderedOn)}</Text>
-      {replaced ? (
-        <Text style={emailText}>{t.replaced(replaced.planName, replaced.orderedOn)}</Text>
-      ) : null}
-      {keptPlanName ? <Text style={emailText}>{t.kept(keptPlanName)}</Text> : null}
-      <Text style={emailText}>{stops.length > 0 ? t.stops(stops.join(" ; ")) : t.stopsAll}</Text>
-      <Text style={emailText}>{t.keeps}</Text>
-      <Text style={emailText}>{t.refund(amount)}</Text>
-      {earlyStart ? <Text style={emailText}>{t.early}</Text> : null}
-      <Text style={emailText}>{t.contact(fr.legal.contactEmail)}</Text>
+      <EmailFacts
+        items={[
+          { label: facts.plan, value: planName },
+          propertyFact(propertyLine, property),
+          { label: facts.requestedAt, value: requestedAt, strong: true },
+          { label: facts.toRefund, value: amount, strong: true },
+        ]}
+      />
     </EmailLayout>
   );
 }

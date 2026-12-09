@@ -5,7 +5,8 @@ export const frProperties = {
   creation: {
     metaTitle: (step: string) => `${step} · Mon bien · Leenkey`,
     title: "Mon bien",
-    leave: "Retour à Ma vente",
+    // It leads to /vendeur, « Mon espace vendeur » since 2026-12-08 (audit UX).
+    leave: "Retour à mon espace vendeur",
     previousStep: "Étape précédente",
     save: "Enregistrer",
     previous: "Précédent",
@@ -25,7 +26,7 @@ export const frProperties = {
   },
   address: {
     title: "Où se trouve votre bien ?",
-    lead: "Son adresse exacte n'est jamais publiée : l'annonce montre la commune et une zone approximative.",
+    lead: "Son adresse exacte n'est jamais publiée\u00A0: l'annonce montre la commune et une zone approximative.",
     label: "Adresse du bien",
     placeholder: "12 rue de la Gare, Épinay-sur-Orge",
     help: "Tapez le numéro et la rue, puis choisissez l'adresse dans la liste.",
@@ -384,7 +385,7 @@ export const frProperties = {
     metaTitle: "Annonce envoyée · Leenkey",
     title: "C'est envoyé.",
     text: "Nous relisons votre annonce sous 24\u00A0h et vous prévenons par email.",
-    action: "Retour à Ma vente",
+    action: "Retour à mon espace vendeur",
     recap: "Votre annonce",
   },
   list: {
@@ -515,7 +516,7 @@ export const frProperties = {
     infos: {
       address: "Adresse",
       addressNote:
-        "Votre adresse exacte n'est jamais publiée : l'annonce montre la commune et une zone approximative.",
+        "Votre adresse exacte n'est jamais publiée\u00A0: l'annonce montre la commune et une zone approximative.",
       characteristics: "Caractéristiques",
       edit: "Modifier",
       editAddress: "Modifier l'adresse",

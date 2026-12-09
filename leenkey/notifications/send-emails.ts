@@ -10,7 +10,12 @@ import {
 import { sendEmail } from "@/core/notifications/email";
 import { appEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
-import { emailPolicy, renderNotificationEmail } from "./email-catalog";
+import {
+  emailPolicy,
+  readEmailProperties,
+  renderNotificationEmail,
+  type EmailProperties,
+} from "./email-catalog";
 
 // The notification emails waiting in the table (L1-22, SPEC-V2 sections 10 and
 // 19), sent by /api/cron/send-notification-emails every 5 minutes with the
@@ -130,6 +135,7 @@ async function deliver(
   email: PlannedEmail,
   now: Date,
   team: readonly string[],
+  properties: EmailProperties,
 ): Promise<Outcome> {
   const to = email.audience === "team" ? (team.length > 0 ? team : null) : email.email;
   if (!to) {
@@ -147,7 +153,7 @@ async function deliver(
   if (!kept) return "taken";
   let content;
   try {
-    content = await renderNotificationEmail(kept, supabase);
+    content = await renderNotificationEmail(kept, supabase, properties);
   } catch (error) {
     // What the email reads when it leaves (a visit, L3-02) did not answer: tried again later.
     await release(supabase, kept.ids, claimedAt, new Date(now.getTime() + RETRY_MINUTES * 60_000));
@@ -205,6 +211,9 @@ export async function sendNotificationEmails(
         summary.postponed += email.ids.length;
         return false;
       });
+  // The properties the emails speak of, read once for the run (DECISIONS.md
+  // 2026-12-09): « Appartement · 3 pièces · Épinay-sur-Orge » in each.
+  const properties = await readEmailProperties(supabase, emails);
   for (const [index, email] of emails.entries()) {
     if (Date.now() - started > budgetMs) {
       // Still due: the next run takes them.
@@ -213,7 +222,7 @@ export async function sendNotificationEmails(
     }
     if (index > 0) await pause(paceMs);
     try {
-      const outcome = await deliver(supabase, email, now, team ?? []);
+      const outcome = await deliver(supabase, email, now, team ?? [], properties);
       if (outcome === "sent") summary.sent += 1;
       else if (outcome === "failed") summary.failed += 1;
       else if (outcome === "skipped") summary.skipped += email.ids.length;

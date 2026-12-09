@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 import { creditNoteAttachment } from "./documents";
+import { propertyLineOfRow } from "@/leenkey/properties/property-line";
 import { emailPlanRefunded } from "./emails";
 
 // The confirmation of a refund to the seller, with its credit note (Cédric,
@@ -64,7 +65,11 @@ export async function emailCreditNotes(
         .select("reference")
         .eq("property_id", subscription.property_id)
         .maybeSingle(),
-      supabase.from("properties").select("city").eq("id", subscription.property_id).maybeSingle(),
+      supabase
+        .from("properties")
+        .select("type, rooms, surface_m2, city")
+        .eq("id", subscription.property_id)
+        .maybeSingle(),
       supabase.from("profiles").select("first_name").eq("id", subscription.owner_id).maybeSingle(),
       supabase.auth.admin.getUserById(subscription.owner_id),
     ]);
@@ -88,6 +93,7 @@ export async function emailCreditNotes(
           sellerFirstName: profile.data?.first_name ?? null,
           planName: plan.data?.name ?? subscription.plan,
           property: listing.data?.reference ?? property.data?.city ?? "",
+          propertyLine: property.data ? propertyLineOfRow(property.data) : null,
           propertyId: subscription.property_id,
           amountCents: note.amount_cents,
           issuedAt: note.issued_at,

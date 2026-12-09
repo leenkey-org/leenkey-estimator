@@ -25,6 +25,7 @@ import {
 import { conversationTitle } from "@/leenkey/messaging/presentation";
 import { isUuid, listConversations } from "@/leenkey/messaging/queries";
 import { ROUTES } from "@/leenkey/navigation/spaces";
+import { sheetHref } from "@/leenkey/properties/sheet";
 import { sellerProperty } from "@/leenkey/properties/queries";
 import { formatDateShort } from "@/lib/format";
 import { frAdvisorInterventions } from "@/lib/i18n/sections/advisorInterventions";
@@ -128,7 +129,8 @@ export default async function InterventionPage({ params }: Props) {
     sellerInterventions(id),
     listConversations(),
   ]);
-  const backHref = `${ROUTES.seller}?bien=${id}`;
+  // Back to « Conseiller Leenkey » of « Ma vente » (DECISIONS.md 2026-12-08).
+  const backHref = sheetHref(id, "conseiller");
   const plansHref = `${ROUTES.plan}?bien=${id}`;
   const header = (
     <AppHeader

@@ -1,6 +1,12 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailQuote, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  emailQuote,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -20,6 +26,8 @@ export type NewMessagesEmailProps = {
   firstName: string | null;
   senderName: string | null;
   listingTitle: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** The excerpt of the last message, its ellipsis included. */
   excerpt: string | null;
   /** The last message holds a link: its excerpt stays out of the email. */
@@ -42,6 +50,7 @@ export function NewMessagesEmail({
   firstName,
   senderName,
   listingTitle,
+  propertyLine,
   excerpt,
   excerptHidden = false,
   count,
@@ -65,19 +74,23 @@ export function NewMessagesEmail({
       }}
       internal={recipient === "team"}
       why={recipient === "buyer" ? t.footer.whyBuyer : t.footer.why}
+      more={
+        <Text style={emailText}>
+          {intervention
+            ? copy.advisorTeamIntervention
+            : recipient === "team"
+              ? copy.advisorTeamReply
+              : copy.replyHint}
+        </Text>
+      }
     >
       <Text style={emailText}>{t.greeting(firstName)}</Text>
       {listingTitle ? <Text style={emailText}>{copy.about(listingTitle)}</Text> : null}
       {excerpt ? <Text style={emailQuote}>{excerpt}</Text> : null}
       {excerptHidden ? <Text style={emailText}>{copy.hidden}</Text> : null}
       {count > 1 ? <Text style={emailText}>{copy.more(count - 1)}</Text> : null}
-      <Text style={emailText}>
-        {intervention
-          ? copy.advisorTeamIntervention
-          : recipient === "team"
-            ? copy.advisorTeamReply
-            : copy.replyHint}
-      </Text>
+      {/* The property of the conversation (DECISIONS.md 2026-12-09), before the button. */}
+      {propertyLine ? <EmailFacts items={[propertyFact(propertyLine, null)]} /> : null}
     </EmailLayout>
   );
 }

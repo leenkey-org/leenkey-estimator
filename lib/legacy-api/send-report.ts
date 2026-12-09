@@ -1,4 +1,5 @@
 import type { LegacyRequest as VercelRequest, LegacyResponse as VercelResponse } from "./adapter";
+import { pdfAttachment, safePdfFilename } from "./attachment";
 
 /**
  * Endpoint : envoie le rapport de valorisation par email au client, avec le
@@ -99,10 +100,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 </body></html>`.trim();
 
     // Le rapport complet part en pièce jointe : c'est désormais le seul moyen
-    // de l'obtenir, le téléchargement direct ayant été retiré.
-    const pieceJointe = body.pdfBase64
-      ? [{ filename: body.pdfFilename || `rapport-leenkey-${ref}.pdf`, content: body.pdfBase64 }]
-      : undefined;
+    // de l'obtenir, le téléchargement direct ayant été retiré. Un PDF
+    // seulement, sous un nom nettoyé (audit de sécurité du 2026-12-10, S-02).
+    const piece = pdfAttachment(
+      body.pdfBase64,
+      body.pdfFilename,
+      safePdfFilename(`rapport-leenkey-${ref}`, "rapport-leenkey.pdf"),
+    );
+    if (piece === "invalid") return res.status(400).json({ error: "Pièce jointe invalide" });
+    const pieceJointe = piece ? [piece] : undefined;
 
     const envoyer = (payload: Record<string, unknown>) =>
       fetch("https://api.resend.com/emails", {

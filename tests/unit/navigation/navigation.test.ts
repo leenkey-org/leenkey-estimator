@@ -14,6 +14,7 @@ import {
   ADMIN_NAV_ITEMS,
   allowedSpace,
   bottomTabs,
+  clientSpaces,
   FAVOURITES_LINK,
   followSpace,
   MENU_LINKS,
@@ -26,7 +27,10 @@ import {
   SITE_LINKS,
   spaceFor,
   spaceSidebar,
+  spaceSidebarFrom,
+  spaceSwitcher,
   hasSpaceSidebar,
+  isSalePath,
   TOP_NAV_LINKS,
   type Space,
 } from "@/leenkey/navigation/config";
@@ -155,12 +159,14 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
   const links = (space: Space) =>
     spaceSidebar(space)?.groups.map((group) => group.map((item) => [item.label, item.href]));
 
-  it("buyer: the pages of the space, then the other side and the account", () => {
+  it("buyer: « Mon espace acquéreur », its pages (« Mes visites »), then the other side and the account", () => {
     expect(spaceSidebar("buyer")?.label).toBe("Navigation de l'espace acquéreur");
+    // One name per space, « Mes visites » added (Cédric, DECISIONS.md 2026-12-09).
     expect(links("buyer")).toEqual([
       [
-        ["Vue d'ensemble", "/acquereur"],
+        ["Mon espace acquéreur", "/acquereur"],
         ["Mes favoris", "/acquereur/favoris"],
+        ["Mes visites", "/acquereur/visites"],
         ["Mes alertes", "/acquereur/alertes"],
         ["Messages", "/messages"],
         ["Mon projet d'achat", "/acquereur/profil"],
@@ -174,14 +180,14 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
     ]);
   });
 
-  it("seller: the sale, its file, the messages, the plan, then the other side and the account", () => {
+  it("seller: « Mon espace vendeur », the messages, then the other side and the account", () => {
+    // « Ma vente » and « Dossier » are one page (DECISIONS.md 2026-12-08); the
+    // plan of a property is a section of its « Ma vente ».
     expect(spaceSidebar("seller")?.label).toBe("Navigation de l'espace vendeur");
     expect(links("seller")).toEqual([
       [
-        ["Ma vente", "/vendeur"],
-        ["Dossier", "/vendeur/dossier"],
+        ["Mon espace vendeur", "/vendeur"],
         ["Messages", "/messages"],
-        ["Ma formule", "/vendeur/formule"],
       ],
       [
         ["Acheter", "/acheter"],
@@ -194,59 +200,111 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
     expect(spaceSidebar("admin")).toBeNull();
   });
 
-  it("the current item: the home on itself only, « Dossier » on the page of a property", () => {
+  it("the current item: the home on itself only, « Mon espace vendeur » under /vendeur", () => {
     const buyer = spaceSidebar("buyer")?.groups.flat() ?? [];
     expect(currentHref("/acquereur", buyer)).toBe("/acquereur");
     expect(currentHref("/acquereur/alertes", buyer)).toBe("/acquereur/alertes");
     expect(currentHref("/compte/notifications", buyer)).toBe("/compte");
+    // A visit is under « Mes visites ».
+    expect(currentHref("/acquereur/visites", buyer)).toBe("/acquereur/visites");
+    expect(currentHref("/visites/5eed1000-0000-4000-8000-000000000001", buyer)).toBe(
+      "/acquereur/visites",
+    );
     expect(currentHref("/offres/abc", buyer)).toBeNull();
     const seller = spaceSidebar("seller")?.groups.flat() ?? [];
     expect(currentHref("/vendeur?bien=abc", seller)).toBe("/vendeur");
-    expect(currentHref("/vendeur/biens/abc/etapes", seller)).toBe("/vendeur/dossier");
+    expect(currentHref("/vendeur/biens/abc/etapes", seller)).toBe("/vendeur");
   });
 
-  it("not on the messaging, whose panes take the whole width", () => {
-    expect(hasSpaceSidebar("/messages")).toBe(false);
-    expect(hasSpaceSidebar("/acquereur/favoris")).toBe(true);
-    expect(hasSpaceSidebar("/compte")).toBe(true);
+  it("on the messaging from 1 280 px, the way back to « Mon espace » (DECISIONS.md 2026-12-09)", () => {
+    expect(spaceSidebarFrom("/messages")).toBe("xl");
+    expect(spaceSidebarFrom("/messages/5eed1000-0000-4000-8000-000000000001")).toBe("xl");
+    expect(spaceSidebarFrom("/messages/nouveau?annonce=x")).toBe("xl");
+    expect(hasSpaceSidebar("/messages")).toBe(true);
+    expect(spaceSidebarFrom("/acquereur/favoris")).toBe("lg");
+    expect(spaceSidebarFrom("/acquereur/visites")).toBe("lg");
+    expect(spaceSidebarFrom("/compte")).toBe("lg");
+    expect(spaceSidebarFrom("/vendeur")).toBe("lg");
+  });
+
+  it("not on the assistant, which keeps the whole width (G6)", () => {
+    expect(spaceSidebarFrom("/assistant")).toBeNull();
+    expect(hasSpaceSidebar("/assistant?bien=x")).toBe(false);
+  });
+
+  it("not in « Ma vente », which has the column of its property (DECISIONS.md 2026-12-08)", () => {
+    const id = "5eed1000-0000-4000-8000-000000000001";
+    expect(hasSpaceSidebar("/vendeur")).toBe(true);
+    expect(hasSpaceSidebar(`/vendeur/biens/${id}`)).toBe(false);
+    expect(hasSpaceSidebar(`/vendeur/biens/${id}/visites`)).toBe(false);
+    expect(spaceSidebarFrom(`/vendeur/biens/${id}/documents`)).toBeNull();
+    expect(isSalePath(`/vendeur/biens/${id}/photos?modifie=1`)).toBe(true);
+    // Not the creation of a property, nor the list.
+    expect(isSalePath("/vendeur/biens/nouveau")).toBe(false);
+    expect(isSalePath("/vendeur/biens")).toBe(false);
+    expect(isSalePath("/vendeur")).toBe(false);
+    expect(isSalePath("/vendeurs/biens/x")).toBe(false);
   });
 });
 
 describe("bottom tabs (DESIGN.md 10.6)", () => {
-  it("seller: Ma vente, Dossier, Acheter, Messages, Compte", () => {
+  // « Mon espace » first, one tap from the messages too (Cédric, DECISIONS.md 2026-12-09).
+  it("seller: Mon espace, Acheter, Messages, Compte", () => {
     expect(summary(bottomTabs("seller"))).toEqual([
-      { href: "/vendeur", label: "Ma vente", icon: "dashboard" },
-      { href: "/vendeur/dossier", label: "Dossier", icon: "file" },
+      { href: "/vendeur", label: "Mon espace", icon: "dashboard" },
       { href: "/acheter", label: "Acheter", icon: "search" },
       { href: "/messages", label: "Messages", icon: "message" },
       { href: "/compte", label: "Compte", icon: "user" },
     ]);
   });
 
-  it("buyer: Chercher, Favoris, Vendre, Messages, Compte", () => {
+  it("buyer: Mon espace, Chercher, Visites, Messages, Compte", () => {
     expect(summary(bottomTabs("buyer"))).toEqual([
+      { href: "/acquereur", label: "Mon espace", icon: "dashboard" },
       { href: "/acheter", label: "Chercher", icon: "search" },
-      { href: "/acquereur/favoris", label: "Favoris", icon: "heart" },
-      { href: "/vendeur", label: "Vendre", icon: "square-plus" },
+      { href: "/acquereur/visites", label: "Visites", icon: "calendar" },
       { href: "/messages", label: "Messages", icon: "message" },
       { href: "/compte", label: "Compte", icon: "user" },
     ]);
   });
 
-  it("every account buys and sells: the other side in the middle (DECISIONS 2026-10-19)", () => {
-    expect(bottomTabs("seller")[2]).toMatchObject({ href: "/acheter", label: "Acheter" });
-    expect(bottomTabs("buyer")[2]).toMatchObject({ href: "/vendeur", label: "Vendre" });
+  it("the seller buys too; signed out, the search, the favourites and the two ways to sell", () => {
+    expect(bottomTabs("seller")[1]).toMatchObject({ href: "/acheter", label: "Acheter" });
     // Signed out, on the search: the two ways to start a sale (DECISIONS 2026-10-26).
-    expect(bottomTabs("buyer", false)[2]).toMatchObject({ href: "/vendre", label: "Vendre" });
-    expect(bottomTabs("buyer", false).map((tab) => tab.href)).toEqual([
-      "/acheter",
-      "/acquereur/favoris",
-      "/vendre",
-      "/messages",
-      "/compte",
+    expect(summary(bottomTabs("buyer", false))).toEqual([
+      { href: "/acheter", label: "Chercher", icon: "search" },
+      { href: "/acquereur/favoris", label: "Favoris", icon: "heart" },
+      { href: "/vendre", label: "Vendre", icon: "square-plus" },
+      { href: "/messages", label: "Messages", icon: "message" },
+      { href: "/compte", label: "Compte", icon: "user" },
     ]);
-    // Messages and Compte stay in place from one side to the other.
-    expect(bottomTabs("seller").slice(3)).toEqual(bottomTabs("buyer").slice(3));
+    // Messages and Compte end every bar.
+    for (const tabs of [bottomTabs("seller"), bottomTabs("buyer"), bottomTabs("buyer", false)]) {
+      expect(tabs.slice(-2).map((tab) => tab.label)).toEqual(["Messages", "Compte"]);
+    }
+  });
+
+  it("« Mon espace » leads to a space the account holds (the former « Vendre » of a seller)", () => {
+    // A seller who only sells, on the search (buyer tabs): back to the sale in one tap.
+    expect(bottomTabs("buyer", true, ["seller"])[0]?.href).toBe("/vendeur");
+    expect(bottomTabs("seller", true, ["buyer"])[0]?.href).toBe("/acquereur");
+    // The space of the bar when the account holds it, or holds none.
+    for (const roles of [["seller", "buyer"], ["buyer"], [], ["admin"]]) {
+      expect(bottomTabs("buyer", true, roles)[0]?.href, roles.join()).toBe("/acquereur");
+    }
+    expect(bottomTabs("seller", true, ["seller", "buyer"])[0]?.href).toBe("/vendeur");
+    expect(bottomTabs("seller", true, ["admin", "seller"])[0]?.href).toBe("/vendeur");
+  });
+
+  it("« Mon espace » is current under its space, « Visites » on a visit", () => {
+    const buyer = bottomTabs("buyer");
+    expect(currentHref("/acquereur", buyer)).toBe("/acquereur");
+    expect(currentHref("/acquereur/favoris", buyer)).toBe("/acquereur");
+    expect(currentHref("/acquereur/visites", buyer)).toBe("/acquereur/visites");
+    expect(currentHref("/visites/5eed1000-0000-4000-8000-000000000001", buyer)).toBe(
+      "/acquereur/visites",
+    );
+    expect(currentHref("/messages/42", buyer)).toBe("/messages");
   });
 
   it("admin: Annonces, Dossiers, Utilisateurs, Assistant", () => {
@@ -258,8 +316,8 @@ describe("bottom tabs (DESIGN.md 10.6)", () => {
     ]);
   });
 
-  it("five tabs for the seller and the buyer, four in the back office, a known icon each", () => {
-    expect(bottomTabs("seller")).toHaveLength(5);
+  it("four tabs for the seller, five for the buyer, four in the back office, a known icon each", () => {
+    expect(bottomTabs("seller")).toHaveLength(4);
     expect(bottomTabs("buyer")).toHaveLength(5);
     expect(bottomTabs("admin")).toHaveLength(4);
     for (const tabs of [...SPACES.map((space) => bottomTabs(space)), bottomTabs("buyer", false)]) {
@@ -366,22 +424,22 @@ describe("current item: longest prefix of the path", () => {
   it("the tab of a sub-page, the deeper tab when two match", () => {
     const seller = bottomTabs("seller");
     expect(currentHref("/vendeur", seller)).toBe("/vendeur");
-    // The page of a property is the file of the sale (L1-14).
+    // « Ma vente » of a property is under « Mes ventes » (DECISIONS.md 2026-12-08).
     expect(currentHref("/vendeur/biens/5eed1000-0000-4000-8000-000000000001", seller)).toBe(
-      "/vendeur/dossier",
+      "/vendeur",
     );
     expect(currentHref("/vendeur/biens/5eed1000-0000-4000-8000-000000000001/photos", seller)).toBe(
-      "/vendeur/dossier",
+      "/vendeur",
     );
-    expect(currentHref("/vendeur/dossier", seller)).toBe("/vendeur/dossier");
-    expect(currentHref("/vendeur/dossier/pieces", seller)).toBe("/vendeur/dossier");
+    expect(currentHref("/vendeur/dossier", seller)).toBe("/vendeur");
     expect(currentHref("/messages/123", seller)).toBe("/messages");
     expect(currentHref("/compte", seller)).toBe("/compte");
   });
 
   it("no tab for a page outside the bar", () => {
     expect(currentHref("/vendeurs", bottomTabs("seller"))).toBeNull();
-    expect(currentHref("/acquereur", bottomTabs("buyer"))).toBeNull();
+    expect(currentHref("/acquereurs", bottomTabs("buyer"))).toBeNull();
+    expect(currentHref("/offres/abc", bottomTabs("buyer"))).toBeNull();
     expect(currentHref("/admin", bottomTabs("admin"))).toBeNull();
     expect(currentHref(null, bottomTabs("buyer"))).toBeNull();
     expect(currentHref("", bottomTabs("buyer"))).toBeNull();
@@ -390,7 +448,7 @@ describe("current item: longest prefix of the path", () => {
   it("ignores the query, the hash and a trailing slash", () => {
     const buyer = bottomTabs("buyer");
     expect(currentHref("/acheter?ville=epinay-sur-orge", buyer)).toBe("/acheter");
-    expect(currentHref("/acquereur/favoris/#liste", buyer)).toBe("/acquereur/favoris");
+    expect(currentHref("/acquereur/visites/#liste", buyer)).toBe("/acquereur/visites");
   });
 
   it("back office: the dashboard only on /admin itself", () => {
@@ -459,8 +517,8 @@ describe("bell and account menu", () => {
   it("the empty panel speaks to its space, the gear leads to the preferences (L1-22)", () => {
     expect(notificationBell("seller")).toEqual({
       emptyText: fr.nav.notifications.emptySeller,
-      // « Compléter mon annonce » (DESIGN.md 10.7, L1-14): the « Dossier » tab.
-      emptyAction: { href: "/vendeur/dossier", label: "Compléter mon annonce" },
+      // « Compléter mon annonce » (DESIGN.md 10.7, L1-14): « Mon espace vendeur ».
+      emptyAction: { href: "/vendeur", label: "Compléter mon annonce" },
       settingsHref: "/compte/notifications",
     });
     // « Créer une alerte » (DESIGN.md 10.7, L3-06): an alert is created from a search.
@@ -490,49 +548,112 @@ describe("bell and account menu", () => {
     expect(accountInitial(null)).toBeNull();
   });
 
-  it("« Cockpit » leads to the home of the role; an admin's is the back office", () => {
-    // The Cockpit is the space of a client, the back office the one of an
-    // admin (Younes, 2026-10-28). « Voir le site » is added by the back
-    // office only (app/(admin)/admin/layout.tsx).
+  it("the space of a client is named after its role, an admin's is the back office", () => {
+    // « Mon espace vendeur », « Mon espace acquéreur », never « Cockpit »
+    // (Cédric, DECISIONS.md 2026-12-09); the back office for an admin
+    // (Younes, 2026-10-28). « Voir le site » is added by the back office
+    // only (app/(admin)/admin/layout.tsx).
     expect(accountMenu({ firstName: "Cédric", roles: ["admin"] })).toEqual({
       initial: "C",
       homeHref: "/admin",
       homeLabel: "Back office",
       accountHref: "/compte",
     });
-    expect(accountMenu({ firstName: "Alice", roles: ["seller"] }).homeHref).toBe("/vendeur");
-    expect(accountMenu({ firstName: "Chloé", roles: ["buyer"] }).homeHref).toBe("/acquereur");
-    expect(accountMenu({ firstName: null, roles: ["buyer", "seller"] })).toEqual({
-      initial: null,
+    expect(accountMenu({ firstName: "Alice", roles: ["seller"] })).toEqual({
+      initial: "A",
       homeHref: "/vendeur",
-      homeLabel: "Cockpit",
+      homeLabel: "Mon espace vendeur",
+      // The other space, added from « Mon compte » (the same action as there).
+      also: { href: "/compte#compte-espaces", label: "J'achète aussi" },
       plans: { href: "/vendeur/formule", label: "Ma formule" },
+      accountHref: "/compte",
+    });
+    expect(accountMenu({ firstName: "Chloé", roles: ["buyer"] })).toEqual({
+      initial: "C",
+      homeHref: "/acquereur",
+      homeLabel: "Mon espace acquéreur",
+      also: { href: "/compte#compte-espaces", label: "Je vends aussi" },
       accountHref: "/compte",
     });
     // « Ma formule » for a seller only.
     expect(accountMenu({ firstName: "Chloé", roles: ["buyer"] })).not.toHaveProperty("plans");
-    expect(accountMenu({ firstName: "Cédric", roles: ["admin"] })).not.toHaveProperty("cockpit");
+    expect(accountMenu({ firstName: "Cédric", roles: ["admin"] })).not.toHaveProperty("spaces");
+    // Without a role, the buyer space (spaceFor).
+    expect(accountMenu({ firstName: null, roles: [] })).toMatchObject({
+      homeHref: "/acquereur",
+      homeLabel: "Mon espace acquéreur",
+    });
+    for (const roles of [["seller"], ["buyer"], ["seller", "buyer"], ["admin", "seller"]]) {
+      const menu = accountMenu({ firstName: null, roles });
+      const labels = [menu.homeLabel, ...(menu.spaces ?? []).map((space) => space.label)];
+      expect(labels.join(" ")).not.toMatch(/cockpit/i);
+    }
   });
 
-  it("an admin who also sells or buys has their Cockpit after the back office (L1-64)", () => {
+  it("an account that sells and buys has both spaces, the sale first (switcher)", () => {
+    expect(accountMenu({ firstName: null, roles: ["buyer", "seller"] })).toEqual({
+      initial: null,
+      homeHref: "/vendeur",
+      homeLabel: "Mon espace vendeur",
+      spaces: [{ href: "/acquereur", label: "Mon espace acquéreur" }],
+      plans: { href: "/vendeur/formule", label: "Ma formule" },
+      accountHref: "/compte",
+    });
+  });
+
+  it("an admin who also sells or buys has those spaces after the back office (L1-64)", () => {
     expect(accountMenu({ firstName: "Younes", roles: ["admin", "seller"] })).toEqual({
       initial: "Y",
       homeHref: "/admin",
       homeLabel: "Back office",
-      cockpit: { href: "/vendeur", label: "Cockpit" },
+      spaces: [{ href: "/vendeur", label: "Mon espace vendeur" }],
       plans: { href: "/vendeur/formule", label: "Ma formule" },
       accountHref: "/compte",
     });
-    expect(accountMenu({ firstName: "Younes", roles: ["buyer", "admin"] }).cockpit?.href).toBe(
-      "/acquereur",
-    );
+    expect(accountMenu({ firstName: "Younes", roles: ["buyer", "admin"] }).spaces).toEqual([
+      { href: "/acquereur", label: "Mon espace acquéreur" },
+    ]);
     expect(
-      accountMenu({ firstName: "Younes", roles: ["admin", "buyer", "seller"] }).cockpit?.href,
-    ).toBe("/vendeur");
-    // A client never has a second entry.
-    expect(accountMenu({ firstName: "Alice", roles: ["seller", "buyer"] })).not.toHaveProperty(
-      "cockpit",
+      accountMenu({ firstName: "Younes", roles: ["admin", "buyer", "seller"] }).spaces,
+    ).toEqual([
+      { href: "/vendeur", label: "Mon espace vendeur" },
+      { href: "/acquereur", label: "Mon espace acquéreur" },
+    ]);
+    // An admin is never offered a client role to add.
+    expect(accountMenu({ firstName: "Younes", roles: ["admin", "seller"] })).not.toHaveProperty(
+      "also",
     );
+  });
+});
+
+describe("switcher of the spaces (Cédric, DECISIONS.md 2026-12-09)", () => {
+  it("both spaces for an account that sells and buys, the sale first", () => {
+    expect(spaceSwitcher(["buyer", "seller"])).toEqual({
+      spaces: [
+        { space: "seller", href: "/vendeur", label: "Mon espace vendeur" },
+        { space: "buyer", href: "/acquereur", label: "Mon espace acquéreur" },
+      ],
+    });
+    expect(spaceSwitcher(["admin", "seller", "buyer"])?.spaces).toHaveLength(2);
+  });
+
+  it("one space: the other one offered, to add from « Mon compte »", () => {
+    expect(spaceSwitcher(["seller"])).toEqual({
+      spaces: [{ space: "seller", href: "/vendeur", label: "Mon espace vendeur" }],
+      also: { href: "/compte#compte-espaces", label: "J'achète aussi" },
+    });
+    expect(spaceSwitcher(["buyer"])?.also).toEqual({
+      href: "/compte#compte-espaces",
+      label: "Je vends aussi",
+    });
+    // « Mes espaces » is the section of « Mon compte » that adds a role.
+    expect(ROUTES.accountSpaces).toBe(`${ROUTES.account}#compte-espaces`);
+  });
+
+  it("none without a client role", () => {
+    expect(spaceSwitcher(["admin"])).toBeNull();
+    expect(spaceSwitcher([])).toBeNull();
+    expect(clientSpaces(["admin"])).toEqual([]);
   });
 });
 
@@ -558,6 +679,11 @@ describe("every link of the navigation leads to a page", () => {
     ...ADMIN_NAV_ITEMS.map((item) => item.href),
     ...SPACES.flatMap((space) => bottomTabs(space).map((tab) => tab.href)),
     ...bottomTabs("buyer", false).map((tab) => tab.href),
+    ...(["seller", "buyer"] as const).flatMap((space) =>
+      (spaceSidebar(space)?.groups.flat() ?? []).map((item) => item.href),
+    ),
+    ...(spaceSwitcher(["seller", "buyer"])?.spaces ?? []).map((space) => space.href),
+    spaceSwitcher(["buyer"])?.also?.href ?? "",
     sellCta().href,
     FAVOURITES_LINK.href,
     ROUTES.account,

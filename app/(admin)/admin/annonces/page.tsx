@@ -203,13 +203,20 @@ export default async function AdminListingsPage({ searchParams }: Props) {
           ))}
         </ul>
 
-        <DataTable label={t.table.label} className="hidden lg:block">
+        {/* Seven columns in the 974 px of a 1 280 px screen (audit UX, 2026-12):
+            narrower cells and a property column of 256 px at most, else
+            « Pré-analyse » and « Valider » fell outside the frame up to
+            1 400 px. */}
+        <DataTable
+          label={t.table.label}
+          className="hidden lg:block 2xl:[&_td]:px-5 2xl:[&_th]:px-5 [&_td]:px-3.5 [&_th]:px-3.5"
+        >
           <DataTableHeader columns={COLUMNS} />
           {rows.map((row) => (
             <tbody key={row.id} className="border-t border-lk-line">
               <DataTableRow className="border-t-0">
                 <DataTableRowHeader>
-                  <div className="flex items-center gap-3">
+                  <div className="flex max-w-64 items-center gap-3">
                     <PropertyThumb
                       src={row.coverPath ? photoUrl(row.coverPath) : null}
                       className="h-11 w-14"

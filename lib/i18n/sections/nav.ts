@@ -5,8 +5,8 @@ export const frNav = {
   label: "Navigation principale",
   adminLabel: "Navigation du back office",
   brand: "Leenkey",
-  // The space of the admins (Younes, 2026-10-28: « Back office » for the
-  // admins, « Cockpit » for the clients).
+  // The space of the admins (Younes, 2026-10-28). The space of a client is
+  // « Mon espace vendeur » or « Mon espace acquéreur » (spaces, below).
   backOffice: "Back office",
   // From the back office, back to the site (DECISIONS 2026-10-26).
   site: "Voir le site",
@@ -20,8 +20,10 @@ export const frNav = {
   signIn: "Mon compte",
   favourites: "Favoris",
   tabs: {
-    sale: "Ma vente",
-    file: "Dossier",
+    // « Mon espace vendeur » or « Mon espace acquéreur », short for a tab of
+    // 390 px (Cédric, DECISIONS.md 2026-12-09: one name per thing).
+    space: "Mon espace",
+    visits: "Visites",
     messages: "Messages",
     account: "Compte",
     search: "Chercher",
@@ -49,8 +51,6 @@ export const frNav = {
   },
   menu: {
     trigger: "Menu du compte",
-    // The space of a client, seller or buyer (Younes, 2026-10-28).
-    home: "Cockpit",
     // The plans of a seller's properties (/vendeur/formule).
     plans: "Ma formule",
     account: "Mon compte",
@@ -61,13 +61,24 @@ export const frNav = {
   sidebar: {
     buyerLabel: "Navigation de l'espace acquéreur",
     sellerLabel: "Navigation de l'espace vendeur",
-    overview: "Vue d'ensemble",
     favourites: "Mes favoris",
+    visits: "Mes visites",
     // As the titles of their pages (alerts.ts, buyerSpace.ts, saleFile.ts):
     // written here so that the bars do not load those parts (P-06).
     alerts: "Mes alertes",
     project: "Mon projet d'achat",
     documents: "Documents partagés",
+  },
+  // The spaces of a client account (Cédric, DECISIONS.md 2026-12-09): one name
+  // each, never « Cockpit », and the way from one to the other.
+  spaces: {
+    seller: "Mon espace vendeur",
+    buyer: "Mon espace acquéreur",
+    // The name of the switcher (a navigation) for screen readers.
+    switcher: "Changer d'espace",
+    // The other role, added from « Mon compte », « Mes espaces » (the same action).
+    alsoSeller: "Je vends aussi",
+    alsoBuyer: "J'achète aussi",
   },
   notifications: {
     bell: "Notifications",

@@ -5,7 +5,7 @@ import { listConversations } from "@/leenkey/messaging/queries";
 import { propertyFileReview } from "@/leenkey/sale-file/consistency-data";
 import { refreshCount } from "@/leenkey/sale-file/freshness";
 import { createClient } from "@/lib/supabase/server";
-import type { SaleSituation, WaitingBuyer } from "./next-action";
+import { situationOf, type SaleSituation } from "./next-action";
 import type { QueryResult } from "./queries";
 
 // The sale of a property (L1-23, SPEC-V2 section 9), with the session of its
@@ -52,6 +52,53 @@ export async function saleProgress(propertyId: string): Promise<QueryResult<Prog
   };
 }
 
+/**
+ * The progress of several properties of the seller at once (« Mon espace
+ * vendeur », DECISIONS.md 2026-12-08): three reads whatever their number. A
+ * property without progress (not theirs, or none yet) is missing from the map.
+ */
+export async function salesProgress(
+  propertyIds: readonly string[],
+): Promise<QueryResult<Map<string, Progress>>> {
+  const byProperty = new Map<string, Progress>();
+  if (propertyIds.length === 0) return { ok: true, data: byProperty };
+  const supabase = await createClient();
+  const ids = [...propertyIds];
+  const [progress, done] = await Promise.all([
+    supabase
+      .from("sale_progress")
+      .select("property_id, plan, current_step_code")
+      .in("property_id", ids),
+    supabase
+      .from("sale_task_status")
+      .select("property_id, task_id, done_at")
+      .in("property_id", ids)
+      .not("done_at", "is", null),
+  ]);
+  if (progress.error) return unavailable("sales progress", ids[0], progress.error.code);
+  if (done.error) return unavailable("sales tasks", ids[0], done.error.code);
+  const plans = [...new Set(progress.data.map((row) => row.plan))];
+  if (plans.length === 0) return { ok: true, data: byProperty };
+  const steps = await supabase
+    .from("sale_steps")
+    .select(
+      "plan, code, position, title, description, owner, tasks:sale_step_tasks(id, code, title, required, auto_trigger, owner, position)",
+    )
+    .in("plan", plans);
+  if (steps.error) return unavailable("sales steps", ids[0], steps.error.code);
+  for (const row of progress.data) {
+    byProperty.set(
+      row.property_id,
+      toProgress(
+        { template: row.plan, currentStepCode: row.current_step_code },
+        steps.data.filter((step) => step.plan === row.plan),
+        done.data.filter((task) => task.property_id === row.property_id),
+      ),
+    );
+  }
+  return { ok: true, data: byProperty };
+}
+
 /** What the next action of the sale is computed from (getNextAction); null: not theirs. */
 export async function saleSituation(
   property: SaleSituation["property"],
@@ -67,43 +114,15 @@ export async function saleSituation(
   ]);
   if (!progress.ok || !conversations.ok) return { ok: false, error: "unavailable" };
   if (!progress.data) return { ok: true, data: null };
-  // The conversations about this property where the buyer spoke last.
-  const waitingBuyers: WaitingBuyer[] = conversations.data
-    .filter(
-      (conversation) =>
-        conversation.kind === "listing" &&
-        conversation.role === "seller" &&
-        conversation.propertyId === property.id &&
-        !conversation.closed &&
-        !conversation.lastMessageMine,
-    )
-    .map((conversation) => ({
-      conversationId: conversation.id,
-      firstName: conversation.counterpartFirstName,
-      since: conversation.lastMessageAt,
-    }));
-  // The adviser wrote and the seller has not read it (L1-34; closed: no more).
-  const advisor = conversations.data.find(
-    (conversation) =>
-      conversation.kind === "advisor" &&
-      conversation.propertyId === property.id &&
-      conversation.unread &&
-      !conversation.closed,
-  );
-  const advisorUnread = advisor
-    ? { conversationId: advisor.id, since: advisor.lastMessageAt }
-    : null;
-  const pointsToCheck = review?.ok ? review.data.points.length : 0;
-  const documentsToRefresh = review?.ok ? refreshCount(review.data.refresh) : 0;
   return {
     ok: true,
-    data: {
+    data: situationOf(
       property,
-      progress: progress.data,
-      waitingBuyers,
-      advisorUnread,
-      pointsToCheck,
-      documentsToRefresh,
-    },
+      progress.data,
+      conversations.data,
+      review?.ok
+        ? { points: review.data.points.length, refresh: refreshCount(review.data.refresh) }
+        : null,
+    ),
   };
 }

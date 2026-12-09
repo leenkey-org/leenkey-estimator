@@ -4,6 +4,7 @@ import { DPE_CLASSES } from "@/lib/validations/search";
 import { createClient } from "@/lib/supabase/server";
 import { sellerAnalysis } from "./analysis-view";
 import { buildChecklist, type FiledDocument } from "./checklist";
+import type { Characteristics } from "@/lib/validations/property";
 import {
   consistencyDocumentOf,
   consistencyPoints,
@@ -12,7 +13,12 @@ import {
   type Declarations,
 } from "./consistency";
 import { refreshList, type RefreshItem } from "./freshness";
-import { checklistPropertyOf, diagnosticRequirements, type ChecklistFacts } from "./requirements";
+import {
+  checklistPropertyOf,
+  diagnosticRequirements,
+  sellerDiagnosticRequirements,
+  type ChecklistFacts,
+} from "./requirements";
 
 // The points to check of a property (« Détection des incohérences »,
 // DECISIONS.md 2026-12-06) and its documents to refresh or to complete
@@ -52,7 +58,7 @@ async function readDocuments(
     });
     return null;
   }
-  const analysisOf = new Map(analyses.data.map((row) => [row.document_id, row]));
+  const analysisOf = new Map((analyses.data ?? []).map((row) => [row.document_id, row]));
   const rows = documents.data.map((row) => {
     const found = analysisOf.get(row.id);
     return { row, analysis: found ? sellerAnalysis(found, row.type) : null };
@@ -122,6 +128,98 @@ export async function propertyFileReview(
     ok: true,
     data: { points: consistencyPoints(declarations, documents.consistency), refresh },
   };
+}
+
+/** The review of a property on « Mon espace vendeur », with the count of its notary file. */
+export type SpaceFileReview = FileReview & {
+  /** Documents of the notary file asked for, neither filed nor « Non concerné » (tab « Documents »). */
+  missing: number;
+};
+
+/** What the review reads of each property: its declarations, type, occupancy and DPE exemption. */
+export type ReviewedProperty = {
+  id: string;
+  characteristics: Declarations &
+    Pick<ChecklistFacts, "type"> &
+    Pick<Characteristics, "dpeExempt" | "dpeExemptionReason">;
+};
+
+/**
+ * The points to check, the documents to refresh and the documents missing
+ * of several properties of the seller at once (« Mon espace vendeur » and
+ * the dashboard of « Ma vente », DECISIONS.md 2026-12-08), as the tab
+ * « Documents » computes them: four reads whatever the number of properties
+ * (their documents, their exemptions, the analyses and the requirements by
+ * seller_document_analyses and seller_diagnostic_requirements). With the
+ * session (RLS): the properties of the seller only. A property whose review
+ * could not be computed is missing from the map.
+ */
+export async function sellerFileReviews(
+  properties: readonly ReviewedProperty[],
+): Promise<QueryResult<Map<string, SpaceFileReview>>> {
+  const reviews = new Map<string, SpaceFileReview>();
+  if (properties.length === 0) return { ok: true, data: reviews };
+  const supabase = await createClient();
+  const ids = properties.map((property) => property.id);
+  const [documents, exemptions, analyses, requirements] = await Promise.all([
+    supabase
+      .from("documents")
+      .select("id, property_id, type, title, created_at, covers")
+      .in("property_id", ids)
+      .is("deleted_at", null)
+      .order("created_at")
+      .limit(ROWS_MAX * ids.length),
+    supabase.from("document_exemptions").select("property_id, type, reason").in("property_id", ids),
+    supabase.rpc("seller_document_analyses", { p_properties: ids }),
+    sellerDiagnosticRequirements(ids, supabase),
+  ]);
+  const failed = documents.error ?? exemptions.error ?? analyses.error;
+  if (failed || !requirements.ok) {
+    console.error("[sale-file] reviews of the properties read failed", { code: failed?.code });
+    return { ok: false, error: "unavailable" };
+  }
+  const analysisOf = new Map((analyses.data ?? []).map((row) => [row.document_id, row]));
+  for (const property of properties) {
+    const rows = requirements.data.get(property.id);
+    // Not theirs, or deleted in between: nothing to say of it.
+    if (!rows) continue;
+    const own = (documents.data ?? [])
+      .filter((row) => row.property_id === property.id)
+      .map((row) => {
+        const found = analysisOf.get(row.id);
+        return { row, analysis: found ? sellerAnalysis(found, row.type) : null };
+      });
+    const consistency = own.map(({ row, analysis }) =>
+      consistencyDocumentOf({
+        id: row.id,
+        type: row.type,
+        title: row.title,
+        createdAt: row.created_at,
+        analysis,
+      }),
+    );
+    const filed: FiledDocument[] = own.map(({ row, analysis }) => ({
+      id: row.id,
+      type: row.type,
+      title: row.title,
+      createdAt: row.created_at,
+      covers: row.covers,
+      documentDate: analysis?.analysis?.quality === "ok" ? analysis.analysis.date : null,
+    }));
+    const c = property.characteristics;
+    const checklist = buildChecklist(
+      checklistPropertyOf({ type: c.type, occupancy: c.occupancy }, rows),
+      filed,
+      (exemptions.data ?? []).filter((row) => row.property_id === property.id),
+      c.dpeExempt ? (c.dpeExemptionReason ?? "") : null,
+    );
+    reviews.set(property.id, {
+      points: consistencyPoints(c, consistency),
+      refresh: refreshList(checklist.groups.flatMap((group) => group.lines)),
+      missing: Math.max(0, checklist.total - checklist.done),
+    });
+  }
+  return { ok: true, data: reviews };
 }
 
 const oneOf = <T extends string>(values: readonly T[], value: string | null): T | null =>

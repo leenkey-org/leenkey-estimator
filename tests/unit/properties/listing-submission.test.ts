@@ -328,6 +328,8 @@ describe("submitListing (step 4)", () => {
       listingId,
       reference: "LK-0042",
       title: input.title,
+      // DECISIONS.md 2026-12-09: the property in one line, in the email.
+      propertyLine: "Appartement · 3\u00A0pièces · Épinay-sur-Orge",
       seller: { email: "alice@exemple.test", firstName: "Alice" },
     });
   });
@@ -483,7 +485,10 @@ describe("emails of the sending", () => {
       EMAIL_PLAIN_TEXT,
     );
     expect(listingToReviewSubject("LK-0042")).toBe("Annonce à valider (LK-0042)");
-    expect(text).toContain("LK-0042 · Épinay-sur-Orge (91360) · 239 000 €");
+    // The key facts of the listing (« Refonte des e-mails », avenant n° 2).
+    expect(text).toContain("Annonce : LK-0042");
+    expect(text).toContain("Commune : Épinay-sur-Orge (91360)");
+    expect(text).toMatch(/Prix : 239\s000\s€/);
     expect(text).toContain(`https://leenkey.fr/admin/annonces/${listingId}`);
     expect(text).toContain("Notification interne du back office de Leenkey.");
     expect(text).not.toContain("Gérer mes notifications");

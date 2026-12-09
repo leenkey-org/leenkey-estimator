@@ -328,10 +328,16 @@ describe("the acknowledgment of a withdrawal (2026-11-26)", () => {
       }),
       EMAIL_PLAIN_TEXT,
     );
-    expect(text).toContain(
-      "Ce qui s'arrête dès votre demande : Conseiller dédié ; Suivi jusqu'à la signature.",
+    // What stops and what stays, as lists (« Refonte des e-mails », avenant n° 2).
+    expect(text).toMatch(
+      /Ce qui s'arrête dès votre demande\n\n \* Conseiller dédié\n \* Suivi jusqu'à la signature/,
     );
-    expect(text).toMatch(/Ce qui reste : votre annonce, vos documents, vos messages/);
+    expect(text).toMatch(
+      /Ce qui reste\n\n \* Votre annonce\n \* Vos documents\n \* Vos messages\n \* L'avancement de votre vente/,
+    );
+    expect(text).toContain("Tout est conservé : votre vente continue.");
+    expect(text).toContain("Demande reçue le : 26 novembre 2026 à 10:05");
+    expect(text).toContain("Montant à rembourser : 1 500 €");
     expect(text).toMatch(/Nous vous remboursons 1 500 € au plus tard 14 jours après votre demande/);
     expect(text).not.toContain("Vous revenez à la formule");
   });

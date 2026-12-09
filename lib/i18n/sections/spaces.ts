@@ -6,13 +6,14 @@ export const frSpaces = {
   signOut: "Se déconnecter",
   home: "Accueil Leenkey",
   seller: {
-    metaTitle: "Ma vente · Leenkey",
     title: "Mettez votre bien en vente",
     // The two ways to start (DECISIONS 2026-10-26).
     text: "Créez votre annonce, ou commencez par une analyse de valeur gratuite : tout est enregistré au fur et à mesure, vous reprenez quand vous voulez.",
   },
+  // « Mon espace acquéreur », never « Cockpit » (Cédric, DECISIONS.md 2026-12-09).
   buyer: {
-    metaTitle: "Cockpit · Leenkey",
+    metaTitle: "Mon espace acquéreur · Leenkey",
+    title: "Mon espace acquéreur",
   },
   admin: {
     metaTitle: "Back office · Leenkey",

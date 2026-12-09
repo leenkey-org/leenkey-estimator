@@ -1,5 +1,12 @@
 import {
   Bell,
+  CalendarDays,
+  FolderOpen,
+  HandCoins,
+  Headset,
+  Info,
+  ListChecks,
+  Megaphone,
   ClipboardCheck,
   FileText,
   Flag,
@@ -47,6 +54,14 @@ const ICONS: Record<NavIconName, LucideIcon> = {
   tag: Tag,
   // The rules of the diagnostics (DECISIONS.md 2026-11-27).
   "clipboard-check": ClipboardCheck,
+  // The sections of « Ma vente » (avenant n° 2, DECISIONS.md 2026-12-08).
+  "list-checks": ListChecks,
+  info: Info,
+  megaphone: Megaphone,
+  calendar: CalendarDays,
+  "hand-coins": HandCoins,
+  headset: Headset,
+  "folder-open": FolderOpen,
 };
 
 /** Icon of a navigation item, decorative: the label names the link. */

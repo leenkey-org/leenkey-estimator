@@ -16,7 +16,7 @@ Sans les deux premiers, la bascule reste possible : le site ouvre avec la formul
 
 ## 1. Comptes et accès
 
-- [ ] **Supabase** (compte Nebula Creativ, Leenkey invité) : projet `leenkey-prod`, région `eu-west-3` (Paris), créé par CC le 2026-11-21 sur l'offre gratuite. **Passage à l'offre Pro (sauvegarde quotidienne) : Y**, avant les premières données réelles.
+- [ ] **Supabase** (compte Nebula Creativ, Leenkey invité) : projet `leenkey-prod`, région `eu-west-3` (Paris), créé par CC le 2026-11-21 sur l'offre gratuite. **Passage à l'offre Pro (sauvegarde quotidienne) : Y**, avant les premières données réelles. Une fois en Pro : activer « Prevent use of leaked passwords » (Authentication, Attack Protection), demandé par l'audit de sécurité du 2026-12-10 (`SECURITE.md`), réservé à l'offre Pro.
 - [ ] **Stripe** (compte Leenkey, Nebula invité), mode réel :
   - trois prix en paiement unique, en euros, TTC : Accompagné 990 €, Sérénité 1 500 €, passage d'Accompagné à Sérénité 510 € ;
   - **pas de taux de taxe** : Leenkey est en franchise en base de TVA (`DECISIONS.md` 2026-11-25) ; `STRIPE_TAX_RATE` reste absente, et la facture Stripe porte « TVA non applicable, article 293 B du CGI. » (mis par le code) ;

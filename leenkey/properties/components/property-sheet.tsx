@@ -1,26 +1,11 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
-import {
-  CalendarDays,
-  ChevronLeft,
-  FolderOpen,
-  HandCoins,
-  Images,
-  Info,
-  ListChecks,
-  Megaphone,
-} from "lucide-react";
 import { InlineAlert } from "@/components/shared/inline-alert";
-import { KeyFigures } from "@/components/shared/key-figures";
-import { LinkTabs } from "@/components/shared/link-tabs";
-import { StatusBadge } from "@/components/shared/status-badge";
-import { SpaceNotificationBell } from "@/leenkey/navigation/components/space";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { legalDate } from "@/leenkey/billing/withdrawal";
 import { frLegal } from "@/lib/i18n/sections/legal";
 import { frProperties } from "@/lib/i18n/sections/properties";
 import type { ListingDeletionFacts, SellerProperty } from "../queries";
-import { creationHref, propertyName, sheetFigures, sheetTabs } from "../sheet";
+import { creationHref } from "../sheet";
 import { ListingStatusActions } from "./listing-status-actions";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -120,98 +105,68 @@ const COMPLIANCE_STATUSES: readonly SellerProperty["listingStatus"][] = [
   "rejected",
 ];
 
-// The icons of the tabs in the side list, in the order of sheetTabs: Infos,
-// Photos, Annonce, Étapes, Offres, Visites, Documents.
-const TAB_ICONS = [Info, Images, Megaphone, ListChecks, HandCoins, CalendarDays, FolderOpen];
-
 /**
- * Top of the page of a property (L1-14, G9 with Tabs, docs/DESIGN.md 13.1):
- * « Ma vente », the name of the property, its address and reference, its
- * status, its key figures (surface, rooms, floor, price per m²), what the
- * status means, the actions it allows, then the tabs Infos, Photos, Annonce.
- * The bell beside the title below 768 px, as on the other pages of the space.
- * From 1 280 px (Cédric, DECISIONS.md 2026-11-24; the column of the space, 2026-11-26), two columns: on the left,
- * the property in a card (figures two by two), the tabs as a side list, then
- * the actions; on the right, what the status means, then the tab (children).
- * One tree for both: below 1 280 px the two columns are `contents` and the
- * `order` of each part gives the order of a single column.
+ * The status of the listing and the actions it allows (L1-14, SPEC-V2 8.3):
+ * what the status means and what Leenkey said, the request of the team to
+ * bring the listing into line, then the actions (resume, pause, mark as
+ * sold, delete…). At the top of « Annonce et photos » in « Ma vente »
+ * (avenant n° 2, DECISIONS.md 2026-12-08): they are about the listing.
  */
-export function PropertySheetHeader({
+export function ListingStatusPanel({
   property,
-  roles,
-  profileId,
   deletion = null,
-  children,
 }: {
   property: SellerProperty;
-  /** The tab. */
-  children: ReactNode;
-  roles: readonly string[];
-  /** The account the page is rendered for: its notifications. */
-  profileId: string;
   /** A request of the team, a paid plan: said around the deletion; null when unknown. */
   deletion?: ListingDeletionFacts | null;
 }) {
-  const { address, listing } = property;
-  const figures = sheetFigures(property);
-  const tabs = sheetTabs(property.id).map((tab, index) => {
-    const Icon = TAB_ICONS[index];
-    return Icon ? { ...tab, icon: <Icon strokeWidth={1.75} /> } : tab;
-  });
+  const { listing } = property;
   return (
-    <div className="flex flex-col gap-4 2xl:grid 2xl:grid-cols-[20rem_minmax(0,1fr)] 2xl:items-start 2xl:gap-10">
-      <div className="contents 2xl:flex 2xl:flex-col 2xl:gap-4">
-        <Link
-          href="/vendeur"
-          className="order-1 -ml-1 inline-flex min-h-11 items-center gap-1 self-start rounded-lk-sm pr-2 text-lk-secondary font-medium text-lk-ink-2 hover:text-lk-ink focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lk-brand-blue"
-        >
-          <ChevronLeft aria-hidden="true" className="size-4" />
-          {t.back}
-        </Link>
-        <div className="order-2 flex flex-col gap-4 2xl:rounded-lk-2xl 2xl:border 2xl:border-lk-line 2xl:bg-lk-surface 2xl:p-5 2xl:shadow-lk-field">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1.5">
-              <h1 className="text-lk-h1 font-bold text-wide text-balance text-lk-ink 2xl:text-lk-h2">
-                {propertyName(property)}
-              </h1>
-              <p className="text-lk-secondary text-lk-ink-3">
-                {address.line} · {address.postalCode} {address.city}
-                {listing ? <> · {t.reference(listing.reference)}</> : null}
-              </p>
-              <StatusBadge status={property.listingStatus ?? "draft"} className="mt-1 self-start" />
-            </div>
-            <SpaceNotificationBell roles={roles} profileId={profileId} className="md:hidden" />
-          </div>
-          {figures.length > 0 ? <KeyFigures items={figures} className="2xl:grid-cols-2" /> : null}
-        </div>
-        <div className="order-4">
-          <ListingStatusActions
-            propertyId={property.id}
-            listingId={listing?.id ?? null}
-            status={property.listingStatus}
-            resumeHref={creationHref(property)}
-            publicHref={listing?.status === "published" ? `/annonce/${listing.slug}` : null}
-            paidPlan={deletion?.paidPlan ?? false}
-            withdrawalUntil={deletion?.withdrawalUntil ? legalDate(deletion.withdrawalUntil) : null}
-            contactEmail={fr.legal.contactEmail}
-          />
-        </div>
-        <LinkTabs
-          label={t.tabs.label}
-          tabs={tabs}
-          aside
-          className="order-5 mt-2 2xl:order-3 2xl:mt-0"
-        />
-      </div>
-      <div className="contents 2xl:mt-15 2xl:flex 2xl:min-w-0 2xl:flex-col 2xl:gap-6">
-        <div className="order-3 flex flex-col gap-4 empty:hidden">
-          <StatusNotice property={property} />
-          {deletion?.compliance && COMPLIANCE_STATUSES.includes(property.listingStatus) ? (
-            <ComplianceNotice compliance={deletion.compliance} />
-          ) : null}
-        </div>
-        <div className="order-6 mt-2 min-w-0 2xl:mt-0">{children}</div>
-      </div>
+    <div className="flex flex-col gap-4">
+      <StatusNotice property={property} />
+      {deletion?.compliance && COMPLIANCE_STATUSES.includes(property.listingStatus) ? (
+        <ComplianceNotice compliance={deletion.compliance} />
+      ) : null}
+      <ListingStatusActions
+        propertyId={property.id}
+        listingId={listing?.id ?? null}
+        status={property.listingStatus}
+        resumeHref={creationHref(property)}
+        publicHref={listing?.status === "published" ? `/annonce/${listing.slug}` : null}
+        paidPlan={deletion?.paidPlan ?? false}
+        withdrawalUntil={deletion?.withdrawalUntil ? legalDate(deletion.withdrawalUntil) : null}
+        contactEmail={fr.legal.contactEmail}
+      />
+    </div>
+  );
+}
+
+/** The statuses the dashboard of « Ma vente » explains: the others have their next action. */
+const DASHBOARD_NOTICES: readonly SellerProperty["listingStatus"][] = ["paused", "suspended"];
+
+/**
+ * What the dashboard of « Ma vente » says of the listing: a pause or a
+ * suspension (the next action does not say them), the request of the team
+ * to bring it into line (its notifications lead to the dashboard). Nothing
+ * otherwise.
+ */
+export function DashboardListingNotices({
+  property,
+  deletion = null,
+}: {
+  property: SellerProperty;
+  deletion?: ListingDeletionFacts | null;
+}) {
+  const status = DASHBOARD_NOTICES.includes(property.listingStatus);
+  const compliance =
+    deletion?.compliance && COMPLIANCE_STATUSES.includes(property.listingStatus)
+      ? deletion.compliance
+      : null;
+  if (!status && !compliance) return null;
+  return (
+    <div className="flex flex-col gap-4">
+      {status ? <StatusNotice property={property} /> : null}
+      {compliance ? <ComplianceNotice compliance={compliance} /> : null}
     </div>
   );
 }

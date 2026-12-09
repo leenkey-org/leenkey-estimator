@@ -5,5 +5,4 @@ export const frSiteMenu = {
   open: "Menu",
   close: "Fermer le menu",
   signIn: "Mon compte",
-  mySpace: "Cockpit",
 } as const;

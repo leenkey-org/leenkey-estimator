@@ -247,6 +247,15 @@ describe("the step and the next action in words", () => {
     expect(view.primary).toEqual({ label: "Répondre", href: "/messages/c1" });
   });
 
+  it("the adviser wrote a week ago or more: « le » and a single period (audit UX)", () => {
+    const view = nextActionView(
+      { rule: "advisorUnread", href: "/messages/c2", since: "2026-10-18T09:00:00Z" },
+      links,
+      NOW,
+    );
+    expect(view.detail).toBe("Message reçu le 18 oct.");
+  });
+
   it("points to check: how many, and the tab « Documents » (DECISIONS.md 2026-12-06)", () => {
     const view = nextActionView(
       { rule: "pointsToCheck", href: "/vendeur/biens/p1/documents", count: 2 },

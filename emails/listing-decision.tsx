@@ -1,6 +1,13 @@
-import { Link, Text } from "@react-email/components";
+import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, EmailQuote, emailLink, emailText } from "./components/email-layout";
+import {
+  EmailContest,
+  EmailFacts,
+  EmailLayout,
+  EmailQuote,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -17,6 +24,10 @@ export type ListingDecisionEmailProps = {
   decision: ListingDecision;
   firstName: string | null;
   title: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
+  /** « LK-0009 », under the line of the property. */
+  reference?: string | null;
   /** Required for rejected and suspended. */
   reason?: string;
   /** Public page of the listing (published). */
@@ -37,6 +48,8 @@ export function ListingDecisionEmail({
   decision,
   firstName,
   title,
+  propertyLine,
+  reference,
   reason,
   listingUrl,
   sellerUrl,
@@ -51,10 +64,11 @@ export function ListingDecisionEmail({
         title={copy.title}
         siteUrl={siteUrl}
         action={{ href: listingUrl, label: copy.action }}
+        more={<Text style={emailText}>{copy.tips}</Text>}
       >
         <Text style={emailText}>{t.greeting(firstName)}</Text>
         <Text style={emailText}>{copy.text(title)}</Text>
-        <Text style={emailText}>{copy.tips}</Text>
+        {propertyLine ? <EmailFacts items={[propertyFact(propertyLine, reference)]} /> : null}
       </EmailLayout>
     );
   }
@@ -66,18 +80,13 @@ export function ListingDecisionEmail({
         title={copy.title}
         siteUrl={siteUrl}
         action={{ href: sellerUrl, label: copy.action }}
+        more={<EmailContest contest={copy.contest} email={contactEmail} />}
       >
         <Text style={emailText}>{t.greeting(firstName)}</Text>
         <Text style={emailText}>{copy.text(title)}</Text>
+        {propertyLine ? <EmailFacts items={[propertyFact(propertyLine, reference)]} /> : null}
         <EmailQuote label={copy.reason} text={reason ?? ""} />
         <Text style={emailText}>{copy.next}</Text>
-        <Text style={emailText}>
-          {copy.contest.before}
-          <Link href={`mailto:${contactEmail}`} style={emailLink}>
-            {contactEmail}
-          </Link>
-          {copy.contest.after}
-        </Text>
       </EmailLayout>
     );
   }
@@ -88,17 +97,12 @@ export function ListingDecisionEmail({
       title={copy.title}
       siteUrl={siteUrl}
       action={{ href: sellerUrl, label: copy.action }}
+      more={<EmailContest contest={copy.contest} email={contactEmail} />}
     >
       <Text style={emailText}>{t.greeting(firstName)}</Text>
       <Text style={emailText}>{copy.text(title)}</Text>
+      {propertyLine ? <EmailFacts items={[propertyFact(propertyLine, reference)]} /> : null}
       <EmailQuote label={copy.reason} text={reason ?? ""} />
-      <Text style={emailText}>
-        {copy.contest.before}
-        <Link href={`mailto:${contactEmail}`} style={emailLink}>
-          {contactEmail}
-        </Link>
-        {copy.contest.after}
-      </Text>
     </EmailLayout>
   );
 }

@@ -28,7 +28,11 @@ describe("basic auth helpers", () => {
     expect(isAuthorized(null, "leenkey", "s3cret")).toBe(false);
   });
 
-  it("exempts only webhooks, crons and the files of the mobile application", () => {
+  it("exempts only webhooks, crons, the files of the mobile application and the email logo", () => {
+    // A mail client fetches the logo of the emails without the password.
+    expect(isExemptPath("/brand/logo-email.png")).toBe(true);
+    expect(isExemptPath("/brand/logo.svg")).toBe(false);
+    expect(isExemptPath("/brand/logo-email.png/x")).toBe(false);
     expect(isExemptPath("/api/webhooks/stripe")).toBe(true);
     expect(isExemptPath("/api/cron/ping-db")).toBe(true);
     expect(isExemptPath("/.well-known/apple-app-site-association")).toBe(true);

@@ -161,9 +161,15 @@ describe("emailPlanRefunded", () => {
     expect(body.text).toContain(
       "Ce remboursement fait suite à l'exercice de votre droit de rétractation, le 5 novembre 2026.",
     );
-    expect(body.text).toContain(
-      "Votre annonce, vos documents, vos messages et l'avancement de votre vente restent en place",
-    );
+    // What the seller keeps, as a list (« Refonte des e-mails », avenant n° 2).
+    expect(body.text).toContain("Ce que vous conservez");
+    for (const kept of ["Votre annonce", "Vos documents", "Vos messages"]) {
+      expect(body.text).toContain(` * ${kept}`);
+    }
+    expect(body.text).toContain(" * L'avancement de votre vente");
+    expect(body.text).toContain("Rien n'est supprimé.");
+    expect(body.text).toMatch(/Montant remboursé : 990\s€/);
+    expect(body.text).toContain("Avoir : LK-0001-CN-01");
     // The date is the one of the credit note, said as such (not the day of the refund).
     expect(body.text).toContain(
       "Votre avoir LK-0001-CN-01, émis le 10 novembre 2026, est joint à cet email.",
@@ -172,7 +178,8 @@ describe("emailPlanRefunded", () => {
     // Editorial rules (CLAUDE.md section 16).
     expect(body.text).not.toMatch(/\bon\b/i);
     expect(body.text).not.toContain("TTC");
-    expect(body.html).toContain("#020D21");
+    // The header in the gradient of the brand (DECISIONS.md 2026-12-09).
+    expect(body.html).toContain("linear-gradient(135deg, #2563EB, #7C3AED)");
   });
 
   it("without the PDF: no attachment, a link; without a withdrawal: no word of it", async () => {
@@ -242,7 +249,7 @@ function database(notes: NoteRow[], options: { email?: string | null } = {}) {
     },
     plans: { name: "Accompagné" },
     listings: { reference: "LK-0009" },
-    properties: { city: "Savigny-sur-Orge" },
+    properties: { type: "maison", rooms: 5, surface_m2: 110, city: "Savigny-sur-Orge" },
     profiles: { first_name: "Bruno" },
   };
   const supabase = {
@@ -315,6 +322,10 @@ describe("emailCreditNotes", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(sent(0).body.text).toMatch(/remboursé 510\s€/);
     expect(sent(0).body.text).toContain("Votre avoir LK-0001-CN-01");
+    // The property in one line, its reference under it (DECISIONS.md 2026-12-09).
+    expect(sent(0).body.text.replace(/[\u00A0\u202F]/g, " ")).toContain(
+      "Bien : Maison · 5 pièces · Savigny-sur-Orge\n\nLK-0009",
+    );
     expect(sent(1).body.text).toMatch(/remboursé 990\s€/);
     expect(sent(1).headers["Idempotency-Key"]).toBe("plan-refunded-cn_2-link");
     // No address of the PDF: the link, never a lost email.

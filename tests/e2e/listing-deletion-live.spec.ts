@@ -117,6 +117,8 @@ async function signIn(page: Page, account: "seller_a" | "admin", path: string) {
 }
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page }).analyze();
@@ -136,7 +138,8 @@ test("le vendeur supprime son annonce en ligne, après confirmation", async ({
   const page = await openBrowser(browser, base, true);
   expect((await page.request.get(`/annonce/${slug}`)).status()).toBe(200);
 
-  await signIn(page, "seller_a", sheet);
+  // The actions on the listing: « Annonce et photos » of « Ma vente » (DECISIONS.md 2026-12-08).
+  await signIn(page, "seller_a", `${sheet}/annonce`);
   const actions = page.getByRole("main").getByRole("group", { name: "Actions sur votre annonce" });
   const opener = actions.getByRole("button", { name: "Supprimer l'annonce" });
   await opener.click();

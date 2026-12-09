@@ -65,4 +65,10 @@ export const answerRequestSchema = z.object({
   propertyId: z.string().uuid(),
   requestId: z.string().uuid(),
   grant: z.boolean(),
+  /**
+   * Granted: the documents the seller ticked (DECISIONS.md 2026-12-09), none
+   * when the file is empty or when they are all shared already; without it,
+   * every document of the file (document_access_answer).
+   */
+  documentIds: z.array(z.string().uuid()).max(200).optional(),
 });

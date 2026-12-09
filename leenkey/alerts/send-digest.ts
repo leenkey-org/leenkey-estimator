@@ -13,6 +13,7 @@ import {
 } from "@/emails/alert-digest";
 import { EMAIL_PLAIN_TEXT } from "@/emails/components/email-layout";
 import { ROUTES } from "@/leenkey/navigation/spaces";
+import { propertyLine } from "@/leenkey/properties/property-line";
 import { toSqlFilters, type SqlSearchFilters } from "@/leenkey/search/sql-filters";
 import { formatPrice, formatSurface } from "@/lib/format";
 import { frEmails } from "@/lib/i18n/sections/emails";
@@ -103,6 +104,7 @@ function toDigestListing(row: SearchRow): DigestListing {
     slug: row.slug,
     title: row.title,
     city: row.city,
+    type: row.type,
     priceCents: Number(row.price_cents),
     surfaceM2: nullable.surface_m2 === null ? null : Number(nullable.surface_m2),
     rooms: nullable.rooms,
@@ -142,6 +144,12 @@ function emailListing(listing: DigestListing): AlertEmailListing {
     // The words of a seller: never a link made by a mail client.
     title: emailSafeText(listing.title),
     city: emailSafeText(listing.city),
+    line: propertyLine({
+      type: listing.type ?? null,
+      rooms: listing.rooms,
+      surfaceM2: listing.surfaceM2,
+      city: emailSafeText(listing.city),
+    }),
     price: formatPrice(listing.priceCents),
     facts: fr.emails.alerts.listingFacts(
       listing.surfaceM2 ? formatSurface(listing.surfaceM2) : null,

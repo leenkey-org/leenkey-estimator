@@ -50,7 +50,7 @@ export default async function VisitPage({ params, searchParams }: Props) {
   const back =
     result.ok && result.data?.role === "seller"
       ? { href: sheetHref(result.data.propertyId, "visites"), label: t.sellerBack }
-      : { href: ROUTES.buyer, label: t.back };
+      : { href: ROUTES.buyerVisits, label: t.back };
   if (!result.ok || !result.data) {
     return (
       <SpacePage title={t.title} roles={profile.roles} profileId={profile.id} back={back}>

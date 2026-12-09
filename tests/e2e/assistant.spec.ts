@@ -65,7 +65,7 @@ test("le panneau de l'assistant : une question, un prix proposé puis annulé @a
   isMobile,
 }) => {
   test.skip(isMobile, "le panneau s'ouvre à partir de 768 px");
-  await signIn(page, "seller_a", `/vendeur?bien=${property(2)}`);
+  await signIn(page, "seller_a", `/vendeur/biens/${property(2)}`);
   const price = page.getByText("429 000 €", { exact: false }).first();
   await expect(price).toBeVisible();
 
@@ -105,7 +105,7 @@ test("la page de l'assistant sur téléphone : depuis Ma vente, une suggestion, 
   isMobile,
 }) => {
   test.skip(!isMobile, "la page s'ouvre depuis l'en-tête sur téléphone");
-  await signIn(page, "seller_a", `/vendeur?bien=${property(2)}`);
+  await signIn(page, "seller_a", `/vendeur/biens/${property(2)}`);
   await expect(page.getByRole("button", { name: "Assistant Leenkey" })).toBeHidden();
   await page.getByRole("link", { name: "Ouvrir l'assistant Leenkey" }).click();
   await expect(page).toHaveURL(`/assistant?bien=${property(2)}`);

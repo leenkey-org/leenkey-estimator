@@ -40,7 +40,16 @@ export function Input({
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={fieldDescribedBy(inputId, { help, error }, describedBy)}
-        className={cn(fieldControlClassName, compact && "h-11", className)}
+        className={cn(
+          fieldControlClassName,
+          compact && "h-11",
+          // A file field (sale file, financing, identity): the browser's
+          // button as a pill of the charte, its text centred in the field
+          // instead of the raw native look (audit UX, 2026-12).
+          props.type === "file" &&
+            "h-auto min-h-12 cursor-pointer py-1.5 text-lk-secondary text-lk-ink-2 file:mr-3 file:h-8 file:cursor-pointer file:rounded-full file:bg-lk-stone-2 file:px-3.5 file:text-lk-secondary file:font-semibold file:text-lk-ink",
+          className,
+        )}
         {...props}
       />
     </Field>

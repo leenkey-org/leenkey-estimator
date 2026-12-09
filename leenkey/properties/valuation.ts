@@ -39,7 +39,8 @@ export function valuationOf(estimation: SellerEstimation | null): Valuation | nu
 export const valuationHref = (propertyId: string) => `/vendeur/biens/${propertyId}/valorisation`;
 
 /** Where its result leads back: the section on the page of the property. */
-export const valuationBackHref = (propertyId: string) => `${sheetHref(propertyId)}#valorisation`;
+export const valuationBackHref = (propertyId: string) =>
+  `${sheetHref(propertyId, "infos")}#valorisation`;
 
 /**
  * A suspended listing is read only for its seller (the analysis could not

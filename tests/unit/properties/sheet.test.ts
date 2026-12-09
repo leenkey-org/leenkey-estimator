@@ -6,8 +6,9 @@ import {
   propertyName,
   sellerFacts,
   sheetFigures,
+  planHref,
+  saleSections,
   sheetHref,
-  sheetTabs,
   statusActions,
 } from "@/leenkey/properties/sheet";
 
@@ -75,22 +76,36 @@ const listing: NonNullable<SellerProperty["listing"]> = {
 
 const plain = (text: string) => text.replace(/[\u00A0\u202F]/g, " ");
 
-describe("tabs of the page of a property", () => {
-  it("Infos is the page itself, Photos, Annonce, Étapes and Offres under it", () => {
+describe("sections of « Ma vente » (DECISIONS.md 2026-12-08)", () => {
+  it("the dashboard is the page of the property itself, the information under /infos", () => {
     expect(sheetHref(id)).toBe(`/vendeur/biens/${id}`);
+    expect(sheetHref(id, "tableau")).toBe(`/vendeur/biens/${id}`);
+    expect(sheetHref(id, "infos")).toBe(`/vendeur/biens/${id}/infos`);
     expect(sheetHref(id, "photos")).toBe(`/vendeur/biens/${id}/photos`);
-    expect(sheetTabs(id)).toEqual([
-      { href: `/vendeur/biens/${id}`, label: "Infos" },
-      { href: `/vendeur/biens/${id}/photos`, label: "Photos" },
-      { href: `/vendeur/biens/${id}/annonce`, label: "Annonce" },
-      // All the steps of the sale (L1-24).
-      { href: `/vendeur/biens/${id}/etapes`, label: "Étapes" },
-      // The offers received, with their history (L2-04a).
-      { href: `/vendeur/biens/${id}/offres`, label: "Offres" },
-      // Slots, invitations and visits (L3-02).
-      { href: `/vendeur/biens/${id}/visites`, label: "Visites" },
-      // The sale file (L3-04).
-      { href: `/vendeur/biens/${id}/documents`, label: "Documents" },
+    expect(planHref(id)).toBe(`/vendeur/formule?bien=${id}`);
+  });
+
+  it("lists the ten sections in the order of the maquette, the plan on its own page", () => {
+    const base = `/vendeur/biens/${id}`;
+    expect(saleSections(id).map(({ key, href, label }) => ({ key, href, label }))).toEqual([
+      { key: "tableau", href: base, label: "Tableau de bord" },
+      { key: "etapes", href: `${base}/etapes`, label: "Étapes" },
+      { key: "infos", href: `${base}/infos`, label: "Informations du bien" },
+      { key: "annonce", href: `${base}/annonce`, label: "Annonce et photos" },
+      { key: "contacts", href: `${base}/contacts`, label: "Contacts" },
+      { key: "visites", href: `${base}/visites`, label: "Visites" },
+      { key: "offres", href: `${base}/offres`, label: "Offres" },
+      { key: "documents", href: `${base}/documents`, label: "Documents" },
+      { key: "conseiller", href: `${base}/conseiller`, label: "Conseiller Leenkey" },
+      { key: "formule", href: `/vendeur/formule?bien=${id}`, label: "Formule" },
+    ]);
+  });
+
+  it("the dashboard is current on its own path only, « Annonce et photos » on both", () => {
+    const sections = saleSections(id);
+    expect(sections.find((section) => section.key === "tableau")?.exact).toBe(true);
+    expect(sections.find((section) => section.key === "annonce")?.match).toEqual([
+      `/vendeur/biens/${id}/photos`,
     ]);
   });
 });

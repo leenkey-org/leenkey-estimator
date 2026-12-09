@@ -3,7 +3,7 @@
 // data for the bars of components/shared, which know no route of the site.
 
 import { loginPath } from "@/core/auth/next-path";
-import { matchesPath, type NavItem } from "@/components/shared/nav-items";
+import { matchesPath, pathnameOf, type NavItem } from "@/components/shared/nav-items";
 import { homePathForRoles } from "@/leenkey/auth/routes";
 import { frNav } from "@/lib/i18n/sections/nav";
 import { frSiteLinks } from "@/lib/i18n/sections/site/links";
@@ -37,42 +37,95 @@ const ADMIN_TABS: readonly NavItem[] = [
 ];
 
 /**
- * Tabs of the BottomNav of a space (DESIGN.md 10.6). Every account buys and
- * sells (DECISIONS 2026-10-19): in the middle of the seller and buyer bars,
- * the way to the other side. « Acheter » opens the search; « Vendre » the
- * seller area once signed in, otherwise the two ways to start a sale
- * (/vendre, DECISIONS 2026-10-26; the search shows the buyer tabs to every
- * visitor).
+ * Tabs of the BottomNav of a space (DESIGN.md 10.6). The space itself comes
+ * first, « Mon espace » (Cédric, DECISIONS.md 2026-12-09: reached in one tap
+ * from the messages too), « Ma vente » of each property under the seller's.
+ * The seller buys too (DECISIONS 2026-10-19): « Acheter » opens the search. A
+ * buyer has their visits (2026-12-09); their favourites are on « Mon espace
+ * acquéreur », the seller side in the switcher of the spaces (SpaceSwitcher).
+ * Signed out, on the search (shown to every visitor): the search, the
+ * favourites and the two ways to start a sale (/vendre, DECISIONS 2026-10-26).
+ * With the roles of the account, « Mon espace » leads to a space it holds:
+ * a seller who only sells, on the search, goes back to « Mon espace vendeur »
+ * in one tap (the former « Vendre » tab), and the other way round.
  */
-export function bottomTabs(space: Space, signedIn = true): readonly NavItem[] {
+export function bottomTabs(
+  space: Space,
+  signedIn = true,
+  roles?: readonly string[],
+): readonly NavItem[] {
+  const home = (own: ClientSpace) => {
+    const held = roles ? clientSpaces(roles) : [];
+    if (held.length === 0 || held.some((item) => item.space === own)) return SPACE_HOME[own];
+    return held[0]?.href ?? SPACE_HOME[own];
+  };
   switch (space) {
     case "seller":
       return [
-        { href: ROUTES.seller, label: tabs.sale, icon: "dashboard" },
-        // The page of a property is the file of the sale (L1-14).
-        {
-          href: ROUTES.sellerFile,
-          label: tabs.file,
-          icon: "file",
-          match: [ROUTES.sellerProperties],
-        },
+        { href: home("seller"), label: tabs.space, icon: "dashboard" },
         { href: ROUTES.search, label: tabs.buy, icon: "search" },
         ...SHARED_TABS,
       ];
     case "buyer":
-      return [
-        { href: ROUTES.search, label: tabs.search, icon: "search" },
-        { href: ROUTES.favourites, label: tabs.favourites, icon: "heart" },
-        {
-          href: signedIn ? ROUTES.seller : ROUTES.sell,
-          label: tabs.sell,
-          icon: "square-plus",
-        },
-        ...SHARED_TABS,
-      ];
+      return signedIn
+        ? [
+            { href: home("buyer"), label: tabs.space, icon: "dashboard" },
+            { href: ROUTES.search, label: tabs.search, icon: "search" },
+            {
+              href: ROUTES.buyerVisits,
+              label: tabs.visits,
+              icon: "calendar",
+              match: [ROUTES.visit],
+            },
+            ...SHARED_TABS,
+          ]
+        : [
+            { href: ROUTES.search, label: tabs.search, icon: "search" },
+            { href: ROUTES.favourites, label: tabs.favourites, icon: "heart" },
+            { href: ROUTES.sell, label: tabs.sell, icon: "square-plus" },
+            ...SHARED_TABS,
+          ];
     case "admin":
       return ADMIN_TABS;
   }
+}
+
+type ClientSpace = Exclude<Space, "admin">;
+
+const SPACE_HOME: Record<ClientSpace, string> = { seller: ROUTES.seller, buyer: ROUTES.buyer };
+
+const CLIENT_SPACES: readonly { space: ClientSpace; href: string; label: string }[] = [
+  { space: "seller", href: ROUTES.seller, label: fr.nav.spaces.seller },
+  { space: "buyer", href: ROUTES.buyer, label: fr.nav.spaces.buyer },
+];
+
+/**
+ * The client spaces an account holds (« Mon espace vendeur », « Mon espace
+ * acquéreur »), the sale first as everywhere (spaceFor), from its roles.
+ */
+export function clientSpaces(
+  roles: readonly string[],
+): { space: ClientSpace; href: string; label: string }[] {
+  return CLIENT_SPACES.filter(({ space }) => roles.includes(space)).map((item) => ({ ...item }));
+}
+
+/**
+ * The switcher of the spaces (Cédric, DECISIONS.md 2026-12-09): in the column
+ * of the space, the mobile header of the signed-in areas and the account
+ * menu. Both spaces for an account that sells and buys; for one that holds a
+ * single one, the other offered as « Je vends aussi » or « J'achète aussi »,
+ * which leads to « Mes espaces » of « Mon compte » (the same action: « Ajouter
+ * »). Null without a client role (an admin only).
+ */
+export function spaceSwitcher(roles: readonly string[]): {
+  spaces: { space: ClientSpace; href: string; label: string }[];
+  also?: { href: string; label: string };
+} | null {
+  const spaces = clientSpaces(roles);
+  if (spaces.length === 0) return null;
+  if (spaces.length > 1) return { spaces };
+  const label = spaces[0]?.space === "seller" ? fr.nav.spaces.alsoBuyer : fr.nav.spaces.alsoSeller;
+  return { spaces, also: { href: ROUTES.accountSpaces, label } };
 }
 
 /**
@@ -145,8 +198,9 @@ const sidebar = fr.nav.sidebar;
  * 2026-11-26): the pages of the space that already exist, then, under a
  * line, the way to the other side (as the tabs of the BottomNav, DECISIONS
  * 2026-10-19) and the account. Null for the back office, which has its own
- * sidebar. The visits and the offers have no page of their own: a buyer
- * finds them on their home, a seller on the page of the property.
+ * sidebar. The space first, under its one name (Cédric, DECISIONS.md
+ * 2026-12-09); the visits of a buyer have their page since then; the offers
+ * of a buyer are on their home, those of a seller on the page of the property.
  */
 export function spaceSidebar(
   space: Space,
@@ -157,8 +211,14 @@ export function spaceSidebar(
         label: sidebar.buyerLabel,
         groups: [
           [
-            { href: ROUTES.buyer, label: sidebar.overview, icon: "layout-grid", exact: true },
+            { href: ROUTES.buyer, label: fr.nav.spaces.buyer, icon: "layout-grid", exact: true },
             { href: ROUTES.favourites, label: sidebar.favourites, icon: "heart" },
+            {
+              href: ROUTES.buyerVisits,
+              label: sidebar.visits,
+              icon: "calendar",
+              match: [ROUTES.visit],
+            },
             { href: ROUTES.buyerAlerts, label: sidebar.alerts, icon: "bell" },
             { href: ROUTES.messages, label: tabs.messages, icon: "message" },
             { href: ROUTES.buyerProfile, label: sidebar.project, icon: "wallet" },
@@ -172,20 +232,15 @@ export function spaceSidebar(
         ],
       };
     case "seller":
+      // « Mon espace vendeur » (DECISIONS.md 2026-12-08): « Ma vente » and
+      // « Dossier » are one page now; « Ma vente » of a property has its own
+      // column (hasSpaceSidebar), its plan among its sections.
       return {
         label: sidebar.sellerLabel,
         groups: [
           [
-            { href: ROUTES.seller, label: tabs.sale, icon: "dashboard", exact: true },
-            // The page of a property is the file of the sale (L1-14).
-            {
-              href: ROUTES.sellerFile,
-              label: tabs.file,
-              icon: "file",
-              match: [ROUTES.sellerProperties],
-            },
+            { href: ROUTES.seller, label: fr.nav.spaces.seller, icon: "layout-grid" },
             { href: ROUTES.messages, label: tabs.messages, icon: "message" },
-            { href: ROUTES.plan, label: fr.nav.menu.plans, icon: "tag" },
           ],
           [
             { href: ROUTES.search, label: tabs.buy, icon: "search" },
@@ -199,11 +254,32 @@ export function spaceSidebar(
 }
 
 /**
- * The messaging keeps the whole width (no column): its two panes continue on
- * the page of a conversation, which has another layout (G6).
+ * Where the column of the space is shown: everywhere in the signed-in areas
+ * but « Ma vente » (the column of its property) and the assistant (G6). The
+ * messaging keeps it (Cédric, DECISIONS.md 2026-12-09: the way back to « Mon
+ * espace » stays in view), from 1 280 px only, where its two panes still
+ * have room beside it; below, the TopNav and its account menu lead back.
  */
+export function spaceSidebarFrom(path: string): "lg" | "xl" | null {
+  if (isSalePath(path) || matchesPath(path, ROUTES.assistant)) return null;
+  return matchesPath(path, ROUTES.messages) ? "xl" : "lg";
+}
+
+/** The column of the space is on this page (at one width or the other). */
 export function hasSpaceSidebar(path: string): boolean {
-  return !matchesPath(path, ROUTES.messages);
+  return spaceSidebarFrom(path) !== null;
+}
+
+/**
+ * A page of « Ma vente », the space of one property (/vendeur/biens/[id] and
+ * its sections, DECISIONS.md 2026-12-08): the column of the property takes
+ * the place of the column of the space. Not the creation of a property.
+ */
+export function isSalePath(path: string): boolean {
+  const segments = pathnameOf(path).split("/");
+  return (
+    matchesPath(path, ROUTES.sellerProperties) && segments.length >= 4 && segments[3] !== "nouveau"
+  );
 }
 
 /** « Vendre mon bien »: the two ways to start a sale, signed in or not (DECISIONS 2026-10-26). */
@@ -228,7 +304,7 @@ export function notificationBell(space: Space): {
   const empty = {
     seller: {
       emptyText: t.emptySeller,
-      emptyAction: { href: ROUTES.sellerFile, label: t.completeListing },
+      emptyAction: { href: ROUTES.seller, label: t.completeListing },
     },
     // DESIGN.md 10.7: an alert is created from a search (L3-06).
     buyer: {
@@ -251,32 +327,42 @@ export function accountInitial(firstName: string | null | undefined): string | n
 
 /**
  * Account menu of a profile, without its sign-out action (a Server Action).
- * A client's space is the Cockpit, an admin's the back office (Younes,
- * 2026-10-28); the way back to the site is given by the back office itself
- * (app/(admin)/admin/layout.tsx),
- * not on the pages of the site. An admin who also sells or buys (a property
- * created, a seller written to) has their Cockpit too, after the back office
- * (L1-64).
+ * An admin's space is the back office (Younes, 2026-10-28), a client's
+ * « Mon espace vendeur » or « Mon espace acquéreur » (Cédric, DECISIONS.md
+ * 2026-12-09): an account that sells and buys has both, the sale first; one
+ * that holds a single one is offered the other (« J'achète aussi », its
+ * « Mes espaces » in « Mon compte »). The way back to the site is given by
+ * the back office itself (app/(admin)/admin/layout.tsx), not on the pages of
+ * the site. An admin who also sells or buys (a property created, a seller
+ * written to) has those spaces too, after the back office (L1-64).
  */
 export function accountMenu(profile: { firstName: string | null; roles: readonly string[] }): {
   initial: string | null;
   homeHref: string;
   homeLabel: string;
-  /** The Cockpit of an admin who also sells or buys. */
-  cockpit?: { href: string; label: string };
+  /** The other spaces of the account, after its home. */
+  spaces?: { href: string; label: string }[];
+  /** A client with one space: the other one, to add (« Je vends aussi »). */
+  also?: { href: string; label: string };
   /** « Ma formule »: a seller's way to the plans of their properties. */
   plans?: { href: string; label: string };
   accountHref: string;
 } {
   const admin = profile.roles.includes("admin");
-  const clientRoles = profile.roles.filter((role) => role === "seller" || role === "buyer");
+  const switcher = spaceSwitcher(profile.roles);
+  const owned = (switcher?.spaces ?? []).map(({ href, label }) => ({ href, label }));
+  // Without a role of its own, the buyer space (spaceFor): every account may buy.
+  const [home, ...others] = admin
+    ? [{ href: homePathForRoles(profile.roles), label: fr.nav.backOffice }, ...owned]
+    : owned.length > 0
+      ? owned
+      : [{ href: ROUTES.buyer, label: fr.nav.spaces.buyer }];
   return {
     initial: accountInitial(profile.firstName),
-    homeHref: homePathForRoles(profile.roles),
-    homeLabel: admin ? fr.nav.backOffice : fr.nav.menu.home,
-    ...(admin && clientRoles.length > 0
-      ? { cockpit: { href: homePathForRoles(clientRoles), label: fr.nav.menu.home } }
-      : {}),
+    homeHref: home?.href ?? ROUTES.buyer,
+    homeLabel: home?.label ?? fr.nav.spaces.buyer,
+    ...(others.length > 0 ? { spaces: others } : {}),
+    ...(!admin && switcher?.also ? { also: switcher.also } : {}),
     ...(profile.roles.includes("seller")
       ? { plans: { href: ROUTES.plan, label: fr.nav.menu.plans } }
       : {}),

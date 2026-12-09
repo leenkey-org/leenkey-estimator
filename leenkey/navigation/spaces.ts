@@ -23,11 +23,13 @@ export const ROUTES = {
   seller: "/vendeur",
   sellerProperties: "/vendeur/biens",
   newProperty: "/vendeur/biens/nouveau",
-  sellerFile: "/vendeur/dossier",
   buyer: "/acquereur",
   /** The buying project and its financing (L1-25). */
   buyerProfile: "/acquereur/profil",
   favourites: "/acquereur/favoris",
+  /** The visits of a buyer (Cédric, DECISIONS.md 2026-12-09); one visit is /visites/[id]. */
+  buyerVisits: "/acquereur/visites",
+  visit: "/visites",
   assistant: "/assistant",
   /** How the assistant uses artificial intelligence (L1-43). */
   aiPolicy: "/intelligence-artificielle",
@@ -35,6 +37,8 @@ export const ROUTES = {
   /** The plans of a seller's property: order, passage, withdrawal (L1-26). */
   plan: "/vendeur/formule",
   account: "/compte",
+  /** « Mes espaces » of « Mon compte », where « Je vends » or « J'achète » is added. */
+  accountSpaces: "/compte#compte-espaces",
   accountIdentity: "/compte/informations",
   accountEmail: "/compte/email",
   accountPassword: "/compte/mot-de-passe",

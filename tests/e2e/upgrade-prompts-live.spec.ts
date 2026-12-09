@@ -34,6 +34,8 @@ const LK0011 = "5eed1000-0000-4000-8000-000000000011";
 const LK0016 = "5eed1000-0000-4000-8000-000000000016";
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page }).analyze();
@@ -79,7 +81,7 @@ async function shots(page: Page, name: string) {
 test("le tableau de bord : une proposition après le contenu utile, masquée pour de bon", async ({
   page,
 }) => {
-  await signIn(page, "seller_b", `/vendeur?bien=${LK0011}`);
+  await signIn(page, "seller_b", `/vendeur/biens/${LK0011}`);
   const proposal = page.getByRole("region", { name: "Faire le point sur votre prix" });
   await expect(proposal).toContainText(
     "Votre annonce génère peu de demandes. Faites le point sur votre prix et votre stratégie avec un conseiller Leenkey.",
@@ -116,7 +118,7 @@ test("le tableau de bord : une proposition après le contenu utile, masquée pou
       address.searchParams.get("bien") === LK0011 &&
       address.searchParams.get("formule") === "accompagne",
   );
-  await page.goto(`/vendeur?bien=${LK0011}`);
+  await page.goto(`/vendeur/biens/${LK0011}`);
   await expect(proposal).toBeVisible();
 
   await proposal.getByRole("button", { name: "Masquer cette proposition" }).click();

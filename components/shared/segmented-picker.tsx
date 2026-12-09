@@ -56,7 +56,7 @@ export function SegmentedPicker({
       <RadioGroup
         aria-labelledby={labelId}
         className={cn(
-          "grid auto-cols-fr grid-flow-col",
+          "grid auto-cols-[minmax(min-content,1fr)] grid-flow-col",
           dark ? "gap-1 rounded-full border border-white/12 bg-white/[0.06] p-1" : "gap-1.5",
           className,
         )}
@@ -68,7 +68,11 @@ export function SegmentedPicker({
             value={option.value}
             aria-label={option.ariaLabel}
             className={cn(
-              "min-w-0 cursor-pointer px-1",
+              // No min-w-0: an option never gets narrower than its longest
+              // word (« Investissement » at 390 px); a long label wraps on
+              // two lines instead of running into its neighbour (audit UX,
+              // 2026-12).
+              "cursor-pointer px-1.5",
               "text-lk-button-md font-semibold",
               "transition-[color,background-color,border-color,scale] duration-140 ease-out-lk",
               // Pressed on a phone: the option sinks a little, as a Button
@@ -83,14 +87,14 @@ export function SegmentedPicker({
                   ]
                 : shape === "pill"
                   ? [
-                      "h-11 rounded-full border-[1.5px] border-lk-line-strong bg-lk-surface text-lk-ink",
+                      "min-h-11 rounded-full py-1 leading-tight border-[1.5px] border-lk-line-strong bg-lk-surface text-lk-ink",
                       "data-[state=unchecked]:enabled:hover:border-lk-ink-3",
                       // Chosen: the gradient of an action (charte D, SPECS.md 2).
                       "data-[state=checked]:lk-gradient data-[state=checked]:border-transparent data-[state=checked]:text-white",
                       "data-[state=checked]:enabled:hover:brightness-108",
                     ]
                   : [
-                      "h-11 rounded-lk-sm bg-lk-stone-2 text-lk-ink-2",
+                      "min-h-11 rounded-lk-sm py-1 leading-tight bg-lk-stone-2 text-lk-ink-2",
                       "data-[state=unchecked]:enabled:hover:bg-lk-stone",
                       "data-[state=checked]:lk-gradient data-[state=checked]:text-white",
                       "data-[state=checked]:enabled:hover:brightness-108",

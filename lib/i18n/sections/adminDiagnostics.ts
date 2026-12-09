@@ -1,7 +1,7 @@
 // The rules of the diagnostics in the back office (Cédric, DECISIONS.md
 // 2026-11-27): /admin/diagnostics and /admin/diagnostics/[code].
 export const frAdminDiagnostics = {
-  metaTitle: "Diagnostics",
+  metaTitle: "Diagnostics · Back office · Leenkey",
   title: "Diagnostics et documents",
   lead: "Ce que le dossier de vente demande pour chaque bien, et à quelle étape un document manquant bloque la vente. Chaque modification crée une nouvelle version datée : la précédente reste dans l'historique, et les dossiers sont relus selon les règles en vigueur, sans rien perdre. Une annonce en ligne n'est jamais retirée par une règle : la règle s'applique à la prochaine étape du bien.",
   error: "Les règles n'ont pas pu être chargées.",

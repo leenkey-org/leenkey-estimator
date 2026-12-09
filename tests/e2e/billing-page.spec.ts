@@ -38,6 +38,8 @@ async function signIn(page: Page, path: string) {
 }
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page }).analyze();
@@ -242,7 +244,7 @@ test("« Choisir Accompagné » de /tarifs ouvre sa commande, après la connexio
 
 test("« Ma formule » dans le compte d'un vendeur (2026-11-09)", async ({ page, isMobile }) => {
   await signIn(page, "/compte");
-  // In the page: from 1 024 px the column of the space has « Ma formule » too.
+  // In the page; the plan of each property is a section of its « Ma vente » (DECISIONS.md 2026-12-08).
   await expect(page.getByRole("main").getByRole("link", { name: /Ma formule/ })).toHaveAttribute(
     "href",
     "/vendeur/formule",

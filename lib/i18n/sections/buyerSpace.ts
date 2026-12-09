@@ -55,15 +55,32 @@ export const frBuyerSpace = {
       valuation: "Valoriser mon bien",
     },
   },
+  // « Mes visites » (Cédric, DECISIONS.md 2026-12-09): the visits to come of
+  // the buyer, as on their home; a visit is booked from the invitation of a seller.
+  visits: {
+    metaTitle: "Mes visites · Leenkey",
+    title: "Mes visites",
+    back: "Mon espace acquéreur",
+    intro:
+      "Vos visites confirmées, la prochaine en premier. Ouvrez une visite pour l'adresse du bien, l'ajouter à votre agenda ou l'annuler.",
+    loadError: "Vos visites n'ont pas pu être chargées. Rechargez la page.",
+    empty: {
+      title: "Aucune visite à venir",
+      text: "Un vendeur vous invite à réserver une visite depuis votre conversation. Écrivez-lui depuis une annonce qui vous intéresse.",
+      action: "Chercher un bien",
+    },
+  },
   profile: {
     metaTitle: "Mon projet d'achat · Leenkey",
     title: "Mon projet d'achat",
-    back: "Espace acquéreur",
+    // As « Mes alertes » and « Documents partagés » (Cédric, DECISIONS.md 2026-12-09).
+    back: "Mon espace acquéreur",
     formTitle: "Votre recherche et votre financement",
-    status: "Votre dossier de financement",
+    // The name of the buyer home (« Votre dossier acquéreur », audit UX, 2026-12).
+    status: "Votre dossier acquéreur",
     declaredRule:
       "Projet, budget, apport et besoin de prêt renseignés : votre dossier passe à « Informations déclarées ».",
-    note: "Le vendeur voit le statut de votre dossier de financement (déclaré, justificatif fourni, justificatif vérifié). Il ne voit ni votre justificatif ni les montants de votre profil. Les montants figurent uniquement dans les offres que vous choisissez d'envoyer.",
+    note: "Le vendeur voit le statut de votre dossier (déclaré, justificatif fourni, justificatif vérifié). Il ne voit ni votre justificatif ni les montants de votre profil. Les montants figurent uniquement dans les offres que vous choisissez d'envoyer.",
     project: "Votre projet",
     projects: {
       residence_principale: "Résidence principale",

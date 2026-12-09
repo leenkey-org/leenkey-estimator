@@ -58,20 +58,63 @@ export async function diagnosticRequirements(
     });
     return { ok: false, error: "unavailable" };
   }
+  return { ok: true, data: data.map(requirementRowOf) };
+}
+
+/** The columns of a row of diagnostic_requirements the engines read. */
+type RequirementRpcRow = {
+  diagnostic: DocumentType;
+  requirement: DiagnosticRequirementRow["requirement"];
+  blocking_stage: DiagnosticStage;
+  validity_months: number | null;
+  part_of_ddt: boolean;
+  filed: boolean;
+  exempt: boolean;
+  expired: boolean;
+  satisfied: boolean;
+};
+
+/** A row of diagnostic_requirements as the engines read it. */
+function requirementRowOf(row: RequirementRpcRow): DiagnosticRequirementRow {
   return {
-    ok: true,
-    data: data.map((row) => ({
-      type: row.diagnostic,
-      requirement: row.requirement,
-      blockingStage: row.blocking_stage,
-      validityMonths: row.validity_months,
-      partOfDdt: row.part_of_ddt,
-      filed: row.filed,
-      exempt: row.exempt,
-      expired: row.expired,
-      satisfied: row.satisfied,
-    })),
+    type: row.diagnostic,
+    requirement: row.requirement,
+    blockingStage: row.blocking_stage,
+    validityMonths: row.validity_months,
+    partOfDdt: row.part_of_ddt,
+    filed: row.filed,
+    exempt: row.exempt,
+    expired: row.expired,
+    satisfied: row.satisfied,
   };
+}
+
+/**
+ * The rows of diagnostic_requirements for several properties of the seller
+ * at once (« Mon espace vendeur », DECISIONS.md 2026-12-08), by property: one
+ * call (seller_diagnostic_requirements, security invoker), the properties
+ * that are not theirs left out.
+ */
+export async function sellerDiagnosticRequirements(
+  propertyIds: readonly string[],
+  client?: Client,
+): Promise<QueryResult<Map<string, DiagnosticRequirementRow[]>>> {
+  const byProperty = new Map<string, DiagnosticRequirementRow[]>();
+  if (propertyIds.length === 0) return { ok: true, data: byProperty };
+  const supabase = client ?? (await createClient());
+  const { data, error } = await supabase.rpc("seller_diagnostic_requirements", {
+    p_properties: [...propertyIds],
+  });
+  if (error || !data) {
+    console.error("[sale-file] requirements of the properties read failed", { code: error?.code });
+    return { ok: false, error: "unavailable" };
+  }
+  for (const row of data) {
+    const rows = byProperty.get(row.property_id) ?? [];
+    rows.push(requirementRowOf(row));
+    byProperty.set(row.property_id, rows);
+  }
+  return { ok: true, data: byProperty };
 }
 
 /**

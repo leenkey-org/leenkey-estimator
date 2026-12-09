@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText, propertyFact } from "./components/email-layout";
 
 // The request for feedback the day after a visit (L3-03, SPEC-V2 14 and 18),
 // to its buyer and to the seller of the property: a link to the page of the
@@ -17,6 +17,8 @@ export type VisitFeedbackEmailProps = {
   seller: boolean;
   buyerFirstName: string | null;
   property: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « samedi 21 novembre à 10 h 30 » */
   date: string;
   visitUrl: string;
@@ -31,6 +33,7 @@ export function VisitFeedbackEmail({
   seller,
   buyerFirstName,
   property,
+  propertyLine,
   date,
   visitUrl,
   siteUrl,
@@ -48,11 +51,12 @@ export function VisitFeedbackEmail({
         label: seller ? t.feedback.sellerAction : t.feedback.buyerAction,
       }}
       why={seller ? t.sellerWhy : t.feedback.buyerWhy}
+      more={<Text style={emailText}>{t.feedback.delay}</Text>}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
+      {propertyLine ? <EmailFacts items={[propertyFact(propertyLine, property)]} /> : null}
       <Text style={emailText}>{seller ? t.feedback.sellerNext : t.feedback.buyerNext}</Text>
-      <Text style={emailText}>{t.feedback.delay}</Text>
     </EmailLayout>
   );
 }

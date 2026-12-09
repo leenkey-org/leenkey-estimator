@@ -10,6 +10,7 @@ import { frAuth } from "./sections/auth";
 import { frSpaces } from "./sections/spaces";
 import { frAccount } from "./sections/account";
 import { frSaleDashboard } from "./sections/saleDashboard";
+import { frSellerSpace } from "./sections/sellerSpace";
 import { frSellStart } from "./sections/sellStart";
 import { frErrors } from "./sections/errors";
 import { frNav } from "./sections/nav";
@@ -66,6 +67,7 @@ export const fr = {
   spaces: frSpaces,
   account: frAccount,
   saleDashboard: frSaleDashboard,
+  sellerSpace: frSellerSpace,
   sellStart: frSellStart,
   errors: frErrors,
   nav: frNav,

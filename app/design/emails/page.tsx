@@ -33,6 +33,7 @@ import { PlanPurchasedEmail, planPurchasedSubject } from "@/emails/plan-purchase
 import { ReportsToReviewEmail, reportsToReviewSubject } from "@/emails/reports-to-review";
 import { AccountsCreatedEmail, accountsCreatedSubject } from "@/emails/accounts-created";
 import { UserWarnedEmail, userWarnedSubject } from "@/emails/user-warned";
+import { propertyLine } from "@/leenkey/properties/property-line";
 import { formatPrice, formatSurface } from "@/lib/format";
 import { isProduction } from "@/lib/env";
 import { frEmails } from "@/lib/i18n/sections/emails";
@@ -59,6 +60,13 @@ function previews(): Preview[] {
   const site = siteUrl();
   const s = t.sample;
   const price = formatPrice(48_900_000);
+  // DECISIONS.md 2026-12-09: the property in one line in the key facts.
+  const line = propertyLine({
+    type: "maison",
+    rooms: 5,
+    surfaceM2: 124,
+    city: "Savigny-sur-Orge",
+  });
   // L3-06: the listings of the emails of the alerts.
   const alertListings = [
     { title: s.title, city: "Savigny-sur-Orge", priceCents: 48_900_000, surface: 124, rooms: 5 },
@@ -79,6 +87,12 @@ function previews(): Preview[] {
   ].map((item, index) => ({
     title: item.title,
     city: item.city,
+    line: propertyLine({
+      type: "maison",
+      rooms: item.rooms,
+      surfaceM2: item.surface,
+      city: item.city,
+    }),
     price: formatPrice(item.priceCents),
     facts: fr.emails.alerts.listingFacts(formatSurface(item.surface), item.rooms),
     url: `${site}/annonce/maison-lk004${index + 2}`,
@@ -86,6 +100,8 @@ function previews(): Preview[] {
   const decision = {
     firstName: s.seller,
     title: s.title,
+    propertyLine: line,
+    reference: s.reference,
     listingUrl: `${site}/annonce/maison-5-pieces-lk0042`,
     sellerUrl: `${site}/vendeur`,
     contactEmail: fr.legal.contactEmail,
@@ -95,6 +111,7 @@ function previews(): Preview[] {
     firstName: s.seller,
     senderName: s.buyer,
     listingTitle: s.title,
+    propertyLine: line,
     count: 1,
     recipient: "seller" as const,
     conversationUrl: `${site}/messages`,
@@ -107,6 +124,8 @@ function previews(): Preview[] {
       element: ListingReceivedEmail({
         firstName: s.seller,
         title: s.title,
+        propertyLine: line,
+        reference: s.reference,
         sellerUrl: `${site}/vendeur`,
         siteUrl: site,
       }),
@@ -117,6 +136,7 @@ function previews(): Preview[] {
       element: ListingToReviewEmail({
         title: s.title,
         reference: s.reference,
+        propertyLine: line,
         place: s.place,
         price,
         sellerName: s.seller,
@@ -199,6 +219,7 @@ function previews(): Preview[] {
         firstName: "Bruno",
         planName: "Accompagné",
         property: s.reference,
+        propertyLine: line,
         amount: formatPrice(99000),
         orderedOn: "2 novembre 2026",
         endsOn: "2 novembre 2027",
@@ -226,6 +247,7 @@ function previews(): Preview[] {
         firstName: "Bruno",
         planName: "Accompagné",
         property: s.reference,
+        propertyLine: line,
         amount: formatPrice(99000),
         issuedOn: "9 novembre 2026",
         withdrawnOn: "5 novembre 2026",
@@ -242,6 +264,7 @@ function previews(): Preview[] {
         firstName: "Bruno",
         planName: "Accompagné",
         property: s.reference,
+        propertyLine: line,
         requestedAt: "5 novembre 2026 à 14:05",
         orderedOn: "2 novembre 2026",
         amount: formatPrice(99000),
@@ -289,6 +312,7 @@ function previews(): Preview[] {
         firstName: "Bruno",
         planName: "Sérénité",
         property: s.reference,
+        propertyLine: line,
         endsOn: "2 décembre 2026",
         planUrl: `${site}/vendeur/formule`,
         siteUrl: site,
@@ -316,6 +340,7 @@ function previews(): Preview[] {
         planName: "Sérénité",
         upgrade: true,
         property: s.reference,
+        propertyLine: line,
         seller: "Bruno Lefèvre",
         amount: formatPrice(51000),
         earlyStart: true,

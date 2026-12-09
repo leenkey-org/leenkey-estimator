@@ -1,6 +1,13 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailList,
+  emailSmallText,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -17,6 +24,8 @@ export type DocumentsToRefreshEmailProps = {
   firstName: string | null;
   /** The title of the listing; null when it cannot go in an email. */
   property: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   documents: {
     /** Its type (« DPE »). */
     label: string;
@@ -39,6 +48,7 @@ export const documentsToRefreshSubject = (
 export function DocumentsToRefreshEmail({
   firstName,
   property,
+  propertyLine,
   documents,
   documentsUrl,
   siteUrl,
@@ -50,17 +60,23 @@ export function DocumentsToRefreshEmail({
       title={t.title}
       siteUrl={siteUrl}
       action={{ href: documentsUrl, label: t.action }}
+      more={<Text style={emailText}>{t.help}</Text>}
+      details={{
+        title: fr.emails.details.more,
+        content: <Text style={emailSmallText}>{t.mention}</Text>,
+      }}
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      {documents.map((document, index) => (
-        <Text key={index} style={emailText}>
-          <strong>{t.line(document.label, document.title, document.state)}</strong>
-          {document.why ? ` ${document.why}` : ""} {document.piece}
-        </Text>
-      ))}
-      <Text style={emailText}>{t.help}</Text>
-      <Text style={emailText}>{t.mention}</Text>
+      {propertyLine ? <EmailFacts items={[propertyFact(propertyLine, property)]} /> : null}
+      <EmailList
+        items={documents.map((document, index) => (
+          <span key={index}>
+            <strong>{t.line(document.label, document.title, document.state)}</strong>
+            {document.why ? ` ${document.why}` : ""} {document.piece}
+          </span>
+        ))}
+      />
     </EmailLayout>
   );
 }

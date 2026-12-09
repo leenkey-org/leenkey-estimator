@@ -5,19 +5,22 @@ import { usePathname } from "next/navigation";
 import { NavIcon } from "@/components/shared/nav-icon";
 import { currentHref } from "@/components/shared/nav-items";
 import { cn } from "@/lib/utils";
-import { hasSpaceSidebar, spaceSidebar } from "../config";
+import { spaceSidebar, spaceSidebarFrom, spaceSwitcher } from "../config";
 import { useSpace } from "./space-context";
+import { SpaceSwitcher } from "./space-switcher";
 
 const card = "rounded-lk-2xl border border-lk-line bg-lk-surface";
 
 /**
  * The column of the signed-in areas from 1 024 px (Younes, DECISIONS.md
  * 2026-11-26, docs/DESIGN.md 10.6): the card of the account (initial, name,
- * email), then the pages of the current space, the current one on a tinted
- * pill. It follows the space of the page (useSpace): a shared page (the
- * account, an offer, a visit) keeps the column of the space the visitor came
- * from. Nothing below 1 024 px, where the BottomNav and the TopNav lead;
- * nothing in the back office nor on the messaging.
+ * email) and its spaces, « Mon espace vendeur » ⇄ « Mon espace acquéreur »
+ * (SpaceSwitcher, DECISIONS.md 2026-12-09), then the pages of the current
+ * space, the current one on a tinted pill. It follows the space of the page
+ * (useSpace): a shared page (the account, the messages, an offer, a visit)
+ * keeps the column of the space the visitor came from. Nothing below 1 024
+ * px, where the BottomNav and the TopNav lead; from 1 280 px only on the
+ * messaging; nothing in the back office, « Ma vente » nor the assistant.
  */
 export function SpaceSidebar({
   roles,
@@ -33,28 +36,50 @@ export function SpaceSidebar({
 }) {
   const pathname = usePathname();
   const sidebar = spaceSidebar(useSpace(roles));
-  if (!sidebar || !hasSpaceSidebar(pathname)) return null;
+  const from = spaceSidebarFrom(pathname);
+  if (!sidebar || !from) return null;
   const current = currentHref(pathname, sidebar.groups.flat());
+  const switcher = spaceSwitcher(roles);
   return (
-    <aside className="hidden w-66 shrink-0 self-start py-10 pl-(--lk-gutter) lg:sticky lg:top-18 lg:flex lg:max-h-[calc(100dvh-4.5rem)] lg:flex-col lg:gap-4 lg:overflow-y-auto xl:w-74">
-      {name || email ? (
-        <div className={cn(card, "flex items-center gap-3 p-4")}>
-          {initial ? (
-            <span
-              aria-hidden="true"
-              className="lk-gradient flex size-11 shrink-0 items-center justify-center rounded-full text-lk-body font-semibold text-white"
-            >
-              {initial}
-            </span>
+    <aside
+      // Read by the pages beside it (SpacePage): against the column where it shows.
+      data-from={from}
+      className={cn(
+        "hidden w-66 shrink-0 self-start py-10 pl-(--lk-gutter) xl:w-74",
+        // The messaging from 1 280 px only (spaceSidebarFrom).
+        from === "lg"
+          ? "lg:sticky lg:top-18 lg:flex lg:max-h-[calc(100dvh-4.5rem)] lg:flex-col lg:gap-4 lg:overflow-y-auto"
+          : "xl:sticky xl:top-18 xl:flex xl:max-h-[calc(100dvh-4.5rem)] xl:flex-col xl:gap-4 xl:overflow-y-auto",
+      )}
+    >
+      {name || email || switcher ? (
+        <div className={cn(card, "flex flex-col gap-3 p-4")}>
+          {name || email ? (
+            <div className="flex items-center gap-3">
+              {initial ? (
+                <span
+                  aria-hidden="true"
+                  className="lk-gradient flex size-11 shrink-0 items-center justify-center rounded-full text-lk-body font-semibold text-white"
+                >
+                  {initial}
+                </span>
+              ) : null}
+              <p className="flex min-w-0 flex-col">
+                {name ? (
+                  <span className="truncate text-lk-body font-semibold text-lk-ink">{name}</span>
+                ) : null}
+                {email ? (
+                  <span className="truncate text-lk-secondary text-lk-ink-3">{email}</span>
+                ) : null}
+              </p>
+            </div>
           ) : null}
-          <p className="flex min-w-0 flex-col">
-            {name ? (
-              <span className="truncate text-lk-body font-semibold text-lk-ink">{name}</span>
-            ) : null}
-            {email ? (
-              <span className="truncate text-lk-secondary text-lk-ink-3">{email}</span>
-            ) : null}
-          </p>
+          {/* The spaces of the account, and the way from one to the other (DECISIONS.md 2026-12-09). */}
+          <SpaceSwitcher
+            roles={roles}
+            variant="column"
+            className={cn("-mx-2 -mb-2", (name || email) && "border-t border-lk-line pt-2")}
+          />
         </div>
       ) : null}
       <nav aria-label={sidebar.label} className={cn(card, "p-2")}>

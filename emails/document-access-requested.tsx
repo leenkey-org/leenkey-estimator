@@ -1,6 +1,6 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import { EmailFacts, EmailLayout, emailText, propertyFact } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -17,6 +17,8 @@ export type DocumentAccessRequestedEmailProps = {
   buyerFirstName: string | null;
   /** The title of the listing; null when it cannot go in an email. */
   property: string | null;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   /** « Justificatif vérifié » */
   financing: string;
   requestUrl: string;
@@ -30,6 +32,7 @@ export function DocumentAccessRequestedEmail({
   firstName,
   buyerFirstName,
   property,
+  propertyLine,
   financing,
   requestUrl,
   siteUrl,
@@ -44,9 +47,13 @@ export function DocumentAccessRequestedEmail({
     >
       <Text style={emailText}>{fr.emails.greeting(firstName)}</Text>
       <Text style={emailText}>{text}</Text>
-      <Text style={emailText}>
-        {t.financing} : {financing}
-      </Text>
+      <EmailFacts
+        items={[
+          buyerFirstName ? { label: fr.emails.facts.buyer, value: buyerFirstName } : null,
+          propertyFact(propertyLine, property),
+          { label: t.financing, value: financing },
+        ]}
+      />
       <Text style={emailText}>{t.choice}</Text>
     </EmailLayout>
   );

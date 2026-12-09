@@ -5,8 +5,47 @@ import { of } from "./helpers";
 
 export const frEmails = {
   brand: "Leenkey",
+  // The logo of the header (« Refonte des e-mails », avenant n° 2, DECISIONS.md 2026-12-08).
+  logoAlt: "Leenkey",
   greeting: (firstName: string | null) => (firstName ? `Bonjour ${firstName},` : "Bonjour,"),
   signature: "L'équipe Leenkey",
+  // The labels of the key facts of an email (avenant n° 2): what matters, at a glance.
+  facts: {
+    property: "Bien",
+    listing: "Annonce",
+    plan: "Formule",
+    planActiveUntil: (date: string) => `Active jusqu'au ${date}`,
+    amountPaid: "Montant payé",
+    orderedOn: "Date de souscription",
+    refunded: "Montant remboursé",
+    toRefund: "Montant à rembourser",
+    creditNote: "Avoir",
+    issuedOn: (date: string) => `Émis le ${date}`,
+    requestedAt: "Demande reçue le",
+    endsOn: "Fin de la formule",
+    visitDate: "Date et heure",
+    plannedDate: "Visite prévue",
+    address: "Adresse",
+    buyer: "Acquéreur",
+    seller: "Vendeur",
+    yourOffer: "Votre offre",
+    offer: "Offre",
+    validUntil: "Valable jusqu'au",
+    expiredAt: "Expirée le",
+    withdrawnAt: "Retirée le",
+    documents: "Documents partagés",
+    deadline: "À modifier avant le",
+    reference: "Référence",
+    place: "Commune",
+    price: "Prix",
+  },
+  // What a seller keeps after a withdrawal or a refund (DECISIONS.md 2026-11-26), as a list.
+  kept: ["Votre annonce", "Vos documents", "Vos messages", "L'avancement de votre vente"],
+  // The titles of the last block of an email: its details, or its contractual mentions.
+  details: {
+    contract: "Informations contractuelles",
+    more: "À savoir",
+  },
   footer: {
     why: "Vous recevez cet email parce que vous vendez un bien sur Leenkey.",
     whyBuyer: "Vous recevez cet email parce que vous avez contacté un vendeur sur Leenkey.",
@@ -96,7 +135,8 @@ export const frEmails = {
       before: "Si vous n'êtes pas d'accord ou si vous avez corrigé le problème, écrivez-nous à ",
       after: " : nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
     },
-    action: "Voir mon Cockpit",
+    // « Mon espace vendeur », never « Cockpit » (Cédric, DECISIONS.md 2026-12-09).
+    action: "Voir mon espace vendeur",
   },
   // L1-30a: an account suspended by the back office (SPEC-V2 17, « suspension
   // du compte (motif, email) »). Provisional text, as the listing one (Q71).
@@ -167,8 +207,9 @@ export const frEmails = {
       `Ce remboursement fait suite à l'exercice de votre droit de rétractation, le ${date}.`,
     bank: "Le délai pour le voir apparaître sur votre relevé dépend de votre banque.",
     keepsTitle: "Ce que vous conservez",
-    keeps:
-      "Votre annonce, vos documents, vos messages et l'avancement de votre vente restent en place : rien n'est supprimé. La formule en vigueur pour votre bien est indiquée dans votre espace.",
+    // A list (avenant n° 2): the items of `kept`, then this line.
+    keepsNote:
+      "Rien n'est supprimé. La formule en vigueur pour votre bien est indiquée dans votre espace.",
     // The date is the one of the credit note (Stripe), not of the refund itself.
     creditNoteAttached: (number: string, date: string) =>
       `Votre avoir ${number}, émis le ${date}, est joint à cet email. Vous le retrouvez à tout moment dans votre espace, rubrique « Mes factures et paiements ».`,
@@ -189,10 +230,11 @@ export const frEmails = {
     // What stops at once and what stays (DECISIONS.md 2026-11-26).
     kept: (plan: string) =>
       `Vous revenez à la formule ${plan} : elle continue jusqu'à son échéance initiale, avec votre conseiller et l'historique de votre accompagnement.`,
-    stops: (services: string) => `Ce qui s'arrête dès votre demande : ${services}.`,
+    // Lists (avenant n° 2): the services that stop, then the items of `kept`.
+    stopsTitle: "Ce qui s'arrête dès votre demande",
     stopsAll: "Les prestations payantes de votre formule s'arrêtent dès votre demande.",
-    keeps:
-      "Ce qui reste : votre annonce, vos documents, vos messages et l'avancement de votre vente sont conservés. Votre vente continue.",
+    keepsTitle: "Ce qui reste",
+    keepsNote: "Tout est conservé : votre vente continue.",
     refund: (amount: string) =>
       `Nous vous remboursons ${amount} au plus tard 14 jours après votre demande, par le moyen de paiement utilisé lors de la commande, sans frais.`,
     early:
@@ -292,7 +334,6 @@ export const frEmails = {
         : mine
           ? "votre bien"
           : "le bien",
-    address: (address: string) => `Adresse : ${address}`,
     calendar: "Le fichier joint à cet email ajoute la visite à votre agenda.",
     icsSummary: (title: string | null) => (title ? `Visite : ${title}` : "Visite"),
     icsBuyer: "Visite réservée sur Leenkey. Vous pouvez annuler jusqu'à 2 h avant la visite.",
@@ -499,8 +540,12 @@ export const frEmails = {
     title: (plan: string) => `Votre formule ${plan} se termine bientôt`,
     text: (plan: string, property: string, date: string) =>
       `Votre formule ${plan} pour votre bien ${property} prend fin le ${date}.`,
-    after:
-      "Sans renouvellement, votre bien repasse en Autonomie : votre annonce reste en ligne et vous gardez tous les outils ; l'accompagnement de votre conseiller s'arrête.",
+    // Lists (avenant n° 2): what stays and what stops at the end of the plan.
+    after: "Sans renouvellement, votre bien repasse en Autonomie à cette date.",
+    keepsTitle: "Ce que vous conservez",
+    keeps: ["Votre annonce, qui reste en ligne", "Tous les outils de votre espace vendeur"],
+    stopsTitle: "Ce qui s'arrête",
+    stops: ["L'accompagnement de votre conseiller"],
     renew: (email: string) =>
       `Pour la renouveler 12 mois au tarif en vigueur, ou choisir l'autre formule, répondez à cet email ou écrivez-nous à ${email}.`,
     action: "Voir ma formule",
@@ -514,7 +559,6 @@ export const frEmails = {
       upgrade
         ? `Le vendeur de ${property} passe à ${plan}.`
         : `Le vendeur de ${property} a souscrit la formule ${plan}.`,
-    details: (seller: string, amount: string) => `${seller} · ${amount} payés.`,
     earlyStart: "Démarrage immédiat demandé : premier contact sous 1\u00A0jour ouvré.",
     lateStart:
       "Pas de démarrage immédiat : premier contact à partir du 15e\u00A0jour, après le délai de rétractation.",
@@ -523,7 +567,7 @@ export const frEmails = {
     heldTitle: "Paiement à vérifier",
     heldText: (plan: string, property: string) =>
       `Le vendeur de ${property} a payé la formule ${plan} : elle n'est pas activée, la commande est à vérifier. Écrivez-lui sous 24\u00A0h pour l'activer ou la rembourser.`,
-    check: "À vérifier :",
+    check: "À vérifier",
     action: "Voir les dossiers",
   },
   // L1-30c: a warning after a report. Provisional wording, to be validated by Cédric (Q74).

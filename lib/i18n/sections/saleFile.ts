@@ -175,7 +175,7 @@ export const frSaleFile = {
     uploadAbout: (type: string) => `Déposer la pièce : ${type}`,
   },
   seller: {
-    metaTitle: "Documents",
+    metaTitle: "Documents · Ma vente · Leenkey",
     title: "Documents",
     intro:
       "Rassemblez ici les pièces de votre vente. Vous choisissez ce que vous partagez, et avec qui : un acquéreur ne voit un document que si vous le partagez avec lui.",
@@ -386,7 +386,20 @@ export const frSaleFile = {
       grantAbout: (name: string) => `Accorder l'accès à ${name}`,
       decline: "Refuser",
       declineAbout: (name: string) => `Refuser l'accès à ${name}`,
-      grantHelp: "Accorder partage tous les documents de votre dossier avec cet acquéreur.",
+      // Selective (Cédric, DECISIONS.md 2026-12-09): the seller ticks the documents first.
+      grantHelp:
+        "Avant d'accorder l'accès, vous choisissez les documents que cet acquéreur pourra consulter.",
+      dialogTitle: (name: string) => `Accorder l'accès à ${name}`,
+      dialogText: (name: string) =>
+        `Cochez les documents que ${name} pourra consulter. Les autres restent privés.`,
+      dialogEmpty:
+        "Votre dossier ne contient encore aucun document. Vous les partagerez une fois déposés.",
+      confirm: (count: number) =>
+        count === 0
+          ? "Accorder l'accès"
+          : count === 1
+            ? "Accorder et partager 1 document"
+            : `Accorder et partager ${count} documents`,
       granted: (count: number) =>
         count > 1
           ? `${count} documents partagés.`
@@ -403,6 +416,8 @@ export const frSaleFile = {
     },
     share: {
       title: "Partager avec un acquéreur",
+      intro:
+        "Vous choisissez, document par document, ce que chaque acquéreur peut consulter. Rien n'est partagé sans votre accord.",
       empty:
         "Aucun acquéreur ne vous a encore écrit ni fait d'offre. Vous pourrez partager vos documents avec ceux qui le feront.",
       noDocument: "Déposez d'abord un document.",
@@ -411,10 +426,30 @@ export const frSaleFile = {
         count === 0
           ? "Aucun document partagé"
           : `${count} ${count > 1 ? "documents partagés" : "document partagé"} sur ${total}`,
-      all: "Partager tout le dossier",
-      allAbout: (name: string) => `Partager tout le dossier avec ${name}`,
-      diagnostics: "Partager les diagnostics",
-      diagnosticsAbout: (name: string) => `Partager les diagnostics avec ${name}`,
+      // Selective (Cédric, DECISIONS.md 2026-12-09): the seller ticks each
+      // document, « Tout le dossier » and « Les diagnostics » tick them at once.
+      choose: "Choisir les documents à partager",
+      chooseAbout: (name: string) => `Choisir les documents à partager avec ${name}`,
+      dialogTitle: (name: string) => `Partager avec ${name}`,
+      dialogText: (name: string) =>
+        `Cochez les documents que ${name} pourra consulter. Les autres restent privés.`,
+      presets: "Sélection rapide",
+      all: "Tout le dossier",
+      diagnostics: "Les diagnostics",
+      alreadyShared: "Déjà partagé",
+      confirm: (count: number) =>
+        count === 1 ? "Partager 1 document" : `Partager ${count} documents`,
+      noneChosen: "Cochez au moins un document qui n'est pas encore partagé.",
+      noneGranted: "Cochez au moins un document.",
+      cancel: "Annuler",
+      close: "Fermer",
+      back: "Retour",
+      // The list of what a buyer can read, opened from its count.
+      sharedList: (name: string) => `Documents partagés avec ${name}`,
+      unshare: "Retirer le partage",
+      unshareAbout: (title: string, name: string) =>
+        `Retirer le partage de « ${title} » avec ${name}`,
+      unshared: (title: string, name: string) => `« ${title} » n'est plus partagé avec ${name}.`,
       stop: "Ne plus rien partager",
       stopAbout: (name: string) => `Ne plus rien partager avec ${name}`,
       done: (count: number, name: string) =>
@@ -552,7 +587,7 @@ export const frSaleFile = {
     },
   },
   buyer: {
-    metaTitle: "Documents partagés",
+    metaTitle: "Documents partagés · Leenkey",
     title: "Documents partagés",
     intro:
       "Les documents que les vendeurs ont choisi de partager avec vous. Ils sont transmis par le vendeur : Leenkey ne garantit ni leur contenu ni leur exhaustivité.",
@@ -591,7 +626,7 @@ export const frSaleFile = {
       },
     },
     homeLink: "Documents partagés avec moi",
-    back: "Mon espace",
+    back: "Mon espace acquéreur",
   },
   size: (bytes: number) =>
     bytes >= 1_048_576

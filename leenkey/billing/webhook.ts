@@ -6,6 +6,7 @@ import type { Database } from "@/types/database";
 import { checkoutMetadataSchema } from "@/lib/validations/billing";
 import { recordCreditNotes } from "./credit-notes";
 import { orderInvoiceAttachment } from "./documents";
+import { readPropertyLine } from "@/leenkey/properties/property-line";
 import { emailPlanActivated, emailPlanPurchased, type PaidOrder } from "./emails";
 
 // What a Stripe event changes for Leenkey (SPEC-V2 section 11), its signature
@@ -122,7 +123,7 @@ async function checkoutCompleted(
   // plan in force); the team checks it and writes to the seller.
   const held = result.status === "held";
 
-  const [seller, subscription] = await Promise.all([
+  const [seller, subscription, line] = await Promise.all([
     supabase
       .from("profiles")
       .select("first_name, last_name")
@@ -136,6 +137,8 @@ async function checkoutCompleted(
           .eq("id", result.subscriptionId)
           .maybeSingle()
       : Promise.resolve({ data: null }),
+    // « Appartement · 3 pièces · Épinay-sur-Orge » in the emails (DECISIONS.md 2026-12-09).
+    readPropertyLine(supabase, order.property_id),
   ]);
   const snapshot = subscription.data?.plan_snapshot;
   const features =
@@ -154,6 +157,7 @@ async function checkoutCompleted(
     planName: result.planName ?? order.plan,
     upgrade: order.kind === "upgrade",
     property: result.reference ?? "",
+    propertyLine: line,
     propertyId: order.property_id,
     amountCents: amount,
     earlyStart: order.early_start === "1",

@@ -86,8 +86,12 @@ async function expectTopNavFits(page: Page) {
   }
 }
 
-const BUYER_TABS = ["Chercher", "Favoris", "Vendre", "Messages", "Compte"];
-const SELLER_TABS = ["Ma vente", "Dossier", "Acheter", "Messages", "Compte"];
+// Signed out, on the search: the search, the favourites, the two ways to sell.
+const GUEST_TABS = ["Chercher", "Favoris", "Vendre", "Messages", "Compte"];
+// « Mon espace » first, « Visites » for a buyer (Cédric, DECISIONS.md 2026-12-09).
+const BUYER_TABS = ["Mon espace", "Chercher", "Visites", "Messages", "Compte"];
+const SELLER_TABS = ["Mon espace", "Acheter", "Messages", "Compte"];
+const SPACE_TAB = "Mon espace";
 
 /** The tabs of the BottomNav, in order, each label whole (never cut). */
 async function expectTabs(page: Page, labels: string[], current: string | null) {
@@ -114,7 +118,7 @@ test.describe("visiteur sans session", () => {
     test.skip(!isMobile, "navigation basse sous 768 px");
     const response = await page.goto("/acheter");
     expect(response?.status()).toBe(200);
-    await expectTabs(page, BUYER_TABS, "Chercher");
+    await expectTabs(page, GUEST_TABS, "Chercher");
     await expect(mainNav(page).getByRole("link", { name: "Favoris" })).toHaveAttribute(
       "href",
       "/acquereur/favoris",
@@ -420,13 +424,13 @@ async function conversationLink(page: Page, isMobile: boolean, name: string) {
 test.describe("comptes connectés (base de seed)", () => {
   test.skip(!seeded || !SEED_PASSWORD, SEED_REQUIRED);
 
-  test("vendeur : onglets « Ma vente » et cloche en mobile, barre haute en desktop", async ({
+  test("vendeur : onglets « Mon espace » et cloche en mobile, barre haute en desktop", async ({
     page,
     isMobile,
   }) => {
     await signIn(page, "seller_a", "/vendeur");
-    // « Ma vente » (L1-24): the greeting above the title.
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ma vente");
+    // « Mon espace vendeur » (DECISIONS.md 2026-12-08): the greeting above the title.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon espace vendeur");
     await expect(page.getByText("Bonjour Alice", { exact: true })).toBeVisible();
     await expectFooter(page);
     const bell = page.getByRole("button", { name: "Notifications", exact: true });
@@ -434,22 +438,32 @@ test.describe("comptes connectés (base de seed)", () => {
     await expect(bell).toHaveCount(1);
     await expect(bell).toBeVisible();
     if (isMobile) {
-      await expectTabs(page, SELLER_TABS, "Ma vente");
+      await expectTabs(page, SELLER_TABS, SPACE_TAB);
       await expect(page.getByRole("button", { name: "Menu du compte" })).toBeHidden();
-      await mainNav(page).getByRole("link", { name: "Dossier" }).click();
-      await expect(page).toHaveURL("/vendeur/dossier");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dossier de vente");
-      await expectTabs(page, SELLER_TABS, "Dossier");
+      // seller_a only sells: no switcher band (DECISIONS.md 2026-12-09).
+      await expect(page.getByRole("navigation", { name: "Changer d'espace" })).toHaveCount(0);
+      // « Ma vente » of a property: still under « Mon espace ».
+      await page
+        .getByRole("link", {
+          name: "Gérer ma vente : Appartement 3 pièces avec balcon, proche gare",
+        })
+        .click();
+      await expect(page).toHaveURL("/vendeur/biens/5eed1000-0000-4000-8000-000000000001");
+      await expectTabs(page, SELLER_TABS, SPACE_TAB);
       // The bell is on every page of the area, not only on its home (Q26).
       await expect(bell).toBeVisible();
-      // The seller buys too (DECISIONS 2026-10-19): the listings, then back.
+      // The seller buys too (DECISIONS 2026-10-19): the listings, then back
+      // to « Mon espace vendeur » in one tap (« Mon espace », a space they hold).
       await mainNav(page).getByRole("link", { name: "Acheter" }).click();
       await expect(page).toHaveURL("/acheter");
       await expect(page.getByRole("list", { name: "Résultats" })).toBeVisible();
       await expectTabs(page, BUYER_TABS, "Chercher");
-      await mainNav(page).getByRole("link", { name: "Vendre" }).click();
+      await expect(
+        mainNav(page).getByRole("link", { name: SPACE_TAB, exact: true }),
+      ).toHaveAttribute("href", "/vendeur");
+      await mainNav(page).getByRole("link", { name: SPACE_TAB, exact: true }).click();
       await expect(page).toHaveURL("/vendeur");
-      await expectTabs(page, SELLER_TABS, "Ma vente");
+      await expectTabs(page, SELLER_TABS, SPACE_TAB);
     } else {
       await expect(mainNav(page).getByRole("link")).toHaveText([...TOP_NAV[1280]]);
       await expect(page.getByRole("link", { name: "Vendre mon bien" })).toHaveAttribute(
@@ -462,29 +476,92 @@ test.describe("comptes connectés (base de seed)", () => {
       );
       await expect(page.getByRole("button", { name: "Menu du compte" })).toHaveText("A");
       // No tab of the BottomNav, no way to sign in; the column of the space
-      // (from 1 024 px) has its own « Ma vente » and « Mon compte ».
-      await expect(mainNav(page).getByRole("link", { name: "Ma vente" })).toBeHidden();
+      // (from 1 024 px) has its own « Mon espace vendeur » and « Mon compte ».
+      await expect(mainNav(page).getByRole("link", { name: SPACE_TAB })).toBeHidden();
       await expect(page.getByRole("banner").getByRole("link", { name: "Mon compte" })).toHaveCount(
         0,
       );
       const column = page.getByRole("navigation", { name: "Navigation de l'espace vendeur" });
       await expect(column.getByRole("link")).toHaveText([
-        "Ma vente",
-        "Dossier",
+        "Mon espace vendeur",
         "Messages",
-        "Ma formule",
         "Acheter",
         "Mon compte",
       ]);
-      await expect(column.getByRole("link", { name: "Ma vente" })).toHaveAttribute(
+      await expect(column.getByRole("link", { name: "Mon espace vendeur" })).toHaveAttribute(
         "aria-current",
         "page",
+      );
+      // In the card of the account, its space and the other one to add
+      // (« Mes espaces » of « Mon compte », DECISIONS.md 2026-12-09).
+      const spaces = page.getByRole("navigation", { name: "Changer d'espace" });
+      await expect(spaces.getByRole("link")).toHaveText(["Mon espace vendeur", "J'achète aussi"]);
+      await expect(spaces.getByRole("link", { name: "Mon espace vendeur" })).toHaveAttribute(
+        "aria-current",
+        "true",
+      );
+      await expect(spaces.getByRole("link", { name: "J'achète aussi" })).toHaveAttribute(
+        "href",
+        "/compte#compte-espaces",
       );
     }
     expect(await seriousViolations(page)).toEqual([]);
     // Signed in, the TopNav is at its widest: bell, favourites and avatar.
     if (!isMobile) await expectTopNavFits(page);
   });
+
+  // Cédric, DECISIONS.md 2026-12-09: on the messages, the navigation of the
+  // space stays, « Mon espace » one tap or one click away.
+  for (const [account, home, space, columnName] of [
+    ["seller_a", "/vendeur", "Mon espace vendeur", "Navigation de l'espace vendeur"],
+    ["buyer_c", "/acquereur", "Mon espace acquéreur", "Navigation de l'espace acquéreur"],
+  ] as const) {
+    test(`messages : la navigation de l'espace reste, « ${space} » à un clic (${account})`, async ({
+      page,
+      isMobile,
+    }) => {
+      await signIn(page, account, home);
+      if (isMobile) {
+        await mainNav(page).getByRole("link", { name: "Messages" }).click();
+        await expect(page).toHaveURL("/messages");
+        await expectTabs(page, account === "seller_a" ? SELLER_TABS : BUYER_TABS, "Messages");
+        const back = mainNav(page).getByRole("link", { name: SPACE_TAB, exact: true });
+        await expect(back).toHaveAttribute("href", home);
+        await back.click();
+        await expect(page).toHaveURL(home);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(space);
+        return;
+      }
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const column = page.getByRole("navigation", { name: columnName });
+      await column.getByRole("link", { name: "Messages" }).click();
+      await expect(page).toHaveURL("/messages");
+      await expect(column).toBeVisible();
+      await expect(column.getByRole("link", { name: "Messages" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      // A conversation keeps it too. One already read and not the adviser's:
+      // opening it changes nothing that the messaging and seller space tests
+      // expect unread.
+      const quiet = page
+        .locator('main a[href^="/messages/"]:visible')
+        .filter({ hasNotText: /Non lu|Mon conseiller Leenkey/ });
+      // (every one of the account unread: the list page above is the check).
+      if ((await quiet.count()) > 0) {
+        await quiet.first().click();
+        await expect(page).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
+        await expect(column).toBeVisible();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        1280,
+      );
+      expect(await seriousViolations(page)).toEqual([]);
+      await column.getByRole("link", { name: space }).click();
+      await expect(page).toHaveURL(home);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText(space);
+    });
+  }
 
   test("une page commune garde l'espace d'où l'on vient, recherche comprise", async ({
     page,
@@ -510,35 +587,43 @@ test.describe("comptes connectés (base de seed)", () => {
 
   test("acquéreur : onglets de l'acquéreur", async ({ page, isMobile }) => {
     await signIn(page, "buyer_c", "/acquereur");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bonjour Chloé");
+    // « Mon espace acquéreur », never « Cockpit » (Cédric, DECISIONS.md 2026-12-09).
+    await expect(page).toHaveTitle("Mon espace acquéreur · Leenkey");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon espace acquéreur");
+    await expect(page.getByText("Bonjour Chloé", { exact: true })).toBeVisible();
     await expectFooter(page);
     if (isMobile) {
-      // The buyer home is not one of the tabs (DESIGN.md 10.6).
-      await expectTabs(page, BUYER_TABS, null);
-      await mainNav(page).getByRole("link", { name: "Favoris" }).click();
-      await expect(page).toHaveURL("/acquereur/favoris");
-      await expectTabs(page, BUYER_TABS, "Favoris");
-      // The buyer home is not a tab: the bell is on this page too (Q26), with the
-      // answer of Alice unread in the seed (L1-22).
+      // The buyer home is the first tab (DECISIONS.md 2026-12-09).
+      await expectTabs(page, BUYER_TABS, SPACE_TAB);
+      await mainNav(page).getByRole("link", { name: "Visites" }).click();
+      await expect(page).toHaveURL("/acquereur/visites");
+      await expectTabs(page, BUYER_TABS, "Visites");
+      // The bell is on this page too (Q26), with the answer of Alice unread in
+      // the seed (L1-22).
       await expect(page.getByRole("button", { name: "Notifications, 1 nouvelle" })).toBeVisible();
       // On the search too, the buyer keeps the same tabs.
       await mainNav(page).getByRole("link", { name: "Chercher" }).click();
       await expect(page).toHaveURL("/acheter");
       await expectTabs(page, BUYER_TABS, "Chercher");
-      // The buyer sells too (DECISIONS 2026-10-19): the seller area, empty.
-      await mainNav(page).getByRole("link", { name: "Vendre" }).click();
-      await expect(page).toHaveURL("/vendeur");
-      await expectTabs(page, SELLER_TABS, "Ma vente");
-      await expect(page.getByRole("link", { name: "Créer mon annonce" })).toHaveAttribute(
-        "href",
-        "/vendeur/biens/nouveau",
-      );
+      // Back to the space in one tap; the favourites are on it.
+      await mainNav(page).getByRole("link", { name: SPACE_TAB, exact: true }).click();
+      await expect(page).toHaveURL("/acquereur");
+      await page
+        .getByRole("region", { name: "Vos favoris" })
+        .getByRole("link", { name: "Voir les 3 favoris" })
+        .click();
+      await expect(page).toHaveURL("/acquereur/favoris");
+      await expectTabs(page, BUYER_TABS, SPACE_TAB);
+      // buyer_c only buys: no switcher band; « Je vends » is added from
+      // « Mon compte » (DECISIONS.md 2026-12-09).
+      await expect(page.getByRole("navigation", { name: "Changer d'espace" })).toHaveCount(0);
     } else {
-      // The column of the space from 1 024 px (DECISIONS.md 2026-11-26).
+      // The column of the space from 1 024 px (DECISIONS.md 2026-11-26, 2026-12-09).
       const column = page.getByRole("navigation", { name: "Navigation de l'espace acquéreur" });
       await expect(column.getByRole("link")).toHaveText([
-        "Vue d'ensemble",
+        "Mon espace acquéreur",
         "Mes favoris",
+        "Mes visites",
         "Mes alertes",
         "Messages",
         "Mon projet d'achat",
@@ -547,9 +632,15 @@ test.describe("comptes connectés (base de seed)", () => {
         "Vendre",
         "Mon compte",
       ]);
-      await expect(column.getByRole("link", { name: "Vue d'ensemble" })).toHaveAttribute(
+      await expect(column.getByRole("link", { name: "Mon espace acquéreur" })).toHaveAttribute(
         "aria-current",
         "page",
+      );
+      const spaces = page.getByRole("navigation", { name: "Changer d'espace" });
+      await expect(spaces.getByRole("link")).toHaveText(["Mon espace acquéreur", "Je vends aussi"]);
+      await expect(spaces.getByRole("link", { name: "Je vends aussi" })).toHaveAttribute(
+        "href",
+        "/compte#compte-espaces",
       );
       // Exact: the buyer home also has « Voir les 3 favoris » (L1-25).
       await page.getByRole("link", { name: "Favoris", exact: true }).click();
@@ -669,11 +760,13 @@ test.describe("comptes connectés (base de seed)", () => {
         "href",
         "/admin",
       );
-      // The Cockpit is the space of a client (Younes, 2026-10-28): the admin
-      // of the seed has no client role. One who sells or buys has it too
-      // (L1-64): a property created with this account on the preprod adds
-      // the role, until the next db:seed.
-      await expect(menu.getByRole("link", { name: "Cockpit" })).toHaveCount(0);
+      // « Mon espace vendeur » and « Mon espace acquéreur » are the spaces of
+      // a client (DECISIONS.md 2026-12-09): the admin of the seed has no
+      // client role. One who sells or buys has them too (L1-64): a property
+      // created with this account on the preprod adds the role, until the
+      // next db:seed.
+      await expect(menu.getByRole("link", { name: /^Mon espace/ })).toHaveCount(0);
+      await expect(menu.getByRole("link", { name: /Cockpit/ })).toHaveCount(0);
     } else {
       await page.getByRole("button", { name: "Menu du compte" }).click();
       await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([
@@ -711,7 +804,7 @@ test.describe("comptes connectés (base de seed)", () => {
     await expect(filters).toHaveText(["Toutes", "Mes recherches", "Visites et offres"]);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Menu du compte" }).click();
-    await page.getByRole("menuitem", { name: "Cockpit" }).click();
+    await page.getByRole("menuitem", { name: "Mon espace vendeur" }).click();
     await expect(page).toHaveURL("/vendeur");
     await bell.click();
     await expect(filters).toHaveText(["Toutes", "Messages", "Offres et visites"]);
@@ -761,13 +854,20 @@ test.describe("comptes connectés (base de seed)", () => {
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
     // The space of an admin is the back office, with the way back to the
-    // site; the space of a client, the Cockpit (Younes, 2026-10-28).
-    const homeLabel = isMobile ? "Back office" : "Cockpit";
+    // site; the space of a client is named after its role, the other one
+    // offered to add (Cédric, DECISIONS.md 2026-12-09).
+    const homeLabel = isMobile ? "Back office" : "Mon espace vendeur";
     await expect(menu.getByRole("menuitem")).toHaveText(
       isMobile
         ? ["Back office", "Voir le site", "Mon compte", "Se déconnecter"]
-        : ["Cockpit", "Ma formule", "Mon compte", "Se déconnecter"],
+        : ["Mon espace vendeur", "J'achète aussi", "Ma formule", "Mon compte", "Se déconnecter"],
     );
+    if (!isMobile) {
+      await expect(menu.getByRole("menuitem", { name: "J'achète aussi" })).toHaveAttribute(
+        "href",
+        "/compte#compte-espaces",
+      );
+    }
     await expect(menu.getByRole("menuitem", { name: homeLabel })).toHaveAttribute("href", home);
     if (isMobile) {
       await expect(menu.getByRole("menuitem", { name: "Voir le site" })).toHaveAttribute(
@@ -796,7 +896,8 @@ test.describe("comptes connectés (base de seed)", () => {
   }) => {
     await signIn(page, "seller_a", "/vendeur");
     for (const [path, title] of [
-      ["/vendeur/dossier", "Dossier de vente"],
+      // « Dossier » is part of « Mon espace vendeur » (DECISIONS.md 2026-12-08).
+      ["/vendeur", "Mon espace vendeur"],
       ["/messages", "Messages"],
       ["/acquereur/favoris", "Favoris"],
       ["/compte", "Mon compte"],

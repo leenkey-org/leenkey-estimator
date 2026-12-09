@@ -3,7 +3,7 @@
 // of a visit, the visits of the buyer home.
 export const frVisits = {
   seller: {
-    metaTitle: "Visites",
+    metaTitle: "Visites · Ma vente · Leenkey",
     title: "Visites",
     intro:
       "Ouvrez des créneaux, puis invitez les acquéreurs qui vous ont écrit ou fait une offre. Personne ne réserve sans votre invitation.",
@@ -132,7 +132,7 @@ export const frVisits = {
     },
   },
   booking: {
-    metaTitle: "Réserver une visite",
+    metaTitle: "Réserver une visite · Leenkey",
     title: "Réserver une visite",
     about: (title: string, city: string) => [title, city].filter(Boolean).join(" · "),
     intro: "Choisissez un créneau. L'adresse exacte vous est donnée une fois la visite confirmée.",
@@ -177,9 +177,9 @@ export const frVisits = {
     },
   },
   visit: {
-    metaTitle: "Ma visite",
+    metaTitle: "Ma visite · Leenkey",
     title: "Visite",
-    booked: "Votre visite est réservée. Vous la retrouvez ici et sur votre accueil.",
+    booked: "Votre visite est réservée. Vous la retrouvez ici et dans « Mes visites ».",
     when: "Date et heure",
     where: "Adresse",
     addressLater: "L'adresse exacte est donnée à l'acquéreur d'une visite confirmée.",
@@ -190,7 +190,8 @@ export const frVisits = {
     cancelTooLate: "La visite commence dans moins de 2 h : elle ne peut plus être annulée ici.",
     cancelled: "Cette visite est annulée.",
     past: "Cette visite est passée.",
-    back: "Mon espace",
+    // The visits of the buyer (Cédric, DECISIONS.md 2026-12-09).
+    back: "Mes visites",
     sellerBack: "Visites du bien",
     loadError: "La visite n'a pas pu être chargée. Rechargez la page.",
     icsSummary: (title: string) => `Visite : ${title}`,
@@ -208,7 +209,6 @@ export const frVisits = {
     issued: (date: string) => `Fiche établie le ${date}`,
     sections: { property: "Le bien", visit: "La visite" },
     listing: "Annonce",
-    reference: "Référence",
     price: "Prix",
     town: "Commune",
     at: "à",

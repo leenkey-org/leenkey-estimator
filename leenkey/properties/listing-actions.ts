@@ -24,6 +24,7 @@ import { inCreation } from "./creation";
 import { getDpeSettings } from "./dpe-rules";
 import { readDraft } from "./drafts";
 import { emailListingSubmitted } from "./listing-emails";
+import { propertyLineOfRow } from "./property-line";
 
 // Server actions of steps 3 and 4 of the creation (L1-13), with the seller's
 // session: RLS and the column grants of L1-04 decide what they may write
@@ -192,7 +193,7 @@ export async function submitListing(input: unknown): Promise<SubmitListingResult
   const { data: listing, error } = await supabase
     .from("listings")
     .select(
-      "id, reference, title, description, property:properties!inner(type, surface_m2, rooms, dpe_class, ges_class, dpe_exempt, dpe_exemption_reason, dpe_date, energy_cost_min_cents, energy_cost_max_cents, energy_price_year, dpe_number, dpe_kind, energy_kwh_m2_year, ges_kg_m2_year)",
+      "id, reference, title, description, property:properties!inner(type, surface_m2, rooms, city, dpe_class, ges_class, dpe_exempt, dpe_exemption_reason, dpe_date, energy_cost_min_cents, energy_cost_max_cents, energy_price_year, dpe_number, dpe_kind, energy_kwh_m2_year, ges_kg_m2_year)",
     )
     .eq("property_id", propertyId)
     .is("deleted_at", null)
@@ -244,6 +245,7 @@ export async function submitListing(input: unknown): Promise<SubmitListingResult
       listingId: listing.id,
       reference: listing.reference,
       title: listing.title,
+      propertyLine: propertyLineOfRow(property),
       seller: { email: user?.email ?? null, firstName: profile.firstName },
     }),
   );

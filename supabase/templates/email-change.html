@@ -3,31 +3,59 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
     <title>Confirmez le changement d&#39;adresse email</title>
   </head>
   <!-- Supabase Auth template (Change email address, L1-39), sent to the current
        address and to the new one, each with its own token: the change is done
        once both links are opened (secure email change).
-       docs/DESIGN.md 14 (charte D, 2026-11-23): #F1F5F9 background, 560 px
-       white card with a 16 px radius, night band #020D21 with « Leenkey » in
-       white, Sora with an Arial fallback, pill button in the brand gradient
-       (solid #2563EB where gradients are dropped).
+       docs/DESIGN.md 14 (charte D, 2026-11-23; blocks since the « Refonte des
+       e-mails », avenant n° 2, 2026-12-08): #F1F5F9 background, 600 px white
+       card with a 16 px radius, gradient band (#2563EB to #7C3AED, solid #2563EB
+       in Outlook; 2026-12-09) with the white logo (PNG,
+       /brand/logo-email.png of the site, 124 × 32), the essential with the two
+       addresses as key facts and the pill button in the brand gradient (solid
+       #2563EB where gradients are dropped), then the details on a #F8FAFC block.
        Link: /auth/confirm with the token hash, then the button of /confirmation,
-       valid from any browser. -->
+       valid from any browser. Pasted by hand in each Supabase project
+       (Authentication → Emails → Templates, docs/MISE-EN-LIGNE.md). -->
   <body style="margin:0;padding:0;background:#F1F5F9;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F1F5F9;">
       <tr>
-        <td align="center" style="padding:32px 16px;">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:16px;overflow:hidden;">
-            <tr><td style="padding:22px 32px;background:#020D21;font-family:Sora,Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;color:#FFFFFF;">Leenkey</td></tr>
+        <td align="center" style="padding:24px 8px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:16px;overflow:hidden;">
             <tr>
-              <td style="padding:16px 32px 0;font-family:Sora,Arial,Helvetica,sans-serif;font-size:24px;line-height:1.2;font-weight:700;color:#0F172A;">Confirmez le changement d&#39;adresse email</td>
+              <td bgcolor="#2563EB" style="padding:20px 28px;background-color:#2563EB;background-image:linear-gradient(135deg, #2563EB, #7C3AED);">
+                <img src="{{ .SiteURL }}/brand/logo-email.png" width="124" height="32" alt="Leenkey" style="display:block;border:0;color:#FFFFFF;font-family:Sora,Arial,Helvetica,sans-serif;font-size:20px;font-weight:700;" />
+              </td>
             </tr>
             <tr>
-              <td style="padding:16px 32px 0;font-family:Sora,Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0F172A;">Bonjour, une demande a été faite pour remplacer l&#39;adresse {{ .Email }} par {{ .NewEmail }} sur votre compte Leenkey. Pour protéger votre compte, le changement doit être confirmé depuis les deux adresses.</td>
+              <td style="padding:28px 28px 0;background:#FFFFFF;font-family:Sora,Arial,Helvetica,sans-serif;font-size:24px;line-height:1.25;font-weight:700;color:#0F172A;">Confirmez le changement d&#39;adresse email</td>
             </tr>
             <tr>
-              <td style="padding:24px 32px 0;">
+              <td style="padding:16px 28px 0;background:#FFFFFF;font-family:Sora,Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0F172A;">Bonjour, une demande a été faite pour remplacer l&#39;adresse {{ .Email }} par {{ .NewEmail }} sur votre compte Leenkey. Pour protéger votre compte, le changement doit être confirmé depuis les deux adresses.</td>
+            </tr>
+            <tr>
+              <td style="padding:16px 28px 0;background:#FFFFFF;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;font-family:Sora,Arial,Helvetica,sans-serif;">
+                  <tr>
+                    <td style="padding:12px 16px;">
+                      <p style="margin:0;font-size:12px;line-height:1.4;font-weight:600;color:#5B6880;">Adresse actuelle</p>
+                      <p style="margin:2px 0 0;font-size:16px;line-height:1.35;font-weight:600;color:#0F172A;word-break:break-all;">{{ .Email }}</p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding:12px 16px;border-top:1px solid #E2E8F0;">
+                      <p style="margin:0;font-size:12px;line-height:1.4;font-weight:600;color:#5B6880;">Nouvelle adresse</p>
+                      <p style="margin:2px 0 0;font-size:16px;line-height:1.35;font-weight:600;color:#0F172A;word-break:break-all;">{{ .NewEmail }}</p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:24px 28px 28px;background:#FFFFFF;">
                 <table role="presentation" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="border-radius:999px;background:#2563EB;background-image:linear-gradient(90deg,#2563EB,#7C3AED);">
@@ -38,11 +66,10 @@
               </td>
             </tr>
             <tr>
-              <td style="padding:24px 32px 0;font-family:Sora,Arial,Helvetica,sans-serif;font-size:13px;line-height:1.5;color:#475569;">Ce lien est valable une heure. Si ce compte est le vôtre et que vous n&#39;avez rien demandé, n&#39;ouvrez pas le lien : votre adresse ne change pas. Choisissez alors un nouveau mot de passe et écrivez-nous à contact@leenkey.fr. Si vous n&#39;avez pas de compte Leenkey, ignorez cet email.</td>
-            </tr>
-            <tr>
-              <td style="padding:16px 32px 32px;font-family:Sora,Arial,Helvetica,sans-serif;font-size:12px;line-height:1.5;color:#5B6880;word-break:break-all;">
-                Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br />{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change
+              <td style="padding:20px 28px;background:#F8FAFC;border-top:1px solid #E2E8F0;font-family:Sora,Arial,Helvetica,sans-serif;">
+                <p style="margin:0 0 12px;font-size:14px;line-height:1.4;font-weight:700;color:#0F172A;">À savoir</p>
+                <p style="margin:0 0 12px;font-size:13px;line-height:1.55;color:#334155;">Ce lien est valable une heure. Si ce compte est le vôtre et que vous n&#39;avez rien demandé, n&#39;ouvrez pas le lien : votre adresse ne change pas. Choisissez alors un nouveau mot de passe et écrivez-nous à contact@leenkey.fr. Si vous n&#39;avez pas de compte Leenkey, ignorez cet email.</p>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#5B6880;word-break:break-all;">Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :<br />{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email_change</p>
               </td>
             </tr>
           </table>

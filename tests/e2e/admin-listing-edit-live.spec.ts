@@ -108,6 +108,8 @@ async function signIn(page: Page, account: "seller_a" | "admin", path: string) {
 }
 
 async function expectNoSeriousViolation(page: Page) {
+  // The title arrives with the streamed metadata: wait for it before axe.
+  await page.waitForFunction(() => document.title.trim().length > 0);
   await page.evaluate(() => document.fonts.ready);
   await page.emulateMedia({ reducedMotion: "reduce" });
   const results = await new AxeBuilder({ page }).analyze();
@@ -213,7 +215,9 @@ test("l'équipe modifie le titre sur téléphone ; le vendeur lit le motif", asy
   const seller = await openBrowser(browser, base, true);
   await signIn(seller, "seller_a", `/vendeur/biens/${property}/annonce`);
   const main = seller.getByRole("main");
-  await expect(main.getByText(`Maison 4 pièces à corriger ${run}`).first()).toBeVisible();
+  await expect(
+    main.getByText(`Maison 4 pièces à corriger ${run}`).locator("visible=true").first(),
+  ).toBeVisible();
   await expect(main.getByText(`Motif : ${TITLE_REASON}`)).toBeVisible();
   await expect(main.getByText(`Motif : ${PRICE_REASON}`)).toBeVisible();
   await expectNoSeriousViolation(seller);

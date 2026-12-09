@@ -1,6 +1,12 @@
 import { Text } from "@react-email/components";
 import { frEmails } from "@/lib/i18n/sections/emails";
-import { EmailLayout, emailText } from "./components/email-layout";
+import {
+  EmailFacts,
+  EmailLayout,
+  EmailList,
+  emailText,
+  propertyFact,
+} from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { emails: frEmails } as const;
@@ -10,11 +16,14 @@ const fr = { emails: frEmails } as const;
 // (the plan not activated) says so first. To ADMIN_NOTIFICATION_EMAIL.
 
 const t = fr.emails.planPurchased;
+const facts = fr.emails.facts;
 
 export type PlanPurchasedEmailProps = {
   planName: string;
   upgrade: boolean;
   property: string;
+  /** « Appartement · 3 pièces · Épinay-sur-Orge » (DECISIONS.md 2026-12-09), when known. */
+  propertyLine?: string | null;
   seller: string;
   amount: string;
   earlyStart: boolean;
@@ -37,6 +46,7 @@ export function PlanPurchasedEmail({
   planName,
   upgrade,
   property,
+  propertyLine,
   seller,
   amount,
   earlyStart,
@@ -55,17 +65,15 @@ export function PlanPurchasedEmail({
       action={{ href: casesUrl, label: t.action }}
     >
       <Text style={emailText}>{text}</Text>
-      <Text style={emailText}>{t.details(seller, amount)}</Text>
-      {check.length > 0 ? (
-        <Text style={emailText}>
-          <strong>{t.check}</strong>
-          {check.map((item) => (
-            <span key={item}>
-              <br />· {item}
-            </span>
-          ))}
-        </Text>
-      ) : null}
+      <EmailFacts
+        items={[
+          { label: facts.seller, value: seller },
+          propertyFact(propertyLine, property),
+          { label: facts.plan, value: planName },
+          { label: facts.amountPaid, value: amount, strong: true },
+        ]}
+      />
+      <EmailList title={t.check} items={check} />
       {held ? null : <Text style={emailText}>{earlyStart ? t.earlyStart : t.lateStart}</Text>}
     </EmailLayout>
   );
