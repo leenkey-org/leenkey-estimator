@@ -316,7 +316,9 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
       .click();
     const choice = seller.getByRole("dialog", { name: "Partager avec Chloé" });
     await choice.getByRole("button", { name: "Les diagnostics" }).click();
-    await expect(choice.getByRole("checkbox", { name: new RegExp(`^${DDT}`) })).toBeChecked();
+    await expect(
+      choice.getByRole("checkbox", { name: new RegExp(`^${DDT.replace(/[()]/g, "\\$&")}`) }),
+    ).toBeChecked();
     await choice.getByRole("button", { name: "Partager 1 document" }).click();
     await expect(seller.getByRole("dialog")).toHaveCount(0);
     await expect(seller.getByText("1 document partagé avec Chloé.")).toBeVisible();
