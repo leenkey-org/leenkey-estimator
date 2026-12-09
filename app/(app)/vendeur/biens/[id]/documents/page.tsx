@@ -17,8 +17,9 @@ import { SellerDocumentAnalysis } from "@/leenkey/sale-file/components/document-
 import {
   ExemptionButton,
   RemoveDocumentButton,
-  ShareButtons,
+  ShareControls,
 } from "@/leenkey/sale-file/components/seller-controls";
+import { sharedIdsFor, type ShareableDocument } from "@/leenkey/sale-file/share-selection";
 import { UploadForm } from "@/leenkey/sale-file/components/upload-form";
 import {
   checklistProgress,
@@ -143,11 +144,13 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
     ...DOCUMENT_ORDER.filter((type) => !required.includes(type)),
   ];
   const analysisOf = new Map(documents.map((document) => [document.id, document]));
-  const allIds = documents.map((document) => document.id);
-  // « Partager les diagnostics »: each diagnostic, and the DDT.
-  const diagnosticIds = documents
-    .filter((document) => DIAGNOSTIC_TYPES.includes(document.type) || document.type === DDT_TYPE)
-    .map((document) => document.id);
+  // What the seller chooses from when sharing (DECISIONS.md 2026-12-09):
+  // only what the dialog shows of each document.
+  const shareable: ShareableDocument[] = documents.map(({ id, type, title }) => ({
+    id,
+    type,
+    title,
+  }));
   // What a DDT may cover here: the diagnostic lines of this property. One
   // file for one line makes no group, unless a DDT is already there.
   const diagnostics = ddtDiagnostics(checked);
@@ -334,7 +337,11 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
 
       <AccessRequests
         propertyId={property.id}
-        requests={requests}
+        requests={requests.map((request) => ({
+          ...request,
+          sharedIds: sharedIdsFor(documents, request.buyerId),
+        }))}
+        documents={shareable}
         cardClassName={card}
         titleClassName={sectionTitle}
       />
@@ -529,9 +536,12 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
       </section>
 
       <section aria-labelledby="file-share" className="flex flex-col gap-3">
-        <h3 id="file-share" className={sectionTitle}>
-          {t.share.title}
-        </h3>
+        <div className="flex flex-col gap-1">
+          <h3 id="file-share" className={sectionTitle}>
+            {t.share.title}
+          </h3>
+          <p className="text-lk-caption text-pretty text-lk-ink-3">{t.share.intro}</p>
+        </div>
         {contacts.length === 0 ? (
           <p className={cn(card, "text-lk-secondary text-lk-ink-2")}>{t.share.empty}</p>
         ) : (
@@ -547,20 +557,21 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
                     <div className="flex flex-col gap-1">
                       <p className="text-lk-body font-semibold text-lk-ink">{name}</p>
                       <FinancingBadge status={contact.financingStatus} className="self-start" />
-                      <p className="text-lk-caption text-lk-ink-3 tabular">
-                        {t.share.shared(contact.shared, documents.length)}
-                      </p>
                     </div>
                     {documents.length > 0 ? (
-                      <ShareButtons
+                      // What this buyer can read, one by one (DECISIONS.md 2026-12-09).
+                      <ShareControls
                         propertyId={property.id}
                         buyerId={contact.buyerId}
                         name={name}
-                        allIds={allIds}
-                        diagnosticIds={diagnosticIds}
-                        shared={contact.shared}
+                        documents={shareable}
+                        sharedIds={sharedIdsFor(documents, contact.buyerId)}
                       />
-                    ) : null}
+                    ) : (
+                      <p className="text-lk-caption text-lk-ink-3 tabular">
+                        {t.share.shared(contact.shared, documents.length)}
+                      </p>
+                    )}
                   </li>
                 );
               })}
