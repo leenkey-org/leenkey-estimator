@@ -1,4 +1,4 @@
-// « Mon économie vs agence » of /tarifs (V1 page): the saving of a paid plan
+// « Mon économie face à une agence » of /tarifs (V1 page): the saving of a paid plan
 // against the agency fee of the example of the comparison of the home page
 // (« Sur une vente à 350 000 € », « ≈ 15 000 € »). An indication, said as
 // such on the page. Pure, for the tests.

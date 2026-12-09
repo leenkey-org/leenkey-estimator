@@ -12,6 +12,10 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-09 · Textes de /tarifs et de l'accueil (audit UX, P-07)
+- Modifié : `/tarifs` sans surtitre « Freemium » ; « Mon économie face à une agence » et « −… face à une agence » à la place de « vs agence » ; accueil, première étape « Valorisez » à la place de « Estimez ». Accord de Cédric du 2026-12-09 (`DECISIONS.md`).
+- Tests : `tests/unit/site/home.test.ts`, `pages-v1.test.ts` ; specs E2E `home`, `site-pages`.
+
 ### 2026-12-09 · Retours de Cédric sur les espaces (audit UX, avenant n° 2)
 - Modifié : « Cockpit » disparaît : « Mon espace vendeur » et « Mon espace acquéreur » dans le menu du compte, le menu mobile, la colonne de l'espace (« Vue d'ensemble »), le titre et l'onglet de l'accueil acquéreur, Mon compte, les retours et l'email d'annonce suspendue ; « Mon espace » premier onglet de la barre du bas (remplace « Mes ventes »), toujours vers un espace que le compte a.
 - Ajouté : page « Mes visites » de l'acquéreur (`/acquereur/visites`), dans la colonne et les onglets (« Mon espace, Chercher, Visites, Messages, Compte ») ; sélecteur des espaces (`SpaceSwitcher`) dans la colonne, le menu du compte et, sous 768 px, un bandeau pour un compte qui vend et achète ; « Je vends aussi » / « J'achète aussi » vers « Mes espaces » de Mon compte.

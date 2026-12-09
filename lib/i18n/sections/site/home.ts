@@ -150,7 +150,7 @@ export const frSiteHome = {
     label: (position: number) => `Étape ${position}`,
     items: [
       {
-        title: "Estimez",
+        title: "Valorisez",
         text: "Une analyse de valeur fondée sur les ventes réelles de votre secteur, en quelques minutes. Gratuite et sans engagement.",
         tag: "Gratuit · 2 minutes",
       },

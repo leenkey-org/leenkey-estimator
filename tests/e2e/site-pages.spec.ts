@@ -193,7 +193,6 @@ test.describe("pages du site en V2", () => {
   // (the text keeps its case for screen readers).
   for (const [path, eyebrows] of [
     ["/concept", ["L'idée de départ", "Le cœur du concept", "Ce que Leenkey ouvre ensuite"]],
-    ["/tarifs", ["Freemium"]],
     ["/faq", ["Questions fréquentes"]],
     [
       "/investir",
@@ -433,7 +432,7 @@ test.describe("/tarifs (base de seed)", () => {
     await expect(page.getByText("Garantie juridique")).toHaveCount(0);
   });
 
-  test("« Mon économie vs agence » : l'économie indicative à la place du prix", async ({
+  test("« Mon économie face à une agence » : l'économie indicative à la place du prix", async ({
     page,
   }) => {
     await page.goto("/tarifs");
@@ -444,9 +443,9 @@ test.describe("/tarifs (base de seed)", () => {
     await chosen.focus();
     await expect(chosen).toHaveCSS("outline-style", "solid");
     await expect(chosen).toHaveCSS("outline-color", "rgb(255, 255, 255)");
-    await page.getByRole("radio", { name: "Mon économie vs agence" }).click();
-    await expect(plans.nth(1)).toContainText("−14 010 € vs agence");
-    await expect(plans.nth(2)).toContainText("−13 500 € vs agence");
+    await page.getByRole("radio", { name: "Mon économie face à une agence" }).click();
+    await expect(plans.nth(1)).toContainText("−14 010 € face à une agence");
+    await expect(plans.nth(2)).toContainText("−13 500 € face à une agence");
     await expect(plans.nth(1)).toContainText("Économie indicative sur un bien à 350 000 €");
     await expect(plans.nth(0)).toContainText("Gratuit");
     await page.getByRole("radio", { name: "Prix des formules" }).click();

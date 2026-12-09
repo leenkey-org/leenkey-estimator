@@ -850,7 +850,7 @@ export const publicPages = {
     pickerLabel: "Affichage des formules",
     picker: [
       { value: "price", label: "Prix des formules" },
-      { value: "savings", label: "Mon économie vs agence" },
+      { value: "savings", label: "Mon économie face à une agence" },
     ],
     badgeCaption:
       "NumberBadge · carré numéroté de la V1 en dégradé bleu, caché des aides techniques (la liste ordonnée dit l'ordre) : md 40 px (étapes de l'accueil), sm 32 px à deux chiffres (outil de /concept)",
