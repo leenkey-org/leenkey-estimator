@@ -43,7 +43,8 @@ export const frAccount = {
     },
     buyer: {
       label: "J'achète",
-      open: "Cockpit acquéreur",
+      // One name per space (Cédric, DECISIONS.md 2026-12-09).
+      open: "Mon espace acquéreur",
       hint: "Chercher un bien, enregistrer vos favoris et votre projet.",
     },
     add: "Ajouter",

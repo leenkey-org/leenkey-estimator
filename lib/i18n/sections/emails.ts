@@ -135,7 +135,8 @@ export const frEmails = {
       before: "Si vous n'êtes pas d'accord ou si vous avez corrigé le problème, écrivez-nous à ",
       after: " : nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
     },
-    action: "Voir mon Cockpit",
+    // « Mon espace vendeur », never « Cockpit » (Cédric, DECISIONS.md 2026-12-09).
+    action: "Voir mon espace vendeur",
   },
   // L1-30a: an account suspended by the back office (SPEC-V2 17, « suspension
   // du compte (motif, email) »). Provisional text, as the listing one (Q71).

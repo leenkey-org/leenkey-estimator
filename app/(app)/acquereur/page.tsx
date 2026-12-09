@@ -210,9 +210,11 @@ export default async function BuyerHomePage() {
   return (
     <div className="lk-frame flex flex-col gap-6 py-8 md:py-10 lg:group-has-[>aside]/space:mx-0 lg:max-w-lk-space lg:gap-7">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-2">
+        {/* As « Mon espace vendeur »: the greeting above the name of the space (DECISIONS.md 2026-12-09). */}
+        <div className="flex min-w-0 flex-col gap-1">
+          <p className="text-lk-compact text-lk-ink-3">{fr.spaces.greeting(profile.firstName)}</p>
           <h1 className="text-lk-h1 font-bold text-wide text-lk-ink lg:text-lk-h1-lg">
-            {fr.spaces.greeting(profile.firstName)}
+            {fr.spaces.buyer.title}
           </h1>
           <p className="text-lk-body text-pretty text-lk-ink-2">{t.description}</p>
         </div>

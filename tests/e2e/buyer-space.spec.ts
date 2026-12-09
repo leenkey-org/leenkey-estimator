@@ -59,7 +59,10 @@ test("accueil acquéreur : bandeau, recherche, favoris, conversations, dossier �
   page,
 }) => {
   await signIn(page, "buyer_c", "/acquereur");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bonjour Chloé");
+  // « Mon espace acquéreur », the greeting above it (Cédric, DECISIONS.md 2026-12-09).
+  await expect(page).toHaveTitle("Mon espace acquéreur · Leenkey");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon espace acquéreur");
+  await expect(page.getByText("Bonjour Chloé", { exact: true })).toBeVisible();
   await expect(
     page.getByText("Des biens vendus directement par leurs propriétaires. Sans frais d'agence."),
   ).toBeVisible();
@@ -172,10 +175,10 @@ test("accueil acquéreur : reprendre la dernière recherche, avec ses nouveaux b
 test("mon projet d'achat : statut, encart, valeurs déclarées @a11y", async ({ page }) => {
   await signIn(page, "buyer_c", "/acquereur/profil");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon projet d'achat");
-  await expect(page.getByRole("link", { name: "Mon espace", exact: true })).toHaveAttribute(
-    "href",
-    "/acquereur",
-  );
+  // The way back, in the page (the column and the tabs have their own).
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Mon espace acquéreur", exact: true }),
+  ).toHaveAttribute("href", "/acquereur");
   await expect(page.getByRole("status").getByText("Informations déclarées")).toBeVisible();
   await expect(
     page.getByText(/Il ne voit ni votre justificatif ni les montants de votre profil/),
@@ -221,4 +224,54 @@ test("le vendeur voit le statut de financement, jamais les montants", async ({ p
   // The project of a buyer is never a page of the seller.
   await page.goto("/acquereur/profil");
   await expect(page.getByLabel("Budget maximum")).toHaveValue("");
+});
+
+// « Mes visites » (Cédric, DECISIONS.md 2026-12-09): the entry the buyer
+// navigation was missing, in the tabs below 768 px, in the column from 1 024 px.
+test("« Mes visites » dans la navigation de l'acquéreur @a11y", async ({ page, isMobile }) => {
+  await signIn(page, "buyer_c", "/acquereur");
+  if (isMobile) {
+    const tabs = page.getByRole("navigation", { name: "Navigation principale" });
+    await expect(tabs.getByRole("link")).toHaveText([
+      "Mon espace",
+      "Chercher",
+      "Visites",
+      "Messages",
+      "Compte",
+    ]);
+    await expect(tabs.getByRole("link", { name: "Mon espace", exact: true })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await tabs.getByRole("link", { name: "Visites" }).click();
+    await expect(page).toHaveURL("/acquereur/visites");
+    await expect(tabs.getByRole("link", { name: "Visites" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  } else {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const column = page.getByRole("navigation", { name: "Navigation de l'espace acquéreur" });
+    await column.getByRole("link", { name: "Mes visites" }).click();
+    await expect(page).toHaveURL("/acquereur/visites");
+    await expect(column.getByRole("link", { name: "Mes visites" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  }
+  await expect(page).toHaveTitle("Mes visites · Leenkey");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mes visites");
+  // The visits to come of the seed, or the way to find a property.
+  await expect(
+    page
+      .getByRole("list", { name: "Vos visites à venir" })
+      .or(page.getByRole("heading", { name: "Aucune visite à venir" })),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Mon espace acquéreur", exact: true }),
+  ).toHaveAttribute("href", "/acquereur");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    page.viewportSize()?.width ?? 0,
+  );
+  expect(await seriousViolations(page)).toEqual([]);
 });

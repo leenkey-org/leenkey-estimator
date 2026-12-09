@@ -33,7 +33,9 @@ export function BottomNav({ label, items, activeHref, inline = false, className 
     <nav
       aria-label={label}
       className={cn(
-        "border-t border-lk-line bg-lk-surface px-5 pt-2.5 pb-[max(1.375rem,env(safe-area-inset-bottom))] md:hidden",
+        "border-t border-lk-line bg-lk-surface pt-2.5 pb-[max(1.375rem,env(safe-area-inset-bottom))] md:hidden",
+        // Five tabs: narrower side padding, so that « Mon espace » keeps one line at 390 px.
+        items.length > 4 ? "px-2" : "px-5",
         inline ? "relative" : "fixed inset-x-0 bottom-0 z-30",
         className,
       )}
@@ -60,7 +62,8 @@ export function BottomNav({ label, items, activeHref, inline = false, className 
                     className={cn("size-6 shrink-0", active && "lk-icon-gradient")}
                   />
                 ) : null}
-                <span className="max-w-full truncate">{item.label}</span>
+                {/* Never cut: on a phone narrower than 390 px a label goes to a second line. */}
+                <span className="max-w-full text-center leading-tight">{item.label}</span>
               </Link>
             </li>
           );

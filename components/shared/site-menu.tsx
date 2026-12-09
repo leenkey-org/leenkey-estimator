@@ -25,10 +25,13 @@ export type SiteMenuProps = {
   links: readonly NavItem[];
   /** Primary action at the end of the panel (« Vendre mon bien »). */
   cta: { href: string; label: string };
-  /** « Mon compte » signed out, « Cockpit » signed in (« Back office » for an admin). */
+  /**
+   * « Mon compte » signed out; signed in, the space of the account (« Mon
+   * espace vendeur », « Mon espace acquéreur », « Back office » for an admin).
+   */
   account: { href: string; label: string };
-  /** The Cockpit of an admin who also sells or buys, after the back office (L1-64). */
-  cockpit?: { href: string; label: string };
+  /** The other spaces of the account, after it (DECISIONS.md 2026-12-09, L1-64). */
+  spaces?: readonly { href: string; label: string }[];
   texts: SiteMenuTexts;
   /** night: on the night band of the home page D, white logo, pill of glass. */
   tone?: "light" | "night";
@@ -56,7 +59,7 @@ export function SiteMenu({
   links,
   cta,
   account,
-  cockpit,
+  spaces = [],
   texts,
   tone = "light",
   className,
@@ -177,13 +180,13 @@ export function SiteMenu({
                   {account.label}
                 </Link>
               </Button>
-              {cockpit ? (
-                <Button asChild size="lg" variant="secondary">
-                  <Link href={cockpit.href} onClick={close}>
-                    {cockpit.label}
+              {spaces.map((space) => (
+                <Button key={space.href} asChild size="lg" variant="secondary">
+                  <Link href={space.href} onClick={close}>
+                    {space.label}
                   </Link>
                 </Button>
-              ) : null}
+              ))}
             </div>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>

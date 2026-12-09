@@ -232,7 +232,14 @@ test("réponses à partir des documents partagés : rien sans partage, le docume
   });
 
   await test.step("le vendeur partage le dossier : « Poser une question sur les documents » ouvre l'assistant sur l'annonce", async () => {
-    await seller.getByRole("button", { name: "Partager tout le dossier avec Chloé" }).click();
+    // The choice of the documents (DECISIONS.md 2026-12-09): « Tout le dossier ».
+    await seller
+      .getByRole("button", { name: "Choisir les documents à partager avec Chloé" })
+      .click();
+    const choice = seller.getByRole("dialog", { name: "Partager avec Chloé" });
+    await choice.getByRole("button", { name: "Tout le dossier" }).click();
+    await choice.getByRole("button", { name: /^Partager \d+ documents?$/ }).click();
+    await expect(seller.getByRole("dialog")).toHaveCount(0);
     await expect(seller.getByText(/documents? partagés? avec Chloé\./).first()).toBeVisible();
     await buyer.goto("/acquereur/documents");
     await expect(sharedLine(buyer)).toHaveCount(1);

@@ -10,9 +10,9 @@ import { NotificationPanel } from "@/leenkey/notifications/components/notificati
 import { bottomTabs, notificationBell } from "../config";
 import { useSpace } from "./space-context";
 
-/** The four tabs of the current space (DESIGN.md 10.6). */
+/** The tabs of the current space (DESIGN.md 10.6), « Mon espace » to a space the account holds. */
 export function SpaceBottomNav({ roles, label }: { roles: readonly string[]; label: string }) {
-  return <BottomNav label={label} items={bottomTabs(useSpace(roles))} />;
+  return <BottomNav label={label} items={bottomTabs(useSpace(roles), true, roles)} />;
 }
 
 /**

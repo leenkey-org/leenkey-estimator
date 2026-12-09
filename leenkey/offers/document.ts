@@ -34,6 +34,12 @@ export type OfferDocument = {
   notice: { title: string; paragraphs: readonly string[] };
   /** « LK-2026-00012 · version 1 », at the foot of each page. */
   footer: string;
+  /**
+   * « compact »: smaller type and spacing, the rows of each section in two
+   * columns, so the document holds on one page (technical sheet of a visit,
+   * Cédric, DECISIONS.md 2026-12-09). The offer keeps the regular layout.
+   */
+  layout?: "regular" | "compact";
 };
 
 const dayFormat = new Intl.DateTimeFormat("fr-FR", {

@@ -202,7 +202,10 @@ export default async function SearchPage({ searchParams }: Props) {
       </SearchProvider>
       {/* Room for the floating « Carte » button at the end of the page. */}
       <SiteFooter fullWidth className={mapButton ? "pb-20 lg:pb-0" : undefined} />
-      <BottomNav label={fr.nav.label} items={bottomTabs("buyer", Boolean(profile))} />
+      <BottomNav
+        label={fr.nav.label}
+        items={bottomTabs("buyer", Boolean(profile), profile?.roles)}
+      />
     </FacadeRoot>
   );
 }

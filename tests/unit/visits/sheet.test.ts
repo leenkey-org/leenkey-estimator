@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { NO_ENERGY } from "@/leenkey/listings/energy-mentions";
 import {
@@ -60,6 +62,61 @@ const flat: SheetListing = {
   },
 };
 
+/** Every characteristic filled, the class and costs that bring every mention. */
+const richFlat: SheetListing = {
+  ...flat,
+  title: "Appartement familial de 4 pièces avec balcon, cave et parking en résidence",
+  priceCents: 41_950_000,
+  surfaceM2: 92,
+  carrezM2: 89.6,
+  rooms: 4,
+  bedrooms: 3,
+  floor: 5,
+  floorsTotal: 6,
+  hasTerrace: true,
+  hasParking: true,
+  orientation: "Sud-Ouest",
+  dpe: "F",
+  ges: "E",
+  heating: "Gaz, chauffage collectif avec radiateurs à robinets thermostatiques",
+  chargesMonthlyCents: 32_500,
+  propertyTaxYearlyCents: 185_000,
+  coproLots: 128,
+  energy: {
+    ...flat.energy,
+    costMinCents: 215_000,
+    costMaxCents: 291_000,
+    kwhM2Year: 342,
+    gesKgM2Year: 61,
+    excessive: true,
+  },
+};
+
+const richHouse: SheetListing = {
+  ...richFlat,
+  title: "Maison de 6 pièces avec jardin, terrasse et garage, proche des écoles et de la gare",
+  type: "maison",
+  priceCents: 58_900_000,
+  surfaceM2: 148,
+  carrezM2: null,
+  rooms: 6,
+  bedrooms: 4,
+  floor: null,
+  floorsTotal: 2,
+  hasElevator: false,
+  hasBalcony: false,
+  hasGarden: true,
+  buildYear: 1972,
+  coproLots: null,
+  chargesMonthlyCents: null,
+};
+
+/** Pages of a PDF: its « /Type /Page » objects (not « /Pages »). */
+const pagesOf = (pdf: Buffer) =>
+  pdf.toString("latin1").match(/\/Type\s*\/Page(?![a-z])/g)?.length ?? 0;
+/** Images drawn by a PDF: its image objects. */
+const imagesOf = (pdf: Buffer) => pdf.toString("latin1").match(/\/Subtype\s*\/Image/g)?.length ?? 0;
+
 const visit: SheetVisit = {
   startsAt: "2026-11-28T09:30:00Z",
   endsAt: "2026-11-28T10:00:00Z",
@@ -121,7 +178,6 @@ describe("what the technical sheet says", () => {
     expect(rows).toEqual(
       expect.arrayContaining([
         "Annonce: Appartement 3 pièces lumineux",
-        "Référence: LK-0001",
         "Prix: 285 000 €",
         "Commune: 91600 Savigny-sur-Orge",
         "Date et heure: Samedi 28 novembre 2026 à 10 h 30 (10 h 30 – 11 h)",
@@ -137,6 +193,18 @@ describe("what the technical sheet says", () => {
     // The figures of the DPE as the listing gives them, beside the classes.
     expect(text).toMatch(/D · 215 kWh/);
     expect(text).toMatch(/C · 28 kg/);
+  });
+
+  // Cédric, DECISIONS.md 2026-12-09: the reference is in the header already.
+  it("no « Référence » row in « 1. Le bien »: the reference is in the header", () => {
+    const document = buildVisitSheet(flat, visit, NOW);
+    const property = document.sections[0];
+    expect(property?.title).toBe("Le bien");
+    expect(JSON.stringify(property)).not.toContain("Référence");
+    expect(JSON.stringify(property)).not.toContain("LK-0001");
+    expect(plain(document.meta[0] ?? "")).toBe("Référence de l'annonce : LK-0001");
+    expect(document.footer).toContain("LK-0001");
+    expect(document.layout).toBe("compact");
   });
 
   it("only what has a value: no « Non renseigné », no row waiting for a document", () => {
@@ -219,12 +287,38 @@ describe("what the technical sheet says", () => {
     );
   });
 
-  it("draws a PDF with the renderer of the offer", async () => {
-    const { renderOfferPdf } = await import("@/leenkey/offers/pdf");
+  it("draws a PDF with the renderer of the offer, the logo of Leenkey at the top", async () => {
+    const { renderOfferPdf, PDF_LOGO_FILE } = await import("@/leenkey/offers/pdf");
     const pdf = await renderOfferPdf(buildVisitSheet(flat, visit, NOW));
     expect(pdf.subarray(0, 5).toString("latin1")).toBe("%PDF-");
     expect(pdf.length).toBeGreaterThan(5000);
+    // The logo (DECISIONS.md 2026-12-09): a PNG of the disk, drawn as an image of the page.
+    expect(PDF_LOGO_FILE.endsWith(path.join("public", "brand", "logo-pdf.png"))).toBe(true);
+    const png = readFileSync(PDF_LOGO_FILE);
+    expect(png.subarray(1, 4).toString("latin1")).toBe("PNG");
+    expect(imagesOf(pdf)).toBe(1);
   }, 30_000);
+
+  // Cédric, DECISIONS.md 2026-12-09: the sheet holds on one page of A4, with
+  // every characteristic filled, its regulatory mentions and the address.
+  it.each([
+    ["a flat", richFlat],
+    ["a house", richHouse],
+  ])(
+    "holds on one page for %s with every characteristic filled",
+    async (_, listing) => {
+      const { renderOfferPdf } = await import("@/leenkey/offers/pdf");
+      const document = buildVisitSheet(listing, { ...visit, coownershipDispute: true }, NOW);
+      // Rich indeed: the regulatory mentions, the dispute, the address, many characteristics.
+      expect(rowsOf(document).length).toBeGreaterThanOrEqual(20);
+      expect(document.notice.paragraphs.length).toBeGreaterThanOrEqual(4);
+      const pdf = await renderOfferPdf(document);
+      expect(pagesOf(pdf)).toBe(1);
+      // The count is right: the same sheet in the regular layout of the offer takes two.
+      expect(pagesOf(await renderOfferPdf({ ...document, layout: "regular" }))).toBeGreaterThan(1);
+    },
+    30_000,
+  );
 
   it("its texts follow the editorial rules", () => {
     const texts = JSON.stringify([frVisits.sheet, frVisits.visit.sheet, frEmails.visit.booked]);

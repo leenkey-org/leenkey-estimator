@@ -178,7 +178,8 @@ describe("emailPlanRefunded", () => {
     // Editorial rules (CLAUDE.md section 16).
     expect(body.text).not.toMatch(/\bon\b/i);
     expect(body.text).not.toContain("TTC");
-    expect(body.html).toContain("#020D21");
+    // The header in the gradient of the brand (DECISIONS.md 2026-12-09).
+    expect(body.html).toContain("linear-gradient(135deg, #2563EB, #7C3AED)");
   });
 
   it("without the PDF: no attachment, a link; without a withdrawal: no word of it", async () => {

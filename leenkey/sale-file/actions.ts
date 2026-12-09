@@ -555,7 +555,11 @@ export type AnswerRequestResult =
   | { ok: true; data: { shared: number } }
   | { ok: false; error: "auth" | "invalid" | "answered" | "unavailable" };
 
-/** « Accorder » shares every document of the property with the buyer; « Refuser » shares nothing. */
+/**
+ * « Accorder » shares the documents the seller ticked (DECISIONS.md
+ * 2026-12-09; every document of the property without a list); « Refuser »
+ * shares nothing.
+ */
 export async function answerAccessRequest(input: unknown): Promise<AnswerRequestResult> {
   const profile = await getProfile();
   if (!profile) return { ok: false, error: "auth" };
@@ -565,6 +569,10 @@ export async function answerAccessRequest(input: unknown): Promise<AnswerRequest
   const { data, error } = await supabase.rpc("document_access_answer", {
     p_request: parsed.data.requestId,
     p_grant: parsed.data.grant,
+    // The database checks that they are documents of this property (document_share).
+    ...(parsed.data.grant && parsed.data.documentIds
+      ? { p_documents: [...new Set(parsed.data.documentIds)] }
+      : {}),
   });
   if (error) {
     if (error.code === "22023") return { ok: false, error: "answered" };

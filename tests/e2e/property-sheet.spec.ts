@@ -98,10 +98,11 @@ test("une annonce en ligne : informations, chiffres clés, annonce et photos, st
     `${sheet(1)}/modifier/caracteristiques`,
   );
   if (isMobile) {
-    // « Ma vente » of a property is under « Mes ventes ».
+    // « Ma vente » of a property is under « Mon espace » (DECISIONS.md 2026-12-09).
     await expect(
       page.getByRole("navigation", { name: "Navigation principale" }).getByRole("link", {
-        name: "Mes ventes",
+        name: "Mon espace",
+        exact: true,
       }),
     ).toHaveAttribute("aria-current", "page");
   }

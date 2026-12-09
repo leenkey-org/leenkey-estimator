@@ -40,7 +40,7 @@ export const frAlerts = {
     title: "Mes alertes",
     intro:
       "Chaque alerte garde une recherche. Nous vous envoyons par email, une fois par jour au plus, les nouveaux biens qui lui correspondent.",
-    back: "Mon espace",
+    back: "Mon espace acquéreur",
     loadError: "Vos alertes n'ont pas pu être chargées. Rechargez la page.",
     list: "Alertes",
     empty: {

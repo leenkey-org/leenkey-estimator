@@ -9,6 +9,7 @@ import {
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { cn } from "@/lib/utils";
+import type { ShareableDocument } from "../share-selection";
 import { RequestButtons } from "./seller-controls";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -16,7 +17,13 @@ const fr = { saleFile: frSaleFile } as const;
 
 const t = fr.saleFile.seller;
 
-type Request = { id: string; firstName: string | null; financingStatus: FinancingStatus };
+type Request = {
+  id: string;
+  firstName: string | null;
+  financingStatus: FinancingStatus;
+  /** The documents already shared with this buyer (ticked in the choice). */
+  sharedIds: readonly string[];
+};
 type Answered = { id: string; firstName: string | null; text: string };
 
 /**
@@ -30,12 +37,15 @@ type Answered = { id: string; firstName: string | null; text: string };
 export function AccessRequests({
   propertyId,
   requests,
+  documents,
   cardClassName,
   titleClassName,
 }: {
   propertyId: string;
   /** The requests that wait, as the server reads them. */
   requests: readonly Request[];
+  /** The documents of the file: « Accorder » shares those the seller ticks (DECISIONS.md 2026-12-09). */
+  documents: readonly ShareableDocument[];
   cardClassName: string;
   titleClassName: string;
 }) {
@@ -69,6 +79,8 @@ export function AccessRequests({
               propertyId={propertyId}
               requestId={request.id}
               name={request.firstName ?? t.share.someone}
+              documents={documents}
+              sharedIds={request.sharedIds}
               onAnswered={(text) =>
                 setAnswered((before) => [
                   ...before,

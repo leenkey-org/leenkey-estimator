@@ -55,11 +55,26 @@ export const frBuyerSpace = {
       valuation: "Valoriser mon bien",
     },
   },
+  // « Mes visites » (Cédric, DECISIONS.md 2026-12-09): the visits to come of
+  // the buyer, as on their home; a visit is booked from the invitation of a seller.
+  visits: {
+    metaTitle: "Mes visites · Leenkey",
+    title: "Mes visites",
+    back: "Mon espace acquéreur",
+    intro:
+      "Vos visites confirmées, la prochaine en premier. Ouvrez une visite pour l'adresse du bien, l'ajouter à votre agenda ou l'annuler.",
+    loadError: "Vos visites n'ont pas pu être chargées. Rechargez la page.",
+    empty: {
+      title: "Aucune visite à venir",
+      text: "Un vendeur vous invite à réserver une visite depuis votre conversation. Écrivez-lui depuis une annonce qui vous intéresse.",
+      action: "Chercher un bien",
+    },
+  },
   profile: {
     metaTitle: "Mon projet d'achat · Leenkey",
     title: "Mon projet d'achat",
-    // As « Mes alertes » and « Documents partagés » (audit UX, 2026-12).
-    back: "Mon espace",
+    // As « Mes alertes » and « Documents partagés » (Cédric, DECISIONS.md 2026-12-09).
+    back: "Mon espace acquéreur",
     formTitle: "Votre recherche et votre financement",
     // The name of the buyer home (« Votre dossier acquéreur », audit UX, 2026-12).
     status: "Votre dossier acquéreur",

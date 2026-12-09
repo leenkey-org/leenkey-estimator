@@ -74,7 +74,9 @@ test("inscription, puis confirmation depuis un autre navigateur", async ({ page,
   await other.goto(link);
   await other.getByRole("button", { name: "Confirmer mon adresse" }).click();
   await expect(other).toHaveURL(/\/acquereur\?bienvenue=1$/);
-  await expect(other.getByRole("heading", { level: 1 })).toHaveText("Bonjour Camille");
+  // « Mon espace acquéreur », the greeting above it (DECISIONS.md 2026-12-09).
+  await expect(other.getByRole("heading", { level: 1 })).toHaveText("Mon espace acquéreur");
+  await expect(other.getByText("Bonjour Camille", { exact: true })).toBeVisible();
 
   // The team is told of the new account (2026-11-08): in the bell of the
   // admins at once, by email through the cron (grouped).

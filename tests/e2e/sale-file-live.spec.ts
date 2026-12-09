@@ -90,15 +90,20 @@ async function readCount(target: Locator, pattern: RegExp): Promise<[number, num
   return [Number(match?.[1]), Number(match?.[2])];
 }
 
-/** What an earlier attempt of this test left on the tab: its DPE, its « Non concerné ». */
+/** The two documents of the selective share (DECISIONS.md 2026-12-09), filed then taken back. */
+const PLANS = ["Plan de la cave", "Plan du parking"] as const;
+
+/** What an earlier attempt of this test left on the tab: its DPE, its plans, its « Non concerné ». */
 async function clearLeftovers(seller: Page) {
-  const removal = seller.getByRole("button", { name: "Retirer DPE" });
-  for (let left = await removal.count(); left > 0; left -= 1) {
-    await removal.first().click();
-    await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
-    // Behind an open dialog the page has no button to count: once it is closed.
-    await expect(seller.getByRole("dialog")).toHaveCount(0);
-    await expect(removal).toHaveCount(left - 1);
+  for (const title of ["DPE", ...PLANS]) {
+    const removal = seller.getByRole("button", { name: `Retirer ${title}`, exact: true });
+    for (let left = await removal.count(); left > 0; left -= 1) {
+      await removal.first().click();
+      await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
+      // Behind an open dialog the page has no button to count: once it is closed.
+      await expect(seller.getByRole("dialog")).toHaveCount(0);
+      await expect(removal).toHaveCount(left - 1);
+    }
   }
   const undo = seller.getByRole("button", { name: "Annuler « Non concerné » : Diagnostic gaz" });
   if ((await undo.count()) > 0) {
@@ -307,10 +312,22 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
     ).toBeVisible();
   });
 
-  await test.step("le vendeur accorde : le document est partagé", async () => {
+  await test.step("le vendeur accorde : il coche le document, puis il est partagé", async () => {
     await seller.reload();
     await expect(seller.getByText("Chloé demande à consulter vos documents")).toBeVisible();
+    // « Accorder » opens the choice of the documents (DECISIONS.md 2026-12-09).
     await seller.getByRole("button", { name: "Accorder l'accès à Chloé" }).click();
+    const dialog = seller.getByRole("dialog", { name: "Accorder l'accès à Chloé" });
+    await expect(dialog.getByRole("group", { name: "Documents du bien" })).toBeVisible();
+    const dpe = dialog.getByRole("checkbox", { name: /^DPE/ });
+    await expect(dpe).not.toBeChecked();
+    // Nothing ticked: nothing is granted.
+    await dialog.getByRole("button", { name: "Accorder l'accès" }).click();
+    await expect(dialog.getByText("Cochez au moins un document.")).toBeVisible();
+    await dpe.check();
+    await expectNoSeriousViolation(seller);
+    await dialog.getByRole("button", { name: "Accorder et partager 1 document" }).click();
+    await expect(seller.getByRole("dialog")).toHaveCount(0);
     await expect(seller.getByText("1 document partagé.")).toBeVisible();
     await expect(seller.getByText("1 document partagé sur 1")).toBeVisible();
   });
@@ -328,6 +345,94 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
     expect([303, 404]).toContain(refused.status());
     expect(refused.headers()["location"] ?? "").not.toContain("/storage/");
     await anonymous.close();
+  });
+
+  // « Partage sélectif aux acquéreurs qualifiés » (Cédric, DECISIONS.md 2026-12-09).
+  await test.step("partage sélectif : deux documents choisis, l'acquéreur voit exactement ces deux", async () => {
+    for (const title of PLANS) {
+      await seller.getByLabel("Fichier").setInputFiles({
+        name: `${title.toLowerCase().replaceAll(" ", "-")}.pdf`,
+        mimeType: "application/pdf",
+        buffer: PDF,
+      });
+      await seller.getByLabel("Type de document").selectOption("autre");
+      await seller.getByLabel("Nom du document").fill(title);
+      await seller.getByRole("button", { name: "Déposer le document" }).click();
+      await expect(seller.getByRole("link", { name: title, exact: true })).toBeVisible({
+        timeout: 20_000,
+      });
+    }
+    const share = seller.getByRole("region", { name: "Partager avec un acquéreur" });
+    // The card of Chloé (David, in contact too, has his own).
+    const chloe = share
+      .getByRole("listitem")
+      .filter({ has: seller.getByText("Chloé", { exact: true }) });
+    // The DPE granted above: one document of three, then nothing.
+    await expect(chloe.getByText("1 document partagé sur 3")).toBeVisible();
+    await share.getByRole("button", { name: "Ne plus rien partager avec Chloé" }).click();
+    await expect(chloe.getByText("Plus aucun document n'est partagé avec Chloé.")).toBeVisible();
+    await expect(chloe.getByText("Aucun document partagé", { exact: true })).toBeVisible();
+
+    await share
+      .getByRole("button", { name: "Choisir les documents à partager avec Chloé" })
+      .click();
+    const dialog = seller.getByRole("dialog", { name: "Partager avec Chloé" });
+    // By category, nothing ticked.
+    await expect(dialog.getByRole("group", { name: "Documents du bien" })).toBeVisible();
+    const notary = dialog.getByRole("group", { name: "Documents pour le notaire" });
+    await expect(notary.getByRole("checkbox")).toHaveCount(2);
+    for (const box of await dialog.getByRole("checkbox").all()) await expect(box).not.toBeChecked();
+    // The quick choices tick their documents; « Tout le dossier » then one box unticked.
+    await dialog.getByRole("button", { name: "Les diagnostics" }).click();
+    await expect(dialog.getByRole("checkbox", { name: /^DPE/ })).toBeChecked();
+    await expect(notary.getByRole("checkbox", { name: /^Plan de la cave/ })).not.toBeChecked();
+    await dialog.getByRole("button", { name: "Tout le dossier" }).click();
+    await expect(dialog.getByRole("button", { name: "Partager 3 documents" })).toBeVisible();
+    await notary.getByRole("checkbox", { name: /^Plan du parking/ }).uncheck();
+    await expectNoSeriousViolation(seller);
+    await dialog.getByRole("button", { name: "Partager 2 documents" }).click();
+    await expect(seller.getByRole("dialog")).toHaveCount(0);
+    await expect(chloe.getByText("2 documents partagés avec Chloé.")).toBeVisible();
+    await expect(chloe.getByText("2 documents partagés sur 3")).toBeVisible();
+
+    // Exactly those two for the buyer.
+    await buyer.reload();
+    await expect(buyer.getByRole("link", { name: "Ouvrir DPE" })).toBeVisible();
+    await expect(buyer.getByRole("link", { name: "Ouvrir Plan de la cave" })).toBeVisible();
+    await expect(buyer.getByRole("link", { name: "Ouvrir Plan du parking" })).toHaveCount(0);
+
+    // Shared again: « Déjà partagé », ticked, out of the choice.
+    await share
+      .getByRole("button", { name: "Choisir les documents à partager avec Chloé" })
+      .click();
+    await expect(dialog.getByRole("checkbox", { name: /^DPE.*Déjà partagé/ })).toBeChecked();
+    await expect(dialog.getByRole("checkbox", { name: /^DPE/ })).toBeDisabled();
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+    await expect(seller.getByRole("dialog")).toHaveCount(0);
+
+    // The list of what Chloé reads, one share taken back.
+    await chloe.getByText("2 documents partagés sur 3").click();
+    const list = share.getByRole("list", { name: "Documents partagés avec Chloé" });
+    await expect(list.getByRole("listitem")).toHaveCount(2);
+    await list
+      .getByRole("button", { name: "Retirer le partage de « Plan de la cave » avec Chloé" })
+      .click();
+    await expect(
+      chloe.getByText("« Plan de la cave » n'est plus partagé avec Chloé."),
+    ).toBeVisible();
+    await expect(chloe.getByText("1 document partagé sur 3")).toBeVisible();
+    await buyer.reload();
+    await expect(buyer.getByRole("link", { name: "Ouvrir DPE" })).toBeVisible();
+    await expect(buyer.getByRole("link", { name: "Ouvrir Plan de la cave" })).toHaveCount(0);
+
+    // The plans taken back: the file as it was, its DPE shared.
+    for (const title of PLANS) {
+      await seller.getByRole("button", { name: `Retirer ${title}`, exact: true }).click();
+      await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
+      await expect(seller.getByRole("dialog")).toHaveCount(0);
+      await expect(seller.getByRole("link", { name: title, exact: true })).toHaveCount(0);
+    }
+    await expect(chloe.getByText("1 document partagé sur 1")).toBeVisible();
   });
 
   await test.step("retiré par le vendeur, le document disparaît pour l'acquéreur", async () => {
