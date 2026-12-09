@@ -12,6 +12,13 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-09 · Retours de Cédric sur les espaces (audit UX, avenant n° 2)
+- Modifié : « Cockpit » disparaît : « Mon espace vendeur » et « Mon espace acquéreur » dans le menu du compte, le menu mobile, la colonne de l'espace (« Vue d'ensemble »), le titre et l'onglet de l'accueil acquéreur, Mon compte, les retours et l'email d'annonce suspendue ; « Mon espace » premier onglet de la barre du bas (remplace « Mes ventes »), toujours vers un espace que le compte a.
+- Ajouté : page « Mes visites » de l'acquéreur (`/acquereur/visites`), dans la colonne et les onglets (« Mon espace, Chercher, Visites, Messages, Compte ») ; sélecteur des espaces (`SpaceSwitcher`) dans la colonne, le menu du compte et, sous 768 px, un bandeau pour un compte qui vend et achète ; « Je vends aussi » / « J'achète aussi » vers « Mes espaces » de Mon compte.
+- Modifié : la colonne de l'espace reste sur `/messages` et une conversation à partir de 1 280 px (`spaceSidebarFrom`).
+- Ajouté : partage sélectif des documents (`ShareDialog`, `leenkey/sale-file/share-selection.ts`) : cases par document et par catégorie, « Déjà partagé », « Tout le dossier » et « Les diagnostics », confirmation ; « Accorder » une demande d'accès passe par le même choix (`answerAccessRequest` + `documentIds`, `p_documents` de `document_access_answer`) ; liste dépliable de ce que lit chaque acquéreur avec « Retirer le partage ». Aucune migration, aucune politique RLS modifiée.
+- Tests : `tests/unit/navigation/navigation.test.ts`, `tests/unit/sale-file/share-selection.test.ts` ; specs E2E `navigation`, `buyer-space`, `account-live`, `auth-journey`, `property-sheet`, `seller-space-live`, `sale-file-live`, `ddt-live`, `document-analysis-live`, `shared-documents-answers-live`.
+
 ### 2026-12-09 · Fiche technique sur une page, logo ; en-tête des e-mails (retours de Cédric)
 - Modifié : fiche technique d'une visite (PDF) sur une seule page A4 (mise en page compacte, caractéristiques en deux colonnes, mentions réglementaires conservées), logo Leenkey en tête, ligne « Référence » retirée de « 1. Le bien » (déjà en tête). Le PDF de l'offre porte aussi le logo (en-tête commun).
 - Modifié : en-tête des e-mails au dégradé de la marque `#2563EB` → `#7C3AED` (fond plein `#2563EB` et `bgcolor` pour Outlook), logo blanc sur fond transparent (`npm run email:logo`) ; mêmes changements dans les modèles de `supabase/templates/`, à recoller dans Supabase (préprod, puis prod au lancement).
