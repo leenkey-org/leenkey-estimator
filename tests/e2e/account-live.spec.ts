@@ -129,6 +129,59 @@ test("« Je vends » ajouté au compte, à 390 px", async ({ browser }) => {
   await page.reload();
   await expect(spaces.getByRole("link", { name: /Je vends/ })).toBeVisible();
   await expect(spaces.getByRole("button", { name: /Ajouter/ })).toHaveCount(0);
+
+  // The account sells and buys now: the switcher of the spaces under the
+  // header, below 768 px (Cédric, DECISIONS.md 2026-12-09).
+  const switcher = page.getByRole("navigation", { name: "Changer d'espace" });
+  await expect(switcher.getByRole("link")).toHaveText([
+    "Mon espace vendeur",
+    "Mon espace acquéreur",
+  ]);
+  await switcher.getByRole("link", { name: "Mon espace acquéreur" }).click();
+  await expect(page).toHaveURL("/acquereur");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon espace acquéreur");
+  await expect(switcher.getByRole("link", { name: "Mon espace acquéreur" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await switcher.getByRole("link", { name: "Mon espace vendeur" }).click();
+  await expect(page).toHaveURL(/\/vendeur/);
+  await expect(switcher.getByRole("link", { name: "Mon espace vendeur" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("deux espaces : le sélecteur dans la colonne et le menu du compte, à 1 280 px", async ({
+  browser,
+}) => {
+  const page = await newPage(browser);
+  await signIn(page, email, password, "/acquereur");
+  // In the card of the account of the column, both spaces, the current one marked.
+  const switcher = page.getByRole("navigation", { name: "Changer d'espace" });
+  await expect(switcher.getByRole("link")).toHaveText([
+    "Mon espace vendeur",
+    "Mon espace acquéreur",
+  ]);
+  await expect(switcher.getByRole("link", { name: "Mon espace acquéreur" })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  // No band at this width.
+  await expect(switcher).toHaveCount(1);
+  // The account menu: both spaces, the sale first.
+  await page.getByRole("button", { name: "Menu du compte" }).click();
+  await expect(page.getByRole("menu").getByRole("menuitem")).toHaveText([
+    "Mon espace vendeur",
+    "Mon espace acquéreur",
+    "Ma formule",
+    "Mon compte",
+    "Se déconnecter",
+  ]);
+  await page.keyboard.press("Escape");
+  await switcher.getByRole("link", { name: "Mon espace vendeur" }).click();
+  await expect(page).toHaveURL(/\/vendeur/);
 });
 
 test("mot de passe : l'actuel est vérifié, les autres appareils sont déconnectés", async ({

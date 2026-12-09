@@ -129,7 +129,7 @@ test.describe("un vendeur avec un seul bien", () => {
       await expect(
         page
           .getByRole("navigation", { name: "Navigation principale" })
-          .getByRole("link", { name: "Mes ventes" }),
+          .getByRole("link", { name: "Mon espace", exact: true }),
       ).toHaveAttribute("aria-current", "page");
     } else {
       await page.setViewportSize({ width: 1280, height: 900 });

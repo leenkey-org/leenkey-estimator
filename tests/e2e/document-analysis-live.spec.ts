@@ -182,7 +182,14 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
   });
 
   await test.step("le vendeur partage le dossier : l'acquéreur lit le résumé qui lui est destiné", async () => {
-    await seller.getByRole("button", { name: "Partager tout le dossier avec Chloé" }).click();
+    // The choice of the documents (DECISIONS.md 2026-12-09): « Tout le dossier ».
+    await seller
+      .getByRole("button", { name: "Choisir les documents à partager avec Chloé" })
+      .click();
+    const choice = seller.getByRole("dialog", { name: "Partager avec Chloé" });
+    await choice.getByRole("button", { name: "Tout le dossier" }).click();
+    await choice.getByRole("button", { name: /^Partager \d+ documents?$/ }).click();
+    await expect(seller.getByRole("dialog")).toHaveCount(0);
     await expect(seller.getByText(/documents? partagés? avec Chloé\./).first()).toBeVisible();
     await signIn(buyer, "buyer_c", "/acquereur/documents");
     await expect(buyer.getByRole("link", { name: `Ouvrir ${CARREZ}` })).toBeVisible();
