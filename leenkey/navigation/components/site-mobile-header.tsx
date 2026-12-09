@@ -11,9 +11,9 @@ const t = fr.site.menu;
 
 /**
  * Mobile header of the public pages (G1, docs/DESIGN.md 11), built from the
- * session: « Vendre mon bien » as in the TopNav, then the space of the
- * account once signed in (« Cockpit », the « Back office » of an admin, as in
- * the account menu, and the Cockpit of an admin who also sells or buys),
+ * session: « Vendre mon bien » as in the TopNav, then the spaces of the
+ * account once signed in, as in the account menu (« Mon espace vendeur »,
+ * « Mon espace acquéreur », the « Back office » of an admin first),
  * « Mon compte » (the login page, back to this page) otherwise.
  */
 export async function SiteMobileHeader({ tone = "light" }: { tone?: "light" | "night" } = {}) {
@@ -29,7 +29,7 @@ export async function SiteMobileHeader({ tone = "light" }: { tone?: "light" | "n
       links={MENU_LINKS}
       cta={sellCta()}
       account={account}
-      cockpit={menu?.cockpit}
+      spaces={menu?.spaces}
       texts={{ open: t.open, close: t.close }}
       tone={tone}
     />

@@ -36,7 +36,8 @@ export function SpacePage({
         // From 1 024 px, beside the column of the space (SpaceSidebar): against it.
         wide
           ? "lk-frame"
-          : "mx-auto w-full max-w-lk-settings px-5 md:px-10 lg:group-has-[>aside]/space:mx-0",
+          : // The messaging has its column from 1 280 px only (data-from, SpaceSidebar).
+            "mx-auto w-full max-w-lk-settings px-5 md:px-10 lg:group-has-[>aside[data-from=lg]]/space:mx-0 xl:group-has-[>aside]/space:mx-0",
       )}
     >
       {back ? (

@@ -8,6 +8,7 @@ import { AssistantPanel } from "@/leenkey/ai/components/assistant-panel";
 import { SiteTopNav } from "@/leenkey/navigation/components/site-top-nav";
 import { SpaceBottomNav } from "@/leenkey/navigation/components/space";
 import { SpaceSidebar } from "@/leenkey/navigation/components/space-sidebar";
+import { SpaceSwitcher } from "@/leenkey/navigation/components/space-switcher";
 import { accountInitial } from "@/leenkey/navigation/config";
 import { frNav } from "@/lib/i18n/sections/nav";
 import { APP_PUSH_USER_AGENT } from "@/lib/native-app";
@@ -24,8 +25,9 @@ const fr = { nav: frNav } as const;
 // panel) follows the address in the browser (SpaceProvider, root layout):
 // this layout is not rendered again on a client navigation. From 1 024 px,
 // the column of the space on the left of the page (SpaceSidebar, DECISIONS.md
-// 2026-11-26): the account (its name and its email, as on « Mon compte ») and
-// the pages of the space.
+// 2026-11-26): the account (its name and its email, as on « Mon compte »), its
+// spaces and the pages of the space. Below 768 px, the switcher of the spaces
+// of an account that sells and buys, under the TopNav (DECISIONS.md 2026-12-09).
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const profile = await requireProfile();
   // Read once per request (cache): the email shown on « Mon compte ».
@@ -34,6 +36,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   return (
     <FacadeRoot className={cn("flex min-h-dvh flex-col bg-lk-bg", BOTTOM_NAV_OFFSET)}>
       <SiteTopNav />
+      {/* Below 768 px, an account that sells and buys goes from one space to the other (DECISIONS.md 2026-12-09). */}
+      <SpaceSwitcher roles={profile.roles} variant="bar" />
       <div className="group/space flex-1 lg:flex">
         <SpaceSidebar
           roles={profile.roles}
