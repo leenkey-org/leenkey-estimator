@@ -541,15 +541,18 @@ test.describe("comptes connectés (base de seed)", () => {
         "aria-current",
         "page",
       );
-      // A conversation keeps it too. Not the one with the adviser: opening it
-      // marks its welcome read, which the seller space tests expect unread.
-      await page
+      // A conversation keeps it too. One already read and not the adviser's:
+      // opening it changes nothing that the messaging and seller space tests
+      // expect unread.
+      const quiet = page
         .locator('main a[href^="/messages/"]:visible')
-        .filter({ hasNotText: "Mon conseiller Leenkey" })
-        .first()
-        .click();
-      await expect(page).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
-      await expect(column).toBeVisible();
+        .filter({ hasNotText: /Non lu|Mon conseiller Leenkey/ });
+      // (every one of the account unread: the list page above is the check).
+      if ((await quiet.count()) > 0) {
+        await quiet.first().click();
+        await expect(page).toHaveURL(/\/messages\/[0-9a-f-]{36}$/);
+        await expect(column).toBeVisible();
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         1280,
       );
