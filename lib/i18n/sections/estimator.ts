@@ -4,7 +4,7 @@
 export const frEstimator = {
   listing: {
     title: "Mettre votre bien en vente",
-    text: "Créez votre annonce : nous reprenons l'adresse, les caractéristiques et la valeur de cette analyse.",
+    text: "Créez votre annonce\u00A0: nous reprenons l'adresse, les caractéristiques et la valeur de cette analyse.",
     action: "Créer mon annonce",
   },
   // Names without visible text (L1-44): the buttons of the dialog
@@ -20,5 +20,5 @@ export const frEstimator = {
       after: ".",
     },
   },
-  nextStep: { done: "Fait :", todo: "À faire :" },
+  nextStep: { done: "Fait\u00A0:", todo: "À faire\u00A0:" },
 } as const;

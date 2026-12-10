@@ -178,10 +178,10 @@ export const frListing = {
   energy: {
     label: "Informations réglementaires",
     exempt: "Non soumis au DPE.",
-    exemptFor: (reason: string) => `Non soumis au DPE (motif : ${reason}).`,
+    exemptFor: (reason: string) => `Non soumis au DPE (motif\u00A0: ${reason}).`,
     excessive: "Logement à consommation énergétique excessive.",
     costs: (min: string, max: string, year: number) =>
-      `Montant estimé des dépenses annuelles d'énergie pour un usage standard : entre ${min} et ${max} par an. Prix moyens des énergies indexés au 1er janvier ${year} (abonnements compris).`,
+      `Montant estimé des dépenses annuelles d'énergie pour un usage standard\u00A0: entre ${min} et ${max} par an. Prix moyens des énergies indexés au 1er janvier ${year} (abonnements compris).`,
     risks:
       "Les informations sur les risques auxquels ce bien est exposé sont disponibles sur le site Géorisques\u00A0:",
     risksLink: "www.georisques.gouv.fr",

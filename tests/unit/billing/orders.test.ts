@@ -272,8 +272,8 @@ describe("emails of a plan", () => {
     expect(text).toContain("jusqu'au 16 novembre 2026 inclus");
     expect(text).toContain("Formulaire de rétractation");
     expect(text).toContain("36 rue Pierre Brossolette, 91360 Épinay-sur-Orge");
-    expect(text).toContain("Formule souscrite : Accompagné");
-    expect(text).toContain("Médiateur de la consommation : en cours de désignation.");
+    expect(text).toContain("Formule souscrite\u00A0: Accompagné");
+    expect(text).toContain("Médiateur de la consommation\u00A0: en cours de désignation.");
     expect(text).not.toContain("remboursons tout de même");
     const early = await render(
       PlanActivatedEmail({ ...seller, contactFrom: null, earlyStart: true }),
@@ -321,8 +321,8 @@ describe("emails of a plan", () => {
       }),
       EMAIL_PLAIN_TEXT,
     );
-    expect(text).toContain("Vendeur : Bruno Lefèvre");
-    expect(text).toMatch(/Montant payé : 990\s€/);
+    expect(text).toContain("Vendeur\u00A0: Bruno Lefèvre");
+    expect(text).toMatch(/Montant payé\s: 990\s€/);
     expect(text).toContain("15e\u00A0jour");
     expect(text).not.toContain("À vérifier");
   });

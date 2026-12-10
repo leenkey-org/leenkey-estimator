@@ -166,7 +166,7 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
       fileName: "pv.pdf",
       type: "pv_ag",
       title: PV,
-      shown: /Document à vérifier : illisible\./,
+      shown: /Document à vérifier\s: illisible\./,
     });
     await expect(
       seller.getByRole("button", { name: `Afficher sur l'annonce : ${PV}` }),
@@ -263,7 +263,7 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
     await expect(alert).toBeVisible();
     await expect(seller.getByText("Litige dans la copropriété", { exact: true })).toBeVisible();
     await expect(
-      seller.getByText(/« PV litige test » mentionne une procédure en cours/),
+      seller.getByText(/«\sPV litige test\s» mentionne une procédure en cours/),
     ).toBeVisible();
     await expect(seller.getByRole("link", { name: "Modifier ma réponse" })).toHaveAttribute(
       "href",

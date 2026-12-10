@@ -306,7 +306,7 @@ test("pièce d'identité : réservation bloquée, dépôt, réservation, libell�
     const card = identity(buyer);
     await expect(
       card.getByText(
-        /^Nous n'avons pas pu vérifier la pièce que vous aviez déposée\. Notre remarque : La pièce a expiré/,
+        /^Nous n'avons pas pu vérifier la pièce que vous aviez déposée\. Notre remarque\s: La pièce a expiré/,
       ),
     ).toBeVisible();
     expect((await buyer.request.get(documentHref)).status()).toBe(404);

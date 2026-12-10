@@ -11,13 +11,13 @@ export const frMessaging = {
   list: {
     label: "Vos conversations",
     unread: "Non lu",
-    you: "Vous :",
+    you: "Vous\u00A0:",
     // Group of the conversations of an account that also sells.
     buying: "Annonces contactées",
     error: "Vos conversations n'ont pas pu être chargées. Réessayez dans un instant.",
     empty: {
       title: "Aucune conversation pour l'instant",
-      buyer: "Écrivez à un vendeur depuis son annonce : votre échange apparaîtra ici.",
+      buyer: "Écrivez à un vendeur depuis son annonce\u00A0: votre échange apparaîtra ici.",
       seller: "Les acquéreurs qui vous écrivent depuis votre annonce apparaîtront ici.",
       action: "Voir les annonces",
     },
@@ -40,7 +40,7 @@ export const frMessaging = {
     reported: "Votre signalement est transmis à l'équipe Leenkey.",
     // DECISIONS.md 2026-12-09: removed from one's own list, not for the adviser.
     hide: "Supprimer la conversation",
-    closed: "Cette conversation est close : vous ne pouvez plus y écrire.",
+    closed: "Cette conversation est close\u00A0: vous ne pouvez plus y écrire.",
     // Back to what the conversation is about (DECISIONS 2026-10-26).
     listing: "Voir l'annonce",
     property: "Voir mon bien",
@@ -61,9 +61,9 @@ export const frMessaging = {
     // No immediate start (SPEC 11): the first contact after the withdrawal.
     from: (date: string) => `Accompagnement à partir du ${date}`,
     closed:
-      "Votre formule ne comprend plus de conseiller : cette conversation est fermée. Choisissez une formule pour échanger de nouveau avec l'équipe Leenkey.",
+      "Votre formule ne comprend plus de conseiller\u00A0: cette conversation est fermée. Choisissez une formule pour échanger de nouveau avec l'équipe Leenkey.",
     closedTeam:
-      "La formule de ce bien ne comprend plus de conseiller : la conversation est fermée.",
+      "La formule de ce bien ne comprend plus de conseiller\u00A0: la conversation est fermée.",
     write: "Écrire à mon conseiller",
     // Autonomie (SPEC 8.6, decision of 2026-11-11): the adviser shown greyed, with the way
     // to the plans that have one.
@@ -81,12 +81,13 @@ export const frMessaging = {
   },
   start: {
     back: "Retour à l'annonce",
-    intro: (name: string) => `Présentez-vous et posez vos questions : ${name} vous répond ici.`,
-    visit: "Bonjour, je souhaiterais visiter votre bien. Quelles sont vos disponibilités ?",
+    intro: (name: string) =>
+      `Présentez-vous et posez vos questions\u00A0: ${name} vous répond ici.`,
+    visit: "Bonjour, je souhaiterais visiter votre bien. Quelles sont vos disponibilités\u00A0?",
   },
   report: {
     title: "Signaler la conversation",
-    text: "Dites-nous ce qui ne va pas : l'équipe Leenkey examine chaque signalement.",
+    text: "Dites-nous ce qui ne va pas\u00A0: l'équipe Leenkey examine chaque signalement.",
     reason: "Motif du signalement",
     confirm: "Envoyer le signalement",
     tooShort: "Indiquez le motif du signalement, en 3 caractères au moins.",
@@ -106,23 +107,23 @@ export const frMessaging = {
   errors: {
     empty: "Écrivez votre message.",
     tooLong: "Votre message dépasse 4\u00A0000 caractères.",
-    auth: "Votre session a expiré : reconnectez-vous pour envoyer votre message.",
+    auth: "Votre session a expiré\u00A0: reconnectez-vous pour envoyer votre message.",
     messagesPerHour:
-      "Vous avez envoyé 20 messages en une heure : c'est la limite. Réessayez un peu plus tard.",
+      "Vous avez envoyé 20 messages en une heure\u00A0: c'est la limite. Réessayez un peu plus tard.",
     conversationsPerDay:
-      "Vous avez contacté 5 nouveaux vendeurs en 24\u00A0h : c'est la limite. Réessayez demain.",
-    closed: "Cette conversation est close : vous ne pouvez plus y écrire.",
+      "Vous avez contacté 5 nouveaux vendeurs en 24\u00A0h\u00A0: c'est la limite. Réessayez demain.",
+    closed: "Cette conversation est close\u00A0: vous ne pouvez plus y écrire.",
     inactive:
-      "Votre compte ne permet plus d'envoyer de messages : écrivez-nous depuis le formulaire de contact.",
+      "Votre compte ne permet plus d'envoyer de messages\u00A0: écrivez-nous depuis le formulaire de contact.",
     subjectUnavailable:
-      "Cette annonce n'est plus en ligne : son vendeur ne peut plus être contacté.",
+      "Cette annonce n'est plus en ligne\u00A0: son vendeur ne peut plus être contacté.",
     unavailable: "Votre message n'est pas parti. Vérifiez votre connexion et réessayez.",
   },
   dialog: { back: "Retour", close: "Fermer", cancel: "Annuler" },
   // A conversation that could not be read (SPEC-V2 section 6, « Erreur »).
   error: {
     title: "Ça n'a pas fonctionné.",
-    text: "Vos messages n'ont pas pu être chargés. Réessayez dans un instant ; si le problème continue, écrivez-nous.",
+    text: "Vos messages n'ont pas pu être chargés. Réessayez dans un instant\u00A0; si le problème continue, écrivez-nous.",
     retry: "Réessayer",
     back: "Toutes les conversations",
   },

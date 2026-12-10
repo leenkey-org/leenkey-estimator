@@ -53,7 +53,7 @@ const feedback = (page: Page, text: string | RegExp) =>
   page.getByRole("status").filter({ hasText: text });
 
 // Local stack: no RESEND_API_KEY, or one with EMAIL_TEST_INBOX (.env.local).
-const EMAIL_NOTE = /Email non envoyé : environnement local\.|Email envoyé à la boîte de test/;
+const EMAIL_NOTE = /Email non envoyé\s: environnement local\.|Email envoyé à la boîte de test/;
 
 async function expectNoSeriousViolation(page: Page) {
   // The title arrives with the streamed metadata: wait for it before axe.
@@ -86,7 +86,7 @@ test("dossiers : la liste, le paiement à vérifier, puis un dossier traité de 
   await expect(table.locator("tbody tr")).toHaveCount(1);
 
   await table
-    .getByRole("link", { name: /^Ouvrir le dossier « Paiement de la formule Accompagné/ })
+    .getByRole("link", { name: /^Ouvrir le dossier «\sPaiement de la formule Accompagné/ })
     .click();
   await expect(page).toHaveURL(`/admin/dossiers/${CASE_CHECK}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("LK-0008");
@@ -128,7 +128,7 @@ test("dossiers : la liste, le paiement à vérifier, puis un dossier traité de 
   await expect(history.getByText("Statut : Nouveau → En cours par Cédric")).toBeVisible();
   await expect(history.getByText("Suit le dossier par Cédric")).toBeVisible();
   await expect(history.getByText("Note ajoutée par Cédric")).toBeVisible();
-  await expect(history.getByText(/^Tâche cochée : .+ par Cédric$/)).toBeVisible();
+  await expect(history.getByText(/^Tâche cochée\s: .+ par Cédric$/)).toBeVisible();
 
   // Closed, reopened, closed again: out of the open ones.
   await page.getByRole("button", { name: "Clore le dossier" }).click();

@@ -38,7 +38,7 @@ export const frSellerSpace = {
         days !== null ? `, en ${days} ${plural(days, "jour", "jours")}` : ""
       }.`,
     // The name of the property after the link, for screen readers.
-    manageLabel: (action: string, name: string) => `${action} : ${name}`,
+    manageLabel: (action: string, name: string) => `${action}\u00A0: ${name}`,
     countersLabel: "En attente",
     counters: {
       unread: (count: number) =>

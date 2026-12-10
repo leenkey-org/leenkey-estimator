@@ -30,7 +30,7 @@ export const frAdminReports = {
   someone: "un compte supprimé",
   deleted: "Compte supprimé",
   noListing: "Sans annonce",
-  openLabel: (reason: string) => `Ouvrir le signalement « ${reason} »`,
+  openLabel: (reason: string) => `Ouvrir le signalement «\u00A0${reason}\u00A0»`,
   empty: {
     openTitle: "Aucun signalement ouvert",
     openText: "Les conversations signalées par les utilisateurs arrivent ici.",
@@ -54,7 +54,7 @@ export const frAdminReports = {
     team: "Un compte de l'équipe ne s'avertit ni ne se suspend.",
     conversation: "Conversation signalée",
     conversationNote:
-      "Vous lisez cette conversation dans le cadre du signalement : votre lecture est enregistrée dans l'historique.",
+      "Vous lisez cette conversation dans le cadre du signalement\u00A0: votre lecture est enregistrée dans l'historique.",
     conversationEmpty: "Aucun message dans cette conversation.",
     seller: "vendeur",
     buyer: "acquéreur",
@@ -86,13 +86,13 @@ export const frAdminReports = {
   ],
   resolveDialog: {
     title: "Clore le signalement",
-    text: "Indiquez la suite donnée : elle reste dans l'historique. L'auteur du signalement est prévenu qu'il a été traité, jamais de la suite donnée.",
+    text: "Indiquez la suite donnée\u00A0: elle reste dans l'historique. L'auteur du signalement est prévenu qu'il a été traité, jamais de la suite donnée.",
     reason: "Suite donnée",
     hint: "Au moins 3\u00A0caractères, gardé dans l'historique.",
     confirm: "Clore le signalement",
   },
   resolveTemplates: [
-    "Sans suite : rien d'anormal dans l'échange.",
+    "Sans suite\u00A0: rien d'anormal dans l'échange.",
     "Utilisateur averti.",
     "Compte suspendu.",
   ],
@@ -104,21 +104,22 @@ export const frAdminReports = {
     } as Record<string, string>,
     other: "Modifié",
     by: (name: string) => `par ${name}`,
-    reason: (reason: string) => `« ${reason} »`,
+    reason: (reason: string) => `«\u00A0${reason}\u00A0»`,
   },
   result: {
     resolved: "Signalement clos.",
     warned: "Avertissement enregistré.",
     emailSent: "L'utilisateur est prévenu par email.",
-    emailFailed: "L'email n'a pas pu partir : prévenez l'utilisateur autrement.",
+    emailFailed: "L'email n'a pas pu partir\u00A0: prévenez l'utilisateur autrement.",
   },
   errors: {
     invalid: "Le texte doit faire au moins 3\u00A0caractères.",
-    conflict: "Ce signalement est déjà clos, ou personne ne peut être averti : rechargez la page.",
+    conflict:
+      "Ce signalement est déjà clos, ou personne ne peut être averti\u00A0: rechargez la page.",
     notFound: "Ce signalement n'existe plus.",
     forbidden: "Cette action est réservée à l'équipe Leenkey.",
     unavailable: "La décision n'a pas pu être enregistrée. Réessayez.",
     network:
-      "Pas de réponse du serveur : la décision a peut-être été enregistrée. Rechargez la page avant de recommencer.",
+      "Pas de réponse du serveur\u00A0: la décision a peut-être été enregistrée. Rechargez la page avant de recommencer.",
   },
 } as const;

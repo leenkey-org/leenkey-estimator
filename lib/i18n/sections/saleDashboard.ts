@@ -49,7 +49,7 @@ export const frSaleDashboard = {
         precontract_signed: "Signez l'avant-contrat",
         conditions_lifted: "Faites lever les conditions suspensives",
       } as Record<string, string>,
-      text: (step: string) => `Étape « ${step} ».`,
+      text: (step: string) => `Étape «\u00A0${step}\u00A0».`,
       action: "Continuer",
       done: "C'est fait",
       secondary: "Toutes les étapes",
@@ -65,7 +65,7 @@ export const frSaleDashboard = {
         count > 1
           ? `${count} points à vérifier dans votre dossier`
           : "1 point à vérifier dans votre dossier",
-      text: "Certaines de vos réponses diffèrent de ce qu'indiquent vos documents. Vérifiez-les : l'acquéreur et son notaire liront ces documents.",
+      text: "Certaines de vos réponses diffèrent de ce qu'indiquent vos documents. Vérifiez-les\u00A0: l'acquéreur et son notaire liront ces documents.",
       action: "Voir les points à vérifier",
     },
     // « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md 2026-12-08).
@@ -94,8 +94,8 @@ export const frSaleDashboard = {
     manual: "À cocher quand c'est fait",
     markDone: "Fait",
     markUndone: "Annuler",
-    markDoneLabel: (title: string) => `Marquer « ${title} » comme fait`,
-    markUndoneLabel: (title: string) => `Remettre « ${title} » à faire`,
+    markDoneLabel: (title: string) => `Marquer «\u00A0${title}\u00A0» comme fait`,
+    markUndoneLabel: (title: string) => `Remettre «\u00A0${title}\u00A0» à faire`,
     error: "Ça n'a pas fonctionné. Réessayez dans un instant.",
   },
   conversations: {

@@ -161,9 +161,9 @@ describe("legal texts of the launch (2026-11-09)", () => {
 
   it("the CGV give the withdrawal, its button and its model form", () => {
     const text = texts(salesTerms.sections).join(" ");
-    expect(text).toContain("« Renoncer au contrat »");
+    expect(text).toContain("«\u00A0Renoncer au contrat\u00A0»");
     expect(text).toContain("14 jours");
-    expect(text).toContain("Formule souscrite : ____________________");
+    expect(text).toContain("Formule souscrite\u00A0: ____________________");
     expect(text).toContain("510");
   });
 

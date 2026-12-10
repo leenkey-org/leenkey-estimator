@@ -354,13 +354,13 @@ describe("wording of the notifications (from type and data)", () => {
     ).toMatchObject({
       title: t.listingRevised.title,
       detail:
-        "Maison 5 pièces · LK-0042 · Modifié : prix, photos · Prix : 420\u202F000\u202F€ → 405\u202F000\u202F€",
+        "Maison 5 pièces · LK-0042 · Modifié\u00A0: prix, photos · Prix\u00A0: 420\u202F000\u202F€ → 405\u202F000\u202F€",
     });
     expect(
       describeNotification(
         view({ type: "listing.revised", data: { reference: "LK-0042", fields: ["description"] } }),
       ).detail,
-    ).toBe("LK-0042 · Modifié : description");
+    ).toBe("LK-0042 · Modifié\u00A0: description");
     expect(
       describeNotification(view({ type: "listing.published", data: { title: "Maison" } })),
     ).toMatchObject({ title: t.listingPublished.title, tone: "success" });
@@ -380,7 +380,7 @@ describe("wording of the notifications (from type and data)", () => {
     });
     // No-break spaces around the title and in the date: \s matches them.
     expect(request.detail).toMatch(
-      /^«\sMaison\s» : modifiez-la avant le 29\snov\.\sà\s14\sh\s05\.$/,
+      /^«\sMaison\s»\s: modifiez-la avant le 29\snov\.\sà\s14\sh\s05\.$/,
     );
     expect(
       describeNotification(view({ type: "listing.compliance_reminder", data: {} })).detail,
@@ -398,7 +398,7 @@ describe("wording of the notifications (from type and data)", () => {
       ),
     ).toMatchObject({
       title: "Notre équipe a modifié votre annonce",
-      detail: "Maison · Modifié : prix, titre · Motif : Prix arrondi.",
+      detail: "Maison · Modifié\u00A0: prix, titre · Motif\u00A0: Prix arrondi.",
       tone: "blue",
     });
     // L1-23, the facts written by sale_refresh_progress.
@@ -416,7 +416,7 @@ describe("wording of the notifications (from type and data)", () => {
         }),
       ),
     ).toMatchObject({
-      title: "Nouvelle étape : Gérer mes contacts et mes visites",
+      title: "Nouvelle étape\u00A0: Gérer mes contacts et mes visites",
       detail: "Étape 3 sur 6 · Maison 5 pièces",
       tone: "stone",
     });

@@ -38,7 +38,7 @@ describe("energyMentions", () => {
         ...flat,
         energy: { ...NO_ENERGY, exempt: true, exemptionReason: "Lieu de culte" },
       }),
-    ).toEqual(["Non soumis au DPE (motif : Lieu de culte)."]);
+    ).toEqual(["Non soumis au DPE (motif\u00A0: Lieu de culte)."]);
     expect(energyMentions({ ...flat, energy: { ...NO_ENERGY, exempt: true } })).toEqual([
       "Non soumis au DPE.",
     ]);

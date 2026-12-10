@@ -248,7 +248,7 @@ test("listes de favoris : créer, ranger, filtrer, renommer, supprimer", async (
   await dialog.getByRole("button", { name: "Annuler" }).click();
 
   // Filed from its card; the filters follow.
-  const menu = card.getByRole("combobox", { name: /^Ranger dans une liste : / });
+  const menu = card.getByRole("combobox", { name: /^Ranger dans une liste\s: / });
   await expect(menu).toHaveValue("");
   await menu.selectOption({ label: NAME });
   await expect(status(`Rangé dans « ${NAME} ».`)).toBeVisible();

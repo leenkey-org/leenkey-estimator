@@ -108,12 +108,12 @@ describe("emailPlanActivated", () => {
     );
     expect(body.attachments).toEqual([invoice]);
     expect(body.text).toContain("Votre facture acquittée est jointe à cet email.");
-    expect(body.text).toContain("« Mes factures et paiements »");
+    expect(body.text).toContain("«\u00A0Mes factures et paiements\u00A0»");
     expect(body.text).not.toContain("télécharger ma facture");
     expect(body.text).not.toContain("Le reçu et la facture");
   });
 
-  it("without the PDF: no attachment, a link to « Mes factures et paiements »", async () => {
+  it("without the PDF: no attachment, a link to «\u00A0Mes factures et paiements\u00A0»", async () => {
     const { emailPlanActivated } = await import("@/leenkey/billing/emails");
     expect(await emailPlanActivated(order, null)).toBe("test");
     const { body } = sent();
@@ -168,8 +168,8 @@ describe("emailPlanRefunded", () => {
     }
     expect(body.text).toContain(" * L'avancement de votre vente");
     expect(body.text).toContain("Rien n'est supprimé.");
-    expect(body.text).toMatch(/Montant remboursé : 990\s€/);
-    expect(body.text).toContain("Avoir : LK-0001-CN-01");
+    expect(body.text).toMatch(/Montant remboursé\s: 990\s€/);
+    expect(body.text).toContain("Avoir\u00A0: LK-0001-CN-01");
     // The date is the one of the credit note, said as such (not the day of the refund).
     expect(body.text).toContain(
       "Votre avoir LK-0001-CN-01, émis le 10 novembre 2026, est joint à cet email.",

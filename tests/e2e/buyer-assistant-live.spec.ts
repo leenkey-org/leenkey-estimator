@@ -106,7 +106,7 @@ test("un acquéreur, depuis une annonce : une question, une offre préparée pui
       await expect(thread(page).getByText("Vous", { exact: true })).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
     // Read from the listing itself (get_listing_public), the one of the page.
-    await expect(thread(page).getByText(/^Cette annonce : .*3 pièces/)).toBeVisible();
+    await expect(thread(page).getByText(/^Cette annonce\s: .*3 pièces/)).toBeVisible();
   });
 
   await test.step("une offre préparée, relue, annulée : rien n'est écrit", async () => {
@@ -216,9 +216,9 @@ test("un acquéreur, depuis une annonce : une question, une offre préparée pui
     await ask(page, "Je voudrais écrire à l'équipe Leenkey au sujet de cette annonce");
     const card = page.getByRole("region", { name: "Écrire à l'équipe Leenkey" });
     await expect(card.getByText("Demande d'un acquéreur")).toBeVisible();
-    await expect(card.getByText(/^Demande transmise par l'assistant : Je voudrais/)).toBeVisible();
+    await expect(card.getByText(/^Demande transmise par l'assistant\s: Je voudrais/)).toBeVisible();
     // A buyer has no adviser: nothing about a plan.
-    await expect(card.getByText(/^Bien :/)).toHaveCount(0);
+    await expect(card.getByText(/^Bien\s:/)).toHaveCount(0);
     await card.getByRole("button", { name: "Envoyer" }).click();
     await expect(card.getByText(/^Demande transmise à l'équipe Leenkey/)).toBeVisible();
     await expect(thread(page).getByText("C'est transmis à l'équipe Leenkey.")).toBeVisible();

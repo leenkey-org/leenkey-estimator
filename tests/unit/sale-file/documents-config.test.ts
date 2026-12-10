@@ -141,11 +141,11 @@ describe("the documents of the sale file", () => {
     expect(t.stageProgress(0, 1)).toBe("0 sur 1 pièce");
     expect(t.stageProgress(3, 9)).toBe("3 sur 9 pièces");
     expect(t.stageMissing("3 sur 9 pièces", "DPE", true)).toBe(
-      "3 sur 9 pièces · À déposer maintenant : DPE",
+      "3 sur 9 pièces · À déposer maintenant\u00A0: DPE",
     );
     // Before the deed: the « état daté » comes after the agreement, not now.
     expect(t.stageMissing("0 sur 1 pièce", frSaleFile.types.etat_date, false)).toBe(
-      "0 sur 1 pièce · À déposer : État daté fourni par le syndic",
+      "0 sur 1 pièce · À déposer\u00A0: État daté fourni par le syndic",
     );
     // The line offered and the type of the deposit share one name; no identity document in it.
     expect(frSaleFile.types.autre).toBe("Documents complémentaires");

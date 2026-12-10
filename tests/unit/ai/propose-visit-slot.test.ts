@@ -374,7 +374,7 @@ describe("propose_visit_slot", () => {
     const visit = frAssistant.action.visit;
     expect(visit.title("Chloé")).toBe("Inviter Chloé à visiter");
     expect(visit.note).toBe(
-      "L'invitation est valable 7 jours. L'acquéreur choisit son créneau ; l'adresse exacte ne lui est donnée qu'une fois la visite confirmée.",
+      "L'invitation est valable 7 jours. L'acquéreur choisit son créneau\u00A0; l'adresse exacte ne lui est donnée qu'une fois la visite confirmée.",
     );
     expect(visit.more(1)).toBe("et 1 autre créneau libre");
     expect(JSON.stringify(visit)).not.toMatch(/\bon\b/i);

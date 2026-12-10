@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://leenkey.fr"),
   title: "Leenkey — Vendez votre bien immobilier, accompagné à chaque étape",
   description:
-    "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence : analyse de valeur, dossier, annonce, négociation, jusqu'à la signature. Forfait fixe et transparent.",
+    "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence\u00A0: analyse de valeur, dossier, annonce, négociation, jusqu'à la signature. Forfait fixe et transparent.",
   alternates: { canonical: "/" },
   icons: {
     icon: [
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Leenkey — Vendez votre bien immobilier, accompagné à chaque étape",
     description:
-      "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence : de l'analyse de valeur à la signature. Forfait fixe et transparent.",
+      "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence\u00A0: de l'analyse de valeur à la signature. Forfait fixe et transparent.",
     type: "website",
     url: "https://leenkey.fr/",
     siteName: "Leenkey",

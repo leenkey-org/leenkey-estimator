@@ -140,9 +140,9 @@ const rule = (over: Partial<Rule>): Rule => ({
 describe("the versions in the back office", () => {
   it("a version in words", () => {
     expect(ruleSummary(rule({}))).toEqual([
-      "Obligatoire · Pour : Appartement, Maison, Autre bien · hors copropriété · soumis au DPE · DPE classé E, F, G · DPE logement",
-      "Sinon : facultatif",
-      "Autres types de biens : non applicable",
+      "Obligatoire · Pour\u00A0: Appartement, Maison, Autre bien · hors copropriété · soumis au DPE · DPE classé E, F, G · DPE logement",
+      "Sinon\u00A0: facultatif",
+      "Autres types de biens\u00A0: non applicable",
     ]);
     expect(
       ruleSummary(

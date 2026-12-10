@@ -86,7 +86,7 @@ export const EMAIL_PLAIN_TEXT = {
         builder: { addInline: (text: string, options?: { noWordTransform?: boolean }) => void },
       ) => {
         walk(elem.children, builder);
-        builder.addInline(" : ", { noWordTransform: true });
+        builder.addInline("\u00A0: ", { noWordTransform: true });
       },
     },
     selectors: [

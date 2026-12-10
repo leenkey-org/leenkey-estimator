@@ -3,7 +3,7 @@
 export const frAdminDiagnostics = {
   metaTitle: "Diagnostics · Back office · Leenkey",
   title: "Diagnostics et documents",
-  lead: "Ce que le dossier de vente demande pour chaque bien, et à quelle étape un document manquant bloque la vente. Chaque modification crée une nouvelle version datée : la précédente reste dans l'historique, et les dossiers sont relus selon les règles en vigueur, sans rien perdre. Une annonce en ligne n'est jamais retirée par une règle : la règle s'applique à la prochaine étape du bien.",
+  lead: "Ce que le dossier de vente demande pour chaque bien, et à quelle étape un document manquant bloque la vente. Chaque modification crée une nouvelle version datée\u00A0: la précédente reste dans l'historique, et les dossiers sont relus selon les règles en vigueur, sans rien perdre. Une annonce en ligne n'est jamais retirée par une règle\u00A0: la règle s'applique à la prochaine étape du bien.",
   error: "Les règles n'ont pas pu être chargées.",
   retry: "Réessayer",
   table: {
@@ -33,8 +33,8 @@ export const frAdminDiagnostics = {
       "Le vendeur ne peut pas envoyer son annonce en validation sans ce document (ni ouvrir de visite).",
     first_visit:
       "Le vendeur ne peut ni ouvrir de créneau, ni inviter un acquéreur, et aucune visite n'est réservée, tant que le document manque. Une fois une première visite réservée, rien n'est plus demandé.",
-    offer: "Valeur prévue : aucun contrôle n'est encore fait à l'offre.",
-    agreement: "Valeur prévue : aucun contrôle n'est encore fait au compromis.",
+    offer: "Valeur prévue\u00A0: aucun contrôle n'est encore fait à l'offre.",
+    agreement: "Valeur prévue\u00A0: aucun contrôle n'est encore fait au compromis.",
   },
   types: {
     appartement: "Appartement",
@@ -52,7 +52,7 @@ export const frAdminDiagnostics = {
   until: (date: string) => `jusqu'au ${date}`,
   none: "Aucune",
   summary: {
-    for: (types: string) => `Pour : ${types}`,
+    for: (types: string) => `Pour\u00A0: ${types}`,
     coownership: (yes: boolean) => (yes ? "en copropriété" : "hors copropriété"),
     classes: (classes: string) => `DPE classé ${classes}`,
     kinds: (kinds: string) => `DPE ${kinds}`,
@@ -60,8 +60,8 @@ export const frAdminDiagnostics = {
     builtBefore: (year: number) => `construit avant ${year}`,
     builtFrom: (year: number) => `construit à partir de ${year}`,
     then: (requirement: string) => requirement,
-    otherwise: (requirement: string) => `Sinon : ${requirement.toLowerCase()}`,
-    outside: "Autres types de biens : non applicable",
+    otherwise: (requirement: string) => `Sinon\u00A0: ${requirement.toLowerCase()}`,
+    outside: "Autres types de biens\u00A0: non applicable",
   },
   edit: "Modifier",
   back: "Tous les diagnostics",
@@ -77,12 +77,12 @@ export const frAdminDiagnostics = {
     cancelled: "Version annulée.",
     cancelError: "La version n'a pas pu être annulée. Réessayez.",
     ddtNote:
-      "Ce diagnostic peut être contenu dans le DDT : un DDT qui le contient compte comme déposé.",
+      "Ce diagnostic peut être contenu dans le DDT\u00A0: un DDT qui le contient compte comme déposé.",
   },
   form: {
     title: "Nouvelle version",
     intro:
-      "Choisissez quand la version entre en vigueur : tout de suite, ou à partir d'un jour, à 0 h (heure de Paris). Une version déjà programmée après cette date est remplacée.",
+      "Choisissez quand la version entre en vigueur\u00A0: tout de suite, ou à partir d'un jour, à 0 h (heure de Paris). Une version déjà programmée après cette date est remplacée.",
     start: "Entrée en vigueur",
     now: "Tout de suite",
     fromDay: "À partir du",
@@ -91,26 +91,26 @@ export const frAdminDiagnostics = {
     // « Entre en vigueur : immédiatement » / « le 30 novembre 2026 à 0 h ».
     immediately: "immédiatement",
     onDay: (date: string) => `le ${date} à 0 h`,
-    effective: (when: string) => `Entre en vigueur : ${when}`,
+    effective: (when: string) => `Entre en vigueur\u00A0: ${when}`,
     saveWhen: (when: string) => `Enregistrer la version (en vigueur ${when})`,
     replaces: (date: string) =>
       `Cette version remplace la version programmée du ${date}, qui ne s'appliquera pas.`,
     typesError: "Cochez au moins un type de bien.",
     dayError: "Choisissez un jour qui existe, à partir de demain.",
-    yearsError: "L'année « à partir de » est avant l'année « avant ».",
+    yearsError: "L'année «\u00A0à partir de\u00A0» est avant l'année «\u00A0avant\u00A0».",
     stageError: "Seul un document obligatoire peut bloquer une étape.",
     types: "Types de biens concernés",
-    typesHelp: "Pour les autres types : non applicable.",
+    typesHelp: "Pour les autres types\u00A0: non applicable.",
     conditions: "Conditions",
     conditionsHelp:
-      "Toutes les conditions choisies doivent être remplies. Laissez « Indifférent » pour ne pas en tenir compte.",
+      "Toutes les conditions choisies doivent être remplies. Laissez «\u00A0Indifférent\u00A0» pour ne pas en tenir compte.",
     any: "Indifférent",
     yes: "Oui",
     no: "Non",
     coownership: "En copropriété",
     exempt: "Non soumis au DPE (exemption)",
     classes: "Classes du DPE",
-    classesHelp: "Aucune cochée : toutes les classes.",
+    classesHelp: "Aucune cochée\u00A0: toutes les classes.",
     kinds: "Type de DPE",
     builtBefore: "Construit avant l'année",
     builtFrom: "Construit à partir de l'année",
@@ -119,20 +119,20 @@ export const frAdminDiagnostics = {
     stage: "Bloque",
     validity: "Validité, en mois",
     validityHelp:
-      "Après ce délai depuis son dépôt, le document est signalé « À actualiser ». Vide : sans limite. Il ne bloque jamais.",
+      "Après ce délai depuis son dépôt, le document est signalé «\u00A0À actualiser\u00A0». Vide\u00A0: sans limite. Il ne bloque jamais.",
     note: "Note (motif, référence du texte)",
     preview: "Voir l'impact",
     save: "Enregistrer la version",
     loading: "Chargement du formulaire…",
     deactivate: "Désactiver ce diagnostic",
     deactivateHelp:
-      "Une version « non applicable » pour tous les biens, à partir de la date choisie. L'historique est conservé.",
-    saved: (when: string) => `Version enregistrée : elle entre en vigueur ${when}.`,
+      "Une version «\u00A0non applicable\u00A0» pour tous les biens, à partir de la date choisie. L'historique est conservé.",
+    saved: (when: string) => `Version enregistrée\u00A0: elle entre en vigueur ${when}.`,
     errors: {
       auth: "Votre session a expiré. Reconnectez-vous.",
       forbidden: "Cette action est réservée à l'équipe.",
       invalid:
-        "Vérifiez les champs : un type de bien au moins, une date d'aujourd'hui ou plus tard.",
+        "Vérifiez les champs\u00A0: un type de bien au moins, une date d'aujourd'hui ou plus tard.",
       past: "La date d'entrée en vigueur est aujourd'hui ou plus tard.",
       blocking: "Seul un document obligatoire peut bloquer une étape.",
       unavailable: "L'enregistrement n'a pas pu se faire. Réessayez.",
@@ -145,7 +145,7 @@ export const frAdminDiagnostics = {
     blocked: "Biens qui seraient bloqués à leur prochaine étape",
     published: "dont annonces en ligne",
     withVisit: "dont biens avec une visite à venir",
-    note: "Une annonce en ligne reste en ligne et une visite réservée est maintenue : le blocage s'applique à la prochaine étape (envoi en validation, ou première visite).",
+    note: "Une annonce en ligne reste en ligne et une visite réservée est maintenue\u00A0: le blocage s'applique à la prochaine étape (envoi en validation, ou première visite).",
     error: "L'impact n'a pas pu être calculé. Réessayez.",
   },
 } as const;

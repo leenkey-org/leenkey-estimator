@@ -60,7 +60,7 @@ export const frNotifications = {
     accountAnonymizeFailed: {
       title: "Anonymisation d'un compte en échec",
       detail:
-        "Un compte fermé depuis plus de 30 jours n'a pas pu être anonymisé. Le journal de la tâche planifiée « anonymize-deleted » dit pourquoi ; elle réessaie chaque dimanche.",
+        "Un compte fermé depuis plus de 30 jours n'a pas pu être anonymisé. Le journal de la tâche planifiée «\u00A0anonymize-deleted\u00A0» dit pourquoi\u00A0; elle réessaie chaque dimanche.",
     },
     accountCreated: {
       title: "Nouveau compte",
@@ -118,8 +118,8 @@ export const frNotifications = {
         photo: "photos",
       } as Record<string, string>,
       changed: (fields: readonly string[]) =>
-        fields.length > 0 ? `Modifié : ${fields.join(", ")}` : null,
-      price: (before: string, after: string) => `Prix : ${before} → ${after}`,
+        fields.length > 0 ? `Modifié\u00A0: ${fields.join(", ")}` : null,
+      price: (before: string, after: string) => `Prix\u00A0: ${before} → ${after}`,
       detail: (parts: readonly (string | null)[]) => parts.filter(Boolean).join(" · "),
     },
     listingPublished: {
@@ -129,24 +129,24 @@ export const frNotifications = {
     listingRejected: {
       title: "Votre annonce est à corriger",
       detail: (title: string) =>
-        `Nous avons relu «\u00A0${title}\u00A0» : voyez ce qu'il faut corriger.`,
+        `Nous avons relu «\u00A0${title}\u00A0»\u00A0: voyez ce qu'il faut corriger.`,
     },
     // DECISIONS.md 2026-11-22: a request to bring a listing into line, its
     // reminder 2 days before the deadline, the deletion once it passed.
     listingComplianceRequested: {
       title: "Votre annonce est à mettre en conformité",
       detail: (title: string | null, date: string | null) =>
-        `${title ? `«\u00A0${title}\u00A0» : modifiez-la` : "Modifiez votre annonce"}${date ? ` avant le ${date}` : ""}.`,
+        `${title ? `«\u00A0${title}\u00A0»\u00A0: modifiez-la` : "Modifiez votre annonce"}${date ? ` avant le ${date}` : ""}.`,
     },
     listingComplianceReminder: {
-      title: "Rappel : votre annonce est à mettre en conformité",
+      title: "Rappel\u00A0: votre annonce est à mettre en conformité",
       detail: (title: string | null, date: string | null) =>
-        `${title ? `«\u00A0${title}\u00A0» : sans` : "Sans"} modification${date ? ` avant le ${date}` : ""}, nous pourrons la supprimer.`,
+        `${title ? `«\u00A0${title}\u00A0»\u00A0: sans` : "Sans"} modification${date ? ` avant le ${date}` : ""}, nous pourrons la supprimer.`,
     },
     // L1-30e: a listing changed by the team, to its seller.
     listingTeamEdited: {
       title: "Notre équipe a modifié votre annonce",
-      reason: (reason: string) => `Motif : ${reason}`,
+      reason: (reason: string) => `Motif\u00A0: ${reason}`,
     },
     listingDeleted: {
       title: "Nous avons supprimé votre annonce",
@@ -197,19 +197,21 @@ export const frNotifications = {
     financingChecked: {
       title: "Votre justificatif de financement est vérifié",
       detail:
-        "Votre dossier affiche « Justificatif vérifié ». Nous supprimons le fichier après ce contrôle.",
+        "Votre dossier affiche «\u00A0Justificatif vérifié\u00A0». Nous supprimons le fichier après ce contrôle.",
     },
     // 2026-11-23: the identity document of a buyer checked or refused by the
     // team, for its buyer. « Vérifiée », never « validée ».
     identityChecked: {
       title: "Votre identité est vérifiée",
       detail:
-        "Votre espace affiche « Identité vérifiée par Leenkey ». Nous supprimons le fichier après cette vérification.",
+        "Votre espace affiche «\u00A0Identité vérifiée par Leenkey\u00A0». Nous supprimons le fichier après cette vérification.",
     },
     identityRefused: {
       title: "Votre pièce d'identité n'a pas pu être vérifiée",
       detail: (reason: string | null) =>
-        reason ? `Notre remarque : ${reason}` : "Déposez une autre pièce pour réserver une visite.",
+        reason
+          ? `Notre remarque\u00A0: ${reason}`
+          : "Déposez une autre pièce pour réserver une visite.",
     },
     // 2026-11-21: a report handled by the team, for its author. Never what was decided.
     reportHandled: {
@@ -255,7 +257,7 @@ export const frNotifications = {
     visitFeedbackRequested: {
       buyer: "Donnez votre retour sur votre visite",
       seller: (buyer: string | null) =>
-        buyer ? `Visite de ${buyer} : votre note` : "Visite passée : votre note",
+        buyer ? `Visite de ${buyer}\u00A0: votre note` : "Visite passée\u00A0: votre note",
       detail: (date: string | null, title: string | null) =>
         [date, title ? `«\u00A0${title}\u00A0»` : null].filter(Boolean).join(" · ") || null,
     },
@@ -289,7 +291,7 @@ export const frNotifications = {
         wrong_type: "ne semble pas correspondre au type choisi",
       },
       detail: (document: string | null, problem: string | null) =>
-        [document ? `«\u00A0${document}\u00A0»` : null, problem].filter(Boolean).join(" : ") ||
+        [document ? `«\u00A0${document}\u00A0»` : null, problem].filter(Boolean).join("\u00A0: ") ||
         null,
     },
     // « Documents périmés ou incomplets » (avenant n° 2, DECISIONS.md
@@ -302,13 +304,13 @@ export const frNotifications = {
         incomplete: "Votre dossier de vente est à compléter",
       },
       until: (document: string | null, until: string) =>
-        `${document ? `«\u00A0${document}\u00A0» : ` : ""}valable jusqu'au ${until}`,
-      minutes: "Pièce à ajouter : les procès-verbaux des dernières assemblées générales",
+        `${document ? `«\u00A0${document}\u00A0»\u00A0: ` : ""}valable jusqu'au ${until}`,
+      minutes: "Pièce à ajouter\u00A0: les procès-verbaux des dernières assemblées générales",
     },
     // L1-23: the sale reaches a step (SPEC-V2 section 9).
     stepAdvanced: {
       title: (step: string | null) =>
-        step ? `Nouvelle étape : ${step}` : "Votre vente passe à l'étape suivante",
+        step ? `Nouvelle étape\u00A0: ${step}` : "Votre vente passe à l'étape suivante",
       position: (position: number, total: number) => `Étape ${position} sur ${total}`,
       detail: (parts: readonly (string | null)[]) => parts.filter(Boolean).join(" · "),
     },
@@ -321,7 +323,7 @@ export const frNotifications = {
     legend: "Emails",
     messages: {
       label: "Nouveaux messages",
-      hint: "Quand un acquéreur ou un vendeur vous écrit : au plus un email toutes les 15\u00A0minutes par conversation, aucun si vous l'avez déjà lue.",
+      hint: "Quand un acquéreur ou un vendeur vous écrit\u00A0: au plus un email toutes les 15\u00A0minutes par conversation, aucun si vous l'avez déjà lue.",
     },
     offers: {
       label: "Offres d'achat",
@@ -330,7 +332,7 @@ export const frNotifications = {
     // L3-06: the daily digest of the alerts, and the similar listings after a sale.
     alerts: {
       label: "Alertes de recherche",
-      hint: "Les nouveaux biens qui correspondent à vos alertes : un email par jour au plus, et des biens similaires quand un bien que vous avez suivi est vendu.",
+      hint: "Les nouveaux biens qui correspondent à vos alertes\u00A0: un email par jour au plus, et des biens similaires quand un bien que vous avez suivi est vendu.",
     },
     always:
       "Les emails sur votre annonce (relecture, mise en ligne, corrections) partent toujours.",

@@ -23,7 +23,7 @@ describe("listingReview", () => {
       verdict: "ok",
     });
     expect(reviewSentence(review)).toBe(
-      "Rien à signaler : prix cohérent avec l'analyse de valeur (+2\u00A0%), 12\u00A0photos, DPE renseigné.",
+      "Rien à signaler\u00A0: prix cohérent avec l'analyse de valeur (+2\u00A0%), 12\u00A0photos, DPE renseigné.",
     );
   });
 
@@ -63,7 +63,7 @@ describe("listingReview", () => {
     // 35 × 3/6 + 30 × 16/800 + 0 + 15
     expect(review.completeness).toBe(33);
     expect(reviewSentence(review)).toBe(
-      "À vérifier : DPE manquant ou plus valable, prix 43\u00A0% au-dessus de l'analyse de valeur, 3\u00A0photos sur 6 conseillées, description courte (16\u00A0caractères).",
+      "À vérifier\u00A0: DPE manquant ou plus valable, prix 43\u00A0% au-dessus de l'analyse de valeur, 3\u00A0photos sur 6 conseillées, description courte (16\u00A0caractères).",
     );
   });
 
@@ -78,7 +78,7 @@ describe("listingReview", () => {
 
   it("no photo, no description: said plainly; characters counted as Postgres does", () => {
     const review = listingReview({ ...complete, photosCount: 0, description: "" });
-    expect(reviewSentence(review)).toBe("À vérifier : aucune photo, pas de description.");
+    expect(reviewSentence(review)).toBe("À vérifier\u00A0: aucune photo, pas de description.");
     expect(listingReview({ ...complete, description: "🏠".repeat(400) }).issues).toEqual([]);
   });
 

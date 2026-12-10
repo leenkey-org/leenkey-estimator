@@ -513,7 +513,7 @@ test.describe("textes légaux en vigueur (2026-11-09)", () => {
     await expect(
       page.getByRole("heading", { name: "10. Droit de rétractation de 14 jours" }),
     ).toBeInViewport();
-    await expect(page.getByText(/« Renoncer au contrat »/).first()).toBeVisible();
+    await expect(page.getByText(/«\sRenoncer au contrat\s»/).first()).toBeVisible();
     await expect(page.getByText("Formule souscrite : ____________________")).toBeVisible();
   });
 });

@@ -146,7 +146,7 @@ describe("« Nouveau message »", () => {
       expect(part).not.toContain("exemple.com");
     }
     expect(email?.text).toContain(
-      "Ce message contient un lien ou une adresse : lisez-le sur Leenkey.",
+      "Ce message contient un lien ou une adresse\u00A0: lisez-le sur Leenkey.",
     );
   });
 });
@@ -253,10 +253,10 @@ describe("« Annonce à valider »", () => {
     );
     expect(email?.subject).toBe("Annonce à valider (LK-0042)");
     // The key facts of the listing (« Refonte des e-mails », avenant n° 2).
-    expect(email?.text).toContain("Annonce : LK-0042");
-    expect(email?.text).toContain("Commune : Savigny-sur-Orge (91600)");
-    expect(email?.text).toContain(`Prix : ${formatPrice(23_900_000)}`);
-    expect(email?.text).toContain("Vendeur : Alice");
+    expect(email?.text).toContain("Annonce\u00A0: LK-0042");
+    expect(email?.text).toContain("Commune\u00A0: Savigny-sur-Orge (91600)");
+    expect(email?.text).toContain(`Prix\u00A0: ${formatPrice(23_900_000)}`);
+    expect(email?.text).toContain("Vendeur\u00A0: Alice");
     expect(email?.text).toContain("https://leenkey-v2.vercel.app/admin/annonces/l1");
     expect(email?.text).toContain("Notification interne du back office de Leenkey.");
   });
@@ -704,7 +704,9 @@ describe("emails of an offer (L2-04a)", () => {
     const reminder = await renderNotificationEmail(
       planned([notice("listing.compliance_reminder", "/vendeur/biens/p1")]),
     );
-    expect(reminder?.subject).toBe("Rappel : votre annonce LK-0042 est à mettre en conformité");
+    expect(reminder?.subject).toBe(
+      "Rappel\u00A0: votre annonce LK-0042 est à mettre en conformité",
+    );
 
     const deleted = await renderNotificationEmail(planned([notice("listing.deleted", "/vendeur")]));
     const deletedText = (deleted?.text ?? "").replace(/[\u00A0\u202F]/g, " ");
@@ -1043,7 +1045,7 @@ describe("the emails of a visit (L3-02)", () => {
     expect(buyerIcs).toContain("UID:visit-v1@leenkey.fr");
     expect(buyerIcs).toContain("DTSTART:20261121T093000Z");
     expect(buyerIcs).toContain("DTEND:20261121T100000Z");
-    expect(buyerIcs).toContain("SUMMARY:Visite : Maison familiale 5 pièces");
+    expect(buyerIcs).toContain("SUMMARY:Visite\u00A0: Maison familiale 5 pièces");
     expect(buyerIcs).toContain("LOCATION:12 rue des Lilas\\, 91600 Savigny-sur-Orge");
     expect(buyerIcs).toContain("URL:https://leenkey-v2.vercel.app/visites/v1");
 

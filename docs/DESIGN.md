@@ -316,6 +316,7 @@ Règles :
 - Montants : `Intl.NumberFormat('fr-FR')` puis espace insécable fine (U+202F) avant `€` : « 350 000 € ». En carte de carte géographique : « 350 k€ ».
 - Surfaces : « 68 m² » avec U+202F. Prix au m² : « 5 147 € / m² ».
 - Dates : « mardi 22 septembre », « 3 oct. à 10 h », « il y a 2 h ». Jamais de format `22/09/2026` dans l'interface (sauf PDF juridique et tableaux admin).
+- Ponctuation (audit UX P-06, accord de Cédric du 2026-12-10) : espace insécable U+00A0 avant « : ; ! ? » et à l'intérieur des guillemets « », dans tous les textes de l'interface, des emails et des pages légales, pour qu'aucun signe ne commence une ligne. Dans le code : `\u00A0` dans une chaîne ou un gabarit, `${N}` dans les textes des pages vitrines qui l'emploient déjà, `&nbsp;` dans un texte ou un attribut JSX (où `\u00A0` ne serait pas lu). L'espace fine U+202F reste réservée aux nombres (« 350 000 € », « 68 m² »). Contrôlé par `tests/unit/i18n-typography.test.ts` sur `lib/i18n/sections`, `emails` et les textes légaux. Hors règle : les textes écrits pour le modèle de l'assistant (`core/ai`, `leenkey/ai`, résumés et brouillons écrits pour lui), les réponses simulées des tests, l'API de la V1 (`lib/legacy-api`) et le moteur et le PDF de l'estimateur.
 - Pièces : « 3 pièces » en titre, « 3 p » seulement dans les cartes compactes.
 - Casse normale partout, y compris boutons, onglets et en-têtes de tableau ; seule exception, les surtitres et libellés de la V1 sur les pages vitrines (L1-49, L1-50, section 1).
 

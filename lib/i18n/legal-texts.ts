@@ -27,7 +27,7 @@ const S = "\u00A0";
 export const legalNotice = {
   metaTitle: "Mentions légales · Leenkey",
   title: "Mentions légales",
-  updated: "Dernière mise à jour : 20 novembre 2026",
+  updated: "Dernière mise à jour\u00A0: 20 novembre 2026",
   sections: [
     {
       id: "editeur",
@@ -36,22 +36,22 @@ export const legalNotice = {
         {
           kind: "box",
           lines: [
-            ["Dénomination sociale : ", { strong: "LEENKEY" }],
-            ["Forme juridique : Société par actions simplifiée à associé unique (SAS)"],
-            [`Capital social : 1${S}000,00${S}€`],
-            [`Siège social : 36${S}Rue Pierre Brossolette, 91360 Épinay-sur-Orge, France`],
-            [`SIREN : 107${S}616${S}211`],
-            ["RCS : ", { strong: `107${S}616${S}211 R.C.S. Évry` }],
-            [`N° de TVA intracommunautaire : FR53${S}107${S}616${S}211`],
-            ["Président et directeur de la publication : ", { strong: "Cédric Da Cunha" }],
-            ["Email : ", email],
-            ["Téléphone : ", { link: "+33 6 13 84 54 51", href: "tel:+33613845451" }],
+            ["Dénomination sociale\u00A0: ", { strong: "LEENKEY" }],
+            ["Forme juridique\u00A0: Société par actions simplifiée à associé unique (SAS)"],
+            [`Capital social\u00A0: 1${S}000,00${S}€`],
+            [`Siège social\u00A0: 36${S}Rue Pierre Brossolette, 91360 Épinay-sur-Orge, France`],
+            [`SIREN\u00A0: 107${S}616${S}211`],
+            ["RCS\u00A0: ", { strong: `107${S}616${S}211 R.C.S. Évry` }],
+            [`N° de TVA intracommunautaire\u00A0: FR53${S}107${S}616${S}211`],
+            ["Président et directeur de la publication\u00A0: ", { strong: "Cédric Da Cunha" }],
+            ["Email\u00A0: ", email],
+            ["Téléphone\u00A0: ", { link: "+33 6 13 84 54 51", href: "tel:+33613845451" }],
           ],
         },
         {
           kind: "p",
           text: [
-            "Leenkey exploite une plateforme numérique d'information, de préparation et d'accompagnement à la vente immobilière entre particuliers. Les utilisateurs restent responsables de leurs choix et de leurs démarches ; Leenkey n'est le mandataire ni des vendeurs ni des acquéreurs.",
+            "Leenkey exploite une plateforme numérique d'information, de préparation et d'accompagnement à la vente immobilière entre particuliers. Les utilisateurs restent responsables de leurs choix et de leurs démarches\u00A0; Leenkey n'est le mandataire ni des vendeurs ni des acquéreurs.",
           ],
         },
       ],
@@ -65,7 +65,7 @@ export const legalNotice = {
           lines: [
             [{ strong: "Vercel Inc." }],
             ["340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis"],
-            ["Site : ", { link: "vercel.com", href: "https://vercel.com" }],
+            ["Site\u00A0: ", { link: "vercel.com", href: "https://vercel.com" }],
           ],
         },
         {
@@ -117,7 +117,7 @@ export const legalNotice = {
           text: [
             "Leenkey traite les données personnelles collectées sur ce site en qualité de responsable de traitement, dans le respect du règlement général sur la protection des données (RGPD) et de la loi Informatique et Libertés. Les données traitées, leurs finalités, leurs destinataires, leurs durées de conservation et vos droits sont décrits dans la ",
             { link: "politique de confidentialité", href: "/confidentialite" },
-            ". Pour exercer vos droits : ",
+            ". Pour exercer vos droits\u00A0: ",
             email,
             ".",
           ],
@@ -133,7 +133,7 @@ export const legalNotice = {
           text: [
             "Le site dépose des cookies ",
             { strong: "nécessaires" },
-            " à son fonctionnement (session, sécurité, mémorisation de vos choix) et, seulement avec votre accord, des cookies de mesure d'audience. Aucun cookie publicitaire n'est utilisé. Le détail et vos choix : ",
+            " à son fonctionnement (session, sécurité, mémorisation de vos choix) et, seulement avec votre accord, des cookies de mesure d'audience. Aucun cookie publicitaire n'est utilisé. Le détail et vos choix\u00A0: ",
             { link: "politique cookies", href: "/cookies" },
             ".",
           ],
@@ -167,13 +167,13 @@ export const legalNotice = {
         {
           kind: "p",
           text: [
-            "Les présentes mentions légales sont régies par le droit français, sous réserve des règles impératives applicables. Les litiges relèvent des juridictions désignées par la loi ; aucune compétence exclusive n'est imposée aux consommateurs.",
+            "Les présentes mentions légales sont régies par le droit français, sous réserve des règles impératives applicables. Les litiges relèvent des juridictions désignées par la loi\u00A0; aucune compétence exclusive n'est imposée aux consommateurs.",
           ],
         },
         {
           kind: "p",
           text: [
-            `Médiation de la consommation : après une réclamation écrite adressée à Leenkey et restée sans solution, le consommateur peut recourir gratuitement au Centre de la Médiation de la Consommation de Conciliateurs de Justice (CM2C), 49 rue de Ponthieu, 75008${S}Paris, téléphone 01${S}89${S}47${S}00${S}14, site internet `,
+            `Médiation de la consommation\u00A0: après une réclamation écrite adressée à Leenkey et restée sans solution, le consommateur peut recourir gratuitement au Centre de la Médiation de la Consommation de Conciliateurs de Justice (CM2C), 49 rue de Ponthieu, 75008${S}Paris, téléphone 01${S}89${S}47${S}00${S}14, site internet `,
             { link: "www.cm2c.net", href: "https://www.cm2c.net/" },
             ".",
           ],

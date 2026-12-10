@@ -465,7 +465,7 @@ describe("emails of the sending", () => {
     );
     expect(listingReceivedSubject("LK-0042")).toBe("Votre annonce est bien reçue (LK-0042)");
     expect(html).toContain("Bonjour Alice,");
-    expect(html).toContain(`« ${listing.title} »`);
+    expect(html).toContain(`«\u00A0${listing.title}\u00A0»`);
     expect(html).toContain("sous 24 h");
     expect(html).toContain("https://leenkey.fr/vendeur");
     expect(html).toContain("Gérer mes notifications");
@@ -486,9 +486,9 @@ describe("emails of the sending", () => {
     );
     expect(listingToReviewSubject("LK-0042")).toBe("Annonce à valider (LK-0042)");
     // The key facts of the listing (« Refonte des e-mails », avenant n° 2).
-    expect(text).toContain("Annonce : LK-0042");
-    expect(text).toContain("Commune : Épinay-sur-Orge (91360)");
-    expect(text).toMatch(/Prix : 239\s000\s€/);
+    expect(text).toContain("Annonce\u00A0: LK-0042");
+    expect(text).toContain("Commune\u00A0: Épinay-sur-Orge (91360)");
+    expect(text).toMatch(/Prix\s: 239\s000\s€/);
     expect(text).toContain(`https://leenkey.fr/admin/annonces/${listingId}`);
     expect(text).toContain("Notification interne du back office de Leenkey.");
     expect(text).not.toContain("Gérer mes notifications");

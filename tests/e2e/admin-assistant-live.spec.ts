@@ -126,7 +126,7 @@ test("base de connaissances : fiches, recherche test, import d'un fichier", asyn
     buffer: Buffer.from("## Une question ?\nUne réponse.", "utf8"),
   });
   await upload.getByRole("button", { name: "Importer" }).click();
-  await expect(upload.getByText(/La fiche « Une question \? » n'a pas sa ligne/)).toBeVisible();
+  await expect(upload.getByText(/La fiche «\sUne question\s\?\s» n'a pas sa ligne/)).toBeVisible();
 });
 
 test("synthèse avant appel d'un dossier, puis le journal et la consommation", async ({ page }) => {

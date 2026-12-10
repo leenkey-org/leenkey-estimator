@@ -19,13 +19,13 @@ export const frProperties = {
       preview: "Aperçu",
     },
     error: "L'enregistrement n'a pas pu se faire. Réessayez.",
-    signedOut: "Votre session a pris fin : reconnectez-vous, puis réessayez.",
+    signedOut: "Votre session a pris fin\u00A0: reconnectez-vous, puis réessayez.",
     notFound: "Ce bien n'existe plus ou ne peut plus être modifié.",
     loadError: "Votre bien n'a pas pu être chargé.",
     retry: "Réessayer",
   },
   address: {
-    title: "Où se trouve votre bien ?",
+    title: "Où se trouve votre bien\u00A0?",
     lead: "Son adresse exacte n'est jamais publiée\u00A0: l'annonce montre la commune et une zone approximative.",
     label: "Adresse du bien",
     placeholder: "12 rue de la Gare, Épinay-sur-Orge",
@@ -38,7 +38,7 @@ export const frProperties = {
     unavailable: "La recherche d'adresse ne répond pas. Réessayez dans un instant.",
     required: "Choisissez l'adresse dans la liste.",
     chosen: "Adresse choisie",
-    chosenStatus: (label: string) => `Adresse choisie : ${label}.`,
+    chosenStatus: (label: string) => `Adresse choisie\u00A0: ${label}.`,
     change: "Changer d'adresse",
     notFound: "Cette adresse n'a pas été retrouvée. Choisissez-la de nouveau dans la liste.",
   },
@@ -46,7 +46,7 @@ export const frProperties = {
     title: "Décrivez votre bien",
     required: "Le type, la surface et le nombre de pièces sont nécessaires pour continuer.",
     requiredLand: "Le type et la surface sont nécessaires pour continuer.",
-    photosBusy: "Vos photos sont en cours d'envoi : patientez un instant, puis réessayez.",
+    photosBusy: "Vos photos sont en cours d'envoi\u00A0: patientez un instant, puis réessayez.",
     type: "Type de bien",
     typePlaceholder: "Choisir le type",
     surface: "Surface habitable",
@@ -80,7 +80,7 @@ export const frProperties = {
     // always is in a co-ownership). « Non »: neither charges, nor lots, nor
     // Carrez surface; the property tax stays, without the block above.
     coOwnership: {
-      question: "Ce bien est-il en copropriété ?",
+      question: "Ce bien est-il en copropriété\u00A0?",
       yes: "Oui",
       no: "Non",
       help: "Par exemple une maison en copropriété horizontale, avec un règlement de copropriété et un syndic. Un lotissement géré par une association syndicale (ASL) n'est pas une copropriété.",
@@ -93,7 +93,7 @@ export const frProperties = {
     // DECISIONS.md 2026-12-04 (Cédric): compared with what the minutes of the
     // general meetings say, once analysed.
     coproDispute: {
-      question: "Un litige est-il en cours dans la copropriété ?",
+      question: "Un litige est-il en cours dans la copropriété\u00A0?",
       yes: "Oui",
       no: "Non",
     },
@@ -101,13 +101,13 @@ export const frProperties = {
     // what the property is for its seller (never public), for every type but
     // land; the lease of a property sold rented. No name of the tenant.
     occupancy: {
-      question: "À la vente, le bien sera :",
+      question: "À la vente, le bien sera\u00A0:",
       libre: "Libre",
       loue: "Loué",
-      help: "Loué : l'acquéreur reprend le bail en cours. Nous l'indiquons sur l'annonce.",
+      help: "Loué\u00A0: l'acquéreur reprend le bail en cours. Nous l'indiquons sur l'annonce.",
     },
     residence: {
-      question: "Pour vous, ce bien est :",
+      question: "Pour vous, ce bien est\u00A0:",
       placeholder: "Choisir",
       options: {
         principale: "Résidence principale",
@@ -118,7 +118,7 @@ export const frProperties = {
     },
     lease: {
       legend: "Le bail en cours",
-      note: "Sur l'annonce, nous indiquons « Vendu loué », la nature du bail, le loyer hors charges et la prochaine échéance. Le dépôt de garantie et le paiement des loyers ne sont jamais montrés aux acquéreurs. N'indiquez ici ni le nom ni les coordonnées du locataire.",
+      note: "Sur l'annonce, nous indiquons «\u00A0Vendu loué\u00A0», la nature du bail, le loyer hors charges et la prochaine échéance. Le dépôt de garantie et le paiement des loyers ne sont jamais montrés aux acquéreurs. N'indiquez ici ni le nom ni les coordonnées du locataire.",
       kind: "Nature du bail",
       kindPlaceholder: "Choisir",
       kinds: {
@@ -146,7 +146,7 @@ export const frProperties = {
     // L1-65: the DPE, asked to send the listing for review (Cédric, 2026-11-09).
     energy: {
       legend: "Diagnostic de performance énergétique (DPE)",
-      note: "Vous pouvez enregistrer votre annonce sans le DPE. Il est demandé pour l'envoyer en validation : une annonce de vente doit l'afficher.",
+      note: "Vous pouvez enregistrer votre annonce sans le DPE. Il est demandé pour l'envoyer en validation\u00A0: une annonce de vente doit l'afficher.",
       exempt: "Mon bien n'est pas soumis au DPE",
       // L1-66: the DPE taken from the register of ADEME by its number.
       number: "Numéro du DPE",
@@ -154,7 +154,7 @@ export const frProperties = {
         "13 caractères, en haut de la première page de votre DPE («\u00A0N°\u00A0ADEME\u00A0»). Exemple\u00A0: 2491E0000001A.",
       retrieve: "Récupérer les informations de mon DPE",
       found: (energyClass: string | null, climateClass: string | null, date: string | null) =>
-        `Repris du registre de l'ADEME : ${[
+        `Repris du registre de l'ADEME\u00A0: ${[
           energyClass ? `classe énergie ${energyClass}` : null,
           climateClass ? `classe climat ${climateClass}` : null,
           date ? `DPE du ${date}` : null,
@@ -162,17 +162,17 @@ export const frProperties = {
           .filter(Boolean)
           .join(", ")}. Vérifiez ces informations.`,
       foundCosts:
-        "Il reste à indiquer les dépenses annuelles d'énergie : le registre ne les donne pas.",
+        "Il reste à indiquer les dépenses annuelles d'énergie\u00A0: le registre ne les donne pas.",
       otherPostalCode: (postalCode: string) =>
         `Ce DPE est enregistré à l'ADEME pour le code postal ${postalCode}, qui n'est pas celui de votre bien. Vérifiez le numéro.`,
       unknown:
-        "Ce numéro n'est pas dans le registre de l'ADEME. Vérifiez-le : un DPE récent y arrive sous quelques jours. Vous pouvez saisir les informations de votre DPE ci-dessous.",
+        "Ce numéro n'est pas dans le registre de l'ADEME. Vérifiez-le\u00A0: un DPE récent y arrive sous quelques jours. Vous pouvez saisir les informations de votre DPE ci-dessous.",
       unavailable:
         "Le registre de l'ADEME ne répond pas pour l'instant. Saisissez les informations de votre DPE ci-dessous, ou réessayez plus tard.",
       kindLocked: (email: string) =>
-        `Ce numéro est celui d'un autre type de DPE que celui de votre annonce (logement ou local professionnel). Une fois l'annonce envoyée, le type de DPE se change avec notre équipe : écrivez-nous à ${email}.`,
+        `Ce numéro est celui d'un autre type de DPE que celui de votre annonce (logement ou local professionnel). Une fois l'annonce envoyée, le type de DPE se change avec notre équipe\u00A0: écrivez-nous à ${email}.`,
       premisesNumber:
-        "Ce numéro est celui d'un DPE tertiaire, celui d'un local professionnel. Pour un appartement ou une maison, indiquez le DPE du logement ; pour un local, choisissez le type « Autre bien ».",
+        "Ce numéro est celui d'un DPE tertiaire, celui d'un local professionnel. Pour un appartement ou une maison, indiquez le DPE du logement\u00A0; pour un local, choisissez le type «\u00A0Autre bien\u00A0».",
       kind: "Type de DPE",
       kinds: {
         logement: "DPE d'un logement",
@@ -194,7 +194,8 @@ export const frProperties = {
       costMax: "Maximum",
       costHelp: "La fourchette estimée pour un usage standard, telle qu'elle figure sur le DPE.",
       priceYear: "Année des prix",
-      priceYearHelp: "Celle des « prix moyens des énergies indexés au 1er janvier », sur le DPE.",
+      priceYearHelp:
+        "Celle des «\u00A0prix moyens des énergies indexés au 1er janvier\u00A0», sur le DPE.",
       priceYearPlaceholder: "Choisir",
       reason: "Motif de l'exemption",
       reasonPlaceholder: "Choisir le motif",
@@ -206,7 +207,7 @@ export const frProperties = {
         `Le motif ne change plus une fois l'annonce envoyée. Pour le corriger, écrivez-nous à ${email}.`,
       // The first day and the years of validity of the rule in force (dpe_rules).
       outdated: (from: string | null, years: number) =>
-        `Ce DPE n'est plus valable : un DPE doit dater ${from ? `du ${from} au plus tôt et ` : ""}de moins de ${years} ans. Un nouveau DPE sera demandé pour envoyer votre annonce.`,
+        `Ce DPE n'est plus valable\u00A0: un DPE doit dater ${from ? `du ${from} au plus tôt et ` : ""}de moins de ${years} ans. Un nouveau DPE sera demandé pour envoyer votre annonce.`,
     },
   },
   errors: {
@@ -224,9 +225,9 @@ export const frProperties = {
     dateFuture: "La date du DPE ne peut pas être dans le futur.",
     dpeNumber: "Le numéro d'un DPE compte 13 caractères, comme 2491E0000001A.",
     dpeNumberPremises:
-      "Ce numéro est celui d'un DPE tertiaire (local professionnel) : indiquez le numéro du DPE du logement.",
+      "Ce numéro est celui d'un DPE tertiaire (local professionnel)\u00A0: indiquez le numéro du DPE du logement.",
     dpeNumberHome:
-      "Ce numéro est celui d'un DPE de logement : choisissez « DPE d'un logement », ou indiquez le numéro du DPE tertiaire.",
+      "Ce numéro est celui d'un DPE de logement\u00A0: choisissez «\u00A0DPE d'un logement\u00A0», ou indiquez le numéro du DPE tertiaire.",
     date: "Saisissez une date valide.",
     leaseEndBeforeStart: "L'échéance ne peut pas précéder le début du bail.",
   } as Record<string, string>,
@@ -245,25 +246,26 @@ export const frProperties = {
       [`Photo ${index} sur ${total}`, caption, main ? "photo principale" : null]
         .filter(Boolean)
         .join(", "),
-    added: (count: number, max: number) => `Photo ajoutée : ${count} sur ${max}.`,
+    added: (count: number, max: number) => `Photo ajoutée\u00A0: ${count} sur ${max}.`,
     moved: (index: number, total: number) =>
       index === 1
-        ? `Photo déplacée en position 1 sur ${total} : c'est la photo principale.`
+        ? `Photo déplacée en position 1 sur ${total}\u00A0: c'est la photo principale.`
         : `Photo déplacée en position ${index} sur ${total}.`,
     deleted: "Photo supprimée.",
     captionSaved: "Légende enregistrée.",
     errors: {
       format: (name: string) =>
-        `« ${name} » : ce format n'est pas accepté. Choisissez une photo JPEG, PNG ou WebP.`,
-      tooLarge: (name: string) => `« ${name} » dépasse 10 Mo.`,
+        `«\u00A0${name}\u00A0»\u00A0: ce format n'est pas accepté. Choisissez une photo JPEG, PNG ou WebP.`,
+      tooLarge: (name: string) => `«\u00A0${name}\u00A0» dépasse 10 Mo.`,
       tooSmall: (name: string, long: number, short: number) =>
-        `« ${name} » est trop petite : ${long} × ${short} pixels au minimum.`,
+        `«\u00A0${name}\u00A0» est trop petite\u00A0: ${long} × ${short} pixels au minimum.`,
       tooHeavy: (name: string) =>
-        `« ${name} » est trop lourde, même réduite. Essayez une autre photo.`,
-      unreadable: (name: string) => `« ${name} » n'a pas pu être lue. Essayez une autre photo.`,
+        `«\u00A0${name}\u00A0» est trop lourde, même réduite. Essayez une autre photo.`,
+      unreadable: (name: string) =>
+        `«\u00A0${name}\u00A0» n'a pas pu être lue. Essayez une autre photo.`,
       full: (name: string, max: number) =>
-        `${max} photos au maximum : « ${name} » n'a pas été ajoutée.`,
-      unavailable: (name: string) => `« ${name} » n'a pas pu être envoyée. Réessayez.`,
+        `${max} photos au maximum\u00A0: «\u00A0${name}\u00A0» n'a pas été ajoutée.`,
+      unavailable: (name: string) => `«\u00A0${name}\u00A0» n'a pas pu être envoyée. Réessayez.`,
       order: "L'ordre des photos n'a pas pu être enregistré. Réessayez.",
       change: "La photo n'a pas pu être modifiée. Réessayez.",
     },
@@ -311,7 +313,7 @@ export const frProperties = {
         ? "Votre prix correspond à cette valeur."
         : `Votre prix est ${Math.abs(percent)}\u00A0% ${percent > 0 ? "au-dessus" : "en dessous"} de cette valeur.`,
     listingTitle: "Titre de l'annonce",
-    titleHelp: "Proposé d'après votre bien : modifiez-le si vous le souhaitez.",
+    titleHelp: "Proposé d'après votre bien\u00A0: modifiez-le si vous le souhaitez.",
     description: "Description",
     descriptionPlaceholder:
       "La lumière, l'agencement, les travaux récents, le quartier, les écoles, les transports…",
@@ -321,7 +323,7 @@ export const frProperties = {
     errors: {
       required: "À renseigner pour continuer.",
       price: "Saisissez un prix en euros, sans centimes.",
-      priceTooHigh: "Ce prix semble trop élevé : vérifiez le nombre de zéros.",
+      priceTooHigh: "Ce prix semble trop élevé\u00A0: vérifiez le nombre de zéros.",
       titleLength: "Le titre compte de 3 à 120 caractères.",
       descriptionLength: "La description compte 1\u00A0200 caractères au plus.",
     } as Record<string, string>,
@@ -329,20 +331,20 @@ export const frProperties = {
   // Step 4: the listing as buyers will see it, then « Envoyer en validation ».
   preview: {
     title: "Aperçu de votre annonce",
-    lead: "Voici votre annonce telle que les acquéreurs la verront. Vérifiez-la, puis envoyez-la : nous la relisons sous 24\u00A0h.",
+    lead: "Voici votre annonce telle que les acquéreurs la verront. Vérifiez-la, puis envoyez-la\u00A0: nous la relisons sous 24\u00A0h.",
     submit: "Envoyer en validation",
     errors: {
       characteristics:
-        "Il manque le type, la surface ou les pièces de votre bien : complétez l'étape 2.",
-      listing: "Il manque le prix ou la description : complétez l'étape 3.",
+        "Il manque le type, la surface ou les pièces de votre bien\u00A0: complétez l'étape 2.",
+      listing: "Il manque le prix ou la description\u00A0: complétez l'étape 3.",
       // L1-65: what listing_submit refuses (property_dpe_issue).
       dpe: {
         dpe_missing:
-          "Il manque le DPE de votre bien, ou une partie : numéro, classes énergie et climat, date, consommation et émissions, dépenses d'énergie et année des prix. Une annonce de vente doit l'afficher : complétez l'étape 2.",
+          "Il manque le DPE de votre bien, ou une partie\u00A0: numéro, classes énergie et climat, date, consommation et émissions, dépenses d'énergie et année des prix. Une annonce de vente doit l'afficher\u00A0: complétez l'étape 2.",
         dpe_outdated:
-          "Le DPE de votre bien n'est plus valable. Un DPE à jour doit figurer sur votre annonce : complétez l'étape 2.",
+          "Le DPE de votre bien n'est plus valable. Un DPE à jour doit figurer sur votre annonce\u00A0: complétez l'étape 2.",
         exemption_reason:
-          "Indiquez pourquoi votre bien n'est pas soumis au DPE : complétez l'étape 2.",
+          "Indiquez pourquoi votre bien n'est pas soumis au DPE\u00A0: complétez l'étape 2.",
       },
       // DECISIONS.md 2026-11-27: what listing_submit refuses (LKD01), the
       // diagnostics the rules ask before the sending (the DPE by default).
@@ -350,7 +352,7 @@ export const frProperties = {
       diagnosticsAny:
         "Pour envoyer votre annonce, déposez d'abord les documents demandés ci-dessus. Les informations saisies à l'étape 2 ne suffisent pas.",
       diagnostics: (names: string) =>
-        `Pour envoyer votre annonce, déposez d'abord : ${names}. Les informations saisies à l'étape 2 ne suffisent pas.`,
+        `Pour envoyer votre annonce, déposez d'abord\u00A0: ${names}. Les informations saisies à l'étape 2 ne suffisent pas.`,
       notFound: "Cette annonce a déjà été envoyée, ou ne peut plus être modifiée.",
       unavailable: "L'envoi n'a pas pu se faire. Réessayez.",
     },
@@ -362,19 +364,19 @@ export const frProperties = {
     document: {
       title: "Les documents à déposer avant l'envoi",
       intro: (names: string) =>
-        `Avant d'envoyer votre annonce, déposez : ${names}. Les informations saisies à l'étape 2 ne suffisent pas : nous avons besoin du rapport remis par votre diagnostiqueur. Il reste privé : vous choisissez ensuite avec quels acquéreurs le partager.`,
+        `Avant d'envoyer votre annonce, déposez\u00A0: ${names}. Les informations saisies à l'étape 2 ne suffisent pas\u00A0: nous avons besoin du rapport remis par votre diagnostiqueur. Il reste privé\u00A0: vous choisissez ensuite avec quels acquéreurs le partager.`,
       uploadTitle: "Déposer le rapport",
-      ddtTitle: "Vous avez déjà votre DDT ?",
+      ddtTitle: "Vous avez déjà votre DDT\u00A0?",
       ddtIntro:
-        "Déposez-le en une fois, à la place du rapport : il contient le DPE et vos autres diagnostics.",
+        "Déposez-le en une fois, à la place du rapport\u00A0: il contient le DPE et vos autres diagnostics.",
       whyTitle: "Pourquoi déposer votre DDT au plus tôt",
       why: "Le diagnostiqueur réalise le plus souvent tous les diagnostics lors d'une même visite. Avec le dossier complet dès la mise en vente, vous connaissez l'état de votre bien avant les premiers échanges et vous évitez les mauvaises surprises en cours de vente. Le DDT est nécessaire avant la première visite.",
       ddtLater:
-        "Pensez à déposer votre DDT dans l'onglet Documents de votre bien : il est nécessaire avant la première visite, et nous vous conseillons de l'avoir au plus tôt pour éviter les mauvaises surprises.",
+        "Pensez à déposer votre DDT dans l'onglet Documents de votre bien\u00A0: il est nécessaire avant la première visite, et nous vous conseillons de l'avoir au plus tôt pour éviter les mauvaises surprises.",
       ddtLaterAction: "Ouvrir l'onglet Documents",
       // Only for a document that may be « Non concerné » (EXEMPTIBLE_DOCUMENTS).
       notConcerned:
-        "Si votre bien n'est pas concerné par l'un d'eux (par exemple sans installation de gaz), indiquez « Non concerné » dans l'onglet Documents de votre bien.",
+        "Si votre bien n'est pas concerné par l'un d'eux (par exemple sans installation de gaz), indiquez «\u00A0Non concerné\u00A0» dans l'onglet Documents de votre bien.",
     },
     // A listing refused by Leenkey, corrected through the steps (L1-19).
     rejected: "Votre annonce est à corriger",
@@ -424,7 +426,7 @@ export const frProperties = {
       },
       rejected: {
         title: "Votre annonce est à corriger",
-        text: (reason: string) => `Notre remarque : ${reason}`,
+        text: (reason: string) => `Notre remarque\u00A0: ${reason}`,
       },
       published: {
         title: "Votre annonce est en ligne",
@@ -439,9 +441,9 @@ export const frProperties = {
       },
       suspended: {
         title: "Leenkey a suspendu votre annonce",
-        text: (reason: string) => `Motif : ${reason}`,
+        text: (reason: string) => `Motif\u00A0: ${reason}`,
         readOnly:
-          "Elle n'est plus visible et reste en lecture seule : vous ne pouvez ni la modifier ni la remettre en ligne vous-même. Pour en parler, écrivez-nous à",
+          "Elle n'est plus visible et reste en lecture seule\u00A0: vous ne pouvez ni la modifier ni la remettre en ligne vous-même. Pour en parler, écrivez-nous à",
       },
       sold: {
         title: "Votre bien est vendu",
@@ -462,33 +464,33 @@ export const frProperties = {
     },
     // DECISIONS.md 2026-11-22: a listing sent, to correct, online or paused.
     removeDialog: {
-      title: "Supprimer votre annonce ?",
-      text: "Votre annonce et votre bien disparaissent des recherches et de votre espace : vous ne pourrez pas les récupérer. Vos conversations restent lisibles ; nous annulons les visites à venir en prévenant les acquéreurs, et cessons de partager vos documents.",
+      title: "Supprimer votre annonce\u00A0?",
+      text: "Votre annonce et votre bien disparaissent des recherches et de votre espace\u00A0: vous ne pourrez pas les récupérer. Vos conversations restent lisibles\u00A0; nous annulons les visites à venir en prévenant les acquéreurs, et cessons de partager vos documents.",
       paidPlan:
         "La suppression de l'annonce n'entraîne pas le remboursement de la formule payée pour ce bien.",
       // L1-40: a paid plan that may still be renounced holds the deletion back.
       withdrawal: (date: string) =>
-        `Vous pouvez encore renoncer à la formule payée pour ce bien, jusqu'au ${date} inclus. Si vous le souhaitez, faites-le d'abord depuis la page de votre formule : la suppression de l'annonce sera possible après votre demande, ou après cette date.`,
+        `Vous pouvez encore renoncer à la formule payée pour ce bien, jusqu'au ${date} inclus. Si vous le souhaitez, faites-le d'abord depuis la page de votre formule\u00A0: la suppression de l'annonce sera possible après votre demande, ou après cette date.`,
       withdrawalLink: "Renoncer au contrat",
       confirm: "Supprimer l'annonce",
     },
     // DECISIONS.md 2026-11-22: the request of the team to bring the listing into line.
     compliance: {
       title: "Nous vous demandons de mettre votre annonce en conformité",
-      reason: (reason: string) => `Notre remarque : ${reason}`,
+      reason: (reason: string) => `Notre remarque\u00A0: ${reason}`,
       deadline: (date: string) =>
         `Modifiez-la avant le ${date}. Sans modification de votre part à cette date, nous pourrons la supprimer.`,
-      overdue: "Le délai est passé : notre équipe peut supprimer l'annonce.",
+      overdue: "Le délai est passé\u00A0: notre équipe peut supprimer l'annonce.",
     },
     soldDialog: {
-      title: "Marquer votre bien comme vendu ?",
+      title: "Marquer votre bien comme vendu\u00A0?",
       text: "L'annonce quitte les recherches et n'est plus visible. Vous ne pourrez pas la remettre en ligne.",
       price: "Prix de vente final",
-      priceHelp: "Facultatif. Il reste privé : il n'apparaît sur aucune annonce.",
+      priceHelp: "Facultatif. Il reste privé\u00A0: il n'apparaît sur aucune annonce.",
       confirm: "Marquer comme vendu",
     },
     deleteDialog: {
-      title: "Supprimer ce brouillon ?",
+      title: "Supprimer ce brouillon\u00A0?",
       text: "Le bien, ses photos et son annonce en préparation disparaîtront de votre espace. Vous ne pourrez pas les récupérer.",
       confirm: "Supprimer le brouillon",
     },
@@ -500,18 +502,18 @@ export const frProperties = {
     },
     errors: {
       conflict:
-        "Votre annonce a changé entre-temps. La page est à jour : vérifiez-la avant de recommencer.",
-      suspended: "Leenkey a suspendu cette annonce : elle est en lecture seule.",
+        "Votre annonce a changé entre-temps. La page est à jour\u00A0: vérifiez-la avant de recommencer.",
+      suspended: "Leenkey a suspendu cette annonce\u00A0: elle est en lecture seule.",
       notFound: "Ce bien n'existe plus.",
       unavailable: "Votre demande n'a pas pu être enregistrée. Réessayez dans un instant.",
-      signedOut: "Votre session a pris fin : reconnectez-vous, puis réessayez.",
+      signedOut: "Votre session a pris fin\u00A0: reconnectez-vous, puis réessayez.",
       price: "Indiquez un prix en euros, sans centimes, ou laissez le champ vide.",
       offersWaiting:
-        "Des offres attendent votre réponse : répondez-y depuis l'onglet Offres avant de supprimer l'annonce.",
+        "Des offres attendent votre réponse\u00A0: répondez-y depuis l'onglet Offres avant de supprimer l'annonce.",
       offerAccepted: (email: string) =>
-        `Vous avez accepté une offre : la vente est en cours. Pour retirer l'annonce, écrivez-nous à ${email}.`,
+        `Vous avez accepté une offre\u00A0: la vente est en cours. Pour retirer l'annonce, écrivez-nous à ${email}.`,
       withdrawalOpen: (date: string | null) =>
-        `Vous pouvez encore renoncer à la formule payée pour ce bien${date ? `, jusqu'au ${date} inclus` : ""} : la suppression de l'annonce sera possible après votre demande de renonciation (page de votre formule), ou après ce délai.`,
+        `Vous pouvez encore renoncer à la formule payée pour ce bien${date ? `, jusqu'au ${date} inclus` : ""}\u00A0: la suppression de l'annonce sera possible après votre demande de renonciation (page de votre formule), ou après ce délai.`,
     },
     infos: {
       address: "Adresse",
@@ -529,9 +531,9 @@ export const frProperties = {
       made: (date: string | null) =>
         date ? `Analyse de valeur du ${date}` : "Votre analyse de valeur",
       range: (low: string, high: string) => `Entre ${low} et ${high}`,
-      none: "Obtenez une analyse de valeur de ce bien à partir des informations déjà saisies : vous vérifiez et complétez, sans tout ressaisir.",
+      none: "Obtenez une analyse de valeur de ce bien à partir des informations déjà saisies\u00A0: vous vérifiez et complétez, sans tout ressaisir.",
       again:
-        "Refaites-la à partir des informations du bien : la nouvelle analyse remplace celle-ci.",
+        "Refaites-la à partir des informations du bien\u00A0: la nouvelle analyse remplace celle-ci.",
       action: "Valoriser ce bien",
       metaTitle: (name: string) => `Valoriser ${name} · Ma vente · Leenkey`,
       result: {
@@ -572,11 +574,11 @@ export const frProperties = {
     save: "Enregistrer",
     parts: { characteristics: "Caractéristiques", listing: "Prix et description" },
     note: {
-      pending: "Nous relisons votre annonce : nous tiendrons compte de vos modifications.",
+      pending: "Nous relisons votre annonce\u00A0: nous tiendrons compte de vos modifications.",
       published:
-        "Votre annonce reste en ligne : vos modifications sont visibles dès leur enregistrement.",
+        "Votre annonce reste en ligne\u00A0: vos modifications sont visibles dès leur enregistrement.",
       paused:
-        "Votre annonce est en pause : vos modifications seront visibles quand vous la remettrez en ligne.",
+        "Votre annonce est en pause\u00A0: vos modifications seront visibles quand vous la remettrez en ligne.",
     },
     saved: {
       pending: "Vos modifications sont enregistrées. Nous en tenons compte dans notre relecture.",
@@ -593,9 +595,9 @@ export const frProperties = {
       listing: "Le prix et la description restent nécessaires à votre annonce.",
       field: "À renseigner.",
       // L1-65: properties_keep_dpe.
-      dpe: "Le DPE de votre annonce reste nécessaire : son numéro, ses classes, une date valable, la consommation et les émissions, les dépenses d'énergie d'un logement, ou le motif de l'exemption.",
+      dpe: "Le DPE de votre annonce reste nécessaire\u00A0: son numéro, ses classes, une date valable, la consommation et les émissions, les dépenses d'énergie d'un logement, ou le motif de l'exemption.",
       dpeExemption: (email: string) =>
-        `Une fois l'annonce envoyée, l'exemption du DPE, le type de DPE (logement ou local professionnel) et le passage en terrain passent par notre équipe, qui les relit : écrivez-nous à ${email}.`,
+        `Une fois l'annonce envoyée, l'exemption du DPE, le type de DPE (logement ou local professionnel) et le passage en terrain passent par notre équipe, qui les relit\u00A0: écrivez-nous à ${email}.`,
     },
   },
 } as const;

@@ -81,7 +81,7 @@ describe("listingsCsv", () => {
   it("a list cut at its limit says so on a last line", () => {
     const lines = listingsCsv([row], "https://leenkey.fr", true).split("\r\n");
     expect(lines[2]).toBe(
-      "Liste coupée aux 1 premières annonces : précisez la recherche ou le filtre.",
+      "Liste coupée aux 1 premières annonces\u00A0: précisez la recherche ou le filtre.",
     );
   });
 });

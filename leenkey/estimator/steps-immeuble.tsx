@@ -194,7 +194,7 @@ export function ImmeubleStep2({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Comment l'immeuble est-il découpé ?"
+        title="Comment l'immeuble est-il découpé&nbsp;?"
         subtitle="Indiquez le nombre de lots par typologie, puis précisez lesquels sont occupés."
       />
       <div className="space-y-6">
@@ -280,7 +280,7 @@ export function ImmeubleStep3({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Quels sont les revenus de l'immeuble ?"
+        title="Quels sont les revenus de l'immeuble&nbsp;?"
         subtitle="C'est le revenu net qui fixe le prix d'un immeuble de rapport — bien plus que la surface."
       />
 
@@ -407,7 +407,7 @@ export function ImmeubleStep4({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Quelles charges supportez-vous ?"
+        title="Quelles charges supportez-vous&nbsp;?"
         subtitle="Ce sont elles qui transforment un revenu brut en revenu net — la seule base sur laquelle un investisseur calcule."
       />
       <div className="grid gap-5 md:grid-cols-2">
@@ -460,8 +460,8 @@ export function ImmeubleStep5({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Dans quel état est l'immeuble ?"
-        subtitle="Toiture et façade sont les deux postes qui pèsent le plus lourd : un acquéreur en déduit le coût de son offre."
+        title="Dans quel état est l'immeuble&nbsp;?"
+        subtitle="Toiture et façade sont les deux postes qui pèsent le plus lourd&nbsp;: un acquéreur en déduit le coût de son offre."
       />
       <div className="space-y-5">
         {POSTES_TECHNIQUES.map((poste) => (
@@ -476,8 +476,8 @@ export function ImmeubleStep5({ form, set }: P) {
       </div>
       <SectionTitle>Diagnostic de performance énergétique</SectionTitle>
       <p className="text-lk-compact text-lk-ink-2">
-        Le DPE de chaque lot se renseigne à l'étape « Situation locative ». Indiquez ici le DPE
-        global de l'immeuble s'il en existe un, ainsi que le mode de chauffage.
+        Le DPE de chaque lot se renseigne à l'étape «&nbsp;Situation locative&nbsp;». Indiquez ici
+        le DPE global de l'immeuble s'il en existe un, ainsi que le mode de chauffage.
       </p>
       <Field label="DPE global de l'immeuble" hint="si un diagnostic collectif existe">
         <DpeRow value={form.dpe} onChange={(v) => set({ dpe: v })} />
@@ -493,7 +493,7 @@ export function ImmeubleStep5({ form, set }: P) {
         />
       </Field>
       <Field
-        label="Chauffage individuel ou collectif ?"
+        label="Chauffage individuel ou collectif&nbsp;?"
         hint="un chauffage collectif pèse sur les charges et sur la revente à la découpe"
       >
         <PillGroup
@@ -553,7 +553,7 @@ export function ImmeubleStep6({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Que peut-on encore tirer de l'immeuble ?"
+        title="Que peut-on encore tirer de l'immeuble&nbsp;?"
         subtitle="Le potentiel de développement est ce qui distingue un immeuble de rapport banal d'un actif recherché par les investisseurs."
       />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -613,8 +613,8 @@ export function ImmeubleStep7({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Que dit le PLU sur votre parcelle ?"
-        subtitle="Ces règles conditionnent tout le potentiel de développement. Si vous ne les connaissez pas, laissez vide : elles se vérifient en mairie."
+        title="Que dit le PLU sur votre parcelle&nbsp;?"
+        subtitle="Ces règles conditionnent tout le potentiel de développement. Si vous ne les connaissez pas, laissez vide&nbsp;: elles se vérifient en mairie."
       />
       <div className="space-y-6">
         <Field label="Zonage PLU">

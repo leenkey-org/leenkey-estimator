@@ -188,7 +188,7 @@ test("le vendeur demande une intervention, l'équipe la planifie, la marque fait
     const card = seller.getByRole("region", { name: "Mon conseiller Leenkey" });
     used = await usedOn(card);
     await expect(
-      card.getByText(/^Rendez-vous initial : (à planifier|planifié|fait)$/),
+      card.getByText(/^Rendez-vous initial\s: (à planifier|planifié|fait)$/),
     ).toBeVisible();
     await card.getByRole("link", { name: "Demander une intervention" }).click();
     await expect(seller).toHaveURL(REQUEST);

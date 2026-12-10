@@ -112,11 +112,15 @@ export function TerrainStep2({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Que permet le PLU sur votre terrain ?"
-        subtitle="C'est le facteur numéro un du prix : un terrain constructible vaut plusieurs fois un terrain qui ne l'est pas."
+        title="Que permet le PLU sur votre terrain&nbsp;?"
+        subtitle="C'est le facteur numéro un du prix&nbsp;: un terrain constructible vaut plusieurs fois un terrain qui ne l'est pas."
       />
       <div className="space-y-6">
-        <Field label="Le terrain est-il constructible ?" required error={errors?.constructible}>
+        <Field
+          label="Le terrain est-il constructible&nbsp;?"
+          required
+          error={errors?.constructible}
+        >
           <PillGroup
             value={form.constructible}
             onChange={(v) => set({ constructible: v })}
@@ -203,7 +207,7 @@ export function TerrainStep3({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Le terrain est-il viabilisé ?"
+        title="Le terrain est-il viabilisé&nbsp;?"
         subtitle="Sélectionnez les réseaux déjà raccordés. Viabiliser un terrain coûte généralement entre 5 000 et 15 000 € — cela se répercute directement sur le prix."
       />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -245,8 +249,8 @@ export function TerrainStep4({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="À quoi ressemble le terrain ?"
-        subtitle="Une forte pente peut renchérir le terrassement de plusieurs dizaines de milliers d'euros ; une belle vue fait l'inverse."
+        title="À quoi ressemble le terrain&nbsp;?"
+        subtitle="Une forte pente peut renchérir le terrassement de plusieurs dizaines de milliers d'euros&nbsp;; une belle vue fait l'inverse."
       />
       <div className="space-y-6">
         <Field label="Topographie">
@@ -291,7 +295,7 @@ export function TerrainStep5({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Qu'y a-t-il autour du terrain ?"
+        title="Qu'y a-t-il autour du terrain&nbsp;?"
         subtitle="L'accessibilité pèse lourd sur le nombre d'acheteurs potentiels."
       />
       <div className="space-y-6">
@@ -357,8 +361,8 @@ export function TerrainStep6({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Le terrain est-il soumis à des contraintes ?"
-        subtitle="Mieux vaut les déclarer : elles ressortiront de toute façon à la vente, et les anticiper évite une renégociation."
+        title="Le terrain est-il soumis à des contraintes&nbsp;?"
+        subtitle="Mieux vaut les déclarer&nbsp;: elles ressortiront de toute façon à la vente, et les anticiper évite une renégociation."
       />
       <div className="grid gap-3 sm:grid-cols-2">
         {CONTRAINTES.map((o) => (
@@ -420,7 +424,7 @@ export function TerrainStep7({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Qu'avez-vous déjà préparé ?"
+        title="Qu'avez-vous déjà préparé&nbsp;?"
         subtitle="Chaque démarche déjà faite est du temps et du risque en moins pour l'acheteur — et se paie."
       />
       <div className="grid gap-3 sm:grid-cols-2">

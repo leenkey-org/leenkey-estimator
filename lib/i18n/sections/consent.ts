@@ -6,7 +6,8 @@ export const frConsent = {
   // Short paragraphs (P-06): the banner is never the largest paint of a page.
   text: "Nous utilisons des cookies de mesure d'audience (Google Analytics) pour comprendre comment le site est utilisé et l'améliorer, uniquement si vous l'acceptez.",
   necessary: "Les cookies nécessaires au fonctionnement du site restent actifs.",
-  textMore: "Vous pouvez changer d'avis à tout moment avec « Gérer mes cookies », en bas de page.",
+  textMore:
+    "Vous pouvez changer d'avis à tout moment avec «\u00A0Gérer mes cookies\u00A0», en bas de page.",
   policy: "Politique cookies",
   accept: "Accepter",
   refuse: "Refuser",

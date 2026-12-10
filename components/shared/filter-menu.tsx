@@ -95,7 +95,7 @@ export function FilterMenu({
           </>
         ) : (
           <>
-            <span className="sr-only">{`${label} : `}</span>
+            <span className="sr-only">{`${label}\u00A0: `}</span>
             <span className="whitespace-nowrap">{display}</span>
             <ChevronDown
               aria-hidden="true"

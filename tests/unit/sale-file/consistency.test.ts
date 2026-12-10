@@ -144,10 +144,10 @@ describe("the DPE (and a DDT that holds one)", () => {
     expect(points[2]).toMatchObject({ declared: "215 kWh/m²/an", found: "290 kWh/m²/an" });
     expect(points[4]).toMatchObject({ declared: "68 m²", found: "61 m²" });
     expect(consistencySentence(points[0], "seller")).toBe(
-      "Vous avez indiqué D ; le document « DPE 2025 » indique E.",
+      "Vous avez indiqué D\u00A0; le document «\u00A0DPE 2025\u00A0» indique E.",
     );
     expect(consistencySentence(points[0], "team")).toBe(
-      "Le vendeur a indiqué D ; le document « DPE 2025 » indique E.",
+      "Le vendeur a indiqué D\u00A0; le document «\u00A0DPE 2025\u00A0» indique E.",
     );
   });
 
@@ -279,7 +279,7 @@ describe("the lease", () => {
     const [rent] = consistencyPoints(rented, [lease({ loyer_mensuel: 800 })]);
     expect(rent).toMatchObject({ kind: "rent", note: "rent_revision" });
     expect(consistencySentence(rent, "seller")).toBe(
-      "Vous avez indiqué 850 € par mois ; le document « Bail 2024 » indique 800 € par mois. À vérifier (révision du loyer ?)",
+      "Vous avez indiqué 850 € par mois\u00A0; le document «\u00A0Bail 2024\u00A0» indique 800 € par mois. À vérifier (révision du loyer\u00A0?)",
     );
   });
 
@@ -301,7 +301,7 @@ describe("the lease", () => {
     const points = consistencyPoints({ ...LK1, occupancy: "libre" }, [filed]);
     expect(points.map((point) => point.kind)).toEqual(["occupancy"]);
     expect(consistencySentence(points[0], "seller")).toBe(
-      "Vous avez indiqué « Libre » ; le document « Bail locataire » est un bail de location.",
+      "Vous avez indiqué «\u00A0Libre\u00A0»\u00A0; le document «\u00A0Bail locataire\u00A0» est un bail de location.",
     );
     expect(kinds({ ...LK1, occupancy: null }, [filed])).toEqual([]);
     expect(kinds({ ...LK1, occupancy: "loue" }, [filed])).toEqual([]);
@@ -342,29 +342,29 @@ describe("dispute in the co-ownership", () => {
     expect(point).toMatchObject({
       kind: "dispute_mentioned",
       field: "Litige dans la copropriété",
-      declared: "« Non »",
+      declared: "«\u00A0Non\u00A0»",
       documents: [{ id: withDispute.id, title: "PV AG 2025" }],
     });
     expect(consistencySentence(point, "seller")).toBe(
-      "Vous avez indiqué « Non » ; le document « PV AG 2025 » mentionne une procédure en cours. Vérifiez auprès de votre syndic.",
+      "Vous avez indiqué «\u00A0Non\u00A0»\u00A0; le document «\u00A0PV AG 2025\u00A0» mentionne une procédure en cours. Vérifiez auprès de votre syndic.",
     );
     const [unsaid] = consistencyPoints(said(null), [withDispute]);
     expect(unsaid).toMatchObject({ kind: "dispute_mentioned", declared: null });
-    expect(consistencySentence(unsaid, "seller")).toMatch(/^Vous n'avez pas encore répondu ; /);
+    expect(consistencySentence(unsaid, "seller")).toMatch(/^Vous n'avez pas encore répondu\s; /);
   });
 
   it("says when the seller said « Oui » and no minutes read mention one", () => {
     const [point] = consistencyPoints(said(true), [without, silent, pending]);
     expect(point).toMatchObject({
       kind: "dispute_not_found",
-      declared: "« Oui »",
+      declared: "«\u00A0Oui\u00A0»",
       documents: [
         { id: without.id, title: "PV AG 2024" },
         { id: silent.id, title: "PV AG 2023" },
       ],
     });
     expect(consistencySentence(point, "seller")).toContain(
-      "aucun procès-verbal d'assemblée générale analysé n'en parle (« PV AG 2024 », « PV AG 2023 »)",
+      "aucun procès-verbal d'assemblée générale analysé n'en parle («\u00A0PV AG 2024\u00A0», «\u00A0PV AG 2023\u00A0»)",
     );
     expect(consistencySentence(point, "team")).not.toContain("Ajoutez");
   });
@@ -391,7 +391,7 @@ describe("co-ownership documents for a property said outside one", () => {
     ]);
     expect(point.documents.map((document) => document.title)).toEqual(["PV 2024", "Appel T1"]);
     expect(consistencySentence(point, "seller")).toBe(
-      "Vous avez indiqué « Non » (pas en copropriété) ; les documents « PV 2024 », « Appel T1 » sont un document de copropriété.",
+      "Vous avez indiqué «\u00A0Non\u00A0» (pas en copropriété)\u00A0; les documents «\u00A0PV 2024\u00A0», «\u00A0Appel T1\u00A0» sont un document de copropriété.",
     );
   });
 });
