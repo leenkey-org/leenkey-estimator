@@ -222,7 +222,7 @@ test("sans vérification : le vendeur envoie deux pièces, le notaire les télé
     ).toBeVisible();
     await expect(notary.getByText(/Transmis à Étude Durand et associés par Leenkey/)).toBeVisible();
     for (const title of titles) await expect(notary.getByText(title)).toBeVisible();
-    await expect(notary.getByText(/Une pièce manque \? Écrivez-nous à/)).toBeVisible();
+    await expect(notary.getByText(/Une pièce manque\s\? Écrivez-nous à/)).toBeVisible();
     await expect(notary.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     await expectNoSeriousViolation(notary);
     await notary.screenshot({ path: "test-results/notary-page-1280.png", fullPage: true });
