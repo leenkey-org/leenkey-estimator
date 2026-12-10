@@ -12,6 +12,15 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-10 · Dossier notaire : envoi au notaire par lien sécurisé (Cédric et Younes)
+- Ajouté : bloc « Envoyer le dossier à votre notaire » dans l'onglet « Documents » (toutes les formules, `NotaryTransmissionCard`) : choix des pièces dans la boîte de dialogue du partage sélectif (`ShareDialog`, nouvelles options `initialIds` et `noneChosen`), confirmation avec le destinataire et la liste des pièces, envoi ; sans notaire enregistré, invitation à l'indiquer ; liste des envois avec « Ouvert par l'étude le … », « Couper l'accès » et « Renvoyer ».
+- Ajouté : formule avec le droit `notary_coordination` (Sérénité) : « Faire vérifier par l'équipe », section « Dossier pour le notaire » sur la page de l'annonce du back office (« Dossier vérifié », « Pièce manquante » avec note, dans `audit_log`), ligne « Dossier notaire à vérifier » dans « À traiter » ; envoi seulement une fois vérifié. Notifications `notary.review_requested`, `notary.sent` (équipe, application et email groupé, jamais le lien), `notary.checked`, `notary.missing_piece` (vendeur).
+- Ajouté : page publique `/notaire/[jeton]` (sans compte, `noindex`, sans cache ni référent, sans mesure d'audience ni bandeau de cookies) : pièces à télécharger une à une (`/notaire/[jeton]/piece/[id]`) ou en ZIP jusqu'à 100 Mo (`/notaire/[jeton]/zip`, `fflate` 0.8.3, en flux), limitée par adresse (compartiment `notary`) ; lien coupé ou expiré : « Ce lien n'est plus valable. ».
+- Ajouté : email au notaire `emails/notary-file.tsx` (« Dossier de vente — {adresse} », réponse vers contact@leenkey.fr, lien valable 30 jours ; pied sans lien de préférences, option `preferences` d'`EmailLayout`).
+- Sécurité : la clé de service lit les fichiers d'un lien dans le seul module `leenkey/sale-file/notary-files.ts`, après vérification du jeton par la base avec le client anonyme (exception documentée dans CLAUDE.md sections 7 et 14 et dans `eslint.config.js`). Jeton de 32 octets tiré en base, seul son sha256 est stocké.
+- Migration : `20261212110000_notary_transmissions.sql` (tables `notary_transmissions`, `notary_transmission_openings` et leurs RLS, fonctions `security definer`, `rate_limit_hit` avec le compartiment `notary`). Aucune politique existante modifiée.
+- Tests : `supabase/tests/rls_notary_transmissions.sql` (73 tests pgTAP), `tests/unit/sale-file/notary-transmission.test.ts`, spec E2E `notary-transmission-live` (projet « seed-mutations », LK-0006 et LK-0008).
+
 ### 2026-12-10 · Audit UX : propositions retenues par Cédric (a à h)
 - Modifié : back office, tableau des annonces : « Vendeur » et « Reçue » sous le titre du bien en dessous de 1 280 px (P-01) ; `DataTableHeader` accepte une classe par colonne.
 - Modifié : le cœur d'une annonce dit « Ajouter aux favoris » ou « Retirer des favoris », partout, à la place d'« Enregistrer » (P-02 (b)).

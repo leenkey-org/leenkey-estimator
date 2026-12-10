@@ -983,6 +983,41 @@ create table property_leases (
   updated_at timestamptz
 );
 
+-- Le dossier envoyé au notaire (DECISIONS.md 2026-12-10, toutes les formules) : une préparation (une ouverte par
+-- bien) puis un envoi par lien sécurisé de 30 jours. Le jeton (32 octets aléatoires, base64url) n'est jamais stocké :
+-- seulement son sha256. Lu par le propriétaire du bien (par colonne : ni token_hash, ni checked_by) et l'équipe ;
+-- écrit uniquement par fonctions (notary_transmission_prepare, _request_review, _send, _revoke, _resend ; _check et
+-- _missing pour l'équipe, dans audit_log) ; effacé avec le bien. SQLSTATE LKN01 : pas de notaire ; LKN02 : à faire
+-- vérifier d'abord (droit notary_coordination).
+create table notary_transmissions (
+  id uuid primary key default gen_random_uuid(),
+  property_id uuid not null references properties(id) on delete cascade,
+  created_by uuid not null references profiles(id),
+  status text not null default 'draft' check (status in ('draft','review_requested','checked','missing_piece',
+                                                         'sent','revoked','expired')),
+  document_ids uuid[] not null,         -- 1 à 100 documents du bien, non supprimés
+  notary_name text, notary_office text, notary_email text,  -- copie du notaire au moment de l'envoi
+  token_hash text unique,               -- sha256 hex du jeton du lien
+  review_requested_at timestamptz,
+  team_note text,                       -- note de l'équipe au vendeur (1 000 caractères au plus)
+  checked_by uuid references profiles(id) on delete set null,
+  checked_at timestamptz,
+  sent_at timestamptz,
+  expires_at timestamptz,               -- sent_at + 30 jours
+  revoked_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+-- Chaque ouverture du lien par le notaire (la page, une pièce, le ZIP), avec sa date seulement.
+create table notary_transmission_openings (
+  id uuid primary key default gen_random_uuid(),
+  transmission_id uuid not null references notary_transmissions(id) on delete cascade,
+  kind text not null check (kind in ('page','document','zip')),
+  document_id uuid references documents(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
+);
+
 create table document_shares (
   document_id uuid references documents(id) on delete cascade,
   buyer_id uuid references profiles(id) on delete cascade,
@@ -1285,6 +1320,8 @@ Matrice (L = lecture, E = écriture) :
 | `document_freshness_notices` | — | — | — | L (jamais E) ; écrite par la tâche `document-freshness` seule (rôle de service, `document_freshness_notify`) |
 | `property_notaries` | — | L/E le notaire de ses biens (écriture pour un bien non supprimé, depuis un compte actif ; le bien ne change jamais) | — | L (jamais E) |
 | `property_leases` | nature, loyer et échéance d'une annonce publiée, par `public_listing_occupancy` | L/E le bail de ses biens (écriture pour un bien non supprimé et « Loué », depuis un compte actif ; le bien ne change jamais) | idem visiteur | L (jamais E) |
+| `notary_transmissions` | page du lien par `notary_transmission_by_token`, fichiers par `notary_transmission_files` (lien envoyé, ni coupé ni expiré ; fichiers lus par `leenkey/sale-file/notary-files.ts`, seule exception de la clé de service) | L ses biens sans `token_hash` ni `checked_by` (lecture par colonne) ; écriture par `notary_transmission_prepare`, `_request_review`, `_send`, `_revoke`, `_resend` | — | L tous ; `_check`, `_missing` (tracées dans `audit_log`) ; `admin_notary_transmissions` |
+| `notary_transmission_openings` | écrites par les deux fonctions du lien | L ses biens | — | L |
 | `document_shares` | — | L/E ses biens | L les siennes | L |
 | `alerts` | — | — | L/E les siennes | L |
 | `cases` / `case_notes` | — | L ses cases (sans notes internes) | L ses cases (sans notes internes) | L/E |
@@ -1857,10 +1894,10 @@ Libellés alignés sur les fiches du 2026-11-06.
 | `negotiation_support` | | ✓ | ✓ | Affichage dans le dossier admin |
 | `sale_file_building` | | | ✓ | Tâches Leenkey de constitution du dossier ; Leenkey peut déposer des documents sur le bien |
 | `deep_document_review` | | | ✓ | Revue humaine des analyses IA : l'admin annote et marque les documents « revus par Leenkey » |
-| `notary_coordination` | | | ✓ | Tâches Leenkey des étapes 05 et 06 |
+| `notary_coordination` | | | ✓ | Tâches Leenkey des étapes 05 et 06 ; vérification du dossier par l'équipe avant son envoi au notaire (`DECISIONS.md` 2026-12-10) |
 | `closing_follow_up` | | | ✓ | Rappels d'échéances, suivi des conditions suspensives |
 
-Tout le reste (annonce, messagerie acquéreurs, visites, offres, documents, checklist, assistant IA, résumé IA des documents) est ouvert aux trois formules.
+Tout le reste (annonce, messagerie acquéreurs, visites, offres, documents, checklist, assistant IA, résumé IA des documents, envoi du dossier au notaire par lien sécurisé) est ouvert aux trois formules. L'envoi au notaire fait partie de « finaliser » (`DECISIONS.md` 2026-12-10) : jamais réservé à une formule ; `notary_coordination` ajoute seulement la vérification du dossier par l'équipe avant l'envoi.
 
 ### Interventions du conseiller (demande, motif, compteur)
 
@@ -2213,6 +2250,8 @@ Onglet « Documents » de la fiche du bien :
   - **Diagnostics personnalisés** (amendement de L3-04 proposé par Cédric le 2026-11-09, Q77 ; ajout de périmètre au lot 3, **à arbitrer par Younes** avant L3-04) : la liste des diagnostics se calcule à partir de six réponses du vendeur (type de bien, année de construction ou du permis, installation électrique et son âge, gaz et son âge, assainissement collectif ou non, adresse et classe énergie). Chaque diagnostic a l'un de trois statuts : « Document fourni », « À fournir », « Non concerné » (coché par le vendeur). Règles : DPE (sauf terrain) ; audit énergétique pour une maison ou un immeuble en monopropriété classé F ou G, et E depuis 2025 ; amiante (permis de construire avant le 1er juillet 1997) ; plomb (construction avant 1949) ; électricité et gaz (installation de plus de 15 ans) ; termites et mérule (zones arrêtées par la préfecture) ; ERP (tous) ; assainissement non collectif ; bruit (zone d'un plan d'exposition au bruit d'aérodrome). Autres pièces proposées selon le type : mesurage Carrez (lot de copropriété), surface Boutin (bien loué), étude de sol G1 (terrain constructible en zone d'aléa argile), DTA, DPE collectif, DTG, PPPT, carnet d'information du logement, rapport structurel. Libellé : « potentiellement obligatoire selon vos réponses, à confirmer par votre diagnostiqueur certifié » ; Leenkey n'affirme jamais qu'un diagnostic est ou n'est pas obligatoire. Contrôle Géorisques à partir de l'adresse : `BACKLOG-V3.md` (2026-11-09). Précisions de Cédric du 2026-11-10 : « Non concerné » se donne avec une justification ; ces diagnostics s'ajoutent progressivement, sans jamais bloquer la publication (seul le DPE, ou son exemption vérifiée, la conditionne). Le DPE se dépose en PDF, ainsi que l'attestation de nouvelle étiquette énergétique d'un DPE actualisé (2024, 2026) : le back office les montre à côté du contrôle ADEME de L1-66.
 - Partage : par document ou par lot (« Partager les diagnostics »), à un acquéreur ayant une relation avec le bien. Demandes d'accès des acquéreurs listées en tête avec Accorder / Refuser.
   - Depuis le 2026-12-09 (Cédric, `DECISIONS.md`) : partage sélectif explicite, le vendeur coche les documents (par catégorie, « Tout le dossier » et « Les diagnostics » comme sélections rapides) et confirme, aussi pour accorder une demande d'accès ; il voit pour chaque acquéreur la liste de ce qui est partagé et retire un partage document par document.
+
+- Envoi au notaire (`DECISIONS.md` 2026-12-10, toutes les formules) : bloc « Envoyer le dossier à votre notaire » ; le vendeur coche les pièces (même boîte de dialogue que le partage sélectif), voit le destinataire (nom, étude, email du notaire enregistré, obligatoire) et les pièces, puis envoie : le notaire reçoit un email (« Dossier de vente — {adresse} », réponse vers contact@leenkey.fr) avec un lien sécurisé de 30 jours vers `/notaire/[jeton]` (sans compte : pièces une par une, ZIP jusqu'à 100 Mo, « Une pièce manque ? Écrivez-nous à contact@leenkey.fr. » ; non indexée, sans mesure d'audience, limitée par adresse). Le vendeur voit « Ouvert par l'étude le … », « Couper l'accès », « Renvoyer » (nouveau lien, l'ancien coupé). Avec le droit `notary_coordination` (Sérénité) : « Faire vérifier par l'équipe », l'équipe marque « Dossier vérifié » ou « Pièce manquante » (note) depuis la page de l'annonce du back office ou « À traiter », puis le vendeur envoie ; une sélection modifiée repart en vérification. L'équipe est notifiée de chaque envoi, sans copie de l'email.
 
 > **Mise en œuvre (L3-04, `DECISIONS.md` 2026-11-18).** Onglet `/vendeur/biens/[id]/documents` ; appartement 16 pièces (électricité et gaz comptés séparément) ; « Non concerné » avec motif (`document_exemptions`) ; dépôt par adresse d'envoi signée, contrôle du contenu par le serveur ; partage par acquéreur (tout le dossier, les diagnostics, plus rien) ; demandes d'accès avec délai de 7 jours après un refus ; page `/acquereur/documents` ; fichier ouvert par `/documents/vente/[id]` (URL signée 10 minutes). Diagnostics personnalisés (Q77) : non faits, en attente d'arbitrage.
 

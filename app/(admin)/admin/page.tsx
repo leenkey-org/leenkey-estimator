@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   ClipboardList,
   FileCheck,
+  FileSignature,
   FileX,
   Flag,
   Folder,
@@ -58,12 +59,15 @@ const KIND: Record<AdminTodoItem["kind"], { icon: LucideIcon; label: string }> =
   identityFile: { icon: FileX, label: t.todo.kinds.identityFile },
   refund: { icon: Undo2, label: t.todo.kinds.refund },
   creditNote: { icon: ReceiptText, label: t.todo.kinds.creditNote },
+  notary: { icon: FileSignature, label: t.todo.kinds.notary },
 };
 
 /** Where an item is dealt with: its own page (cases and reports since L1-30c). */
 function todoHref(item: AdminTodoItem): string {
   if (item.kind === "refund" || item.kind === "creditNote") return ROUTES.adminRefunds;
   if (item.kind === "listing") return `/admin/annonces/${item.id}`;
+  // The check of a sale file before it goes to the notary: on the page of its listing.
+  if (item.kind === "notary") return `/admin/annonces/${item.id}#dossier-notaire`;
   if (item.kind === "financing") return `/admin/utilisateurs/${item.id}#justificatif`;
   // The sheet of the account: « Marquer comme vérifiée », « Supprimer le fichier ».
   if (item.kind === "identity" || item.kind === "identityFile") {

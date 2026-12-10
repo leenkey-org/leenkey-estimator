@@ -31,6 +31,7 @@ import { frIdentityDocument } from "./sections/identityDocument";
 import { frOffer } from "./sections/offer";
 import { frVisits } from "./sections/visits";
 import { frSaleFile } from "./sections/saleFile";
+import { frNotaryTransmission } from "./sections/notaryTransmission";
 import { frAlerts } from "./sections/alerts";
 import { frAdminDashboard } from "./sections/adminDashboard";
 import { frUpgrade } from "./sections/upgrade";
@@ -88,6 +89,7 @@ export const fr = {
   offer: frOffer,
   visits: frVisits,
   saleFile: frSaleFile,
+  notaryTransmission: frNotaryTransmission,
   alerts: frAlerts,
   adminDashboard: frAdminDashboard,
   upgrade: frUpgrade,

@@ -12,6 +12,13 @@ import { editHref } from "@/leenkey/properties/sheet";
 import { AccessRequests } from "@/leenkey/sale-file/components/access-requests";
 import { AnalysisRefresher } from "@/leenkey/sale-file/components/analysis-controls";
 import { NotaryContactCard } from "@/leenkey/sale-file/components/notary-contact";
+import {
+  NotaryTransmissionCard,
+  type NotaryOpenItem,
+  type NotarySentItem,
+} from "@/leenkey/sale-file/components/notary-transmission";
+import { sellerNotaryFile } from "@/leenkey/sale-file/notary-transmission-queries";
+import { legalDate } from "@/leenkey/billing/withdrawal";
 import { SaleFileSeen } from "@/leenkey/sale-file/components/sale-file-seen";
 import { DdtCoverageEditor, DdtUploadForm } from "@/leenkey/sale-file/components/ddt-controls";
 import { SellerDocumentAnalysis } from "@/leenkey/sale-file/components/document-analysis";
@@ -43,12 +50,13 @@ import {
   type DocumentStage,
   type DocumentType,
 } from "@/lib/config/documents";
-import { formatDateShort } from "@/lib/format";
+import { formatDateShort, formatDateTime } from "@/lib/format";
+import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { cn } from "@/lib/utils";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { saleFile: frSaleFile } as const;
+const fr = { saleFile: frSaleFile, notaryTransmission: frNotaryTransmission } as const;
 
 const t = fr.saleFile.seller;
 
@@ -109,7 +117,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   const [{ id }, { etape, piece }] = await Promise.all([params, searchParams]);
   const property = await propertyForSheet(id);
   if (!property) return null;
-  const [result, notary] = await Promise.all([
+  const [result, notary, notaryFile] = await Promise.all([
     sellerSaleFile(
       property.id,
       { type: property.characteristics.type, occupancy: property.characteristics.occupancy },
@@ -119,6 +127,8 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
     ),
     // The notary of the seller (DECISIONS.md 2026-12-02).
     propertyNotary(property.id),
+    // The file sent to the notary (DECISIONS.md 2026-12-10).
+    sellerNotaryFile(property.id),
   ]);
   if (!result.ok) {
     return (
@@ -138,6 +148,45 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
     requirements,
   );
   const now = new Date();
+  // The file sent to the notary (DECISIONS.md 2026-12-10): the preparation
+  // in progress and the files sent, their dates written here.
+  const notaryOpen: NotaryOpenItem | null =
+    notaryFile.ok && notaryFile.data.open && notaryFile.data.open.status !== "sent"
+      ? {
+          id: notaryFile.data.open.id,
+          status:
+            notaryFile.data.open.status === "review_requested" ||
+            notaryFile.data.open.status === "checked" ||
+            notaryFile.data.open.status === "missing_piece"
+              ? notaryFile.data.open.status
+              : "draft",
+          documentIds: notaryFile.data.open.documentIds,
+          teamNote: notaryFile.data.open.teamNote,
+          requestedOn: notaryFile.data.open.reviewRequestedAt
+            ? formatDateTime(notaryFile.data.open.reviewRequestedAt, now)
+            : null,
+        }
+      : null;
+  const notarySent: NotarySentItem[] = notaryFile.ok
+    ? notaryFile.data.sent.flatMap((item) =>
+        item.sentAt && item.notaryEmail
+          ? [
+              {
+                id: item.id,
+                status:
+                  item.status === "revoked" || item.status === "expired" ? item.status : "sent",
+                notaryName: item.notaryName ?? "",
+                notaryOffice: item.notaryOffice ?? "",
+                notaryEmail: item.notaryEmail,
+                count: item.documentIds.length,
+                sentOn: formatDateTime(item.sentAt, now),
+                validUntil: item.expiresAt ? legalDate(item.expiresAt) : null,
+                openedOn: item.lastOpenedAt ? formatDateTime(item.lastOpenedAt, now) : null,
+              },
+            ]
+          : [],
+      )
+    : [];
   // The types of the checklist first, then every other one.
   const required = requiredTypes(checked);
   const types: DocumentType[] = [
@@ -530,6 +579,38 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
             <NotaryContactCard
               propertyId={property.id}
               contact={notary.data}
+              readOnly={property.listingStatus === "suspended"}
+            />
+          ) : (
+            <InlineAlert tone="danger" live={false}>
+              {t.loadError}
+            </InlineAlert>
+          )}
+        </div>
+      </section>
+
+      {/* « Envoyer le dossier à votre notaire » (DECISIONS.md 2026-12-10): every plan. */}
+      <section
+        id="dossier-notaire"
+        aria-labelledby="file-notary-send"
+        className="flex scroll-mt-24 flex-col gap-3"
+      >
+        <h3 id="file-notary-send" className={sectionTitle}>
+          {fr.notaryTransmission.seller.title}
+        </h3>
+        <div className={card}>
+          {notaryFile.ok && notary.ok ? (
+            <NotaryTransmissionCard
+              propertyId={property.id}
+              documents={shareable}
+              notary={
+                notary.data
+                  ? { name: notary.data.name, office: notary.data.office, email: notary.data.email }
+                  : null
+              }
+              reviewRequired={notaryFile.data.reviewRequired}
+              open={notaryOpen}
+              sent={notarySent}
               readOnly={property.listingStatus === "suspended"}
             />
           ) : (

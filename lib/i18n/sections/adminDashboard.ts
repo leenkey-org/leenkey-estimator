@@ -40,6 +40,8 @@ export const frAdminDashboard = {
       identityFile: "Fichier d'une pièce d'identité à supprimer",
       refund: "Remboursements",
       creditNote: "Avoirs",
+      // DECISIONS.md 2026-12-10: a sale file to check before it goes to the notary.
+      notary: "Dossier notaire à vérifier",
     },
     // DECISIONS.md 2026-11-25: one line for the refunds, one for the credit notes.
     refunds: (count: number) =>

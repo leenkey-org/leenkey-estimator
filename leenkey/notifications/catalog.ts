@@ -28,6 +28,7 @@ import { legalDate } from "@/leenkey/billing/withdrawal";
 import { visitDateTime } from "@/leenkey/visits/dates";
 import { formatAmount, formatDateTime, formatDay, formatPrice } from "@/lib/format";
 import { frAdminUsers } from "@/lib/i18n/sections/adminUsers";
+import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { frNotifications } from "@/lib/i18n/sections/notifications";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -145,7 +146,47 @@ function dueDate(value: unknown): string | null {
   return iso && !Number.isNaN(Date.parse(iso)) ? formatDateTime(iso) : null;
 }
 
+/** How many pieces a notification of the notary file speaks of. */
+function count(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+const notary = frNotaryTransmission.notifications;
+
 const CATALOG: Record<string, Entry> = {
+  // DECISIONS.md 2026-12-10: the sale file sent to the notary. To the team: a
+  // check asked (the plan with the check), a file sent (never a copy of the
+  // email). To the seller: the decision of the team, with its note.
+  "notary.review_requested": {
+    icon: FileSignature,
+    tone: "blue",
+    filters: [],
+    title: () => notary.reviewRequested.title,
+    detail: (data) =>
+      notary.reviewRequested.detail(accountLabel(data), text(data.reference), count(data.count)),
+  },
+  "notary.sent": {
+    icon: FileSignature,
+    tone: "stone",
+    filters: [],
+    title: () => notary.sent.title,
+    detail: (data) =>
+      notary.sent.detail(accountLabel(data), text(data.reference), count(data.count)),
+  },
+  "notary.checked": {
+    icon: CircleCheck,
+    tone: "success",
+    filters: [],
+    title: () => notary.checked.title,
+    detail: (data) => notary.checked.detail(text(data.note)),
+  },
+  "notary.missing_piece": {
+    icon: FileWarning,
+    tone: "warning",
+    filters: [],
+    title: () => notary.missingPiece.title,
+    detail: (data) => notary.missingPiece.detail(text(data.note)),
+  },
   "message.new": {
     icon: MessageCircle,
     tone: "blue",

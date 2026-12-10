@@ -34,6 +34,8 @@ export type AccountNoticeEmailProps = {
   action: { href: string; label: string };
   why: string;
   siteUrl: string;
+  /** A notification for the team of Leenkey: its own footer (DECISIONS.md 2026-12-10). */
+  internal?: boolean;
 };
 
 export function AccountNoticeEmail({
@@ -46,6 +48,7 @@ export function AccountNoticeEmail({
   action,
   why,
   siteUrl,
+  internal = false,
 }: AccountNoticeEmailProps) {
   return (
     <EmailLayout
@@ -54,6 +57,7 @@ export function AccountNoticeEmail({
       siteUrl={siteUrl}
       action={action}
       why={why}
+      internal={internal}
       more={
         more.length > 0 ? (
           <>
