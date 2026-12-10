@@ -167,5 +167,14 @@ export const frAdminAssistant = {
     error: "La consommation n'a pas pu être chargée.",
     table: "Consommation de l'assistant par jour",
     contextTable: "Consommation de l'assistant par contexte",
+    // The monthly budget (DECISIONS.md 2026-12-10).
+    month: {
+      title: "Budget du mois",
+      estimate: "Estimation du mois en cours",
+      budget: (cap: string, alerts: string) =>
+        `Budget : ${cap} par mois, plafond réglé dans la console d'Anthropic. L'équipe reçoit un e-mail à ${alerts}.`,
+      alertsSent: (thresholds: string) => `Alertes déjà envoyées ce mois-ci : ${thresholds}.`,
+      error: "L'estimation du mois n'a pas pu être chargée.",
+    },
   },
 } as const;

@@ -163,6 +163,11 @@ test("synthèse avant appel d'un dossier, puis le journal et la consommation", a
 
   await page.goto("/admin/assistant?onglet=consommation");
   await expect(page.getByText(/^Environnement local · Sur les 30 derniers jours$/)).toBeVisible();
+  // The month against its budget (DECISIONS.md 2026-12-10).
+  const budget = page.getByRole("region", { name: "Budget du mois" });
+  await expect(budget).toContainText("Estimation du mois en cours");
+  await expect(budget).toContainText(/Budget : 100\s\$ par mois/);
+  await expect(budget).toContainText(/50\s\$ et 80\s\$/);
   await expect(
     page.getByRole("table", { name: "Consommation de l'assistant par contexte" }),
   ).toContainText("Équipe");

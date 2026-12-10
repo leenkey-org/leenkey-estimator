@@ -213,6 +213,7 @@ export function mockSearchRequest(asked: string) {
 // The French sentences of this file are fixtures of the tests, never texts of the site.
 const mockSharedDocuments = z.object({
   total: z.number(),
+  note: z.string().optional(),
   documents: z.array(z.object({ title: z.string(), summaryForBuyer: z.string() })),
 });
 
@@ -226,6 +227,13 @@ export function mockDocumentsAnswer(content: string): string {
   }
   const read = mockSharedDocuments.safeParse(parsed);
   if (!read.success) return "Les documents n'ont pas pu être lus.";
+  // Shared, but not read by the assistant (DECISIONS.md 2026-12-10).
+  if (read.data.documents.length === 0 && read.data.note?.includes("you cannot read them")) {
+    return (
+      "Je ne peux pas répondre à partir des documents de cette annonce. Vous pouvez les " +
+      "consulter vous-même dans « Documents partagés » ou poser la question au vendeur."
+    );
+  }
   if (read.data.documents.length === 0) {
     return (
       "Aucun document analysé n'est partagé avec vous pour ce bien. Vous pouvez demander " +

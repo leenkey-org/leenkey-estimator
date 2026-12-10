@@ -21,7 +21,11 @@ import { sellerNotaryFile } from "@/leenkey/sale-file/notary-transmission-querie
 import { legalDate } from "@/leenkey/billing/withdrawal";
 import { SaleFileSeen } from "@/leenkey/sale-file/components/sale-file-seen";
 import { DdtCoverageEditor, DdtUploadForm } from "@/leenkey/sale-file/components/ddt-controls";
-import { SellerDocumentAnalysis } from "@/leenkey/sale-file/components/document-analysis";
+import { hasEntitlement } from "@/leenkey/billing/entitlements";
+import {
+  AnalysisExample,
+  SellerDocumentAnalysis,
+} from "@/leenkey/sale-file/components/document-analysis";
 import {
   ExemptionButton,
   RemoveDocumentButton,
@@ -117,7 +121,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   const [{ id }, { etape, piece }] = await Promise.all([params, searchParams]);
   const property = await propertyForSheet(id);
   if (!property) return null;
-  const [result, notary, notaryFile] = await Promise.all([
+  const [result, notary, notaryFile, extendedAi] = await Promise.all([
     sellerSaleFile(
       property.id,
       { type: property.characteristics.type, occupancy: property.characteristics.occupancy },
@@ -129,6 +133,8 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
     propertyNotary(property.id),
     // The file sent to the notary (DECISIONS.md 2026-12-10).
     sellerNotaryFile(property.id),
+    // The full analysis of the documents (DECISIONS.md 2026-12-10).
+    hasEntitlement(property.id, "ai_extended"),
   ]);
   if (!result.ok) {
     return (
@@ -422,6 +428,13 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
         />
         <p className="text-lk-caption text-pretty text-lk-ink-3">{fr.saleFile.analysis.notice}</p>
       </div>
+
+      {/* Without the full analysis, once a document has its quick read: an
+          example of what it gives, never one of the seller's documents
+          (DECISIONS.md 2026-12-10). */}
+      {!extendedAi && documents.some((document) => document.analysis?.quick) ? (
+        <AnalysisExample propertyId={property.id} />
+      ) : null}
 
       {/* The list, by category; the stage of the address filters it. */}
       <div id="pieces" className="flex scroll-mt-24 flex-col gap-8">

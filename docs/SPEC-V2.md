@@ -165,6 +165,7 @@ Déclarés dans `core/ai/models.ts`, jamais en dur ailleurs :
 export const MODELS = {
   fast: process.env.AI_MODEL_FAST ?? 'claude-sonnet-5-5',           // conversation, suggestions, pré-analyse
   smart: process.env.AI_MODEL_SMART ?? 'claude-opus-5-5',           // analyse de documents, explication d'une offre, résumé du jour admin
+  quick: process.env.AI_MODEL_QUICK ?? 'claude-haiku-5-5',          // lecture rapide d'un document sans `ai_extended` (DECISIONS.md 2026-12-10)
 } as const;
 ```
 
@@ -272,7 +273,9 @@ create type financing_document_type as enum ('accord_principe','attestation_cour
 create type identity_document_type as enum ('carte_identite','passeport','titre_sejour');
 create type identity_status as enum ('not_provided','provided','checked');
 create type conversation_kind as enum ('listing','advisor');
-create type plan_feature as enum ('advisor','human_price_strategy','human_listing_review','human_offer_analysis','negotiation_support','sale_file_building','deep_document_review','notary_coordination','closing_follow_up');
+create type plan_feature as enum ('advisor','human_price_strategy','human_listing_review','human_offer_analysis','negotiation_support','sale_file_building','deep_document_review','notary_coordination','closing_follow_up',
+                                  -- « Assistant étendu » (DECISIONS.md 2026-12-10) : analyse complète des documents, réponses aux acquéreurs à partir d'eux
+                                  'ai_extended');
 -- Interventions du conseiller (DECISIONS.md 2026-11-23)
 create type advisor_intervention_status as enum ('requested','scheduled','done','cancelled');
 create type advisor_intervention_reason as enum ('initial_meeting','price_strategy','listing','visits','offer','documents','other');
@@ -918,6 +921,10 @@ create table documents (
   extracted_text text,                  -- texte brut, jamais exposé côté client
   analysis jsonb,                       -- résultat IA, voir section 15
   analyzed_at timestamptz,
+  -- DECISIONS.md 2026-12-10 : 'quick' (lecture rapide : type_detected, date, valid_until, quality, quality_note,
+  -- rien d'autre) ou 'full' (analyse complète) ; 'full' pour les documents déposés avant la règle, vide tant
+  -- qu'un nouveau document n'est pas lu ; décidé par document_analysis_claim selon `ai_extended`
+  analysis_level text check (analysis_level in ('quick','full')),
   reviewed_at timestamptz,              -- revue humaine Leenkey (Sérénité)
   review_note text,
   public_facts_approved_at timestamptz, -- le vendeur a choisi d'« Afficher sur l'annonce » les faits extraits
@@ -1169,6 +1176,19 @@ create table ai_messages (
   content jsonb not null,
   model text, input_tokens int, output_tokens int,
   created_at timestamptz not null default now()
+);
+
+-- Alertes du budget mensuel du modèle (DECISIONS.md 2026-12-10) : une par mois et par seuil (50, 80, 100 $),
+-- écrite par la tâche /api/cron/ai-budget (rôle de service), lue par l'équipe seulement (RLS)
+create table ai_budget_alerts (
+  id uuid primary key default gen_random_uuid(),
+  month date not null check (extract(day from month) = 1),
+  threshold_usd int not null check (threshold_usd > 0),
+  estimated_usd numeric(10,2) not null,
+  sent_at timestamptz,                  -- vide : réservée, e-mail pas encore parti
+  created_at timestamptz not null default now(),
+  updated_at timestamptz,
+  unique (month, threshold_usd)
 );
 
 create table notifications (
@@ -1896,8 +1916,9 @@ Libellés alignés sur les fiches du 2026-11-06.
 | `deep_document_review` | | | ✓ | Revue humaine des analyses IA : l'admin annote et marque les documents « revus par Leenkey » |
 | `notary_coordination` | | | ✓ | Tâches Leenkey des étapes 05 et 06 ; vérification du dossier par l'équipe avant son envoi au notaire (`DECISIONS.md` 2026-12-10) |
 | `closing_follow_up` | | | ✓ | Rappels d'échéances, suivi des conditions suspensives |
+| `ai_extended` | | ✓ | ✓ | « Assistant étendu » (`DECISIONS.md` 2026-12-10) : analyse complète des documents du dossier de vente (sans lui, lecture rapide : type, date, validité) ; réponses de l'assistant d'un acquéreur à partir des documents partagés ; quand un bien gagne ce droit, ses documents lus rapidement reçoivent leur analyse complète automatiquement |
 
-Tout le reste (annonce, messagerie acquéreurs, visites, offres, documents, checklist, assistant IA, résumé IA des documents, envoi du dossier au notaire par lien sécurisé) est ouvert aux trois formules. L'envoi au notaire fait partie de « finaliser » (`DECISIONS.md` 2026-12-10) : jamais réservé à une formule ; `notary_coordination` ajoute seulement la vérification du dossier par l'équipe avant l'envoi.
+Tout le reste (annonce, messagerie acquéreurs, visites, offres, documents, checklist, assistant IA, aide à la rédaction de l'annonce, lecture rapide des documents, envoi du dossier au notaire par lien sécurisé) est ouvert aux trois formules. L'envoi au notaire fait partie de « finaliser » (`DECISIONS.md` 2026-12-10) : jamais réservé à une formule ; `notary_coordination` ajoute seulement la vérification du dossier par l'équipe avant l'envoi. Depuis le 2026-12-10 (`DECISIONS.md`), l'analyse complète des documents et les réponses aux acquéreurs à partir des documents partagés demandent `ai_extended` ; les analyses complètes faites avant restent visibles quelle que soit la formule, et un acquéreur consulte toujours les documents partagés (aucune étape essentielle de la vente n'en dépend).
 
 ### Interventions du conseiller (demande, motif, compteur)
 
@@ -1977,7 +1998,7 @@ Chaque outil : `core/ai/tools/<nom>.ts` exportant `{ name, description, input: Z
 | `get_upgrade_context` | seller | non | Renvoie la formule, les droits et le déclencheur actif, pour que l'assistant sache ce qui est inclus |
 | `search_listings` | buyer | non | Traduit une demande en `SearchFilters` (Zod) et renvoie 5 biens + le lien de recherche (L2). Mise en œuvre (L2-06) : le modèle écrit la demande dans 14 champs, le code en fait une recherche lue comme la page `/acheter` lit son adresse ; les biens s'affichent en cartes dans la conversation, avec le lien vers la recherche ; le lieu est une commune ou un code postal de 5 chiffres |
 | `get_listing_public` | buyer | non | Détails publics d'une annonce (L2) : ce que montre sa page, jamais l'adresse |
-| `summarize_shared_documents` | buyer | non | Résume les documents partagés avec cet acquéreur pour ce bien (L3). Mise en œuvre (L3-07, `DECISIONS.md` 2026-11-22) : entrée `listingId` (une annonce, ou vide pour tous les documents partagés avec lui) ; rend les analyses de L3-05 déjà écrites (nom, type, date, résumé acquéreur, points clés, points d'attention ; 25 documents au plus), lues avec sa session par `shared_document_answers`, sans nouvel appel au modèle ; la réponse cite le document de chaque information et ne certifie rien ; les documents lus s'affichent sous la réponse (« Documents consultés pour cette réponse »), avec le lien vers « Documents partagés » |
+| `summarize_shared_documents` | buyer | non | Résume les documents partagés avec cet acquéreur pour ce bien (L3). Mise en œuvre (L3-07, `DECISIONS.md` 2026-11-22) : entrée `listingId` (une annonce, ou vide pour tous les documents partagés avec lui) ; rend les analyses de L3-05 déjà écrites (nom, type, date, résumé acquéreur, points clés, points d'attention ; 25 documents au plus), lues avec sa session par `shared_document_answers`, sans nouvel appel au modèle ; la réponse cite le document de chaque information et ne certifie rien ; les documents lus s'affichent sous la réponse (« Documents consultés pour cette réponse »), avec le lien vers « Documents partagés ». Depuis le 2026-12-10 (`DECISIONS.md`) : seulement les documents d'un bien qui a `ai_extended` (contrôlé en SQL) ; sinon l'outil dit à l'assistant combien de documents partagés il ne peut pas lire (`shared_document_answers_withheld`) et l'assistant dit en une phrase qu'il ne peut pas répondre à partir des documents de cette annonce, que l'acquéreur peut les consulter lui-même ou poser la question au vendeur, sans parler de formule |
 | `create_alert` | buyer | **oui** | Crée une alerte à partir des filtres (L3) |
 | `prefill_offer` | buyer | **oui** | Ouvre le formulaire d'offre prérempli (redirection, pas d'envoi) (L2). Mise en œuvre (L2-06) : le prix seulement, écrit dans le brouillon après confirmation (fonction SQL `ai_prefill_offer`, `security invoker`) ; le reste du formulaire est rempli par l'acquéreur ; jamais un conseil de prix |
 | `propose_visit_slot` | seller | **oui** | Propose à un acquéreur ayant une conversation sur le bien un ou plusieurs créneaux existants du vendeur, ou en crée un ponctuel : après confirmation, crée l'invitation (`visit_invitations`) et poste le message `visit_invite` dans la conversation (L3, exigé par le cahier des charges) |
@@ -2017,7 +2038,7 @@ Règles métier impératives, fournies par le client (à reprendre dans `base.md
 - Route `/api/ai/chat` (route handler, streaming SSE). Entrée : `conversationId?`, `context`, `propertyId?`, `message`. Vérifie la session, le quota, charge l'historique (20 derniers messages), appelle l'API Anthropic avec les outils du contexte, exécute les outils non confirmables, renvoie au client les appels d'outils confirmables sous forme d'événement `confirm_required`.
 - Confirmation : le client appelle une server action `confirmToolCall(conversationId, toolCallId)` qui exécute l'outil et relance la génération avec le résultat.
 - Prompt caching : `cache_control` sur le prompt système et les définitions d'outils.
-- Quota : plafonds définis dans `core/ai/quotas.ts`, par rôle, sans colonne en base : acquéreur 20 messages / jour ; vendeur 30 ; vendeur ayant au moins un bien sous formule payante (Accompagné ou Sérénité) 100 ; admin illimité. Un compte à plusieurs rôles reçoit le plafond le plus élevé. Le compteur reste `profiles.ai_messages_today`. Valeurs provisoires, à ajuster après la recette selon la consommation réelle. L'assistant fait partie d'Autonomie : le quota gratuit doit permettre de vendre réellement. Message à la limite : « Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant ? Écrivez à l'équipe Leenkey. » avec bouton `create_case` (« Écrire à l'équipe Leenkey » ; décision du 2026-11-11 : Autonomie ne comprend pas de conseiller, la demande à l'équipe est un service après-vente). Le conseiller est montré avec le message : actif (« Écrire à mon conseiller », vers la conversation) quand la formule du bien en comprend un, grisé avec « Accessible avec la formule Accompagné » (vers les formules) sinon. Mise en œuvre (L1-31) : le bouton ouvre un champ où la personne écrit sa demande elle-même (le modèle ne peut plus la résumer) ; elle devient un dossier de source `manual`, sur le bien de la conversation, lu par l'équipe, qui répond par email (Q79) ; si la formule de ce bien comprend un conseiller, le vendeur est renvoyé vers sa conversation avec lui.
+- Quota : plafonds définis dans `core/ai/quotas.ts`, par rôle, sans colonne en base : acquéreur 20 messages / jour ; vendeur 10 (30 jusqu'au 2026-12-10, `DECISIONS.md`) ; vendeur ayant au moins un bien sous formule payante (Accompagné ou Sérénité) 100 ; admin illimité. Un compte à plusieurs rôles reçoit le plafond le plus élevé. Le compteur reste `profiles.ai_messages_today`. Valeurs provisoires, à ajuster après la recette selon la consommation réelle. L'assistant fait partie d'Autonomie : le quota gratuit doit permettre de vendre réellement. Message à la limite : « Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant ? Écrivez à l'équipe Leenkey. » avec bouton `create_case` (« Écrire à l'équipe Leenkey » ; décision du 2026-11-11 : Autonomie ne comprend pas de conseiller, la demande à l'équipe est un service après-vente). Le conseiller est montré avec le message : actif (« Écrire à mon conseiller », vers la conversation) quand la formule du bien en comprend un, grisé avec « Accessible avec la formule Accompagné » (vers les formules) sinon. Mise en œuvre (L1-31) : le bouton ouvre un champ où la personne écrit sa demande elle-même (le modèle ne peut plus la résumer) ; elle devient un dossier de source `manual`, sur le bien de la conversation, lu par l'équipe, qui répond par email (Q79) ; si la formule de ce bien comprend un conseiller, le vendeur est renvoyé vers sa conversation avec lui.
 - Journalisation : chaque message et appel d'outil dans `ai_messages`, avec modèle et tokens.
 - Assistant acquéreur (L2-06) : le dossier donné au modèle avec chaque message contient le prénom, le projet d'achat (type, villes, budget maximum déclaré), le libellé du statut du dossier de financement, les offres de l'acquéreur avec leurs dates et l'annonce consultée ; jamais l'apport, le montant du prêt ni le justificatif. Un outil qui lit peut montrer son résultat à la personne (événement `shown` du flux) : les biens d'une recherche en cartes. Critère « filtres corrects sur 10 requêtes » : `tests/fixtures/search-requests.ts`, vérifié en code par les tests unitaires et contre le vrai modèle par `npm run ai:eval-search`.
 - Suggestions de réponse en messagerie : appel non-streamé `MODELS.fast` avec `reply-suggestion.md`, contexte = 10 derniers messages + connaissance du bien + fiches KB pertinentes. Max 80 mots. « Bonjour » au premier message du jour seulement (`DECISIONS.md` 2026-11-26) : le code calcule, sur le calendrier de Paris, si le vendeur a déjà écrit à cet acquéreur aujourd'hui et le dit au modèle en une ligne (`leenkey/ai/reply-greeting.ts`).
@@ -2314,7 +2335,7 @@ Côté acquéreur : résumé acquéreur des seuls documents partagés, sur la pa
 
 > **Mise en œuvre (L3-07, `DECISIONS.md` 2026-11-22).** Le résumé acquéreur se lit sur `/acquereur/documents` (L3-05), où « Poser une question sur les documents » ouvre l'assistant sur l'annonce du bien ; sur la page annonce, le lien « Demander à l'assistant » y mène aussi. L'assistant répond uniquement à partir des analyses des documents partagés avec cet acquéreur, cite le document de chaque information, dit quand l'information n'y figure pas (et propose de demander l'accès au vendeur), ne certifie rien. Les justificatifs de financement et les pièces d'identité ne sont jamais lus.
 
-Accès par formule : le dépôt, la checklist, le partage et le **résumé automatique par l'IA** sont ouverts aux trois formules (proposition en attente de confirmation, voir `DECISIONS.md` ; si Cédric réserve le résumé IA à Sérénité, il suffit de le conditionner à `deep_document_review`). En Sérénité, Leenkey peut en plus déposer des documents pour le vendeur (`sale_file_building`) et marquer chaque analyse « revue par Leenkey » avec une note (`deep_document_review`) ; ce marquage s'affiche au vendeur, jamais comme une garantie.
+Accès par formule : le dépôt, la checklist et le partage sont ouverts aux trois formules. **Analyse par formule (`DECISIONS.md` 2026-12-10)** : un bien dont la formule a `ai_extended` (Accompagné, Sérénité) reçoit l'analyse complète ci-dessus ; un bien en Autonomie reçoit pour chaque document déposé une **lecture rapide** (`documents.analysis_level = 'quick'`) par le modèle le moins cher (`MODELS.quick`), sur le début du document (3 premières pages en fichier, ou 8 000 caractères de texte extrait au-delà) : type reconnu, date, fin de validité écrite dans le document, qualité du fichier, et rien d'autre (ni résumé, ni points, ni faits publics ou de contrôle) ; c'est ce que lisent la liste des pièces, « À actualiser » et le contrôle d'un DDT. La file décide du niveau quand elle prend le document ; les documents déposés avant la règle gardent l'analyse complète (faite ou à faire). À la place de l'analyse, l'onglet montre une fois un **exemple** d'analyse complète d'un DPE fictif, étiqueté « Exemple », en partie flouté, avec « Analyse complète incluse avec Accompagné et Sérénité » et « Choisir une formule » (`/vendeur/formule?bien=`). Quand le bien passe à une formule qui a `ai_extended`, ses lectures rapides sont reprises automatiquement par la file pour leur analyse complète (« Analyse complète en cours… » ; la lecture rapide reste si l'analyse échoue). En Sérénité, Leenkey peut en plus déposer des documents pour le vendeur (`sale_file_building`) et marquer chaque analyse « revue par Leenkey » avec une note (`deep_document_review`) ; ce marquage s'affiche au vendeur, jamais comme une garantie.
 
 ---
 
@@ -2400,7 +2421,7 @@ Règles des diagnostics (Cédric, `DECISIONS.md` 2026-11-27, phase 1). Liste : c
 
 Base de connaissances (liste, recherche test, import), journal des conversations de l'assistant (filtres par contexte, recherche), consommation de tokens par jour et par environnement.
 
-Mise en œuvre (L1-30d, `DECISIONS.md` 2026-11-12) : trois onglets (base de connaissances, journal, consommation) ; import d'un fichier Markdown au format de la FAQ par l'admin (`admin_knowledge_import`, tracé), embeddings calculés ensuite ; suppression d'une fiche après confirmation (`admin_knowledge_delete`, tracé ; elle revient si son fichier est réimporté, `DECISIONS.md` 2026-12-04) ; consommation sur 30 jours avec un coût indicatif, celle de l'environnement de l'écran. « Synthèse avant appel » d'un dossier : affichée à l'équipe, non enregistrée, journalisée sous le genre `case_summary`.
+Mise en œuvre (L1-30d, `DECISIONS.md` 2026-11-12) : trois onglets (base de connaissances, journal, consommation) ; import d'un fichier Markdown au format de la FAQ par l'admin (`admin_knowledge_import`, tracé), embeddings calculés ensuite ; suppression d'une fiche après confirmation (`admin_knowledge_delete`, tracé ; elle revient si son fichier est réimporté, `DECISIONS.md` 2026-12-04) ; consommation sur 30 jours avec un coût indicatif, celle de l'environnement de l'écran. Depuis le 2026-12-10 (`DECISIONS.md`) : « Budget du mois » en tête de l'onglet, estimation du mois en cours (tokens de `ai_month_usage` aux prix de `core/ai/models.ts`, un modèle inconnu au prix le plus élevé), budget de 100 $ par mois (plafond réglé dans la console d'Anthropic) et alertes déjà envoyées. « Synthèse avant appel » d'un dossier : affichée à l'équipe, non enregistrée, journalisée sous le genre `case_summary`.
 
 ---
 
@@ -2460,6 +2481,7 @@ Voir `CLAUDE.md` section 13. Détail :
 | `/api/cron/listing-summaries` | `*/5 * * * *` | Résumés d'annonce demandés (L2-05) : 6 annonces au plus par passage, un appel du modèle rapide chacune |
 | `/api/cron/analyze-documents` | `*/5 * * * *` | Analyse des documents du dossier de vente en attente (L3-05) : 3 documents par passage, un appel de `MODELS.smart` chacun ; bornes sur 24 h glissantes (40 par bien, 60 par propriétaire, 500 pour le site) |
 | `/api/cron/document-freshness` | `20 5,6 * * *` | Documents périmés ou incomplets (avenant n° 2, `DECISIONS.md` 2026-12-08) : à 7 h 20 à Paris été comme hiver (la route ne fait rien à une autre heure de Paris) ; pour chaque bien non supprimé, non vendu, d'un compte actif, la liste « Documents à actualiser ou à compléter » ; notification `document.to_refresh` pour ce qui n'a jamais été dit (`document_freshness_notify`, clé unique par document et événement, par bien et type pour un dossier incomplet), oubli d'un dossier qui n'est plus incomplet |
+| `/api/cron/ai-budget` | `47 6 * * *` | Budget mensuel du modèle (`DECISIONS.md` 2026-12-10) : estimation du mois (Europe/Paris) à partir des tokens de `ai_messages` (conversations, suggestions, analyses et lectures rapides des documents, assistant du site) aux prix de `core/ai/models.ts` ; e-mail à toute l'équipe une fois par mois et par seuil franchi (50 $, 80 $, 100 $), gardé dans `ai_budget_alerts` ; le plafond lui-même est réglé dans la console d'Anthropic |
 | `/api/cron/anonymize-deleted` | `0 2 * * 0` | Anonymisation des comptes supprimés depuis plus de 30 jours ; au même passage, suppression des fichiers de pièces d'identité restés après la fin de leur pièce ou jamais déclarés depuis plus d'une heure (`DECISIONS.md` 2026-11-23) |
 | *(en base, sans route)* `subscriptions-daily` | `23 7 * * *` | Formules (L1-40) : `subscriptions_daily()` remet la vente d'un bien dont la formule est échue sur la formule en vigueur (Autonomie) et prévient une fois le propriétaire d'une formule qui se termine dans 30 jours (`plan.ending`, email par le job des notifications) |
 | *(en base, sans route)* `purge-estimations` | `53 3 * * *` | Analyses de valeur faites sans compte : `estimations_purge()` supprime celles qui ont plus de 12 mois et ne sont rattachées ni à un compte ni à un bien (politique de confidentialité, `DECISIONS.md` 2026-11-09) |

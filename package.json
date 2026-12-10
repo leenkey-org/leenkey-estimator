@@ -26,6 +26,7 @@
     "kb:eval": "node scripts/kb-eval.mjs",
     "ai:eval-search": "vitest run --config vitest.eval.config.ts tests/eval/search-requests",
     "ai:eval-replies": "vitest run --config vitest.eval.config.ts tests/eval/reply-suggestions",
+    "ai:compare-docs": "vitest run --config vitest.eval.config.ts tests/eval/document-models",
     "db:types": "scripts/db-types.sh",
     "stripe:listen": "stripe listen --events checkout.session.completed,charge.refunded --forward-to localhost:3000/api/webhooks/stripe",
     "backup": "scripts/backup.sh",

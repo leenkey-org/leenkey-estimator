@@ -527,6 +527,49 @@ export const frSaleFile = {
         "S'il s'agit du fichier unique de votre diagnostiqueur, retirez-le et utilisez «\u00A0Déposer mon DDT\u00A0».",
     },
     buyerSummary: "Ce que lit un acquéreur avec qui vous partagez ce document",
+    // The quick read of a property without the full analysis (DECISIONS.md 2026-12-10).
+    quick: {
+      title: "Lecture rapide",
+      intro:
+        "Notre assistant a lu le début de ce document pour le ranger dans votre dossier : son type, sa date et sa validité.",
+      type: (label: string) => `Type reconnu : ${label}`,
+      validUntil: (date: string) => `Fin de validité indiquée dans le document : ${date}`,
+      included: "Analyse complète incluse avec Accompagné et Sérénité.",
+      seeExample: "Voir un exemple",
+      // After an upgrade: the full analysis is on its way.
+      upgrading: "Analyse complète en cours… Elle s'affiche ici dans quelques minutes.",
+    },
+    // A static example of a full analysis, for a fictitious DPE (Cédric,
+    // 2026-12-10): never the document of the seller.
+    example: {
+      badge: "Exemple",
+      title: "Exemple d'analyse complète",
+      intro:
+        "Voici ce que l'analyse complète donne pour un document fictif. Ce n'est pas l'un de vos documents.",
+      document: "DPE fictif d'un appartement de 3 pièces, daté du 12 mars 2024",
+      summary:
+        "Le logement est classé D pour l'énergie et C pour le climat. Le diagnostic recommande d'isoler les murs par l'intérieur et de remplacer les fenêtres en simple vitrage du séjour.",
+      facts: [
+        { label: "Classe énergie", value: "D, 198 kWh/m²/an" },
+        { label: "Classe climat", value: "C, 28 kg CO₂/m²/an" },
+        { label: "Coûts annuels d'énergie indiqués", value: "Entre 1 100 € et 1 500 € par an" },
+        { label: "Fin de validité", value: "11 mars 2034" },
+      ],
+      points: [
+        {
+          level: "attention",
+          text: "Les fenêtres en simple vitrage du séjour sont signalées comme la principale source de déperdition.",
+        },
+        {
+          level: "info",
+          text: "Le diagnostic indique qu'une isolation des murs par l'intérieur permettrait d'atteindre la classe C.",
+        },
+      ],
+      blurred: "La suite de l'exemple est floutée.",
+      included: "Analyse complète incluse avec Accompagné et Sérénité",
+      text: "Synthèse, points clés, points d'attention, informations affichables sur votre annonce, et réponses de l'assistant à vos acquéreurs à partir des documents que vous leur partagez.",
+      action: "Choisir une formule",
+    },
     publicFacts: {
       title: "Informations affichables sur votre annonce",
       help: "Vous décidez\u00A0: ces informations n'apparaissent sur votre annonce que si vous le choisissez. Relisez-les avant de les afficher.",

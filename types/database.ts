@@ -113,6 +113,36 @@ export type Database = {
           },
         ]
       }
+      ai_budget_alerts: {
+        Row: {
+          created_at: string
+          estimated_usd: number
+          id: string
+          month: string
+          sent_at: string | null
+          threshold_usd: number
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          estimated_usd: number
+          id?: string
+          month: string
+          sent_at?: string | null
+          threshold_usd: number
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          estimated_usd?: number
+          id?: string
+          month?: string
+          sent_at?: string | null
+          threshold_usd?: number
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       ai_conversations: {
         Row: {
           context: string
@@ -917,6 +947,7 @@ export type Database = {
           analysis: Json | null
           analysis_attempts: number
           analysis_error: string | null
+          analysis_level: string | null
           analysis_retried_at: string[]
           analysis_started_at: string | null
           analyzed_at: string | null
@@ -942,6 +973,7 @@ export type Database = {
           analysis?: Json | null
           analysis_attempts?: number
           analysis_error?: string | null
+          analysis_level?: string | null
           analysis_retried_at?: string[]
           analysis_started_at?: string | null
           analyzed_at?: string | null
@@ -967,6 +999,7 @@ export type Database = {
           analysis?: Json | null
           analysis_attempts?: number
           analysis_error?: string | null
+          analysis_level?: string | null
           analysis_retried_at?: string[]
           analysis_started_at?: string | null
           analyzed_at?: string | null
@@ -3458,6 +3491,17 @@ export type Database = {
           cache_write_tokens: number
         }[]
       }
+      ai_month_usage: {
+        Args: { p_month?: string }
+        Returns: {
+          model: string
+          answers: number
+          input_tokens: number
+          output_tokens: number
+          cache_read_tokens: number
+          cache_write_tokens: number
+        }[]
+      }
       admin_case_add_note: {
         Args: { p_case: string; p_body: string }
         Returns: string
@@ -4388,6 +4432,8 @@ export type Database = {
           analyzed_at: string
           error: string
           document_id: string
+          level: string
+          upgrading: boolean
         }[]
       }
       document_analysis_claim: {
@@ -4406,6 +4452,7 @@ export type Database = {
           type: Database["public"]["Enums"]["document_type"]
           title: string
           storage_path: string
+          level: string
         }[]
       }
       document_analysis_fail: {
@@ -4413,7 +4460,7 @@ export type Database = {
         Returns: undefined
       }
       document_analysis_record: {
-        Args: { p_document: string; p_analysis: Json }
+        Args: { p_document: string; p_analysis: Json; p_level?: string }
         Returns: boolean
       }
       document_analysis_release: {
@@ -4552,6 +4599,13 @@ export type Database = {
       }
       has_buyer_relation: {
         Args: { b: string; p: string }
+        Returns: boolean
+      }
+      property_has_feature: {
+        Args: {
+          p_feature: Database["public"]["Enums"]["plan_feature"]
+          p_property: string
+        }
         Returns: boolean
       }
       has_entitlement: {
@@ -5485,6 +5539,8 @@ export type Database = {
           public_facts_approved_at: string
           retries_left: number
           waiting_since: string
+          level: string
+          upgrading: boolean
         }[]
       }
       shared_document_answers: {
@@ -5504,6 +5560,10 @@ export type Database = {
           listing_id: string
           listing_title: string
         }[]
+      }
+      shared_document_answers_withheld: {
+        Args: { p_listing?: string }
+        Returns: number
       }
       shared_document_summaries: {
         Args: Record<PropertyKey, never>
@@ -5832,6 +5892,7 @@ export type Database = {
         | "deep_document_review"
         | "notary_coordination"
         | "closing_follow_up"
+        | "ai_extended"
       property_type: "appartement" | "maison" | "terrain" | "autre"
       user_role: "seller" | "buyer" | "admin"
       visit_status: "requested" | "confirmed" | "done" | "cancelled"
@@ -6077,6 +6138,7 @@ export const Constants = {
         "deep_document_review",
         "notary_coordination",
         "closing_follow_up",
+        "ai_extended",
       ],
       property_type: ["appartement", "maison", "terrain", "autre"],
       user_role: ["seller", "buyer", "admin"],

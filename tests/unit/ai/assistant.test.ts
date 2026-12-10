@@ -545,11 +545,15 @@ describe("chatRequest", () => {
 });
 
 describe("dailyLimit", () => {
-  it("per role, the highest of several, the admin without limit (SPEC-V2 12)", () => {
+  it("per role, the highest of several, the admin without limit (SPEC-V2 12, DECISIONS.md 2026-12-10)", () => {
     expect(dailyLimit(["buyer"], { hasPaidProperty: false })).toBe(20);
-    expect(dailyLimit(["seller"], { hasPaidProperty: false })).toBe(30);
+    // 10 a day for a seller without a paid property (was 30).
+    expect(dailyLimit(["seller"], { hasPaidProperty: false })).toBe(10);
+    expect(AI_DAILY_LIMITS.seller).toBe(10);
     expect(dailyLimit(["seller"], { hasPaidProperty: true })).toBe(100);
-    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: false })).toBe(30);
+    // A seller who buys too: the limit of the buyer, the highest.
+    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: false })).toBe(20);
+    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: true })).toBe(100);
     expect(dailyLimit(["admin", "seller"], { hasPaidProperty: false })).toBeNull();
     expect(dailyLimit([], { hasPaidProperty: false })).toBe(0);
     expect(AI_DAILY_LIMITS.sellerPaid).toBe(100);

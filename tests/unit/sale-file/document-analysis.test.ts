@@ -486,6 +486,7 @@ const claimed = (overrides: Partial<Claimed> = {}): Claimed => ({
   property_type: "appartement",
   surface_m2: 68,
   carrez_m2: 66.5,
+  level: "full",
   ...overrides,
 });
 
@@ -597,7 +598,10 @@ describe("the scheduled task", () => {
     });
     expect(Array.isArray(content) && content[1]).toMatchObject({ type: "text" });
     expect(admin.closed()).toEqual([
-      { name: "document_analysis_record", args: { p_document: "d1", p_analysis: valid } },
+      {
+        name: "document_analysis_record",
+        args: { p_document: "d1", p_analysis: valid, p_level: "full" },
+      },
     ]);
     // Logged with its tokens, in the name of the owner, without the file.
     expect(admin.logged[0]).toEqual({
@@ -857,7 +861,7 @@ describe("the scheduled task", () => {
       expect(run).toEqual({ analysed: 1, failed: 0, left: 0, released: 0 });
       expect(admin.closed()[0]).toEqual({
         name: "document_analysis_record",
-        args: { p_document: "d1", p_analysis: valid },
+        args: { p_document: "d1", p_analysis: valid, p_level: "full" },
       });
       expect(admin.updates).toEqual([{ table: "documents", row: { page_count: 120 }, id: "d1" }]);
       // Logged with the size of the text, never the text itself.
@@ -993,6 +997,8 @@ describe("what the screens show", () => {
       status: "done",
       error: null,
       analysis: valid,
+      quick: null,
+      upgrading: false,
       publicFactsShown: false,
       retriesLeft: 0,
       delayed: false,
@@ -1017,6 +1023,8 @@ describe("what the screens show", () => {
       status: "failed",
       error: "unreadable",
       analysis: null,
+      quick: null,
+      upgrading: false,
       publicFactsShown: false,
       retriesLeft: 2,
       delayed: false,

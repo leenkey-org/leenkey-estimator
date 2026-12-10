@@ -90,6 +90,19 @@ export const frEmails = {
     advisorTeamInterventionAction: "Voir la demande",
   },
   // L1-22: several listings sent for review at once, in one email (SPEC-V2 10).
+  // The monthly budget of the model (DECISIONS.md 2026-12-10), to the team.
+  aiBudget: {
+    subject: (threshold: string, month: string) =>
+      `Assistant IA : ${threshold} dépassés en ${month}`,
+    title: (threshold: string) => `La consommation de l'assistant dépasse ${threshold} ce mois-ci`,
+    text: (estimate: string, month: string) =>
+      `Estimation de la consommation de ${month} : ${estimate}, à partir des tokens enregistrés (conversations, suggestions, analyses de documents, assistant du site).`,
+    cap: (cap: string) =>
+      `Budget du mois : ${cap}. Le plafond se règle dans la console d'Anthropic, où la consommation exacte se lit aussi.`,
+    capReached:
+      "Le budget du mois est atteint : au plafond fixé dans la console d'Anthropic, l'assistant cesse de répondre jusqu'au mois suivant.",
+    action: "Voir la consommation",
+  },
   listingsToReview: {
     subject: (count: number) => `${count} annonces à valider`,
     title: (count: number) => `${count} annonces attendent votre relecture`,
