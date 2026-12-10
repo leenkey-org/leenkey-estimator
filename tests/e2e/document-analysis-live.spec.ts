@@ -375,7 +375,7 @@ test("Autonomie : lecture rapide d'un document et exemple d'analyse complète", 
     // document (the model of the tests: 14 March 2025, 10 years), no summary.
     await expect(seller.getByText(/Document daté du 14\smars\s2025/).first()).toBeVisible();
     await expect(
-      seller.getByText(/Fin de validité indiquée dans le document : 14\smars\s2035/).first(),
+      seller.getByText(/Fin de validité indiquée dans le document\s: 14\smars\s2035/).first(),
     ).toBeVisible();
     await expect(
       seller.getByText("Résumé de l'assistant de test pour le vendeur (dpe)."),
