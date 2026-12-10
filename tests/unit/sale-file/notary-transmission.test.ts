@@ -114,7 +114,7 @@ describe("the token of a link", () => {
     expect(notaryPagePath("abc")).toBe("/notaire/abc");
   });
 
-  it("a link sent whose 30 days have passed reads « expiré »", () => {
+  it("a link sent whose 30 days have passed reads «\u00A0expiré\u00A0»", () => {
     const now = new Date("2026-12-10T12:00:00Z");
     expect(effectiveStatus("sent", "2026-12-10T11:00:00Z", now)).toBe("expired");
     expect(effectiveStatus("sent", "2027-01-09T12:00:00Z", now)).toBe("sent");
@@ -177,7 +177,7 @@ describe("the email to the notary", () => {
     expect(html).toContain('href="https://leenkey-v2.vercel.app/notaire/abc"');
     expect(text).toContain("Consulter le dossier");
     expect(text).toContain("jusqu'au 9 janvier 2027");
-    expect(text).toContain("Une pièce manque ? Écrivez à contact@leenkey.fr.");
+    expect(text).toContain("Une pièce manque\u00A0? Écrivez à contact@leenkey.fr.");
     // No account: no link to notification settings.
     expect(html).not.toContain("/compte/notifications");
   });
@@ -234,7 +234,7 @@ describe("the notifications", () => {
     const asked = await renderNotificationEmail(planned(queued({}), "team"));
     expect(asked?.subject).toBe("Dossier notaire à vérifier");
     expect(asked?.text).toContain(
-      "Bruno M. demande la vérification de son dossier notaire (LK-0008) : 2 pièces.",
+      "Bruno M. demande la vérification de son dossier notaire (LK-0008)\u00A0: 2 pièces.",
     );
     expect(asked?.html).toContain(`/admin/annonces/${b}#dossier-notaire`);
     const sent = await renderNotificationEmail(
@@ -270,7 +270,7 @@ describe("the notifications", () => {
     );
     expect(missing?.subject).toBe(frNotaryTransmission.emails.missingPiece.subject);
     expect(missing?.text).toContain("Bonjour Bruno,");
-    expect(missing?.text).toContain("Notre remarque : Le mesurage Carrez manque.");
+    expect(missing?.text).toContain("Notre remarque\u00A0: Le mesurage Carrez manque.");
     const checked = await renderNotificationEmail(
       planned(queued({ ...seller, type: "notary.checked", data: {} }), "recipient"),
     );

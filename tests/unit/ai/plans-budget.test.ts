@@ -113,9 +113,9 @@ describe("the quick read: what the model must write (Zod)", () => {
     expect(quickReadSchema.safeParse({ ...quick, summary_seller: "Résumé" }).success).toBe(false);
   });
 
-  it("keeps only its keys from an answer, an unknown type « autre », an empty date none", () => {
+  it("keeps only its keys from an answer, an unknown type «\u00A0autre\u00A0», an empty date none", () => {
     const read = parseQuickRead(
-      `Voici : ${JSON.stringify({
+      `Voici\u00A0: ${JSON.stringify({
         ...quick,
         type_detected: "rapport_inconnu",
         date: "",
@@ -148,7 +148,7 @@ describe("the quick read: what the model must write (Zod)", () => {
 });
 
 describe("the level of a document claimed", () => {
-  it("« quick » only when the queue says so; anything else is the full analysis", () => {
+  it("«\u00A0quick\u00A0» only when the queue says so; anything else is the full analysis", () => {
     expect(analysisLevelOf({ level: "quick" })).toBe("quick");
     expect(analysisLevelOf({ level: "full" })).toBe("full");
     expect(analysisLevelOf({ level: null })).toBe("full");
@@ -381,7 +381,7 @@ describe("what the seller sees of a quick read", () => {
     expect(html).not.toContain(frSaleFile.analysis.quick.included);
   });
 
-  it("the example: labelled « Exemple », a fictitious document, partly blurred, with the way to choose a plan", () => {
+  it("the example: labelled «\u00A0Exemple\u00A0», a fictitious document, partly blurred, with the way to choose a plan", () => {
     const html = render(createElement(AnalysisExample, { propertyId: PROPERTY }));
     const example = frSaleFile.analysis.example;
     expect(html).toContain(`>${example.badge}<`);
@@ -551,12 +551,12 @@ describe("the daily task of the budget", () => {
     expect(mocks.emails).toEqual([
       {
         to: ["cedric@leenkey.fr"],
-        subject: "Assistant IA : 50\u00A0$ dépassés en décembre 2026",
+        subject: "Assistant IA\u00A0: 50\u00A0$ dépassés en décembre 2026",
         idempotencyKey: "ai-budget-2026-12-01-50",
       },
       {
         to: ["cedric@leenkey.fr"],
-        subject: "Assistant IA : 80\u00A0$ dépassés en décembre 2026",
+        subject: "Assistant IA\u00A0: 80\u00A0$ dépassés en décembre 2026",
         idempotencyKey: "ai-budget-2026-12-01-80",
       },
     ]);
