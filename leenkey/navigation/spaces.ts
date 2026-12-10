@@ -49,6 +49,8 @@ export const ROUTES = {
   buyerDocuments: "/acquereur/documents",
   /** The alerts of a buyer (L3-06). */
   buyerAlerts: "/acquereur/alertes",
+  /** The data of the account, readable (DECISIONS.md 2026-12-10). */
+  accountData: "/compte/donnees",
   /** The data of the account, as a JSON file (L2-10, route handler). */
   accountExport: "/compte/export",
   accountDeletion: "/compte/supprimer",

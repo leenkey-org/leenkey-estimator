@@ -130,10 +130,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
 
           <AccountSection id="compte-donnees" title={t.sections.data}>
             <AccountRow
-              href={ROUTES.accountExport}
+              href={ROUTES.accountData}
               label={t.rows.export}
               value={t.rows.exportValue}
-              download
             />
             {account.roles.includes("admin") ? null : (
               <AccountRow

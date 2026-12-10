@@ -98,15 +98,15 @@ test("inscription d'un acquéreur", async ({ page, browser }) => {
   await expect(other).toHaveURL(/\/acquereur/);
 });
 
-test("« Télécharger mes données » : un fichier JSON de ce que contient le compte", async ({
+test("« Mes données » : le fichier JSON de ce que contient le compte, en bas de la page", async ({
   browser,
 }) => {
   const page = await newPage(browser);
-  await signIn(page, email, password);
-  const data = page.getByRole("region", { name: "Mes données" });
+  await signIn(page, email, password, "/compte/donnees");
+  await expect(page.getByRole("main").getByText("Camille", { exact: true })).toBeVisible();
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    data.getByRole("link", { name: /Télécharger mes données/ }).click(),
+    page.getByRole("link", { name: /Fichier technique \(JSON\)/ }).click(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^leenkey-mes-donnees-\d{4}-\d{2}-\d{2}\.json$/);
   const file = JSON.parse(await readFile((await download.path()) ?? "", "utf8")) as Record<
@@ -137,9 +137,9 @@ test("la suppression du compte, à 390 px : expliquée, confirmée, puis la conn
     await expect(page.getByRole("heading", { level: 2, name: section })).toBeVisible();
   }
   await expect(page.getByText("que la loi nous impose de garder 10 ans")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Télécharger mes données" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Voir mes données" })).toHaveAttribute(
     "href",
-    "/compte/export",
+    "/compte/donnees",
   );
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.evaluate(() => document.fonts.ready);
