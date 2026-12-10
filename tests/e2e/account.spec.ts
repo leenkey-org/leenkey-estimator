@@ -154,9 +154,9 @@ test("« Mes données » : les données du compte, lisibles", async ({ page }) =
   }
   await expect(page.getByRole("heading", { level: 3, name: /^Biens/ })).toBeVisible();
   await expect(
-    page.getByText("Appartement 3 pièces avec balcon, proche gare").first(),
+    page.locator("main").getByText("Appartement 3 pièces avec balcon, proche gare").first(),
   ).toBeVisible();
-  await expect(page.getByText("seller_a@test.leenkey.fr").first()).toBeVisible();
+  await expect(page.locator("main").getByText("seller_a@test.leenkey.fr").first()).toBeVisible();
 
   // The only main action: « Enregistrer en PDF ».
   await expect(page.getByRole("button", { name: "Enregistrer en PDF" })).toBeVisible();
