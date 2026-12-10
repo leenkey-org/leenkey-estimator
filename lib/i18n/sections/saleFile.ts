@@ -177,11 +177,15 @@ export const frSaleFile = {
   seller: {
     metaTitle: "Documents · Ma vente · Leenkey",
     title: "Documents",
+    // One sentence, the explanations under « En savoir plus » (audit UX
+    // P-05, Cédric 2026-12-10).
     intro:
-      "Rassemblez ici les pièces de votre vente. Vous choisissez ce que vous partagez, et avec qui : un acquéreur ne voit un document que si vous le partagez avec lui.",
+      "Rassemblez ici les pièces de votre vente, puis choisissez ce que vous partagez et avec qui.",
+    learnMore: "En savoir plus",
+    sharing: "Un acquéreur ne voit un document que si vous le partagez avec lui.",
     disclaimer:
       "Cette liste est une aide : les pièces à fournir dépendent de votre bien. Faites-la confirmer par votre diagnostiqueur certifié et votre notaire.",
-    // Under the count of the notary file, when a document is asked for after it.
+    // Under « En savoir plus », when a document is asked for after the notary file.
     notaryScope:
       "Le dossier notaire compte les pièces à réunir avant le compromis. L'état daté vient ensuite, avant la signature.",
     stagesTitle: "Les étapes de votre dossier",

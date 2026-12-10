@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { FilterPills } from "@/components/shared/filter-pills";
 import { FinancingBadge, FinancingMention } from "@/components/shared/financing-badge";
 import { InfoNote } from "@/components/shared/info-note";
+import { LearnMore } from "@/components/shared/learn-more";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { ProgressBar } from "@/components/shared/progress-bar";
 import { pillClassName } from "@/components/shared/status-badge";
@@ -326,9 +327,14 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
             value={checklist.total === 0 ? 0 : (checklist.done / checklist.total) * 100}
           />
         </div>
-        {checklist.stages.some((item) => item.stage === "deed" && item.total > 0) ? (
-          <p className="text-lk-caption text-pretty text-lk-ink-3">{t.notaryScope}</p>
-        ) : null}
+        {/* The essential first, the explanations on demand (audit UX P-05). */}
+        <LearnMore summary={t.learnMore}>
+          <p>{t.sharing}</p>
+          {checklist.stages.some((item) => item.stage === "deed" && item.total > 0) ? (
+            <p>{t.notaryScope}</p>
+          ) : null}
+          <p>{t.stagesIntro}</p>
+        </LearnMore>
       </div>
 
       <ConsistencyPoints points={points} reader="seller" changeHref={changeHref} />
@@ -352,7 +358,6 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
             <h3 id="file-stages" className={sectionTitle}>
               {t.stagesTitle}
             </h3>
-            <p className="text-lk-caption text-pretty text-lk-ink-3">{t.stagesIntro}</p>
           </div>
           <TaskList items={stageItems} stateLabels={t.stageStates} />
         </section>

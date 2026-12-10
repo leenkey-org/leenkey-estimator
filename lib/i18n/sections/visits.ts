@@ -11,10 +11,13 @@ export const frVisits = {
     offline:
       "Vous pourrez ouvrir des créneaux et inviter des acquéreurs quand votre annonce sera en ligne.",
     // The DDT before the first visit (Cédric, DECISIONS.md 2026-11-27): the
-    // diagnostics the rules ask before it (LKD02), named.
+    // diagnostics the rules ask before it (LKD02), in a list under a short
+    // sentence (audit UX P-05, Cédric 2026-12-10).
     ddt: {
-      missing: (names: string) =>
-        `Avant la première visite, déposez votre dossier de diagnostics techniques (DDT), ou chacun de ces diagnostics : ${names}. Vous pourrez ensuite ouvrir des créneaux et inviter des acquéreurs.`,
+      missing: "Déposez vos diagnostics avant la première visite :",
+      missingList: "Diagnostics à déposer",
+      missingAfter:
+        "Votre dossier de diagnostics techniques (DDT) peut tous les réunir. Vous pourrez ensuite ouvrir des créneaux et inviter des acquéreurs.",
       slotsKept:
         "Vos créneaux déjà ouverts sont conservés : ils pourront être réservés une fois vos diagnostics déposés.",
       action: "Déposer mes diagnostics",
