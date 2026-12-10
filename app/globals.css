@@ -1066,6 +1066,36 @@ html {
   }
 }
 
+/* « Mes données » printed or saved as a PDF (/compte/donnees, DECISIONS.md
+   2026-12-10): the page alone, without what surrounds it (navigation, column
+   of the space, bar of the tabs, footer, assistant, banners): every element
+   that neither holds the view, nor is it, nor is inside it, is not printed.
+   A4, its margins, a page per group of data. Its folded lists are opened by
+   PrintButton (beforeprint). */
+@page lk-data {
+  size: A4;
+  margin: 16mm 14mm;
+}
+@media print {
+  body:has([data-print-view])
+    *:not(:has([data-print-view])):not([data-print-view]):not([data-print-view] *) {
+    display: none !important;
+  }
+  body:has([data-print-view]) {
+    background: white;
+  }
+  [data-print-view] {
+    page: lk-data;
+  }
+  [data-print-view] .lk-print-section + .lk-print-section {
+    break-before: page;
+  }
+  [data-print-view] h2,
+  [data-print-view] h3 {
+    break-after: avoid;
+  }
+}
+
 /* Skeleton pulse (DESIGN.md 10.8): opacity 0.6 → 1 in 1.2 s */
 @keyframes lk-skeleton {
   from {
