@@ -32,6 +32,8 @@ export const frMessaging = {
     with: (name: string) => `Avec ${name}`,
     withFinancing: (name: string, financing: string) => `Avec ${name}\u00A0· ${financing}`,
     // L1-25: the financing of the buyer, for the seller.
+    // Its mention, once, folded under the header (audit UX P-08, Cédric 2026-12-10).
+    financingAbout: "À propos du statut de financement",
     you: "Vous",
     menu: "Plus d'actions",
     report: "Signaler la conversation",

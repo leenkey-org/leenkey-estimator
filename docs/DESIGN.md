@@ -738,7 +738,7 @@ Ligne de détail possible sous le badge : « Contrôlé par Leenkey le 30/09/202
 
 ### 10.5 Messagerie et assistant
 
-**ConversationHeader** : fond blanc, bordure basse, padding 16 × 16 × 12. Retour (`IconButton stone`) ; vignette du bien 44 × 44 rayon 4 ; titre 14 px 600 tronqué (« Appartement 3 p · Savigny-sur-Orge ») ; sous-titre 12 px `--lk-ink-3` « Avec Thomas · justificatif vérifié » ; menu `MoreVertical`.
+**ConversationHeader** : fond blanc, bordure basse, padding 16 × 16 × 12. Retour (`IconButton stone`) ; vignette du bien 44 × 44 rayon 4 ; titre 14 px 600 tronqué (« Appartement 3 p · Savigny-sur-Orge ») ; sous-titre 12 px `--lk-ink-3` « Avec Thomas · justificatif vérifié », sur deux lignes au plus sous 768 px, une ensuite ; menu `MoreVertical`. Côté vendeur, la mention sur les justificatifs (SPEC-V2 section 4) n'est plus un bandeau collé sous l'en-tête : une seule fois, repliée sous lui en haut du fil (`LearnMore` « À propos du statut de financement »), elle part avec le défilement (audit UX P-08, accord de Cédric du 2026-12-10).
 
 **MessageBubble** : largeur max 82 %, padding 12 × 14, 14 px / 1,5.
 - Reçu : fond blanc, bordure `--lk-line`, rayon `6 6 6 2`.
