@@ -65,7 +65,8 @@ export async function pdfTextByPage(
   const maxChars = options.maxChars ?? PDF_TEXT_DEFAULTS.maxChars;
   const deadline = Date.now() + (options.timeoutMs ?? PDF_TEXT_DEFAULTS.timeoutMs);
   if (data.byteLength === 0 || data.byteLength > maxBytes) return null;
-  const late = () => Date.now() > deadline || options.signal?.aborted === true;
+  // At the deadline it is late: a time of 0 reads no page, however fast the opening.
+  const late = () => Date.now() >= deadline || options.signal?.aborted === true;
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => {

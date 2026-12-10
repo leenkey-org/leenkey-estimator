@@ -31,6 +31,8 @@ export const ROUTES = {
   buyerVisits: "/acquereur/visites",
   visit: "/visites",
   assistant: "/assistant",
+  /** The assistant of the buyer, about no listing in particular (L2-06). */
+  buyerAssistant: "/assistant?contexte=acquereur",
   /** How the assistant uses artificial intelligence (L1-43). */
   aiPolicy: "/intelligence-artificielle",
   messages: "/messages",
@@ -67,6 +69,12 @@ export const ROUTES = {
   adminInterventions: "/admin/messages/interventions",
   adminAssistant: "/admin/assistant",
 } as const;
+
+/**
+ * The dialog of the assistant of the public site (VisitorAssistant), opened
+ * by the « Assistant » tab of a visitor (requestDialog, DECISIONS.md 2026-12-10).
+ */
+export const VISITOR_ASSISTANT_DIALOG = "visitor-assistant";
 
 /**
  * Space a path belongs to: the back office, the seller and the buyer areas

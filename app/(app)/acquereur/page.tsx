@@ -1,5 +1,3 @@
-import { buyerAssistantHref } from "@/leenkey/ai/components/assistant-ask-link";
-import { AssistantHeaderLink } from "@/leenkey/ai/components/assistant-header-link";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,7 +18,7 @@ import { RecentConversations } from "@/leenkey/messaging/components/recent-conve
 import { BuyerOffersList } from "@/leenkey/offers/components/buyer-offers-list";
 import { buyerOffers } from "@/leenkey/offers/queries";
 import { listConversations } from "@/leenkey/messaging/queries";
-import { SpaceNotificationBell } from "@/leenkey/navigation/components/space";
+import { SpaceAccountLink, SpaceNotificationBell } from "@/leenkey/navigation/components/space";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { toPropertyCard } from "@/leenkey/search/cards";
 import { BuyerVisitsList } from "@/leenkey/visits/components/buyer-visits-list";
@@ -218,9 +216,10 @@ export default async function BuyerHomePage() {
           </h1>
           <p className="text-lk-body text-pretty text-lk-ink-2">{t.description}</p>
         </div>
-        {/* The assistant beside the bell on a phone (L2-06); from 768 px, AssistantFab and the TopNav. */}
+        {/* « Mon compte » beside the bell on a phone: the assistant took « Compte » in the
+            tabs (DECISIONS.md 2026-12-10); from 768 px, the TopNav. */}
         <div className="flex shrink-0 items-center gap-2 md:hidden">
-          <AssistantHeaderLink href={buyerAssistantHref()} tone="light" />
+          <SpaceAccountLink roles={profile.roles} />
           <SpaceNotificationBell roles={profile.roles} profileId={profile.id} />
         </div>
       </div>

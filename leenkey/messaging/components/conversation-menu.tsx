@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import * as MenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
@@ -9,6 +10,7 @@ import { facadeScope } from "@/components/shared/facade-root";
 import { IconButton } from "@/components/shared/icon-button";
 import { Textarea } from "@/components/shared/textarea";
 import { reportConversation } from "@/core/messaging/actions";
+import { hideConversation } from "@/leenkey/messaging/actions";
 import { REPORT_REASON_MAX } from "@/lib/validations/messaging";
 import { frMessaging } from "@/lib/i18n/sections/messaging";
 import { cn } from "@/lib/utils";
@@ -28,14 +30,16 @@ const itemClassName = cn(
  * Menu of a conversation (MoreVertical, docs/DESIGN.md 10.5): the way back to
  * what it is about (« Voir l'annonce », « Voir mon bien », DECISIONS
  * 2026-10-26), then « Signaler la conversation » (SPEC-V2 8.6), with its
- * reason, for the Leenkey team. The menu as the AccountMenu (Radix, not
- * modal); the reason in a dialog (10.8), after which the focus comes back to
- * the menu button.
+ * reason, for the Leenkey team, and « Supprimer la conversation » (DECISIONS.md
+ * 2026-12-09: from one's own list only, back to the list once confirmed). The
+ * menu as the AccountMenu (Radix, not modal); the reason and the confirmation
+ * in a dialog (10.8), after which the focus comes back to the menu button.
  */
 export function ConversationMenu({
   conversationId,
   link,
   report = true,
+  hide = false,
   onReported,
 }: {
   conversationId: string;
@@ -43,9 +47,15 @@ export function ConversationMenu({
   link?: { href: string; label: string };
   /** Not between a seller and the Leenkey team (L1-34): the link only. */
   report?: boolean;
+  /** « Supprimer la conversation »: a listing conversation, never the adviser's. */
+  hide?: boolean;
   onReported: () => void;
 }) {
+  const router = useRouter();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const [hiding, setHiding] = useState(false);
+  const [hideError, setHideError] = useState<string | null>(null);
+  const [hideWorking, setHideWorking] = useState(false);
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -78,6 +88,27 @@ export function ConversationMenu({
     } else {
       setError(t.report.unavailable);
     }
+  };
+
+  const confirmHide = async () => {
+    setHideWorking(true);
+    setHideError(null);
+    let result: Awaited<ReturnType<typeof hideConversation>> | null = null;
+    try {
+      result = await hideConversation(conversationId);
+    } catch (caught) {
+      // Network lost, or a page older than the last deployment.
+      console.error("[messaging] conversation not hidden", caught);
+    }
+    if (result?.ok) {
+      // Stays « working » until the list replaces the conversation.
+      router.replace("/messages?supprimee=1");
+      return;
+    }
+    setHideWorking(false);
+    setHideError(
+      result?.ok === false && result.error === "advisor" ? t.hide.advisor : t.hide.unavailable,
+    );
   };
 
   return (
@@ -121,6 +152,17 @@ export function ConversationMenu({
                 {t.thread.report}
               </MenuPrimitive.Item>
             ) : null}
+            {hide ? (
+              <MenuPrimitive.Item
+                className={itemClassName}
+                onSelect={() => {
+                  setHideError(null);
+                  setHiding(true);
+                }}
+              >
+                {t.thread.hide}
+              </MenuPrimitive.Item>
+            ) : null}
           </MenuPrimitive.Content>
         </MenuPrimitive.Portal>
       </MenuPrimitive.Root>
@@ -150,6 +192,22 @@ export function ConversationMenu({
           }}
         />
       </ConfirmDialog>
+      <ConfirmDialog
+        open={hiding}
+        title={t.hide.title}
+        description={t.hide.text}
+        confirmLabel={t.hide.confirm}
+        confirmVariant="danger"
+        labels={t.dialog}
+        working={hideWorking}
+        error={hideError}
+        onConfirm={() => void confirmHide()}
+        onClose={() => setHiding(false)}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          triggerRef.current?.focus();
+        }}
+      />
     </>
   );
 }

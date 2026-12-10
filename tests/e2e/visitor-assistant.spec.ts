@@ -11,6 +11,7 @@ import { expect, test, type Page } from "@playwright/test";
 // the day): about 28 questions a run (mobile and desktop), so three runs a
 // day on the same base before the 100 of the site are used up (« très
 // sollicité »); a fresh stack, or the next day, starts again from none.
+// On a phone, the « Assistant » tab opens it (DECISIONS.md 2026-12-10).
 
 const seeded = process.env.E2E_SEED === "1";
 const mocked = process.env.AI_MOCK === "1";
@@ -19,11 +20,20 @@ const answerTo = (question: string) => `Réponse de test de l'assistant du site 
 
 test.skip(!seeded || !mocked, "base et modèle déterministe requis (E2E_SEED=1, AI_MOCK=1)");
 
+/** « Une question ? » from 768 px, the « Assistant » tab on a phone (DECISIONS.md 2026-12-10). */
+function opener(page: Page) {
+  return (page.viewportSize()?.width ?? 0) < 768
+    ? page.getByRole("navigation", { name: "Navigation principale" }).getByRole("button", {
+        name: "Assistant",
+      })
+    : page.getByRole("button", { name: "Une question ?" });
+}
+
 /** Opens the panel: a click before the page is hydrated opens nothing, clicked again until it does. */
 async function openPanel(page: Page) {
   const panel = page.getByRole("dialog", { name: "Assistant Leenkey" });
   await expect(async () => {
-    await page.getByRole("button", { name: "Une question ?" }).click();
+    await opener(page).click();
     await expect(panel).toBeVisible({ timeout: 1_000 });
   }).toPass({ timeout: 15_000 });
   return panel;
@@ -156,7 +166,25 @@ test("au-delà des questions du jour, la question est rendue et « Nous écrire 
   ).toHaveCount(0);
 });
 
-test("seulement sur les pages qui le proposent", async ({ page }) => {
+test("son bouton sur les pages qui le proposent ; sur téléphone, l'onglet de chaque page publique", async ({
+  page,
+  isMobile,
+}) => {
+  const tab = page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("button", { name: "Assistant" });
+  if (isMobile) {
+    // No round button over the page (DECISIONS.md 2026-12-10): the tab of the bar.
+    for (const path of ["/concept", "/vendre", "/qui-sommes-nous", "/contact", "/acheter"]) {
+      await page.goto(path);
+      await expect(page.getByRole("button", { name: "Une question ?" }), path).toHaveCount(0);
+      await expect(tab, path).toBeVisible();
+    }
+    // A page without the tabs has no assistant.
+    await page.goto("/cgu");
+    await expect(tab).toHaveCount(0);
+    return;
+  }
   for (const path of ["/concept", "/vendre"]) {
     await page.goto(path);
     await expect(page.getByRole("button", { name: "Une question ?" }), path).toBeVisible();
@@ -186,6 +214,21 @@ test("pas pour un compte connecté : il a l'assistant de son espace", async ({ p
     await expect(page).toHaveURL((url) => url.pathname === path);
     await expect(page.getByRole("contentinfo")).toBeVisible();
     await expect(page.getByRole("button", { name: "Une question ?" }), path).toHaveCount(0);
+    // On a phone, the « Assistant » tab leads to the assistant of the account.
+    await expect(
+      page.getByRole("navigation", { name: "Navigation principale" }).getByRole("button", {
+        name: "Assistant",
+      }),
+      path,
+    ).toHaveCount(0);
+    if ((page.viewportSize()?.width ?? 0) < 768) {
+      await expect(
+        page
+          .getByRole("navigation", { name: "Navigation principale" })
+          .getByRole("link", { name: "Assistant" }),
+        path,
+      ).toHaveAttribute("href", "/assistant?contexte=acquereur");
+    }
   }
 });
 

@@ -50,6 +50,12 @@ export type NavItem = {
    * to `href` (the first of them), the mobile menu lists them under it.
    */
   items?: readonly NavItem[];
+  /**
+   * BottomNav: a button that opens the dialog of this name on the page
+   * (requestDialog, dialog-request.ts) instead of a link, never the current
+   * tab; `href` is followed when no dialog of that name is on the page.
+   */
+  dialog?: string;
 };
 
 /** The path alone: no query, no hash, no trailing slash. */
@@ -83,6 +89,8 @@ export function currentHref(
   if (!path) return null;
   let best: { href: string; length: number } | null = null;
   for (const item of items) {
+    // A tab that opens a dialog is never the page.
+    if (item.dialog) continue;
     const group = (item.items ?? []).flatMap((link) => [link.href, ...(link.match ?? [])]);
     for (const prefix of [item.href, ...(item.match ?? []), ...group]) {
       const exact = item.exact && prefix === item.href;

@@ -21,7 +21,7 @@ type View = "price" | "savings";
 /**
  * The plans of /tarifs (V1 page): their contents from the plans table
  * (SPEC-V2 11 bis), the free plan put forward during the launch, and the
- * switch « Mon économie vs agence » that shows, for a paid plan, the saving
+ * switch « Mon économie face à une agence » that shows, for a paid plan, the saving
  * on the example of the home page instead of its price. On the navy of the
  * V1 (L1-50): the glass cards, « Commencer gratuitement » in the gradient
  * with its arrow, the paid plans in a white outline. « Commencer

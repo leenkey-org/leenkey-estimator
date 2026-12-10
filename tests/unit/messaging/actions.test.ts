@@ -14,9 +14,13 @@ const mocks = vi.hoisted(() => ({
   profile: null as { id: string; firstName: string | null; roles: string[] } | null,
   answers: [] as Answer[],
   calls: [] as Call[],
+  revalidated: [] as string[],
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({
+  revalidatePath: (path: string) => mocks.revalidated.push(path),
+}));
 vi.mock("@/core/auth/session", () => ({ getProfile: async () => mocks.profile }));
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => {
@@ -47,7 +51,7 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
-const { startConversation } = await import("@/leenkey/messaging/actions");
+const { hideConversation, startConversation } = await import("@/leenkey/messaging/actions");
 const { markConversationRead, messagesSince, reportConversation, sendMessage } =
   await import("@/core/messaging/actions");
 
@@ -67,6 +71,7 @@ beforeEach(() => {
   mocks.profile = buyer;
   mocks.answers.length = 0;
   mocks.calls.length = 0;
+  mocks.revalidated.length = 0;
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
@@ -249,5 +254,30 @@ describe("read marks, catching up and reports", () => {
         },
       },
     ]);
+  });
+});
+
+describe("« Supprimer la conversation » (DECISIONS.md 2026-12-09)", () => {
+  it("refuses an identifier that is not one, then asks for a session", async () => {
+    expect(await hideConversation("not-a-uuid")).toEqual({ ok: false, error: "invalid" });
+    mocks.profile = null;
+    expect(await hideConversation(CONVERSATION)).toEqual({ ok: false, error: "auth" });
+    expect(mocks.calls).toEqual([]);
+  });
+
+  it("hides the conversation for the account, then reads the list again", async () => {
+    expect(await hideConversation(CONVERSATION)).toEqual({ ok: true, data: null });
+    expect(mocks.calls).toEqual([
+      { target: "conversation_hide", op: "rpc", values: { p_conversation: CONVERSATION } },
+    ]);
+    expect(mocks.revalidated).toEqual(["/messages"]);
+  });
+
+  it("says the adviser's conversation stays, any other refusal as unavailable", async () => {
+    mocks.answers.push(refused("22023"));
+    expect(await hideConversation(CONVERSATION)).toEqual({ ok: false, error: "advisor" });
+    mocks.answers.push(refused("42501"));
+    expect(await hideConversation(CONVERSATION)).toEqual({ ok: false, error: "unavailable" });
+    expect(mocks.revalidated).toEqual([]);
   });
 });

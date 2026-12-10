@@ -469,6 +469,46 @@ export type Database = {
           },
         ]
       }
+      conversation_hides: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          hidden_at: string
+          id: string
+          profile_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          hidden_at?: string
+          id?: string
+          profile_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          hidden_at?: string
+          id?: string
+          profile_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_hides_conversation_id_fkey"
+            columns: ["conversation_id"]
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversation_hides_profile_id_fkey"
+            columns: ["profile_id"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       conversations: {
         Row: {
           buyer_id: string | null
@@ -3905,6 +3945,10 @@ export type Database = {
       case_has_check: {
         Args: { p_case: string }
         Returns: boolean
+      }
+      conversation_hide: {
+        Args: { p_conversation: string }
+        Returns: undefined
       }
       conversation_mark_read: {
         Args: { p_conversation_id: string }

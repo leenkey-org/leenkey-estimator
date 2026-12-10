@@ -257,6 +257,7 @@ Le schéma complet des tables est dans `docs/SPEC-V2.md`, section 4 (référence
 - Une `listing` en `published` est lisible par tous, y compris anonymes. Tout autre statut : propriétaire et admin seulement.
 - Le statut `suspended` n'est posé et levé que par l'admin. Le vendeur ne peut ni y entrer ni en sortir (transitions contrôlées par fonction SQL, jamais par un `update` direct du statut).
 - Une `conversation` et ses `messages` sont lisibles et modifiables uniquement par ses participants. L'admin lit, ne modifie pas.
+- « Supprimer la conversation » ne supprime rien (`DECISIONS.md` 2026-12-09) : `conversation_hides` retire une conversation `listing` de la seule liste de celui qui la cache (lecture de ses lignes seulement, écriture par `conversation_hide`, pour `auth.uid()` uniquement) ; aucune conversation ni aucun message n'est jamais effacé pour cela, et les vues de l'équipe ne la lisent pas.
 - Un `document` n'est lisible par un acquéreur que s'il existe une ligne `document_shares (document_id, buyer_id)`.
 - Un `visit_slot` n'est réservable par un acquéreur que s'il existe une `visit_invitations (property_id, buyer_id)`.
 - Une `offer` est lisible par son auteur, par le vendeur du bien concerné, et par l'admin. Le vendeur lit via la vue `offer_for_seller`, qui masque date de naissance, adresse, téléphone et e-mail de l'acquéreur tant que l'offre n'est pas acceptée.

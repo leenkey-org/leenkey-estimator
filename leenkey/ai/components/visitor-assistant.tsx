@@ -7,11 +7,12 @@ import { X } from "lucide-react";
 import { AssistantFab } from "@/components/shared/assistant-fab";
 import { Button } from "@/components/shared/button";
 import { Composer } from "@/components/shared/composer";
+import { useDialogRequest } from "@/components/shared/dialog-request";
 import { facadeScope } from "@/components/shared/facade-root";
 import { IconButton } from "@/components/shared/icon-button";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { MessageBubble } from "@/components/shared/message-bubble";
-import { ROUTES } from "@/leenkey/navigation/spaces";
+import { ROUTES, VISITOR_ASSISTANT_DIALOG } from "@/leenkey/navigation/spaces";
 import { frVisitorAssistant } from "@/lib/i18n/sections/visitorAssistant";
 import { cn } from "@/lib/utils";
 import { VISITOR_MESSAGE_MAX } from "@/lib/validations/assistant";
@@ -365,29 +366,41 @@ function VisitorChat({ field }: { field: RefObject<HTMLTextAreaElement | null> }
 }
 
 /**
- * The assistant of the public site (DECISIONS.md 2026-11-07): « Une
- * question ? » at the bottom right of the pages that show it (above the tabs
- * of a phone), a panel on the right from 768 px, the whole screen below;
- * the conversation kept from page to page in the tab (sessionStorage), and
- * its answer going on when the panel is closed.
+ * The assistant of the public site (DECISIONS.md 2026-11-07 and 2026-12-10):
+ * on a phone, the « Assistant » tab of a visitor opens it on every page with
+ * those tabs (requestDialog); from 768 px, « Une question ? » at the bottom
+ * right of the pages that show it (`fab`). A panel on the right from 768 px,
+ * the whole screen below; the conversation kept from page to page in the tab
+ * (sessionStorage), and its answer going on when the panel is closed. Closed,
+ * the focus goes back to what opened it, the tab included.
  */
-export function VisitorAssistant() {
+export function VisitorAssistant({ fab = false }: { fab?: boolean }) {
   const [open, setOpen] = useState(false);
   const empty = useEmptyChat();
   const field = useRef<HTMLTextAreaElement>(null);
+  // The tab that opened the panel (Radix gives the focus back to its own trigger only).
+  const opener = useRef<HTMLElement | null>(null);
+
+  useDialogRequest(VISITOR_ASSISTANT_DIALOG, (trigger) => {
+    opener.current = trigger;
+    setOpen(true);
+  });
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
-      <DialogPrimitive.Trigger asChild>
-        {/* On a phone, a round button above the tabs (its name read, not
-            shown), not to cover the page; with its name from 768 px. */}
-        <AssistantFab
-          aria-haspopup="dialog"
-          className="inline-flex w-12 justify-center gap-0 px-0 bottom-[calc(3.625rem+max(1.375rem,env(safe-area-inset-bottom))+0.75rem)] right-4 md:right-6 md:bottom-6 md:w-auto md:gap-2 md:px-4.5"
-        >
-          <span className="sr-only md:not-sr-only">{t.open}</span>
-        </AssistantFab>
-      </DialogPrimitive.Trigger>
+    <DialogPrimitive.Root
+      open={open}
+      onOpenChange={(next) => {
+        // Opened by « Une question ? »: Radix gives it the focus back.
+        if (next) opener.current = null;
+        setOpen(next);
+      }}
+    >
+      {fab ? (
+        <DialogPrimitive.Trigger asChild>
+          {/* From 768 px only (AssistantFab): on a phone, the tab of the bar. */}
+          <AssistantFab aria-haspopup="dialog">{t.open}</AssistantFab>
+        </DialogPrimitive.Trigger>
+      ) : null}
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           className={cn(
@@ -399,6 +412,13 @@ export function VisitorAssistant() {
         />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            const tab = opener.current;
+            if (!tab?.isConnected) return;
+            // A button is not focused by a tap on iOS: the focus is given back here.
+            event.preventDefault();
+            tab.focus();
+          }}
           className={cn(
             facadeScope,
             "fixed inset-0 z-50 flex flex-col bg-lk-bg outline-none",

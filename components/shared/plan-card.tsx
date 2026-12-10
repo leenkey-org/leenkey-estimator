@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export type PlanCardProps = {
   name: string;
-  /** « 990 € » (formatPrice), « Gratuit », or « −14 010 € vs agence ». */
+  /** « 990 € » (formatPrice), « Gratuit », or « −14 010 € face à une agence ». */
   price: string;
   /** « TTC » after a paid price. */
   priceSuffix?: string;

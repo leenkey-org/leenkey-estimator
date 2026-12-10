@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { requestDialog } from "./dialog-request";
 import { NavIcon } from "./nav-icon";
 import { currentHref, type NavItem } from "./nav-items";
 import { cn } from "@/lib/utils";
@@ -24,10 +25,13 @@ export type BottomNavProps = {
  * safe area, four or five tabs (icon 24 and 12 px 600 label, secondary text).
  * The current tab is the longest prefix of the address, in ink with its
  * icon in the gradient, and aria-current. A page that shows it adds BOTTOM_NAV_OFFSET (nav-items.ts) so
- * that its end stays visible.
+ * that its end stays visible. A tab with a `dialog` is a button that opens
+ * that dialog of the page (the assistant of the public site, DECISIONS.md
+ * 2026-12-10), its `href` when the page has none.
  */
 export function BottomNav({ label, items, activeHref, inline = false, className }: BottomNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const current = activeHref === undefined ? currentHref(pathname, items) : activeHref;
   return (
     <nav
@@ -43,28 +47,48 @@ export function BottomNav({ label, items, activeHref, inline = false, className 
       <ul className={cn("grid", items.length > 4 ? "grid-cols-5" : "grid-cols-4")}>
         {items.map((item) => {
           const active = item.href === current;
+          const tabClass = cn(
+            // 48 px high touch target, the bar keeps its height.
+            "-my-1 flex w-full min-w-0 flex-col items-center gap-1 rounded-lk-sm py-1",
+            "text-lk-caption transition-colors duration-140 ease-out-lk",
+            // The current tab: in ink, its icon in the gradient (charte D, SPECS.md 2).
+            active ? "font-semibold text-lk-ink" : "font-medium text-lk-ink-3",
+          );
+          const content = (
+            <>
+              {item.icon ? (
+                <NavIcon
+                  name={item.icon}
+                  className={cn("size-6 shrink-0", active && "lk-icon-gradient")}
+                />
+              ) : null}
+              {/* Never cut: on a phone narrower than 390 px a label goes to a second line. */}
+              <span className="max-w-full text-center leading-tight">{item.label}</span>
+            </>
+          );
+          const dialog = item.dialog;
           return (
-            <li key={item.href} className="flex min-w-0">
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  // 48 px high touch target, the bar keeps its height.
-                  "-my-1 flex w-full min-w-0 flex-col items-center gap-1 rounded-lk-sm py-1",
-                  "text-lk-caption transition-colors duration-140 ease-out-lk",
-                  // The current tab: in ink, its icon in the gradient (charte D, SPECS.md 2).
-                  active ? "font-semibold text-lk-ink" : "font-medium text-lk-ink-3",
-                )}
-              >
-                {item.icon ? (
-                  <NavIcon
-                    name={item.icon}
-                    className={cn("size-6 shrink-0", active && "lk-icon-gradient")}
-                  />
-                ) : null}
-                {/* Never cut: on a phone narrower than 390 px a label goes to a second line. */}
-                <span className="max-w-full text-center leading-tight">{item.label}</span>
-              </Link>
+            <li key={dialog ?? item.href} className="flex min-w-0">
+              {dialog ? (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={(event) => {
+                    if (!requestDialog(dialog, event.currentTarget)) router.push(item.href);
+                  }}
+                  className={tabClass}
+                >
+                  {content}
+                </button>
+              ) : (
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={tabClass}
+                >
+                  {content}
+                </Link>
+              )}
             </li>
           );
         })}

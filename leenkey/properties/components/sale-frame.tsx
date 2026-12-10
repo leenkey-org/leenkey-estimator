@@ -5,7 +5,6 @@ import { FacadeDrawing } from "@/components/shared/facade-drawing";
 import { Photo } from "@/components/shared/photo";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { StepProgress } from "@/components/shared/step-progress";
-import { AssistantHeaderLink } from "@/leenkey/ai/components/assistant-header-link";
 import { SpaceNotificationBell } from "@/leenkey/navigation/components/space";
 import { frSaleDashboard } from "@/lib/i18n/sections/saleDashboard";
 import { frSellerSpace } from "@/lib/i18n/sections/sellerSpace";
@@ -158,14 +157,16 @@ export function SaleFrame({
                     <ChevronLeft aria-hidden="true" className="size-4" />
                     {t.back}
                   </Link>
-                  <div className="flex shrink-0 items-center gap-2 md:hidden">
-                    <AssistantHeaderLink propertyId={property.id} />
-                    <SpaceNotificationBell roles={roles} profileId={profileId} tone="dark" />
-                  </div>
+                  <SpaceNotificationBell
+                    roles={roles}
+                    profileId={profileId}
+                    tone="dark"
+                    className="shrink-0 md:hidden"
+                  />
                 </div>
               ) : (
-                <div className="-mb-2 flex justify-end gap-2 md:hidden">
-                  <AssistantHeaderLink propertyId={property.id} />
+                // The assistant about this property is the « Assistant » tab (DECISIONS.md 2026-12-10).
+                <div className="-mb-2 flex justify-end md:hidden">
                   <SpaceNotificationBell roles={roles} profileId={profileId} tone="dark" />
                 </div>
               )}

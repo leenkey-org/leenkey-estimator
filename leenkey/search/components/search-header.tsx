@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { SlidersHorizontal } from "lucide-react";
 import { ActiveFilters } from "./active-filters";
 import { FilterBar } from "./filter-bar";
@@ -37,9 +38,17 @@ function Count({ value }: { value: number }) {
  * and « Filtres » for the rest. Under them at every width, the row of
  * categories; on a phone, the active filters the categories do not show.
  * After « Filtres », « Créer une alerte » once the search has a criterion
- * (L3-06): a round button, its label from 1 280 px.
+ * (L3-06): a round button, its label from 1 280 px. Last on a phone,
+ * `account`: « Mon compte » when the tabs have none (the buyer's,
+ * DECISIONS.md 2026-12-10).
  */
-export function SearchHeader({ signedIn }: { signedIn: boolean }) {
+export function SearchHeader({
+  signedIn,
+  account = null,
+}: {
+  signedIn: boolean;
+  account?: ReactNode;
+}) {
   const { query, openFilters, applyFilters } = useSearch();
   const active = countActiveFilters(query.filters);
   return (
@@ -77,6 +86,7 @@ export function SearchHeader({ signedIn }: { signedIn: boolean }) {
             <Count value={active} />
           </button>
           <CreateAlertButton signedIn={signedIn} display="bar" />
+          {account}
         </div>
         <SearchCategories
           filters={query.filters}

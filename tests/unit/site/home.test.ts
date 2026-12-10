@@ -163,13 +163,13 @@ describe("pages of the site (L1-42)", () => {
     });
   });
 
-  it("« Mon économie vs agence »: the fee of the example minus the price", async () => {
+  it("« Mon économie face à une agence »: the fee of the example minus the price", async () => {
     const { savingCents, EXAMPLE_AGENCY_FEE_CENTS } = await import("@/leenkey/site/pricing");
     expect(savingCents(99_000)).toBe(1_401_000);
     expect(savingCents(150_000)).toBe(1_350_000);
     expect(savingCents(0)).toBeNull();
     expect(savingCents(EXAMPLE_AGENCY_FEE_CENTS + 1)).toBe(0);
-    expect(site.pricing.savings("14 010 €")).toBe("−14 010 € vs agence");
+    expect(site.pricing.savings("14 010 €")).toBe("−14 010 € face à une agence");
   });
 
   it("the prices written in the texts are those of the plans table (seed)", async () => {
