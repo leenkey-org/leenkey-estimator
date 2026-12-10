@@ -531,9 +531,9 @@ export const frSaleFile = {
     quick: {
       title: "Lecture rapide",
       intro:
-        "Notre assistant a lu le début de ce document pour le ranger dans votre dossier : son type, sa date et sa validité.",
-      type: (label: string) => `Type reconnu : ${label}`,
-      validUntil: (date: string) => `Fin de validité indiquée dans le document : ${date}`,
+        "Notre assistant a lu le début de ce document pour le ranger dans votre dossier\u00A0: son type, sa date et sa validité.",
+      type: (label: string) => `Type reconnu\u00A0: ${label}`,
+      validUntil: (date: string) => `Fin de validité indiquée dans le document\u00A0: ${date}`,
       included: "Analyse complète incluse avec Accompagné et Sérénité.",
       seeExample: "Voir un exemple",
       // After an upgrade: the full analysis is on its way.

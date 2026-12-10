@@ -15,12 +15,13 @@ export const frNotaryTransmission = {
   seller: {
     title: "Envoyer le dossier à votre notaire",
     intro:
-      "Choisissez les pièces à transmettre. Votre notaire reçoit un email avec un lien sécurisé, valable 30 jours, pour les consulter et les télécharger. Vous gardez la main : vous voyez quand l'étude l'ouvre et vous pouvez couper l'accès.",
+      "Choisissez les pièces à transmettre. Votre notaire reçoit un email avec un lien sécurisé, valable 30 jours, pour les consulter et les télécharger. Vous gardez la main\u00A0: vous voyez quand l'étude l'ouvre et vous pouvez couper l'accès.",
     reviewIntro:
-      "Avec votre formule, notre équipe vérifie le dossier avant son envoi : choisissez les pièces, demandez la vérification, puis envoyez-le une fois vérifié.",
-    noDocument: "Déposez d'abord les pièces de votre dossier : vous pourrez ensuite les envoyer.",
+      "Avec votre formule, notre équipe vérifie le dossier avant son envoi\u00A0: choisissez les pièces, demandez la vérification, puis envoyez-le une fois vérifié.",
+    noDocument:
+      "Déposez d'abord les pièces de votre dossier\u00A0: vous pourrez ensuite les envoyer.",
     noNotary:
-      "Indiquez d'abord les coordonnées de votre notaire, avec son email, dans « Votre notaire » ci-dessus.",
+      "Indiquez d'abord les coordonnées de votre notaire, avec son email, dans «\u00A0Votre notaire\u00A0» ci-dessus.",
     noNotaryLink: "Indiquer mon notaire",
     choose: "Envoyer au notaire",
     chooseForReview: "Choisir les pièces à faire vérifier",
@@ -41,7 +42,7 @@ export const frNotaryTransmission = {
       none: "Cochez au moins une pièce.",
     },
     confirm: {
-      title: "Envoyer le dossier à votre notaire ?",
+      title: "Envoyer le dossier à votre notaire\u00A0?",
       description: "Votre notaire reçoit un email avec un lien vers ces pièces, valable 30 jours.",
       recipient: "Destinataire",
       documents: (count: number) => `Pièces envoyées (${count})`,
@@ -55,7 +56,7 @@ export const frNotaryTransmission = {
     },
     reviewRequestedOn: (date: string) =>
       `Vérification demandée le ${date}. Nous vous prévenons dès qu'elle est faite.`,
-    teamNote: (note: string) => `Notre remarque : ${note}`,
+    teamNote: (note: string) => `Notre remarque\u00A0: ${note}`,
     checkedHelp: "Vous pouvez l'envoyer à votre notaire.",
     missingHelp: "Complétez la sélection, puis demandez une nouvelle vérification.",
     selected: (count: number) => `${pieces(count)} sélectionnée${count > 1 ? "s" : ""}`,
@@ -73,13 +74,13 @@ export const frNotaryTransmission = {
       resend: "Renvoyer",
     },
     revokeDialog: {
-      title: "Couper l'accès de votre notaire ?",
+      title: "Couper l'accès de votre notaire\u00A0?",
       description:
         "Le lien ne fonctionnera plus. Vous pourrez renvoyer le dossier avec un nouveau lien.",
       confirm: "Couper l'accès",
     },
     resendDialog: {
-      title: "Renvoyer le dossier ?",
+      title: "Renvoyer le dossier\u00A0?",
       description: (email: string) =>
         `Un nouveau lien, valable 30 jours, est envoyé à ${email}. L'ancien lien ne fonctionnera plus.`,
       confirm: "Renvoyer",
@@ -87,15 +88,15 @@ export const frNotaryTransmission = {
     labels: { back: "Retour", close: "Fermer", cancel: "Annuler" },
     done: {
       sent: (email: string) => `Dossier envoyé à ${email}.`,
-      review: "Demande envoyée : notre équipe vérifie votre dossier.",
+      review: "Demande envoyée\u00A0: notre équipe vérifie votre dossier.",
       revoked: "Accès coupé.",
       notEmailed:
-        "Le dossier est prêt mais l'email n'est pas parti. Utilisez « Renvoyer » dans quelques instants.",
+        "Le dossier est prêt mais l'email n'est pas parti. Utilisez «\u00A0Renvoyer\u00A0» dans quelques instants.",
     },
     errors: {
       no_notary: "Indiquez d'abord les coordonnées de votre notaire.",
       review_needed:
-        "Cette sélection n'a pas encore été vérifiée par notre équipe : demandez la vérification avant l'envoi.",
+        "Cette sélection n'a pas encore été vérifiée par notre équipe\u00A0: demandez la vérification avant l'envoi.",
       invalid: "Une pièce choisie n'est plus dans votre dossier. Rechargez la page.",
       not_found: "Ce bien ne peut plus être modifié.",
       unavailable: "L'action n'a pas abouti. Réessayez dans un instant.",
@@ -122,25 +123,25 @@ export const frNotaryTransmission = {
     lastOpened: (date: string) => `Dernière ouverture par l'étude le ${date}`,
     removedDocument: (title: string) => `${title} (retiré du dossier)`,
     note: "Note pour le vendeur",
-    noteShown: (note: string) => `Note pour le vendeur : ${note}`,
+    noteShown: (note: string) => `Note pour le vendeur\u00A0: ${note}`,
     noteOptional: "Note pour le vendeur (facultatif)",
     noteHelp: "Le vendeur la lit avec la décision.",
     check: "Dossier vérifié",
     missing: "Pièce manquante",
     checkDialog: {
-      title: "Marquer le dossier comme vérifié ?",
+      title: "Marquer le dossier comme vérifié\u00A0?",
       description:
         "Le vendeur est prévenu et pourra l'envoyer à son notaire. Votre note lui est montrée.",
       confirm: "Dossier vérifié",
     },
     missingDialog: {
-      title: "Signaler une pièce manquante ?",
+      title: "Signaler une pièce manquante\u00A0?",
       description: "Le vendeur est prévenu avec votre note, puis complète sa sélection.",
       confirm: "Pièce manquante",
     },
     labels: { back: "Retour", close: "Fermer", cancel: "Annuler" },
     done: {
-      checked: "Dossier vérifié : le vendeur est prévenu.",
+      checked: "Dossier vérifié\u00A0: le vendeur est prévenu.",
       missing: "Le vendeur est prévenu.",
     },
     errors: {
@@ -167,9 +168,9 @@ export const frNotaryTransmission = {
     download: "Télécharger",
     downloadAbout: (title: string) => `Télécharger ${title}`,
     zip: "Tout télécharger (ZIP)",
-    zipTooHeavy: "Le dossier dépasse 100 Mo : téléchargez les pièces une par une.",
+    zipTooHeavy: "Le dossier dépasse 100 Mo\u00A0: téléchargez les pièces une par une.",
     empty: "Les pièces de ce dossier ont été retirées par le vendeur.",
-    missing: "Une pièce manque ? Écrivez-nous à",
+    missing: "Une pièce manque\u00A0? Écrivez-nous à",
     invalid: "Ce lien n'est plus valable.",
     invalidContact: "Pour toute pièce, écrivez à",
     tooMany: "Trop de demandes depuis votre connexion. Réessayez dans quelques minutes.",
@@ -183,7 +184,7 @@ export const frNotaryTransmission = {
     title: "Un dossier de vente vous est transmis",
     greeting: (notary: string | null) => (notary ? `Bonjour ${notary},` : "Bonjour,"),
     text: (seller: string, address: string, count: number) =>
-      `${seller} vous transmet, par Leenkey, le dossier de vente de son bien situé ${address} : ${pieces(count)} à consulter et à télécharger.`,
+      `${seller} vous transmet, par Leenkey, le dossier de vente de son bien situé ${address}\u00A0: ${pieces(count)} à consulter et à télécharger.`,
     facts: {
       property: "Bien",
       seller: "Vendeur",
@@ -192,8 +193,8 @@ export const frNotaryTransmission = {
     },
     action: "Consulter le dossier",
     validity: (date: string) =>
-      `Le lien est valable 30 jours, jusqu'au ${date}. Il est personnel : merci de ne pas le transférer.`,
-    missing: `Une pièce manque ? Écrivez à ${CONTACT}.`,
+      `Le lien est valable 30 jours, jusqu'au ${date}. Il est personnel\u00A0: merci de ne pas le transférer.`,
+    missing: `Une pièce manque\u00A0? Écrivez à ${CONTACT}.`,
     why: (seller: string) =>
       `Vous recevez cet email parce que ${seller} vous a indiqué comme notaire pour la vente de son bien sur Leenkey.`,
   },
@@ -212,12 +213,12 @@ export const frNotaryTransmission = {
     checked: {
       title: "Votre dossier notaire est vérifié",
       detail: (note: string | null) =>
-        note ? `Notre remarque : ${note}` : "Vous pouvez l'envoyer à votre notaire.",
+        note ? `Notre remarque\u00A0: ${note}` : "Vous pouvez l'envoyer à votre notaire.",
     },
     missingPiece: {
       title: "Une pièce manque à votre dossier notaire",
       detail: (note: string | null) =>
-        note ? `Notre remarque : ${note}` : "Complétez votre sélection.",
+        note ? `Notre remarque\u00A0: ${note}` : "Complétez votre sélection.",
     },
   },
   // The emails of the notifications.
@@ -227,7 +228,7 @@ export const frNotaryTransmission = {
         count > 1 ? `${count} dossiers notaire à vérifier` : "Dossier notaire à vérifier",
       title: "Un dossier notaire est à vérifier",
       text: (who: string, reference: string | null, count: number) =>
-        `${who} demande la vérification de son dossier notaire${reference ? ` (${reference})` : ""} : ${pieces(count)}.`,
+        `${who} demande la vérification de son dossier notaire${reference ? ` (${reference})` : ""}\u00A0: ${pieces(count)}.`,
       more: (count: number) => (count > 1 ? `Et ${count - 1} autre${count > 2 ? "s" : ""}.` : null),
       action: "Vérifier le dossier",
     },
@@ -236,7 +237,7 @@ export const frNotaryTransmission = {
         count > 1 ? `${count} dossiers envoyés au notaire` : "Dossier envoyé au notaire",
       title: "Un dossier a été envoyé au notaire",
       text: (who: string, reference: string | null, count: number) =>
-        `${who} a envoyé son dossier à son notaire${reference ? ` (${reference})` : ""} : ${pieces(count)}.`,
+        `${who} a envoyé son dossier à son notaire${reference ? ` (${reference})` : ""}\u00A0: ${pieces(count)}.`,
       more: (count: number) => (count > 1 ? `Et ${count - 1} autre${count > 2 ? "s" : ""}.` : null),
       action: "Voir le dossier",
     },
@@ -250,11 +251,11 @@ export const frNotaryTransmission = {
     missingPiece: {
       subject: "Une pièce manque à votre dossier notaire",
       title: "Une pièce manque à votre dossier notaire",
-      text: "Notre équipe a relu les pièces que vous avez choisies : il en manque une avant l'envoi à votre notaire.",
+      text: "Notre équipe a relu les pièces que vous avez choisies\u00A0: il en manque une avant l'envoi à votre notaire.",
       next: "Complétez votre sélection, puis demandez une nouvelle vérification.",
       action: "Compléter mon dossier",
       why: "Vous recevez cet email parce que vous vendez un bien sur Leenkey.",
     },
-    note: (note: string) => `Notre remarque : ${note}`,
+    note: (note: string) => `Notre remarque\u00A0: ${note}`,
   },
 } as const;

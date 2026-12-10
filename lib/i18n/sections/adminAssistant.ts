@@ -172,8 +172,8 @@ export const frAdminAssistant = {
       title: "Budget du mois",
       estimate: "Estimation du mois en cours",
       budget: (cap: string, alerts: string) =>
-        `Budget : ${cap} par mois, plafond réglé dans la console d'Anthropic. L'équipe reçoit un e-mail à ${alerts}.`,
-      alertsSent: (thresholds: string) => `Alertes déjà envoyées ce mois-ci : ${thresholds}.`,
+        `Budget\u00A0: ${cap} par mois, plafond réglé dans la console d'Anthropic. L'équipe reçoit un e-mail à ${alerts}.`,
+      alertsSent: (thresholds: string) => `Alertes déjà envoyées ce mois-ci\u00A0: ${thresholds}.`,
       error: "L'estimation du mois n'a pas pu être chargée.",
     },
   },

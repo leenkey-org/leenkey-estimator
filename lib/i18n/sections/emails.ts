@@ -93,14 +93,14 @@ export const frEmails = {
   // The monthly budget of the model (DECISIONS.md 2026-12-10), to the team.
   aiBudget: {
     subject: (threshold: string, month: string) =>
-      `Assistant IA : ${threshold} dépassés en ${month}`,
+      `Assistant IA\u00A0: ${threshold} dépassés en ${month}`,
     title: (threshold: string) => `La consommation de l'assistant dépasse ${threshold} ce mois-ci`,
     text: (estimate: string, month: string) =>
-      `Estimation de la consommation de ${month} : ${estimate}, à partir des tokens enregistrés (conversations, suggestions, analyses de documents, assistant du site).`,
+      `Estimation de la consommation de ${month}\u00A0: ${estimate}, à partir des tokens enregistrés (conversations, suggestions, analyses de documents, assistant du site).`,
     cap: (cap: string) =>
-      `Budget du mois : ${cap}. Le plafond se règle dans la console d'Anthropic, où la consommation exacte se lit aussi.`,
+      `Budget du mois\u00A0: ${cap}. Le plafond se règle dans la console d'Anthropic, où la consommation exacte se lit aussi.`,
     capReached:
-      "Le budget du mois est atteint : au plafond fixé dans la console d'Anthropic, l'assistant cesse de répondre jusqu'au mois suivant.",
+      "Le budget du mois est atteint\u00A0: au plafond fixé dans la console d'Anthropic, l'assistant cesse de répondre jusqu'au mois suivant.",
     action: "Voir la consommation",
   },
   listingsToReview: {
