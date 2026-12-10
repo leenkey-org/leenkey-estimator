@@ -689,7 +689,7 @@ Ligne de détail possible sous le badge : « Contrôlé par Leenkey le 30/09/202
 
 **ContactCard** (vendeur sur l'annonce) : avatar initiales 40 px en dégradé (charte D, L1-60), « Camille, propriétaire » 14 px 600, « Vente accompagnée par Leenkey · répond sous 24 h » 12 px `--lk-ink-3`, icône de vérification `--lk-success` à droite. Carte bordure `--lk-line` rayon 6 (mobile) ou tuile `--lk-stone-2` (desktop, dans la colonne prix).
 
-**ActionBar annonce mobile** (depuis L1-60 : prix et prix au m² à gauche, calendrier et « Contacter » `cta` à droite, 12.7 ; avant :) (collée en bas) : fond blanc, bordure haute `--lk-line`, padding 14 × 20 × 24. « Contacter le vendeur » `primary lg` (flex 1) + bouton icône calendrier 52 × 52 `secondary`.
+**ActionBar annonce mobile** (depuis L1-60 : prix et prix au m² à gauche, calendrier et « Contacter » `cta` à droite, 12.7 ; depuis l'audit UX P-09, accord de Cédric du 2026-12-10 : sous chacune des deux icônes, cercle `secondary` de 40 px, son libellé court 11 px 600 `--lk-blue`, « Visite » et « Offre », le lien entier nommé « Demander une visite », « Faire une offre » ; avant :) (collée en bas) : fond blanc, bordure haute `--lk-line`, padding 14 × 20 × 24. « Contacter le vendeur » `primary lg` (flex 1) + bouton icône calendrier 52 × 52 `secondary`.
 
 **PriceColumn annonce desktop** (depuis L1-60 : 20 à 26 rem, rayon 24, `shadow-lk-d-block`, prix et deux actions seulement, 12.7 ; avant :) (380 px, collante à 96 px du haut) : carte blanche bordure `--lk-line` rayon 6 padding 22, écart 16 : `PriceBlock`, `ContactCard`, « Contacter le vendeur » `primary lg`, grille 2 × « Demander une visite » / « Faire une offre » `secondary md`, mention 11 px centrée `--lk-ink-3`. Dessous : `AssistantNote`.
 

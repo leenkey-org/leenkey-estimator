@@ -192,6 +192,9 @@ export const frListing = {
     contactShort: "Contacter",
     visit: "Demander une visite",
     offer: "Faire une offre",
+    // Under the two icons of the mobile bar (audit UX P-09, Cédric 2026-12-10).
+    visitShort: "Visite",
+    offerShort: "Offre",
     accountRequired:
       "Un compte acquéreur est nécessaire pour contacter le vendeur, demander une visite ou faire une offre.",
     // The preview of the seller before sending (L1-13).
