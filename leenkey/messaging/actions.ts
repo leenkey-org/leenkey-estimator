@@ -1,10 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getProfile } from "@/core/auth/session";
 import { sendErrorOf } from "@/core/messaging/errors";
 import type { SendError } from "@/core/messaging/types";
 import { createClient } from "@/lib/supabase/server";
-import { firstMessageSchema } from "@/lib/validations/messaging";
+import { conversationIdSchema, firstMessageSchema } from "@/lib/validations/messaging";
 
 /**
  * The first message of a buyer from a listing (SPEC-V2 8.6): opens the
@@ -54,4 +55,35 @@ export async function startConversation(
     }
   }
   return { ok: true, data: { conversationId: data } };
+}
+
+export type HideConversationError = "invalid" | "auth" | "advisor" | "unavailable";
+
+/**
+ * « Supprimer la conversation » (DECISIONS.md 2026-12-09): removes a listing
+ * conversation from the list of the account only, and marks it read for
+ * them (conversation_hide). The other participant and the Leenkey team keep
+ * it; it comes back with a later message. The database refuses whoever is
+ * not a participant (42501) and the conversation with the adviser (22023).
+ */
+export async function hideConversation(
+  conversationId: unknown,
+): Promise<{ ok: true; data: null } | { ok: false; error: HideConversationError }> {
+  const parsed = conversationIdSchema.safeParse(conversationId);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const profile = await getProfile();
+  if (!profile) return { ok: false, error: "auth" };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("conversation_hide", { p_conversation: parsed.data });
+  if (error) {
+    if (error.code === "22023") return { ok: false, error: "advisor" };
+    console.error("[messaging] conversation not hidden", {
+      user_id: profile.id,
+      entity_id: parsed.data,
+      code: error.code,
+    });
+    return { ok: false, error: "unavailable" };
+  }
+  revalidatePath("/messages", "layout");
+  return { ok: true, data: null };
 }

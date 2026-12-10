@@ -27,9 +27,12 @@ export function InboxPane({
   currentId = null,
   titleAs: Title,
   now,
+  notice,
   className,
 }: {
   result: QueryResult<ConversationSummary[]>;
+  /** A confirmation above the list (« La conversation est supprimée de vos messages. »). */
+  notice?: string;
   roles: readonly string[];
   /** The account the page is rendered for: its notifications. */
   profileId: string;
@@ -54,6 +57,11 @@ export function InboxPane({
           <SpaceNotificationBell roles={roles} profileId={profileId} className="md:hidden" />
         ) : null}
       </div>
+      {notice ? (
+        <InlineAlert tone="success" className="mt-6 lg:mt-5">
+          {notice}
+        </InlineAlert>
+      ) : null}
       <nav aria-label={t.list.label} className="mt-6 lg:mt-5">
         {!result.ok ? (
           <InlineAlert tone="danger">{t.list.error}</InlineAlert>

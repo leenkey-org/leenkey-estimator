@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EmptyState } from "@/components/shared/empty-state";
+import { InlineAlert } from "@/components/shared/inline-alert";
 import { requireProfile } from "@/core/auth/session";
 import { InboxEmpty, InboxPane } from "@/leenkey/messaging/components/inbox-pane";
 import { InboxRefresh } from "@/leenkey/messaging/components/inbox-refresh";
@@ -17,15 +18,26 @@ export const metadata: Metadata = { title: t.metaTitle };
 
 // L1-21: the conversations of the account (SPEC-V2 8.6), reached from the
 // bottom tabs; from 1024 px, next to the place of the open conversation
-// (G6). Kept up to date while it is shown (Realtime).
-export default async function MessagesPage() {
+// (G6). Kept up to date while it is shown (Realtime). ?supprimee=1: a
+// conversation was just removed from the list (DECISIONS.md 2026-12-09).
+export default async function MessagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ supprimee?: string | string[] }>;
+}) {
   const profile = await requireProfile();
-  const result = await listConversations();
+  const [result, params] = await Promise.all([listConversations(), searchParams]);
   const now = new Date();
+  const notice = params.supprimee === "1" ? t.hide.done : undefined;
 
   if (result.ok && result.data.length === 0) {
     return (
       <SpacePage title={t.title} roles={profile.roles} profileId={profile.id}>
+        {notice ? (
+          <InlineAlert tone="success" className="mt-6">
+            {notice}
+          </InlineAlert>
+        ) : null}
         <InboxEmpty className="mt-12" roles={profile.roles} />
         <InboxRefresh profileId={profile.id} />
       </SpacePage>
@@ -42,6 +54,7 @@ export default async function MessagesPage() {
             profileId={profile.id}
             titleAs="h1"
             now={now}
+            notice={notice}
           />
         }
       >

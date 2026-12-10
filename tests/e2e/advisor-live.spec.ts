@@ -116,6 +116,10 @@ test("le vendeur écrit à son conseiller, l'équipe répond en temps réel, sig
     );
     await seller.getByRole("button", { name: "Plus d'actions" }).click();
     await expect(seller.getByRole("menuitem", { name: "Signaler la conversation" })).toHaveCount(0);
+    // Nor removed from the list (DECISIONS.md 2026-12-09).
+    await expect(seller.getByRole("menuitem", { name: "Supprimer la conversation" })).toHaveCount(
+      0,
+    );
     await seller.keyboard.press("Escape");
     await expectNoSeriousViolation(seller);
     await send(seller, question);

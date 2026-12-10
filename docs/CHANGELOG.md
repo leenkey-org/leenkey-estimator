@@ -12,6 +12,12 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-10 · « Supprimer la conversation » pour soi (DECISIONS.md 2026-12-09)
+- Ajouté : « Supprimer la conversation » dans le menu d'une conversation avec un acquéreur ou un vendeur (jamais celle du conseiller), avec confirmation (« Supprimer cette conversation ? ») ; retour à `/messages` avec « La conversation est supprimée de vos messages. ». La conversation quitte la seule liste de celui qui la supprime, comptée comme lue (pastille et notifications) ; l'autre partie et l'équipe Leenkey la gardent avec tous ses messages ; elle revient dès qu'un nouveau message arrive.
+- Ajouté : action `hideConversation` (`leenkey/messaging/actions.ts`), table `conversation_hides` et fonction `conversation_hide` ; `conversation_summaries` laisse de côté une conversation cachée sans message plus récent (listes, tableaux de bord, contacts d'un bien).
+- Migration : `20261211100000_conversation_hide.sql` (nouvelle table avec ses politiques RLS ; aucune politique existante modifiée).
+- Tests : `supabase/tests/rls_conversation_hide.sql`, `tests/unit/messaging/actions.test.ts` ; spec E2E `conversation-hide-live` (projet « seed-mutations », LK-0009 et buyer_c).
+
 ### 2026-12-09 · Textes de /tarifs et de l'accueil (audit UX, P-07)
 - Modifié : `/tarifs` sans surtitre « Freemium » ; « Mon économie face à une agence » et « −… face à une agence » à la place de « vs agence » ; accueil, première étape « Valorisez » à la place de « Estimez ». Accord de Cédric du 2026-12-09 (`DECISIONS.md`).
 - Tests : `tests/unit/site/home.test.ts`, `pages-v1.test.ts` ; specs E2E `home`, `site-pages`.
