@@ -97,7 +97,7 @@ for (const phone of [true, false]) {
     clear();
     const page = await openBrowser(browser, baseURL ?? "http://localhost:3100", phone);
     await signIn(page, TAB);
-    const section = page.getByRole("region", { name: "Votre notaire" });
+    const section = page.getByRole("region", { name: "Votre notaire", exact: true });
     await expect(section).toBeVisible();
     await expect(section.getByText("Vous n'avez pas encore indiqué votre notaire.")).toBeVisible();
     await expectNoSeriousViolation(page);

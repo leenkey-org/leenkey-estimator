@@ -62,7 +62,8 @@ function sql(statement: string): string {
 
 /** Everything a run leaves, a failed one included. */
 function clear() {
-  sql(`delete from public.notary_transmissions where property_id in (${PROPERTIES});
+  sql(`select set_config('storage.allow_delete_query', 'true', false);
+       delete from public.notary_transmissions where property_id in (${PROPERTIES});
        delete from public.notifications where type like 'notary.%';
        delete from public.audit_log where entity = 'notary_transmission';
        with gone as (
@@ -169,7 +170,7 @@ test("sans vérification : le vendeur envoie deux pièces, le notaire les télé
   });
 
   await test.step("le vendeur indique son notaire", async () => {
-    const contact = seller.getByRole("region", { name: "Votre notaire" });
+    const contact = seller.getByRole("region", { name: "Votre notaire", exact: true });
     await contact.getByLabel("Nom du notaire").fill("Maître Claire Durand");
     await contact.getByLabel("Étude", { exact: true }).fill("Étude Durand et associés");
     await contact.getByLabel("Email").fill("c.durand@notaires.test");
