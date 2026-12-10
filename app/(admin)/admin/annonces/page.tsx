@@ -58,12 +58,17 @@ export const generateMetadata = adminMetadata({ title: t.metaTitle });
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
+// Below 1 280 px, « Vendeur » and « Reçue » go under the property title so
+// that the table fits its frame from 1 024 px (audit UX P-01, Cédric
+// 2026-12-10); WIDE is set on their header and their cells.
+const WIDE = "hidden xl:table-cell";
+
 const COLUMNS = [
   t.table.property,
-  t.table.seller,
+  { label: t.table.seller, className: WIDE },
   t.table.price,
   t.table.plan,
-  t.table.received,
+  { label: t.table.received, className: WIDE },
   t.table.status,
   t.review.column,
 ];
@@ -206,7 +211,7 @@ export default async function AdminListingsPage({ searchParams }: Props) {
         {/* Seven columns in the 974 px of a 1 280 px screen (audit UX, 2026-12):
             narrower cells and a property column of 256 px at most, else
             « Pré-analyse » and « Valider » fell outside the frame up to
-            1 400 px. */}
+            1 400 px. Five below 1 280 px (seller and date under the title). */}
         <DataTable
           label={t.table.label}
           className="hidden lg:block 2xl:[&_td]:px-5 2xl:[&_th]:px-5 [&_td]:px-3.5 [&_th]:px-3.5"
@@ -234,17 +239,20 @@ export default async function AdminListingsPage({ searchParams }: Props) {
                         postalCode={row.postalCode}
                         className="text-lk-caption text-lk-ink-3"
                       />
+                      <p className="text-lk-caption text-lk-ink-3 xl:hidden">
+                        {[row.sellerName ?? t.sellerUnknown, received(row, now)].join(" · ")}
+                      </p>
                     </div>
                   </div>
                 </DataTableRowHeader>
-                <DataTableCell>{row.sellerName ?? t.sellerUnknown}</DataTableCell>
+                <DataTableCell className={WIDE}>{row.sellerName ?? t.sellerUnknown}</DataTableCell>
                 <DataTableCell className="whitespace-nowrap tabular">
                   {formatPrice(row.priceCents)}
                 </DataTableCell>
                 <DataTableCell>
                   <StatusBadge plan={row.plan} />
                 </DataTableCell>
-                <DataTableCell className="whitespace-nowrap text-lk-ink-2">
+                <DataTableCell className={cn(WIDE, "whitespace-nowrap text-lk-ink-2")}>
                   {received(row, now)}
                 </DataTableCell>
                 <DataTableCell>

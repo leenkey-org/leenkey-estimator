@@ -30,19 +30,30 @@ export function DataTable({
   );
 }
 
-export function DataTableHeader({ columns }: { columns: readonly string[] }) {
+/** A column: its label, or its label and the classes of its header cell (to
+ * hide it at some widths, with the same classes on its cells). */
+export type DataTableColumn = string | { label: string; className?: string };
+
+export function DataTableHeader({ columns }: { columns: readonly DataTableColumn[] }) {
   return (
     <thead className="bg-lk-stone-2">
       <tr>
-        {columns.map((column) => (
-          <th
-            key={column}
-            scope="col"
-            className="px-5 py-3 text-lk-caption font-semibold whitespace-nowrap text-lk-ink-3"
-          >
-            {column}
-          </th>
-        ))}
+        {columns.map((column) => {
+          const { label, className } =
+            typeof column === "string" ? { label: column, className: undefined } : column;
+          return (
+            <th
+              key={label}
+              scope="col"
+              className={cn(
+                "px-5 py-3 text-lk-caption font-semibold whitespace-nowrap text-lk-ink-3",
+                className,
+              )}
+            >
+              {label}
+            </th>
+          );
+        })}
       </tr>
     </thead>
   );
