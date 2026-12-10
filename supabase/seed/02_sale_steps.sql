@@ -21,7 +21,7 @@ insert into seed_tasks values
   ('A,C,S', 'prepare', 'photos_min6', 'Photos ajoutées, 6 minimum', 'photos.min6', 'seller', 3),
   ('A,C,S', 'prepare', 'checklist_viewed', 'Documents à préparer identifiés', 'documents.checklist_viewed', 'seller', 4),
   ('A,C,S', 'prepare', 'diagnostics_listed', 'Diagnostics nécessaires identifiés', 'documents.diagnostics_listed', 'seller', 5),
-  ('C,S', 'prepare', 'price_strategy', 'Stratégie de prix définie avec le conseiller', null, 'leenkey', 6),
+  ('C,S', 'prepare', 'price_strategy', 'Définir mon prix de mise en vente', null, 'leenkey', 6),
   ('S', 'prepare', 'sale_file_opened', 'Dossier de vente ouvert', null, 'leenkey', 7),
   ('S', 'prepare', 'documents_checked', 'Pièces disponibles contrôlées', null, 'leenkey', 8),
   ('S', 'prepare', 'missing_documents_listed', 'Pièces manquantes listées', null, 'leenkey', 9),
@@ -79,3 +79,9 @@ join public.sale_steps st on st.plan = r.plan and st.code = r.step_code
 on conflict (step_id, code) do update set
   title = excluded.title, auto_trigger = excluded.auto_trigger,
   required = excluded.required, position = excluded.position, owner = excluded.owner;
+
+-- What a task says once done, instead of its title (audit UX P-04,
+-- DECISIONS.md 2026-12-10; migration 20261212100000_sale_task_done_title).
+update public.sale_step_tasks
+set done_title = 'Prix de mise en vente fixé par le vendeur'
+where code = 'price_strategy';

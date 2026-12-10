@@ -13,6 +13,8 @@ export type StepRow = {
     id: string;
     code: string;
     title: string;
+    /** Said once the task is done, instead of `title` (null: `title`). */
+    done_title?: string | null;
     required: boolean;
     auto_trigger: string | null;
     owner: string | null;
@@ -44,7 +46,8 @@ export function toProgress(
           .map((task) => ({
             id: task.id,
             code: task.code,
-            title: task.title,
+            // Done, a task can say what was done (audit UX P-04).
+            title: (doneAt.has(task.id) && task.done_title) || task.title,
             required: task.required,
             autoTrigger: task.auto_trigger,
             // A task without owner is the one of its step (SPEC-V2 section 4).

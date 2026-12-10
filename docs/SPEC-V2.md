@@ -1675,7 +1675,7 @@ Tâches par étape et par formule (A = Autonomie, C = Accompagné, S = Sérénit
 
 **01 Préparer ma vente**
 - A, C, S : Analyse de valeur faite (`estimation.linked`) · Fiche du bien complète (`property.complete`) · Photos ajoutées, 6 minimum (`photos.min6`) · Documents à préparer identifiés (`documents.checklist_viewed`) · Diagnostics nécessaires identifiés (`documents.diagnostics_listed`).
-- C, S en plus : Stratégie de prix définie avec le conseiller (Leenkey).
+- C, S en plus : Définir mon prix de mise en vente (Leenkey ; une fois cochée : « Prix de mise en vente fixé par le vendeur », colonne `sale_step_tasks.done_title` ; libellé de Cédric du 2026-12-10, audit UX P-04, `DECISIONS.md`).
 - S en plus : Dossier de vente ouvert (Leenkey) · Pièces disponibles contrôlées (Leenkey) · Pièces manquantes listées (Leenkey).
 
 **02 Créer et publier mon annonce**
@@ -1851,7 +1851,7 @@ Libellés alignés sur les fiches du 2026-11-06.
 | Feature | Autonomie | Accompagné | Sérénité | Effet dans l'application |
 |---|---|---|---|---|
 | `advisor` | | ✓ | ✓ | Conversation conseiller, bouton « Écrire à mon conseiller », outil IA `contact_advisor` |
-| `human_price_strategy` | | ✓ | ✓ | Tâche Leenkey « stratégie de prix » à l'étape 01 |
+| `human_price_strategy` | | ✓ | ✓ | Tâche Leenkey « Définir mon prix de mise en vente » à l'étape 01 |
 | `human_listing_review` | | ✓ | ✓ | Tâches Leenkey de relecture à l'étape 02 ; badge admin « relecture humaine due sous 24 h » |
 | `human_offer_analysis` | | ✓ | ✓ | Tâche Leenkey « offre analysée » ; bouton admin « Marquer comme analysée » |
 | `negotiation_support` | | ✓ | ✓ | Affichage dans le dossier admin |

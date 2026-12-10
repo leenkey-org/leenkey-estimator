@@ -2517,6 +2517,7 @@ export type Database = {
         Row: {
           auto_trigger: string | null
           code: string
+          done_title: string | null
           id: string
           owner: string | null
           position: number
@@ -2527,6 +2528,7 @@ export type Database = {
         Insert: {
           auto_trigger?: string | null
           code: string
+          done_title?: string | null
           id?: string
           owner?: string | null
           position: number
@@ -2537,6 +2539,7 @@ export type Database = {
         Update: {
           auto_trigger?: string | null
           code?: string
+          done_title?: string | null
           id?: string
           owner?: string | null
           position?: number

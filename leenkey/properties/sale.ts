@@ -31,7 +31,7 @@ export async function saleProgress(propertyId: string): Promise<QueryResult<Prog
     supabase
       .from("sale_steps")
       .select(
-        "code, position, title, description, owner, tasks:sale_step_tasks(id, code, title, required, auto_trigger, owner, position)",
+        "code, position, title, description, owner, tasks:sale_step_tasks(id, code, title, done_title, required, auto_trigger, owner, position)",
       )
       .eq("plan", progress.data.plan),
     supabase
@@ -82,7 +82,7 @@ export async function salesProgress(
   const steps = await supabase
     .from("sale_steps")
     .select(
-      "plan, code, position, title, description, owner, tasks:sale_step_tasks(id, code, title, required, auto_trigger, owner, position)",
+      "plan, code, position, title, description, owner, tasks:sale_step_tasks(id, code, title, done_title, required, auto_trigger, owner, position)",
     )
     .in("plan", plans);
   if (steps.error) return unavailable("sales steps", ids[0], steps.error.code);
