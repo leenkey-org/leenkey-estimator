@@ -763,6 +763,19 @@ create table reports (
   resolved_at timestamptz, resolved_by uuid references profiles(id),
   created_at timestamptz not null default now()
 );
+
+-- « Supprimer la conversation » pour soi (DECISIONS.md 2026-12-09, section 8.6) :
+-- la conversation quitte la liste de profile_id tant qu'aucun message n'est
+-- plus récent que hidden_at. Écrite uniquement par conversation_hide.
+create table conversation_hides (
+  id uuid primary key default gen_random_uuid(),
+  conversation_id uuid not null references conversations(id) on delete cascade,
+  profile_id uuid not null references profiles(id) on delete cascade,
+  hidden_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz,
+  unique (conversation_id, profile_id)
+);
 ```
 
 ### Offres (lot 2)
@@ -1257,6 +1270,7 @@ Matrice (L = lecture, E = écriture) :
 | `conversations` | — | L participant (`listing` et `advisor` de ses biens) | L/E participant (création `listing` uniquement) | L tous, E sur `advisor` |
 | `messages` | — | L/E participant | L/E participant | L tous ; E uniquement dans les conversations `advisor` |
 | `reports` | — | E | E | L/E |
+| `conversation_hides` | — | L les siennes ; écriture uniquement par `conversation_hide` (participant d'une conversation `listing`, pour lui-même) | idem | — (l'équipe lit toutes les conversations et leurs messages, jamais filtrées) |
 | `offers` | — | L sur ses annonces **uniquement via la vue `offer_for_seller`** (aucune lecture directe de la table, qui exposerait les données personnelles avant acceptation), transitions `viewed/accepted/declined` via fonctions SQL | L les siennes, création, retrait (`submitted`/`viewed` → `withdrawn`) via fonction SQL | L, E `precontract_signed_at` et `withdrawal_period_start` |
 | `offer_events`, `listing_revisions` | — | L ses biens | L les siennes (`offer_events`) | L |
 | `plan_entitlements` | L | L | L | L/E |
@@ -1552,6 +1566,7 @@ Maquette : `Messagerie.dc.html`.
 - Côté vendeur, bouton « Suggérer une réponse » → `AssistantSuggestion` au-dessus de la zone de saisie. « Utiliser » remplit le champ (n'envoie pas) ; « Modifier » idem avec focus ; « Ignorer » ferme. Le message envoyé porte `ai_suggested = true` si issu d'une suggestion.
 - Côté vendeur, bouton calendrier → inviter cet acquéreur à réserver une visite (L3).
 - Signaler la conversation (menu).
+- Supprimer la conversation (menu, 2026-12-10, `DECISIONS.md` 2026-12-09) : un participant retire une conversation `listing` de **sa** liste, après confirmation (« Supprimer cette conversation ? »). Ce n'est pas une suppression : l'autre participant la garde avec tous ses messages, l'équipe Leenkey continue de tout lire (modération, signalements, litiges ; offres et visites y sont tracées) ; elle est comptée comme lue pour celui qui la retire (plus de pastille ni de notification), et elle revient dans sa liste dès qu'un message arrive après ce moment. Jamais pour la conversation conseiller. Table `conversation_hides`, fonction `conversation_hide`, filtre dans `conversation_summaries` (migration `20261211100000_conversation_hide.sql`).
 - Temps réel : Supabase Realtime sur `messages` filtré par `conversation_id`. Mise à jour de `*_last_read_at` à l'ouverture.
 - Le premier message d'un acquéreur crée la conversation (limite : 1 conversation par acquéreur et par annonce).
 - Anti-abus : 20 messages / heure / utilisateur, 5 nouvelles conversations / jour / acquéreur.

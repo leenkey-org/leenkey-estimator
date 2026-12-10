@@ -69,6 +69,11 @@ export type ConversationViewProps = {
   closedText?: string;
   /** « Signaler la conversation » in the menu (not between a seller and the team). */
   report?: boolean;
+  /**
+   * « Supprimer la conversation » in the menu, for a participant of a listing
+   * conversation (DECISIONS.md 2026-12-09): never the adviser's, nor the team's view.
+   */
+  hide?: boolean;
   initialMessages: ThreadMessage[];
   /**
    * The seller's view: the financing status of the buyer, said by the header
@@ -114,6 +119,7 @@ export function ConversationView({
   advisor = null,
   closedText = t.thread.closed,
   report = true,
+  hide = false,
   initialMessages,
   financing = null,
   unread,
@@ -342,7 +348,7 @@ export function ConversationView({
             ) : null
           }
           menu={
-            report || header.href ? (
+            report || hide || header.href ? (
               <ConversationMenu
                 conversationId={conversationId}
                 link={
@@ -351,6 +357,7 @@ export function ConversationView({
                     : undefined
                 }
                 report={report}
+                hide={hide}
                 onReported={() => setReported(true)}
               />
             ) : null

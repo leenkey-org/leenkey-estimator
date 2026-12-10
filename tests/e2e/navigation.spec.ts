@@ -86,24 +86,31 @@ async function expectTopNavFits(page: Page) {
   }
 }
 
-// Signed out, on the search: the search, the favourites, the two ways to sell.
-const GUEST_TABS = ["Chercher", "Favoris", "Vendre", "Messages", "Compte"];
-// « Mon espace » first, « Visites » for a buyer (Cédric, DECISIONS.md 2026-12-09).
-const BUYER_TABS = ["Mon espace", "Chercher", "Visites", "Messages", "Compte"];
-const SELLER_TABS = ["Mon espace", "Acheter", "Messages", "Compte"];
+// Signed out, on the search and the public pages: the search, the assistant
+// of the site (a button that opens its dialog), the two ways to sell
+// (Younes, DECISIONS.md 2026-12-10: « Assistant » takes « Favoris »).
+const GUEST_TABS = ["Chercher", "Assistant", "Vendre", "Messages", "Compte"];
+// « Mon espace » first, « Visites » for a buyer (Cédric, DECISIONS.md
+// 2026-12-09); the assistant takes « Compte », in the page headers (2026-12-10).
+const BUYER_TABS = ["Mon espace", "Chercher", "Visites", "Assistant", "Messages"];
+const SELLER_TABS = ["Mon espace", "Acheter", "Assistant", "Messages", "Compte"];
 const SPACE_TAB = "Mon espace";
 
-/** The tabs of the BottomNav, in order, each label whole (never cut). */
+/** « Mon compte » in the header of a page of the buyer space on a phone (DECISIONS.md 2026-12-10). */
+const headerAccount = (page: Page) => page.getByRole("link", { name: "Mon compte", exact: true });
+
+/** The tabs of the BottomNav (links, and the button of a dialog), in order, each label whole (never cut). */
 async function expectTabs(page: Page, labels: string[], current: string | null) {
   const nav = mainNav(page);
-  await expect(nav.getByRole("link")).toHaveText(labels);
+  const tabs = nav.locator("li > a, li > button");
+  await expect(tabs).toHaveText(labels);
   for (const label of labels) {
-    const link = nav.getByRole("link", { name: label, exact: true });
-    if (label === current) await expect(link).toHaveAttribute("aria-current", "page");
-    else await expect(link).not.toHaveAttribute("aria-current", /.+/);
+    const tab = tabs.filter({ hasText: new RegExp(`^${label}$`) });
+    if (label === current) await expect(tab).toHaveAttribute("aria-current", "page");
+    else await expect(tab).not.toHaveAttribute("aria-current", /.+/);
   }
   const cut = await nav
-    .locator("a span")
+    .locator("a span, button span")
     .evaluateAll((spans) =>
       spans.filter((span) => span.scrollWidth > span.clientWidth).map((span) => span.textContent),
     );
@@ -119,10 +126,12 @@ test.describe("visiteur sans session", () => {
     const response = await page.goto("/acheter");
     expect(response?.status()).toBe(200);
     await expectTabs(page, GUEST_TABS, "Chercher");
-    await expect(mainNav(page).getByRole("link", { name: "Favoris" })).toHaveAttribute(
-      "href",
-      "/acquereur/favoris",
+    // The assistant of the site opens over the search (DECISIONS.md 2026-12-10).
+    await expect(mainNav(page).getByRole("button", { name: "Assistant" })).toHaveAttribute(
+      "aria-haspopup",
+      "dialog",
     );
+    await expect(mainNav(page).getByRole("link", { name: "Favoris" })).toHaveCount(0);
     // Every visitor may sell (DECISIONS 2026-10-19): the two ways to start (2026-10-26).
     await expect(mainNav(page).getByRole("link", { name: "Vendre" })).toHaveAttribute(
       "href",
@@ -226,7 +235,6 @@ test.describe("visiteur sans session", () => {
   }) => {
     test.skip(!isMobile, "onglets sous 768 px");
     for (const [tab, path] of [
-      ["Favoris", "/acquereur/favoris"],
       ["Messages", "/messages"],
       ["Compte", "/compte"],
     ] as const) {
@@ -234,6 +242,61 @@ test.describe("visiteur sans session", () => {
       await mainNav(page).getByRole("link", { name: tab }).click();
       await expect(page, tab).toHaveURL(`/connexion?next=${encodeURIComponent(path)}`);
       await expect(page.getByRole("heading", { level: 1, name: "Connectez-vous" })).toBeVisible();
+    }
+  });
+
+  // Younes, DECISIONS.md 2026-12-10: on a phone, the assistant of the site is
+  // a tab, no longer a round button over the page (it covered the arrow of
+  // « Valoriser mon bien gratuitement » at 390 px).
+  test("accueil à 390 px : l'onglet « Assistant » ouvre l'assistant du site, Échap rend le focus", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "onglets sous 768 px");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expectTabs(page, GUEST_TABS, null);
+    // No floating button of the assistant on a phone.
+    await expect(page.getByRole("button", { name: "Une question ?" })).toHaveCount(0);
+    const tab = mainNav(page).getByRole("button", { name: "Assistant" });
+    await expect(tab).toHaveAttribute("aria-haspopup", "dialog");
+    const panel = page.getByRole("dialog", { name: "Assistant Leenkey" });
+    // A tap before the page is hydrated opens nothing: tapped again until it does.
+    await expect(async () => {
+      await tab.click();
+      await expect(panel).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 15_000 });
+    await expect(page).toHaveURL("/");
+    await expect(panel.getByRole("textbox", { name: "Votre question" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(tab).toBeFocused();
+    // The main call to action is whole, nothing floats over it.
+    await expect(
+      page.getByRole("link", { name: /Valoriser mon bien gratuitement/ }).first(),
+    ).toBeVisible();
+    // The one button of the assistant on the screen is the tab (Lucide Sparkles).
+    await expect(page.locator("button:visible:has(svg.lucide-sparkles)")).toHaveCount(1);
+    await expect(mainNav(page).locator("button:has(svg.lucide-sparkles)")).toHaveCount(1);
+  });
+
+  test("les autres pages publiques ouvrent aussi l'assistant depuis l'onglet", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "onglets sous 768 px");
+    for (const path of ["/acheter", "/qui-sommes-nous", "/contact"]) {
+      await page.goto(path);
+      const tab = mainNav(page).getByRole("button", { name: "Assistant" });
+      const panel = page.getByRole("dialog", { name: "Assistant Leenkey" });
+      await expect(async () => {
+        await tab.click();
+        await expect(panel).toBeVisible({ timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+      await expect(page, path).toHaveURL(path);
+      await panel.getByRole("button", { name: "Fermer l'assistant" }).click();
+      await expect(panel).toBeHidden();
+      await expect(tab, path).toBeFocused();
     }
   });
 
@@ -450,6 +513,13 @@ test.describe("comptes connectés (base de seed)", () => {
         .click();
       await expect(page).toHaveURL("/vendeur/biens/5eed1000-0000-4000-8000-000000000001");
       await expectTabs(page, SELLER_TABS, SPACE_TAB);
+      // The assistant about this property, from the tab (DECISIONS.md 2026-12-10).
+      await expect(mainNav(page).getByRole("link", { name: "Assistant" })).toHaveAttribute(
+        "href",
+        "/assistant?bien=5eed1000-0000-4000-8000-000000000001",
+      );
+      // The seller has « Compte » in the tabs: no account link in the header.
+      await expect(headerAccount(page)).toHaveCount(0);
       // The bell is on every page of the area, not only on its home (Q26).
       await expect(bell).toBeVisible();
       // The seller buys too (DECISIONS 2026-10-19): the listings, then back
@@ -595,9 +665,16 @@ test.describe("comptes connectés (base de seed)", () => {
     if (isMobile) {
       // The buyer home is the first tab (DECISIONS.md 2026-12-09).
       await expectTabs(page, BUYER_TABS, SPACE_TAB);
+      // The assistant of the buyer is a tab; « Compte » is in the header (DECISIONS.md 2026-12-10).
+      await expect(mainNav(page).getByRole("link", { name: "Assistant" })).toHaveAttribute(
+        "href",
+        "/assistant?contexte=acquereur",
+      );
+      await expect(headerAccount(page)).toHaveAttribute("href", "/compte");
       await mainNav(page).getByRole("link", { name: "Visites" }).click();
       await expect(page).toHaveURL("/acquereur/visites");
       await expectTabs(page, BUYER_TABS, "Visites");
+      await expect(headerAccount(page)).toBeVisible();
       // The bell is on this page too (Q26), with the answer of Alice unread in
       // the seed (L1-22).
       await expect(page.getByRole("button", { name: "Notifications, 1 nouvelle" })).toBeVisible();
@@ -605,6 +682,8 @@ test.describe("comptes connectés (base de seed)", () => {
       await mainNav(page).getByRole("link", { name: "Chercher" }).click();
       await expect(page).toHaveURL("/acheter");
       await expectTabs(page, BUYER_TABS, "Chercher");
+      // « Mon compte » after the search controls.
+      await expect(headerAccount(page)).toBeVisible();
       // Back to the space in one tap; the favourites are on it.
       await mainNav(page).getByRole("link", { name: SPACE_TAB, exact: true }).click();
       await expect(page).toHaveURL("/acquereur");
@@ -614,6 +693,22 @@ test.describe("comptes connectés (base de seed)", () => {
         .click();
       await expect(page).toHaveURL("/acquereur/favoris");
       await expectTabs(page, BUYER_TABS, SPACE_TAB);
+      // Every page of the buyer space keeps « Mon compte » one tap away.
+      for (const path of [
+        "/acquereur/alertes",
+        "/acquereur/documents",
+        "/acquereur/profil",
+        "/messages",
+        "/acquereur/favoris",
+      ]) {
+        await page.goto(path);
+        await expect(headerAccount(page), path).toBeVisible();
+      }
+      // Not on « Mon compte » itself.
+      await headerAccount(page).click();
+      await expect(page).toHaveURL("/compte");
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mon compte");
+      await expect(headerAccount(page)).toHaveCount(0);
       // buyer_c only buys: no switcher band; « Je vends » is added from
       // « Mon compte » (DECISIONS.md 2026-12-09).
       await expect(page.getByRole("navigation", { name: "Changer d'espace" })).toHaveCount(0);
@@ -992,10 +1087,12 @@ test.describe("comptes connectés (base de seed)", () => {
     await expect(bell.locator("visible=true")).toHaveCount(1);
   });
 
-  test("« Compte » déconnecte en mobile", async ({ page, isMobile }) => {
+  test("« Mon compte » de l'en-tête déconnecte en mobile", async ({ page, isMobile }) => {
     test.skip(!isMobile, "en desktop, le menu du compte");
     await signIn(page, "buyer_c", "/acquereur");
-    await mainNav(page).getByRole("link", { name: "Compte" }).click();
+    // The buyer's « Compte » left the tabs for the assistant (DECISIONS.md 2026-12-10).
+    await expect(mainNav(page).getByRole("link", { name: "Compte" })).toHaveCount(0);
+    await headerAccount(page).click();
     await expect(page).toHaveURL("/compte");
     await page.getByRole("button", { name: "Se déconnecter" }).click();
     await page.waitForURL((url) => url.pathname === "/");

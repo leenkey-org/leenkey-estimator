@@ -118,6 +118,7 @@ export default async function ConversationPage({ params, searchParams }: Props) 
           advisor={advisor ? { sellerId: profile.id, names } : null}
           closedText={advisor ? t.advisor.closed : undefined}
           report={!advisor}
+          hide={!advisor}
           initialMessages={thread.data}
           financing={conversation.role === "seller" ? conversation.buyerFinancingStatus : null}
           unread={conversation.unread}

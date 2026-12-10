@@ -36,6 +36,8 @@ export const frMessaging = {
     menu: "Plus d'actions",
     report: "Signaler la conversation",
     reported: "Votre signalement est transmis à l'équipe Leenkey.",
+    // DECISIONS.md 2026-12-09: removed from one's own list, not for the adviser.
+    hide: "Supprimer la conversation",
     closed: "Cette conversation est close : vous ne pouvez plus y écrire.",
     // Back to what the conversation is about (DECISIONS 2026-10-26).
     listing: "Voir l'annonce",
@@ -88,6 +90,16 @@ export const frMessaging = {
     tooShort: "Indiquez le motif du signalement, en 3 caractères au moins.",
     tooLong: "Le motif dépasse 2\u00A0000 caractères.",
     unavailable: "Le signalement n'est pas parti. Réessayez dans un instant.",
+  },
+  // « Supprimer la conversation » (DECISIONS.md 2026-12-09): from one's own list only.
+  hide: {
+    title: "Supprimer cette conversation ?",
+    text: "Elle disparaît de vos messages. Votre interlocuteur la garde, et elle revient ici s'il vous écrit de nouveau.",
+    confirm: "Supprimer",
+    unavailable: "La conversation n'a pas été supprimée. Réessayez dans un instant.",
+    advisor: "La conversation avec votre conseiller ne peut pas être supprimée.",
+    // On /messages after it (?supprimee=1).
+    done: "La conversation est supprimée de vos messages.",
   },
   errors: {
     empty: "Écrivez votre message.",

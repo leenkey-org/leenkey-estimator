@@ -308,7 +308,7 @@ test.describe("accueil", () => {
       page
         .getByRole("region", { name: "Trois étapes. Vous gardez les clés du début à la fin." })
         .getByRole("heading", { level: 3 }),
-    ).toHaveText(["Estimez", "Préparez", "Signez"]);
+    ).toHaveText(["Valorisez", "Préparez", "Signez"]);
     await expect(page.getByRole("link", { name: "Voir le détail des formules" })).toHaveAttribute(
       "href",
       "/tarifs",

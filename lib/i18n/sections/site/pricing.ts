@@ -9,16 +9,13 @@ export const frSitePricing = {
   metaTitle: "Tarifs · Leenkey",
   metaDescription:
     "Trois formules à forfait fixe, jamais de commission : Autonomie gratuite, Accompagné et Sérénité payées à la souscription.",
-  // The pill of the V1 page, without its emoji (L1-50), without the launch
-  // phase: Autonomie is free, with no end (Younes, 2026-11-04).
-  eyebrow: "Freemium",
   title: "Une formule pour chaque vendeur.",
   accent: "chaque vendeur.",
   lead: "Commencez gratuitement avec Autonomie, puis choisissez l'accompagnement qui vous convient. Vendez votre bien et économisez réellement.",
   view: "Affichage des formules",
-  views: { price: "Prix des formules", savings: "Mon économie vs agence" },
+  views: { price: "Prix des formules", savings: "Mon économie face à une agence" },
   free: "Gratuit",
-  savings: (amount: string) => `\u2212${amount} vs agence`,
+  savings: (amount: string) => `\u2212${amount} face à une agence`,
   savingsNote: `Économie indicative sur un bien à 350${N}000${N}€`,
   unavailable: "Les formules n'ont pas pu être chargées. Réessayez dans un instant.",
   items: {

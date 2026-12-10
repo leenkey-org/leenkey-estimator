@@ -12,6 +12,7 @@ import {
   accountInitial,
   accountMenu,
   ADMIN_NAV_ITEMS,
+  barHasAccount,
   allowedSpace,
   bottomTabs,
   clientSpaces,
@@ -31,8 +32,10 @@ import {
   spaceSwitcher,
   hasSpaceSidebar,
   isSalePath,
+  saleProperty,
   TOP_NAV_LINKS,
   type Space,
+  VISITOR_ASSISTANT_DIALOG,
 } from "@/leenkey/navigation/config";
 import { fr } from "@/lib/i18n/fr";
 import { adminListingsHref } from "@/lib/validations/admin";
@@ -249,39 +252,86 @@ describe("column of a signed-in area (DECISIONS.md 2026-11-26)", () => {
 
 describe("bottom tabs (DESIGN.md 10.6)", () => {
   // « Mon espace » first, one tap from the messages too (Cédric, DECISIONS.md 2026-12-09).
-  it("seller: Mon espace, Acheter, Messages, Compte", () => {
+  it("seller: Mon espace, Acheter, Assistant, Messages, Compte", () => {
     expect(summary(bottomTabs("seller"))).toEqual([
       { href: "/vendeur", label: "Mon espace", icon: "dashboard" },
       { href: "/acheter", label: "Acheter", icon: "search" },
+      { href: "/assistant", label: "Assistant", icon: "sparkles" },
       { href: "/messages", label: "Messages", icon: "message" },
       { href: "/compte", label: "Compte", icon: "user" },
     ]);
   });
 
-  it("buyer: Mon espace, Chercher, Visites, Messages, Compte", () => {
+  // The assistant takes « Compte », in the headers of the pages (Younes, DECISIONS.md 2026-12-10).
+  it("buyer: Mon espace, Chercher, Visites, Assistant, Messages", () => {
     expect(summary(bottomTabs("buyer"))).toEqual([
       { href: "/acquereur", label: "Mon espace", icon: "dashboard" },
       { href: "/acheter", label: "Chercher", icon: "search" },
       { href: "/acquereur/visites", label: "Visites", icon: "calendar" },
+      { href: "/assistant?contexte=acquereur", label: "Assistant", icon: "sparkles" },
       { href: "/messages", label: "Messages", icon: "message" },
-      { href: "/compte", label: "Compte", icon: "user" },
     ]);
+    expect(barHasAccount(bottomTabs("buyer"))).toBe(false);
+    expect(barHasAccount(bottomTabs("seller"))).toBe(true);
+    expect(barHasAccount(bottomTabs("buyer", false))).toBe(true);
   });
 
-  it("the seller buys too; signed out, the search, the favourites and the two ways to sell", () => {
+  it("signed out: Chercher, Assistant (the dialog of the page), Vendre, Messages, Compte", () => {
     expect(bottomTabs("seller")[1]).toMatchObject({ href: "/acheter", label: "Acheter" });
-    // Signed out, on the search: the two ways to start a sale (DECISIONS 2026-10-26).
+    // The two ways to start a sale (DECISIONS 2026-10-26); the favourites on the heart of a listing.
     expect(summary(bottomTabs("buyer", false))).toEqual([
       { href: "/acheter", label: "Chercher", icon: "search" },
-      { href: "/acquereur/favoris", label: "Favoris", icon: "heart" },
+      { href: "/assistant", label: "Assistant", icon: "sparkles" },
       { href: "/vendre", label: "Vendre", icon: "square-plus" },
       { href: "/messages", label: "Messages", icon: "message" },
       { href: "/compte", label: "Compte", icon: "user" },
     ]);
-    // Messages and Compte end every bar.
-    for (const tabs of [bottomTabs("seller"), bottomTabs("buyer"), bottomTabs("buyer", false)]) {
+    const visitor = bottomTabs("buyer", false);
+    expect(visitor[1]?.dialog).toBe(VISITOR_ASSISTANT_DIALOG);
+    // Only the visitor's tab opens a dialog; an account goes to the page /assistant.
+    for (const tabs of [bottomTabs("seller"), bottomTabs("buyer"), bottomTabs("admin")]) {
+      expect(tabs.some((tab) => tab.dialog)).toBe(false);
+    }
+    // A tab that opens a dialog is never the current one.
+    expect(currentHref("/assistant", visitor)).toBeNull();
+    // Messages ends every client bar, before « Compte » where it is.
+    for (const tabs of [bottomTabs("seller"), bottomTabs("buyer", false)]) {
       expect(tabs.slice(-2).map((tab) => tab.label)).toEqual(["Messages", "Compte"]);
     }
+    expect(bottomTabs("buyer").at(-1)?.label).toBe("Messages");
+  });
+
+  it("the assistant of a seller is asked about the property of « Ma vente » shown", () => {
+    const id = "5eed0000-0000-4000-8000-000000000001";
+    const assistant = (path?: string) => bottomTabs("seller", true, ["seller"], path)[2]?.href;
+    expect(assistant(`/vendeur/biens/${id}`)).toBe(`/assistant?bien=${id}`);
+    expect(assistant(`/vendeur/biens/${id}/offres`)).toBe(`/assistant?bien=${id}`);
+    expect(assistant("/vendeur")).toBe("/assistant");
+    expect(assistant("/vendeur/biens/nouveau")).toBe("/assistant");
+    expect(assistant()).toBe("/assistant");
+    expect(saleProperty(`/vendeur/biens/${id}/visites?x=1`)).toBe(id);
+    expect(saleProperty("/acheter")).toBeNull();
+    // Current on the page of the assistant, whatever its context.
+    const tabs = bottomTabs("seller", true, ["seller"], `/vendeur/biens/${id}`);
+    expect(currentHref(`/assistant?bien=${id}`, tabs)).toBe(`/assistant?bien=${id}`);
+    expect(currentHref("/assistant", bottomTabs("buyer"))).toBe("/assistant?contexte=acquereur");
+  });
+
+  it("no assistant tab for an account that holds neither space (/assistant sends it away)", () => {
+    expect(bottomTabs("buyer", true, ["admin"]).map((tab) => tab.label)).toEqual([
+      "Mon espace",
+      "Chercher",
+      "Visites",
+      "Messages",
+      "Compte",
+    ]);
+    expect(bottomTabs("seller", true, []).map((tab) => tab.label)).toEqual([
+      "Mon espace",
+      "Acheter",
+      "Messages",
+      "Compte",
+    ]);
+    expect(bottomTabs("buyer", true, ["seller"]).map((tab) => tab.label)).toContain("Assistant");
   });
 
   it("« Mon espace » leads to a space the account holds (the former « Vendre » of a seller)", () => {
@@ -316,8 +366,8 @@ describe("bottom tabs (DESIGN.md 10.6)", () => {
     ]);
   });
 
-  it("four tabs for the seller, five for the buyer, four in the back office, a known icon each", () => {
-    expect(bottomTabs("seller")).toHaveLength(4);
+  it("five tabs for the seller and the buyer, four in the back office, a known icon each", () => {
+    expect(bottomTabs("seller")).toHaveLength(5);
     expect(bottomTabs("buyer")).toHaveLength(5);
     expect(bottomTabs("admin")).toHaveLength(4);
     for (const tabs of [...SPACES.map((space) => bottomTabs(space)), bottomTabs("buyer", false)]) {

@@ -27,7 +27,9 @@ const fr = { nav: frNav } as const;
  *
  * `header="night"`: the headers on the night, for a page whose first band is
  * the night (the home page, the heroes of the showcase pages). `assistant`:
- * « Une question ? », the assistant of the site (DECISIONS.md 2026-11-07).
+ * « Une question ? », the button of the assistant of the site from 768 px
+ * (DECISIONS.md 2026-11-07); on a phone, a visitor opens it from the
+ * « Assistant » tab of every public page (DECISIONS.md 2026-12-10).
  */
 export async function PublicPage({
   children,
@@ -51,7 +53,8 @@ export async function PublicPage({
         <BottomNav label={fr.nav.label} items={bottomTabs("buyer", false)} />
       )}
       <RevealOnScroll />
-      {assistant && !profile ? <VisitorAssistant /> : null}
+      {/* A visitor's « Assistant » tab opens it on every page; its button from 768 px where `assistant`. */}
+      {profile ? null : <VisitorAssistant fab={assistant} />}
     </FacadeRoot>
   );
 }

@@ -32,7 +32,6 @@ export default async function PricingPage() {
         titleAs="h1"
         look="showcase"
         tone="navy"
-        eyebrow={t.eyebrow}
         title={t.title}
         accent={t.accent}
         lead={t.lead}

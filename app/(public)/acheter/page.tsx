@@ -9,8 +9,10 @@ import { InlineAlert } from "@/components/shared/inline-alert";
 import { BOTTOM_NAV_OFFSET } from "@/components/shared/nav-items";
 import { SiteFooter } from "@/components/shared/site-footer";
 import { getProfile } from "@/core/auth/session";
+import { VisitorAssistant } from "@/leenkey/ai/components/visitor-assistant";
 import { CreateAlertButton } from "@/leenkey/alerts/components/create-alert-button";
 import { SiteTopNav } from "@/leenkey/navigation/components/site-top-nav";
+import { SpaceAccountLink } from "@/leenkey/navigation/components/space";
 import { bottomTabs } from "@/leenkey/navigation/config";
 import { ClearAreaButton } from "@/leenkey/search/components/clear-area-button";
 import { FiltersDialog } from "@/leenkey/search/components/filters-dialog";
@@ -183,7 +185,10 @@ export default async function SearchPage({ searchParams }: Props) {
         placeLabel={place?.label ?? null}
         radiusAvailable={Boolean(place?.centre)}
       >
-        <SearchHeader signedIn={Boolean(profile)} />
+        <SearchHeader
+          signedIn={Boolean(profile)}
+          account={profile ? <SpaceAccountLink roles={profile.roles} /> : null}
+        />
         <MapSyncProvider>
           {/* From 1 536 px, the list takes three fifths and three cards a row (L1-56). */}
           <div className="flex-1 lg:grid lg:grid-cols-[620px_minmax(0,1fr)] 2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -206,6 +211,8 @@ export default async function SearchPage({ searchParams }: Props) {
         label={fr.nav.label}
         items={bottomTabs("buyer", Boolean(profile), profile?.roles)}
       />
+      {/* The « Assistant » tab of a visitor opens it (DECISIONS.md 2026-12-10); no button over the map. */}
+      {profile ? null : <VisitorAssistant />}
     </FacadeRoot>
   );
 }

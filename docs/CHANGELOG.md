@@ -12,6 +12,22 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-10 · L'assistant devient un onglet des barres du bas (décision de Younes)
+- Modifié : sous 768 px, onglets sans session « Chercher, Assistant, Vendre, Messages, Compte » (« Assistant » remplace « Favoris ») ; vendeur « Mon espace, Acheter, Assistant, Messages, Compte » (l'onglet vers `/assistant`, sur le bien de « Ma vente » affiché) ; acquéreur connecté « Mon espace, Chercher, Visites, Assistant, Messages » ; back office inchangé. Un compte sans espace vendeur ni acquéreur garde « Compte ».
+- Modifié : l'onglet « Assistant » d'un visiteur ouvre le panneau de l'assistant du site (`NavItem.dialog`, `requestDialog` / `useDialogRequest` de `components/shared/dialog-request.ts`, le focus rendu à l'onglet), sur toutes les pages publiques avec onglets et la recherche ; le bouton rond flottant disparaît des téléphones (il couvrait la flèche de « Valoriser mon bien gratuitement » à 390 px) ; « Une question ? » reste à partir de 768 px sur les pages qui le proposaient.
+- Modifié : « Mon compte » (`SpaceAccountLink`) dans l'en-tête des pages de l'espace acquéreur sur téléphone, à gauche de la cloche, et à la fin des commandes de la recherche, là où la barre n'a pas « Compte » ; l'icône de l'assistant quitte les en-têtes (`AssistantHeaderLink` supprimé). Catalogue `/design` : la barre sans session en plus.
+- Tests : `tests/unit/navigation/navigation.test.ts` ; specs E2E `navigation` (onglet « Assistant » de l'accueil à 390 px, Échap et focus, pas de bouton flottant ; « Mon compte » sur les pages de l'acquéreur), `visitor-assistant`, `assistant`, `buyer-space`.
+
+### 2026-12-10 · « Supprimer la conversation » pour soi (DECISIONS.md 2026-12-09)
+- Ajouté : « Supprimer la conversation » dans le menu d'une conversation avec un acquéreur ou un vendeur (jamais celle du conseiller), avec confirmation (« Supprimer cette conversation ? ») ; retour à `/messages` avec « La conversation est supprimée de vos messages. ». La conversation quitte la seule liste de celui qui la supprime, comptée comme lue (pastille et notifications) ; l'autre partie et l'équipe Leenkey la gardent avec tous ses messages ; elle revient dès qu'un nouveau message arrive.
+- Ajouté : action `hideConversation` (`leenkey/messaging/actions.ts`), table `conversation_hides` et fonction `conversation_hide` ; `conversation_summaries` laisse de côté une conversation cachée sans message plus récent (listes, tableaux de bord, contacts d'un bien).
+- Migration : `20261211100000_conversation_hide.sql` (nouvelle table avec ses politiques RLS ; aucune politique existante modifiée).
+- Tests : `supabase/tests/rls_conversation_hide.sql`, `tests/unit/messaging/actions.test.ts` ; spec E2E `conversation-hide-live` (projet « seed-mutations », LK-0009 et buyer_c).
+
+### 2026-12-09 · Textes de /tarifs et de l'accueil (audit UX, P-07)
+- Modifié : `/tarifs` sans surtitre « Freemium » ; « Mon économie face à une agence » et « −… face à une agence » à la place de « vs agence » ; accueil, première étape « Valorisez » à la place de « Estimez ». Accord de Cédric du 2026-12-09 (`DECISIONS.md`).
+- Tests : `tests/unit/site/home.test.ts`, `pages-v1.test.ts` ; specs E2E `home`, `site-pages`.
+
 ### 2026-12-09 · Retours de Cédric sur les espaces (audit UX, avenant n° 2)
 - Modifié : « Cockpit » disparaît : « Mon espace vendeur » et « Mon espace acquéreur » dans le menu du compte, le menu mobile, la colonne de l'espace (« Vue d'ensemble »), le titre et l'onglet de l'accueil acquéreur, Mon compte, les retours et l'email d'annonce suspendue ; « Mon espace » premier onglet de la barre du bas (remplace « Mes ventes »), toujours vers un espace que le compte a.
 - Ajouté : page « Mes visites » de l'acquéreur (`/acquereur/visites`), dans la colonne et les onglets (« Mon espace, Chercher, Visites, Messages, Compte ») ; sélecteur des espaces (`SpaceSwitcher`) dans la colonne, le menu du compte et, sous 768 px, un bandeau pour un compte qui vend et achète ; « Je vends aussi » / « J'achète aussi » vers « Mes espaces » de Mon compte.

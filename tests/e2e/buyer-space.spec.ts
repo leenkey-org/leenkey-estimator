@@ -236,8 +236,9 @@ test("« Mes visites » dans la navigation de l'acquéreur @a11y", async ({ page
       "Mon espace",
       "Chercher",
       "Visites",
+      // The assistant takes « Compte », in the header (Younes, DECISIONS.md 2026-12-10).
+      "Assistant",
       "Messages",
-      "Compte",
     ]);
     await expect(tabs.getByRole("link", { name: "Mon espace", exact: true })).toHaveAttribute(
       "aria-current",

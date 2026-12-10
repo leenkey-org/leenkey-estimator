@@ -4,7 +4,6 @@
 export const frAssistant = {
   name: "Assistant Leenkey",
   metaTitle: "Assistant · Leenkey",
-  open: "Ouvrir l'assistant Leenkey",
   close: "Fermer l'assistant",
   newConversation: "Nouvelle conversation",
   thread: "Conversation avec l'assistant",
