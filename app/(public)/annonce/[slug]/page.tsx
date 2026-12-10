@@ -37,7 +37,7 @@ const fr = { listing: frListing } as const;
 
 // L1-17: public listing page (SPEC-V2 8.5, docs/DESIGN.md 12.7, 12.8), in
 // the way of Airbnb since L1-60 (ListingBody): « Partager » and
-// « Enregistrer » beside the title, over the photo on a phone.
+// « Ajouter aux favoris » beside the title, over the photo on a phone.
 // Published listings only: any other status, or an unknown address, is a 404.
 // Photos (L1-12): the gallery, facade.svg without them. Map of the area
 // (L1-16): Google Maps when it nears the screen (L1-63), a circle of 400 m

@@ -114,7 +114,7 @@ export function ListingBody({
   className,
 }: {
   listing: PublicListing;
-  /** Beside the title from 1024 px (« Partager », « Enregistrer »). */
+  /** Beside the title from 1024 px (« Partager », « Ajouter aux favoris »). */
   actions?: ReactNode;
   /** Over the mobile photo (back link, share, favourite). */
   galleryTopLeft?: ReactNode;

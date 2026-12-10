@@ -15,8 +15,13 @@ import { expect, test, type Page } from "@playwright/test";
 
 const seeded = process.env.E2E_SEED === "1";
 const SEED_PASSWORD = process.env.SEED_PASSWORD;
-/** The heart of a listing: over the photo on a phone, « Enregistrer » beside the title from 1024 px (L1-60). */
-const HEART = /^(Ajouter aux favoris|Enregistrer)$/;
+/**
+ * The heart of a listing: over the photo on a phone, beside the title from
+ * 1024 px (L1-60), named after what a tap does (audit UX P-02 (b)).
+ */
+const ADD = /^Ajouter aux favoris$/;
+const REMOVE = /^Retirer des favoris$/;
+const HEART = /^(Ajouter aux|Retirer des) favoris$/;
 
 test.describe.configure({ mode: "default" });
 test.skip(!seeded || !SEED_PASSWORD, "comptes de seed requis (E2E_SEED=1 et SEED_PASSWORD)");
@@ -69,20 +74,21 @@ test("ajouter une annonce aux favoris, la retrouver, puis la retirer", async ({
   // favourites page needs it (a listing is public, it does not ask).
   await signIn(page, "/acquereur/favoris");
   await page.goto(href);
-  const heart = page.getByRole("button", { name: HEART });
-  await expect(heart).toBeVisible();
+  await expect(page.getByRole("button", { name: HEART })).toBeVisible();
+  const add = page.getByRole("button", { name: ADD });
+  const remove = page.getByRole("button", { name: REMOVE });
   // Left saved by an interrupted run: start from an unsaved listing.
-  if ((await heart.getAttribute("aria-pressed")) === "true") {
-    await heart.click();
-    await expect(heart).toHaveAttribute("aria-pressed", "false");
+  if (await remove.isVisible()) {
+    await remove.click();
+    await expect(add).toBeVisible();
     await expect(page.getByText("Retiré de vos favoris.")).toBeAttached();
   }
-  await heart.click();
-  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await add.click();
+  await expect(remove).toBeVisible();
   await expect(page.getByText("Ajouté à vos favoris.")).toBeAttached();
   // Saved on the server: still there after a reload.
   await page.reload();
-  await expect(heart).toHaveAttribute("aria-pressed", "true");
+  await expect(remove).toBeVisible();
 
   await page.goto("/acquereur/favoris");
   const card = page
@@ -98,10 +104,10 @@ test("ajouter une annonce aux favoris, la retrouver, puis la retirer", async ({
     results.violations.filter((v) => v.impact === "serious" || v.impact === "critical"),
   ).toEqual([]);
 
-  const cardHeart = card.getByRole("button", { name: "Ajouter aux favoris" });
-  await expect(cardHeart).toHaveAttribute("aria-pressed", "true");
+  const cardHeart = card.getByRole("button", { name: /^Retirer des favoris/ });
+  await expect(cardHeart).toBeVisible();
   await cardHeart.click();
-  await expect(cardHeart).toHaveAttribute("aria-pressed", "false");
+  await expect(card.getByRole("button", { name: /^Ajouter aux favoris/ })).toBeVisible();
   await expect(page.getByText("Retiré de vos favoris.")).toBeAttached();
   // The card stays until the next visit: the tap can be undone.
   await expect(card).toHaveCount(1);
@@ -120,7 +126,8 @@ test("un échec d'enregistrement laisse la page en place et remet le cœur", asy
   const titleText = (await title.textContent()) ?? "";
   expect(titleText).not.toBe("");
   const heart = page.getByRole("button", { name: HEART });
-  const before = (await heart.getAttribute("aria-pressed")) ?? "false";
+  await expect(heart).toBeVisible();
+  const before = (await page.getByRole("button", { name: REMOVE }).isVisible()) ? REMOVE : ADD;
   // The server action posts to the page: cut it, as a lost network would.
   await page.route(`**${LISTINGS.failure}`, (route) =>
     route.request().method() === "POST" ? route.abort() : route.continue(),
@@ -129,7 +136,7 @@ test("un échec d'enregistrement laisse la page en place et remet le cœur", asy
   await expect(
     page.getByText("Le changement n'a pas pu être enregistré. Réessayez."),
   ).toBeAttached();
-  await expect(heart).toHaveAttribute("aria-pressed", before);
+  await expect(page.getByRole("button", { name: before })).toBeVisible();
   // Still the listing, not an error screen.
   await expect(title).toHaveText(titleText);
 });
@@ -206,9 +213,10 @@ test("listes de favoris : créer, ranger, filtrer, renommer, supprimer", async (
     if ((await pill(name).count()) > 0) await removeList(name);
   }
   await page.goto(href);
-  const heart = page.getByRole("button", { name: HEART });
-  if ((await heart.getAttribute("aria-pressed")) !== "true") {
-    await heart.click();
+  await expect(page.getByRole("button", { name: HEART })).toBeVisible();
+  const add = page.getByRole("button", { name: ADD });
+  if (await add.isVisible()) {
+    await add.click();
     await expect(page.getByText("Ajouté à vos favoris.")).toBeAttached();
   }
   await page.goto("/acquereur/favoris");
@@ -282,9 +290,8 @@ test("listes de favoris : créer, ranger, filtrer, renommer, supprimer", async (
   await expect(card).toHaveCount(1);
 
   // As found: the favourite of this test removed.
-  const cardHeart = card.getByRole("button", { name: /^Ajouter aux favoris/ });
-  await cardHeart.click();
-  await expect(cardHeart).toHaveAttribute("aria-pressed", "false");
+  await card.getByRole("button", { name: /^Retirer des favoris/ }).click();
+  await expect(card.getByRole("button", { name: /^Ajouter aux favoris/ })).toBeVisible();
   await expect(page.getByText("Retiré de vos favoris.")).toBeAttached();
   await page.reload();
   await expect(page.locator(`a[href="${href}"]`)).toHaveCount(0);

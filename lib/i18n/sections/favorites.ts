@@ -2,10 +2,12 @@
 // L1-18: favourites.
 
 export const frFavorites = {
+  // The heart says what a tap does, everywhere (audit UX P-02 (b), Cédric
+  // 2026-12-10; « Enregistrer » beside the title before).
   add: "Ajouter aux favoris",
-  // Beside the title of a listing (L1-60, the « Enregistrer » of Airbnb).
-  save: "Enregistrer",
+  remove: "Retirer des favoris",
   addProperty: (property: string) => `Ajouter aux favoris : ${property}`,
+  removeProperty: (property: string) => `Retirer des favoris : ${property}`,
   added: "Ajouté à vos favoris.",
   removed: "Retiré de vos favoris.",
   error: "Le changement n'a pas pu être enregistré. Réessayez.",
