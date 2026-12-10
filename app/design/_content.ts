@@ -505,8 +505,12 @@ export const navigation = {
   topSignedOutCaption:
     "TopNav sans session : « Mon compte » mène à la connexion, qui revient ensuite à la page",
   bottomCaptions: {
-    seller: "BottomNav vendeur, sous 768 px",
-    buyer: "BottomNav acquéreur, aussi sur la recherche",
+    seller:
+      "BottomNav vendeur, sous 768 px : « Assistant » mène à l'assistant, sur le bien de « Ma vente » affiché",
+    buyer:
+      "BottomNav acquéreur connecté : « Compte » est dans l'en-tête des pages (« Mon compte »)",
+    visitor:
+      "BottomNav sans session, pages publiques et recherche : « Assistant » ouvre l'assistant du site",
     admin: "BottomNav du back office",
   },
   sidebarCaption:
@@ -526,6 +530,7 @@ export const navigation = {
     topSignedOut: "Exemple de barre haute, sans session",
     seller: "Exemple de barre basse, vendeur",
     buyer: "Exemple de barre basse, acquéreur",
+    visitor: "Exemple de barre basse, sans session",
     admin: "Exemple de barre basse, back office",
     sidebar: "Exemple de barre latérale du back office",
   },

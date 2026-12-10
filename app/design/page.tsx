@@ -977,9 +977,9 @@ export default function DesignPage() {
               />
             </div>
             <Caption>{content.navigation.topSignedOutCaption}</Caption>
-            <div className="grid gap-4 md:grid-cols-3">
-              {SPACES.map((space) => {
-                const tabs = bottomTabs(space);
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+              {([...SPACES, "visitor"] as const).map((space) => {
+                const tabs = space === "visitor" ? bottomTabs("buyer", false) : bottomTabs(space);
                 return (
                   <div key={space} className="flex flex-col gap-2">
                     <BottomNav

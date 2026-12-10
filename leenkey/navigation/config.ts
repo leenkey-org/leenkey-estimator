@@ -7,7 +7,7 @@ import { matchesPath, pathnameOf, type NavItem } from "@/components/shared/nav-i
 import { homePathForRoles } from "@/leenkey/auth/routes";
 import { frNav } from "@/lib/i18n/sections/nav";
 import { frSiteLinks } from "@/lib/i18n/sections/site/links";
-import { ROUTES, type Space } from "./spaces";
+import { ROUTES, VISITOR_ASSISTANT_DIALOG, type Space } from "./spaces";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { nav: frNav, site: { links: frSiteLinks } } as const;
@@ -20,14 +20,13 @@ export {
   ROUTES,
   spaceFor,
   type Space,
+  VISITOR_ASSISTANT_DIALOG,
 } from "./spaces";
 
 const tabs = fr.nav.tabs;
 
-const SHARED_TABS: readonly NavItem[] = [
-  { href: ROUTES.messages, label: tabs.messages, icon: "message" },
-  { href: ROUTES.account, label: tabs.account, icon: "user" },
-];
+const MESSAGES_TAB: NavItem = { href: ROUTES.messages, label: tabs.messages, icon: "message" };
+const ACCOUNT_TAB: NavItem = { href: ROUTES.account, label: tabs.account, icon: "user" };
 
 const ADMIN_TABS: readonly NavItem[] = [
   { href: ROUTES.adminListings, label: tabs.listings, icon: "listings" },
@@ -43,29 +42,52 @@ const ADMIN_TABS: readonly NavItem[] = [
  * The seller buys too (DECISIONS 2026-10-19): « Acheter » opens the search. A
  * buyer has their visits (2026-12-09); their favourites are on « Mon espace
  * acquéreur », the seller side in the switcher of the spaces (SpaceSwitcher).
- * Signed out, on the search (shown to every visitor): the search, the
- * favourites and the two ways to start a sale (/vendre, DECISIONS 2026-10-26).
- * With the roles of the account, « Mon espace » leads to a space it holds:
- * a seller who only sells, on the search, goes back to « Mon espace vendeur »
- * in one tap (the former « Vendre » tab), and the other way round.
+ * The assistant is a tab of every bar on a phone (Younes, DECISIONS.md
+ * 2026-12-10): the page /assistant for an account, about the property of
+ * « Ma vente » shown (`path`) for a seller, the buyer's own for a buyer; the
+ * buyer's « Compte » leaves their bar for it (the account link of the page
+ * headers, SpaceAccountLink). An account that holds neither space has no
+ * assistant there (/assistant sends it away): its bar keeps « Compte ».
+ * Signed out (the public pages, the search): the search, the assistant of
+ * the site (a dialog of the page, not a link: VisitorAssistant), the two ways
+ * to start a sale (/vendre, DECISIONS 2026-10-26); the favourites are on the
+ * heart of each listing. With the roles of the account, « Mon espace » leads
+ * to a space it holds: a seller who only sells, on the search, goes back to
+ * « Mon espace vendeur » in one tap (the former « Vendre » tab), and the
+ * other way round.
  */
 export function bottomTabs(
   space: Space,
   signedIn = true,
   roles?: readonly string[],
+  path?: string | null,
 ): readonly NavItem[] {
   const home = (own: ClientSpace) => {
     const held = roles ? clientSpaces(roles) : [];
     if (held.length === 0 || held.some((item) => item.space === own)) return SPACE_HOME[own];
     return held[0]?.href ?? SPACE_HOME[own];
   };
+  // /assistant opens for an account that sells or buys (assistantPageContext).
+  const assisted = !roles || clientSpaces(roles).length > 0;
+  const assistant = (href: string): NavItem => ({
+    href,
+    label: tabs.assistant,
+    icon: "sparkles",
+    match: [ROUTES.assistant],
+  });
   switch (space) {
-    case "seller":
+    case "seller": {
+      const property = saleProperty(path);
       return [
         { href: home("seller"), label: tabs.space, icon: "dashboard" },
         { href: ROUTES.search, label: tabs.buy, icon: "search" },
-        ...SHARED_TABS,
+        ...(assisted
+          ? [assistant(property ? `${ROUTES.assistant}?bien=${property}` : ROUTES.assistant)]
+          : []),
+        MESSAGES_TAB,
+        ACCOUNT_TAB,
       ];
+    }
     case "buyer":
       return signedIn
         ? [
@@ -77,17 +99,41 @@ export function bottomTabs(
               icon: "calendar",
               match: [ROUTES.visit],
             },
-            ...SHARED_TABS,
+            ...(assisted
+              ? [assistant(ROUTES.buyerAssistant), MESSAGES_TAB]
+              : [MESSAGES_TAB, ACCOUNT_TAB]),
           ]
         : [
             { href: ROUTES.search, label: tabs.search, icon: "search" },
-            { href: ROUTES.favourites, label: tabs.favourites, icon: "heart" },
+            {
+              // The dialog of the page; without one, the sign-in, then the
+              // assistant of the account.
+              href: ROUTES.assistant,
+              label: tabs.assistant,
+              icon: "sparkles",
+              dialog: VISITOR_ASSISTANT_DIALOG,
+            },
             { href: ROUTES.sell, label: tabs.sell, icon: "square-plus" },
-            ...SHARED_TABS,
+            MESSAGES_TAB,
+            ACCOUNT_TAB,
           ];
     case "admin":
       return ADMIN_TABS;
   }
+}
+
+/** The bar shows « Compte »; otherwise the headers of the pages do (SpaceAccountLink). */
+export function barHasAccount(items: readonly NavItem[]): boolean {
+  return items.some((item) => item.href === ROUTES.account);
+}
+
+/**
+ * The property of « Ma vente » shown at `path` (/vendeur/biens/[id] and its
+ * sections), null elsewhere: the assistant of the seller is asked about it.
+ */
+export function saleProperty(path: string | null | undefined): string | null {
+  if (!path || !isSalePath(path)) return null;
+  return pathnameOf(path).split("/")[3] ?? null;
 }
 
 type ClientSpace = Exclude<Space, "admin">;

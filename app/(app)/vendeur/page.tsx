@@ -9,7 +9,6 @@ import { LinkTabs } from "@/components/shared/link-tabs";
 import { StatTile } from "@/components/shared/stat-tile";
 import { requireProfile } from "@/core/auth/session";
 import { currentStep } from "@/core/steps/progress";
-import { AssistantHeaderLink } from "@/leenkey/ai/components/assistant-header-link";
 import { SpaceNotificationBell } from "@/leenkey/navigation/components/space";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { RecentNotifications } from "@/leenkey/notifications/components/recent-notifications";
@@ -65,7 +64,7 @@ type Props = {
 
 const one = (value: string | string[] | undefined) => (typeof value === "string" ? value : null);
 
-/** The top of the page: the greeting, the title and its sentence; the assistant and the bell on a phone. */
+/** The top of the page: the greeting, the title and its sentence; the bell on a phone. */
 function Top({
   firstName,
   roles,
@@ -82,11 +81,8 @@ function Top({
         <h1 className="text-lk-h1 font-bold text-wide text-lk-ink lg:text-lk-h1-lg">{t.title}</h1>
         <p className="text-lk-body text-lk-ink-2">{t.intro}</p>
       </div>
-      {/* The assistant beside the bell on a phone (Q26); from 768 px, the top bar. */}
-      <div className="flex shrink-0 items-center gap-2 md:hidden">
-        <AssistantHeaderLink tone="light" />
-        <SpaceNotificationBell roles={roles} profileId={profileId} />
-      </div>
+      {/* The bell on a phone (Q26); the assistant is a tab (DECISIONS.md 2026-12-10); from 768 px, the top bar. */}
+      <SpaceNotificationBell roles={roles} profileId={profileId} className="shrink-0 md:hidden" />
     </div>
   );
 }

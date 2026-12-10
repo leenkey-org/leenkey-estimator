@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 // L1-28: the assistant of the seller (SPEC-V2 section 12, DESIGN.md 10.5 and
 // 12), on the seed with the deterministic model (AI_MOCK=1 on the server and
 // in the run: never the real model). Its panel from 768 px (AssistantFab),
-// its page on a phone (the button of the header of « Ma vente »), an answer
+// its page on a phone (the « Assistant » tab, DECISIONS.md 2026-12-10), an answer
 // streamed, a change proposed with its before and after, cancelled: the
 // listing stays as it is. The change confirmed: assistant-live.spec.ts.
 // The assistant of the buyer (L2-06): a search shown as cards, in its panel
@@ -104,10 +104,14 @@ test("la page de l'assistant sur téléphone : depuis Ma vente, une suggestion, 
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, "la page s'ouvre depuis l'en-tête sur téléphone");
+  test.skip(!isMobile, "la page s'ouvre depuis l'onglet « Assistant » sur téléphone");
   await signIn(page, "seller_a", `/vendeur/biens/${property(2)}`);
   await expect(page.getByRole("button", { name: "Assistant Leenkey" })).toBeHidden();
-  await page.getByRole("link", { name: "Ouvrir l'assistant Leenkey" }).click();
+  // The tab asks about the property of « Ma vente » shown (DECISIONS.md 2026-12-10).
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Assistant" })
+    .click();
   await expect(page).toHaveURL(`/assistant?bien=${property(2)}`);
   await expect(page).toHaveTitle("Assistant · Leenkey");
   await expect(page.getByRole("heading", { level: 1, name: "Assistant Leenkey" })).toBeVisible();
@@ -198,12 +202,14 @@ test("un acquéreur sur téléphone : sa page depuis son accueil, une recherche 
   page,
   isMobile,
 }) => {
-  test.skip(!isMobile, "la page s'ouvre depuis l'en-tête sur téléphone");
+  test.skip(!isMobile, "la page s'ouvre depuis l'onglet « Assistant » sur téléphone");
   await signIn(page, "buyer_c", "/acquereur");
   await expect(page.getByRole("button", { name: "Assistant Leenkey" })).toBeHidden();
-  // Beside the bell, the title never under them.
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.getByRole("link", { name: "Ouvrir l'assistant Leenkey" }).click();
+  await page
+    .getByRole("navigation", { name: "Navigation principale" })
+    .getByRole("link", { name: "Assistant" })
+    .click();
   await expect(page).toHaveURL("/assistant?contexte=acquereur");
   await expect(page.getByRole("heading", { level: 1, name: "Assistant Leenkey" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Retour à mon espace" })).toHaveAttribute(

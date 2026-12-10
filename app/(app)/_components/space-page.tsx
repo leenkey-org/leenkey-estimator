@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { SpaceNotificationBell } from "@/leenkey/navigation/components/space";
+import { SpaceAccountLink, SpaceNotificationBell } from "@/leenkey/navigation/components/space";
 import { cn } from "@/lib/utils";
 
 /**
  * Page of a signed-in area until its screen exists: H1, the bell on its right
- * below 768 px (DECISIONS Q26; in the TopNav from there), then the content.
+ * below 768 px (DECISIONS Q26; in the TopNav from there), « Mon compte »
+ * before it when the tabs have no « Compte », then the content.
  * The bell is on every page of the areas: the buyer home is not a tab.
  * `wide`: a page of lists takes the width of the screen (L1-56); the account
  * and its settings keep the width of a form.
@@ -53,7 +54,11 @@ export function SpacePage({
         <h1 className="min-w-0 text-lk-h1 font-bold text-wide text-lk-ink lg:text-lk-h1-lg">
           {title}
         </h1>
-        <SpaceNotificationBell roles={roles} profileId={profileId} className="md:hidden" />
+        {/* « Mon compte » where the tabs have no « Compte » (the buyer's, DECISIONS.md 2026-12-10). */}
+        <div className="flex shrink-0 items-center gap-2 md:hidden">
+          <SpaceAccountLink roles={roles} />
+          <SpaceNotificationBell roles={roles} profileId={profileId} />
+        </div>
       </div>
       {children}
     </div>

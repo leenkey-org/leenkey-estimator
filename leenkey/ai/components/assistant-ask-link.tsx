@@ -9,9 +9,7 @@ const fr = { assistant: frAssistant } as const;
 
 /** The page of the assistant of the buyer, about a listing or about none. */
 export function buyerAssistantHref(listingId?: string | null): string {
-  return listingId
-    ? `${ROUTES.assistant}?annonce=${listingId}`
-    : `${ROUTES.assistant}?contexte=acquereur`;
+  return listingId ? `${ROUTES.assistant}?annonce=${listingId}` : ROUTES.buyerAssistant;
 }
 
 /**
