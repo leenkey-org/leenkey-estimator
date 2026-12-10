@@ -12,6 +12,16 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-10 · Audit UX : propositions retenues par Cédric (a à h)
+- Modifié : back office, tableau des annonces : « Vendeur » et « Reçue » sous le titre du bien en dessous de 1 280 px (P-01) ; `DataTableHeader` accepte une classe par colonne.
+- Modifié : le cœur d'une annonce dit « Ajouter aux favoris » ou « Retirer des favoris », partout, à la place d'« Enregistrer » (P-02 (b)).
+- Modifié : tâche de prix des formules Accompagné et Sérénité : « Définir mon prix de mise en vente », puis « Prix de mise en vente fixé par le vendeur » une fois faite (P-04, mots de Cédric).
+- Modifié : « Ma vente », introduction d'une phrase et « En savoir plus » (`LearnMore`, nouveau composant) dans Documents ; diagnostics manquants en liste dans Visites (P-05 ; `InlineAlert` reçoit `details`).
+- Modifié : conversation côté vendeur, mention sur les justificatifs repliée une fois sous l'en-tête, sous-titre sur deux lignes à 390 px (P-08) ; barre d'action de l'annonce sur téléphone, « Visite » et « Offre » sous les icônes (P-09) ; accueil acquéreur, un seul bouton principal (P-10).
+- Corrigé : espace insécable avant « : ; ! ? » et dans « » dans environ mille textes (interface, emails, pages légales), `DESIGN.md` 3.3 (P-06).
+- Migration : `20261212100000_sale_task_done_title.sql` (colonne `sale_step_tasks.done_title`, mise à jour de la tâche `price_strategy`) ; aucune politique RLS modifiée ; `types/database.ts` à régénérer pour confirmation (`npm run db:types`).
+- Tests : `tests/unit/i18n-typography.test.ts`, `tests/unit/steps/progress.test.ts` ; attentes unitaires et E2E mises à jour (`favorites`, `visits-live`, `buyer-space`, expressions régulières des specs en `\s`).
+
 ### 2026-12-10 · « Mes données » lisibles (décision de Younes)
 - Ajouté : page « Mes données » (`/compte/donnees`) : tout ce que renvoie `account_export`, lu avec la session (`accountData`, `leenkey/account/queries.ts`), en français et par rubrique (Identité et compte, Vente, Achat, Échanges, Assistant, Technique), dates à l'heure de Paris, montants en euros, libellés existants du site (types de bien, statuts d'annonce et d'offre, documents, financement…), jamais d'identifiant ni de chemin de stockage ; conversations, messages de l'assistant et notifications repliés (`<details>`) ; rubriques vides sur une ligne (« Rien dans : … »). Correspondance clés → rubriques dans `leenkey/account/data-view.ts` (une clé ajoutée plus tard à l'export s'affiche dans « Technique »).
 - Ajouté : « Enregistrer en PDF » (`PrintButton`, seule action principale) et mise en page d'impression dans `app/globals.css` (A4, une page par rubrique, sans navigation, colonne, barre du bas ni assistant, listes dépliées) ; le fichier JSON en lien discret au bas de la page, masqué à l'impression (route `/compte/export` inchangée).
