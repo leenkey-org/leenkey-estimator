@@ -3,7 +3,7 @@ import { Button } from "@/components/shared/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { ROUTES } from "@/leenkey/navigation/spaces";
-import { SpaceNotificationBell } from "@/leenkey/navigation/components/space";
+import { SpaceAccountLink, SpaceNotificationBell } from "@/leenkey/navigation/components/space";
 import { frMessaging } from "@/lib/i18n/sections/messaging";
 import { cn } from "@/lib/utils";
 import type { QueryResult } from "../queries";
@@ -54,7 +54,11 @@ export function InboxPane({
           {t.title}
         </Title>
         {Title === "h1" ? (
-          <SpaceNotificationBell roles={roles} profileId={profileId} className="md:hidden" />
+          // On a phone, « Mon compte » beside the bell when the bar has no Compte (buyer).
+          <div className="flex shrink-0 items-center gap-2 md:hidden">
+            <SpaceAccountLink roles={roles} />
+            <SpaceNotificationBell roles={roles} profileId={profileId} />
+          </div>
         ) : null}
       </div>
       {notice ? (
