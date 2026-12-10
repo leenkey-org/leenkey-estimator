@@ -79,9 +79,9 @@ export default async function AccountDeletionPage() {
             ) : null}
             <p className="text-lk-secondary text-lk-ink-2">
               {t.exportNote}{" "}
-              <a href={ROUTES.accountExport} className={linkClass}>
-                {fr.account.rows.export}
-              </a>
+              <Link href={ROUTES.accountData} className={linkClass}>
+                {t.exportLink}
+              </Link>
             </p>
           </div>
           {saleInProgress ? (
