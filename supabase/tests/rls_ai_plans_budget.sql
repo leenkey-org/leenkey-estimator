@@ -236,7 +236,7 @@ reset role;
 set local role service_role;
 select is((select answers::int from ai_month_usage() where model = 'model-budget-test'), 2,
           'the daily task reads them too');
-select is((select answers::int from ai_month_usage((now() - interval '40 days')::date)
+select is((select answers::int from ai_month_usage(((now() - interval '40 days') at time zone 'Europe/Paris')::date)
             where model = 'model-budget-test'), 1, 'any month asked');
 
 -- ===========================================================================
