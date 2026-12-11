@@ -183,7 +183,7 @@ export function NotaryContactCard({
             <a
               href={`mailto:${contact.email}`}
               className="font-semibold text-lk-blue underline underline-offset-2 hover:no-underline"
-              aria-label={`${t.write} : ${contact.email}`}
+              aria-label={`${t.write}\u00A0: ${contact.email}`}
             >
               {contact.email}
             </a>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   CONSENT_COOKIE,
   CONSENT_MAX_AGE,
@@ -16,6 +17,7 @@ import { isAppUserAgent } from "@/lib/native-app";
 import { saveConsent } from "./actions";
 import { AnalyticsTags } from "./analytics-tags";
 import ConsentDialog from "./consent-dialog";
+import { isUnmeasuredPath } from "./unmeasured-paths";
 
 type View = "hidden" | "banner" | "panel";
 
@@ -77,7 +79,9 @@ export function ConsentManager({
   // Button that opened the preferences: focus goes back to it afterwards.
   const opener = useRef<HTMLElement | null>(null);
   const [inApp, setInApp] = useState(false);
-  const tagsMounted = analyticsEnabled && !inApp && consent?.analytics === true;
+  // A page whose address holds a key (the link of a notary): nothing measured, no banner.
+  const unmeasured = isUnmeasuredPath(usePathname());
+  const tagsMounted = analyticsEnabled && !inApp && !unmeasured && consent?.analytics === true;
 
   useEffect(() => {
     const saved = readConsent();
@@ -138,7 +142,7 @@ export function ConsentManager({
   return (
     <>
       {tagsMounted ? <AnalyticsTags gaId={gaId} /> : null}
-      {view === "hidden" ? null : (
+      {view === "hidden" || unmeasured ? null : (
         <ConsentDialog
           key={view}
           view={view}

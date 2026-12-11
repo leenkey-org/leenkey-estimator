@@ -9,7 +9,7 @@ export const frAdminCases = {
     writing: "L'assistant prépare la synthèse…",
     close: "Fermer la synthèse",
     again: "Refaire la synthèse",
-    note: "Préparée par l'assistant à partir du dossier, de ses notes et des derniers messages : à vérifier avant l'appel. Elle n'est pas enregistrée dans le dossier.",
+    note: "Préparée par l'assistant à partir du dossier, de ses notes et des derniers messages\u00A0: à vérifier avant l'appel. Elle n'est pas enregistrée dans le dossier.",
     error: "La synthèse n'a pas pu être préparée. Réessayez dans un instant.",
   },
   metaTitle: "Dossiers · Back office · Leenkey",
@@ -34,7 +34,7 @@ export const frAdminCases = {
     submit: "Rechercher",
   },
   limited: (count: number) =>
-    `Les ${count}\u00A0premiers dossiers sont affichés : précisez la recherche ou le filtre.`,
+    `Les ${count}\u00A0premiers dossiers sont affichés\u00A0: précisez la recherche ou le filtre.`,
   table: {
     label: "Dossiers",
     subject: "Dossier",
@@ -59,13 +59,13 @@ export const frAdminCases = {
   since: (wait: string) => `Depuis ${wait}`,
   nobody: "Personne",
   noProperty: "Sans bien",
-  openLabel: (subject: string) => `Ouvrir le dossier « ${subject} »`,
+  openLabel: (subject: string) => `Ouvrir le dossier «\u00A0${subject}\u00A0»`,
   empty: {
     title: "Aucun dossier",
     text: "Aucun dossier ne correspond à ce filtre.",
-    search: (query: string) => `Aucun dossier ne correspond à « ${query} ».`,
+    search: (query: string) => `Aucun dossier ne correspond à «\u00A0${query}\u00A0».`,
     searchOpen: (query: string) =>
-      `Aucun dossier ouvert ne correspond à « ${query} ». Il est peut-être clos.`,
+      `Aucun dossier ouvert ne correspond à «\u00A0${query}\u00A0». Il est peut-être clos.`,
     searchClosed: "Chercher dans les dossiers clos",
     action: "Voir les dossiers ouverts",
   },
@@ -88,10 +88,10 @@ export const frAdminCases = {
     // L1-31: a request the person wrote themselves (source manual).
     requestText: "Demande de l'utilisateur",
     requestAnswer:
-      "Réponse attendue par email, sous 48\u00A0h : l'adresse est sur la fiche du compte.",
+      "Réponse attendue par email, sous 48\u00A0h\u00A0: l'adresse est sur la fiche du compte.",
     toCheckTitle: "Paiement à vérifier",
     toCheckText:
-      "Une note automatique signale un paiement à vérifier : lisez-la avant d'écrire au vendeur.",
+      "Une note automatique signale un paiement à vérifier\u00A0: lisez-la avant d'écrire au vendeur.",
     notes: "Notes internes",
     notesNote: "Lues par l'équipe seulement, jamais par le vendeur.",
     notesEmpty: "Aucune note pour l'instant.",
@@ -99,9 +99,9 @@ export const frAdminCases = {
     noteField: "Nouvelle note",
     noteSubmit: "Ajouter la note",
     tasks: "Tâches de Leenkey",
-    tasksLead: (step: string) => `Étape en cours : ${step}.`,
+    tasksLead: (step: string) => `Étape en cours\u00A0: ${step}.`,
     tasksEmpty: "Aucune tâche de Leenkey à cette étape.",
-    noSale: "Ce dossier n'est rattaché à aucun bien : pas d'étape ni de tâche.",
+    noSale: "Ce dossier n'est rattaché à aucun bien\u00A0: pas d'étape ni de tâche.",
     steps: "Étapes de la vente",
     stepState: {
       done: "Terminée",
@@ -121,13 +121,13 @@ export const frAdminCases = {
     unfollow: "Ne plus suivre",
   },
   history: {
-    status: (from: string, to: string) => `Statut : ${from} → ${to}`,
+    status: (from: string, to: string) => `Statut\u00A0: ${from} → ${to}`,
     followed: (name: string) => `Suivi par ${name}`,
     followedSelf: "Suit le dossier",
     unfollowed: "Plus suivi",
     note: "Note ajoutée",
-    taskDone: (title: string) => `Tâche cochée : ${title}`,
-    taskUndone: (title: string) => `Tâche décochée : ${title}`,
+    taskDone: (title: string) => `Tâche cochée\u00A0: ${title}`,
+    taskUndone: (title: string) => `Tâche décochée\u00A0: ${title}`,
     other: "Modifié",
     by: (name: string) => `par ${name}`,
   },
@@ -143,12 +143,12 @@ export const frAdminCases = {
   },
   errors: {
     invalid: "La note doit faire de 1 à 4\u00A0000 caractères.",
-    invalidChange: "Cette modification n'est pas possible : rechargez la page.",
-    conflict: "Ce dossier a déjà changé : rechargez la page.",
+    invalidChange: "Cette modification n'est pas possible\u00A0: rechargez la page.",
+    conflict: "Ce dossier a déjà changé\u00A0: rechargez la page.",
     notFound: "Ce dossier n'existe plus.",
     forbidden: "Cette action est réservée à l'équipe Leenkey.",
     unavailable: "La modification n'a pas pu être enregistrée. Réessayez.",
     network:
-      "Pas de réponse du serveur : la modification a peut-être été enregistrée. Rechargez la page avant de recommencer.",
+      "Pas de réponse du serveur\u00A0: la modification a peut-être été enregistrée. Rechargez la page avant de recommencer.",
   },
 } as const;

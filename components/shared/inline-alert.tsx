@@ -7,6 +7,8 @@ export type InlineAlertProps = {
   children: ReactNode;
   /** A link or a button after the text (« Réessayer »). */
   action?: ReactNode;
+  /** Under the text, on its own lines (a list, a second paragraph). */
+  details?: ReactNode;
   /**
    * false: no role, inside a live region already in the page (an alert
    * inserted with its text is not always read).
@@ -30,6 +32,7 @@ export function InlineAlert({
   tone = "info",
   children,
   action,
+  details,
   live = true,
   className,
 }: InlineAlertProps) {
@@ -46,6 +49,7 @@ export function InlineAlert({
       <Icon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
       <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
         <p>{children}</p>
+        {details ? <div className="basis-full">{details}</div> : null}
         {action}
       </div>
     </div>

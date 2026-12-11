@@ -224,8 +224,9 @@ export default async function BuyerHomePage() {
         </div>
       </div>
 
-      {/* The one tinted panel of the page: the search to resume, or the way to the listings. */}
-      <LastSearchCard />
+      {/* The one tinted panel of the page: the search to resume, or the way to the listings.
+          Its button is the main one once the file is complete (audit UX P-10). */}
+      <LastSearchCard primary={!file || file.complete} />
 
       {failed ? (
         <InlineAlert

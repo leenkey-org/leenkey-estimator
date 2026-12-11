@@ -107,9 +107,13 @@ test("visite : invitation, créneau, réservation, adresse, agenda, annulation",
 
   await test.step("avant la première visite, les diagnostics du DDT", async () => {
     await signIn(seller, "seller_a", VISITS_TAB);
-    const missing = seller.getByText(/^Avant la première visite, déposez votre dossier/);
+    // The diagnostics to file, in a list under « Déposez vos diagnostics… » (audit UX P-05).
+    const missing = seller.getByRole("list", { name: "Diagnostics à déposer" });
     // On a seed just made (no visit yet, no DDT): named, and no slot offered.
     if ((await missing.count()) > 0) {
+      await expect(
+        seller.getByText("Déposez vos diagnostics avant la première visite :"),
+      ).toBeVisible();
       await expect(missing).toContainText("DPE");
       await expect(seller.getByRole("button", { name: "Ajouter le créneau" })).toHaveCount(0);
       await expectNoSeriousViolation(seller);

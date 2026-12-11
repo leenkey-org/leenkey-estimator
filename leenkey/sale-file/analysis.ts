@@ -4,6 +4,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   ATTACHMENT_LIMITS,
   attachmentRequest,
+  type AttachmentRequestSettings,
   attachmentTooHeavy,
   encodeAttachment,
   extractedTextRequest,
@@ -16,16 +17,17 @@ import { createModelMessage, describeError, isAiConfigured, isAiMock } from "@/c
 import { toStoredBlocks } from "@/core/ai/conversation";
 import type { TextCall } from "@/core/ai/generate";
 import { answerRow } from "@/core/ai/log";
-import { ATTACHMENT_SETTINGS, MODELS } from "@/core/ai/models";
+import { ATTACHMENT_SETTINGS, MODELS, QUICK_READ_SETTINGS } from "@/core/ai/models";
 import { promptFile } from "@/core/ai/prompts";
 import { pdfTextByPage, visibleLength } from "@/core/documents/pdf-text";
 import { asData } from "@/leenkey/ai/suggestions";
 import type { DocumentType } from "@/lib/config/documents";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { parseDocumentAnalysis, type DocumentAnalysis } from "@/lib/validations/document-analysis";
+import { parseQuickRead, type QuickRead } from "@/lib/validations/document-quick-read";
 import { SALE_FILE_PATH } from "@/lib/validations/sale-file";
 import type { Database } from "@/types/database";
-import { mockDocumentAnalysis } from "./analysis-mock";
+import { mockDocumentAnalysis, mockDocumentQuickRead } from "./analysis-mock";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { saleFile: frSaleFile } as const;
@@ -52,6 +54,15 @@ const fr = { saleFile: frSaleFile } as const;
 //
 // Only the sale file is read (public.documents, files under
 // {property}/sale/): never a financing document, never an identity document.
+//
+// Two levels (DECISIONS.md 2026-12-10), decided by the queue when it claims
+// a document (document_analysis_claim, `level`): the full analysis above
+// for a property whose plan has `ai_extended` (or a document that already
+// had one), a quick read otherwise (Autonomie): its type, its date, its
+// validity and its quality, read by MODELS.quick in the beginning of the
+// document only (QUICK_READ_SETTINGS), what the checklist, the freshness and
+// the DDT need and nothing else. A quick read of a property that gains
+// `ai_extended` is claimed again for its full analysis.
 
 /** The service client of the scheduled task (given by its route, never imported here). */
 type Admin = SupabaseClient<Database>;
@@ -75,6 +86,19 @@ export type AnalysisFailure =
   | "unreadable"
   | "too_long"
   | "too_heavy";
+
+/** What a claimed document is to get: a quick read, or the full analysis. */
+export type AnalysisLevel = "quick" | "full";
+
+/**
+ * The level of a document claimed: the queue decided it from the right
+ * `ai_extended` of the plan in force of its property (plan_entitlements,
+ * never the name of a plan). Anything but « quick » is a full analysis, as
+ * before the rule.
+ */
+export function analysisLevelOf(document: { level?: string | null }): AnalysisLevel {
+  return document.level === "quick" ? "quick" : "full";
+}
 
 /** The prompt of each type of document (core/ai/prompts/document-analysis/). */
 const PROMPTS: Partial<Record<DocumentType, string>> = {
@@ -223,6 +247,46 @@ export function textModeNote(lastPage: number, totalPages: number, truncated: bo
   return lines.join("\n");
 }
 
+/** The rules of a quick read: one file, whatever the type. */
+export function quickReadSystemPrompt(): string {
+  return promptFile("document-analysis/quick");
+}
+
+/** What goes with the file of a quick read: the type and the title its seller gave, as data. */
+export function quickReadPrompt(document: { type: DocumentType; title: string }): string {
+  return [
+    `Type annoncé par le vendeur : ${fr.saleFile.types[document.type]} (${document.type})`,
+    `<titre>${asData(document.title, 120)}</titre>`,
+    "Fais la lecture rapide du document joint et rends uniquement l'objet JSON demandé.",
+  ].join("\n");
+}
+
+/**
+ * The beginning of the text of a PDF for its quick read: its first pages
+ * read (QUICK_READ_SETTINGS.maxPages), each after its marker, within
+ * QUICK_READ_SETTINGS.maxChars, and what the model is told of it.
+ */
+export function quickReadText(
+  pages: readonly string[],
+  totalPages: number,
+): { text: string; note: string } {
+  const text = pages
+    .map((page, index) => `${pageMarker(index + 1)}\n${page}`)
+    .join("\n")
+    .slice(0, QUICK_READ_SETTINGS.maxChars);
+  const note =
+    pages.length < totalPages
+      ? `Seul le début du document est donné, sous forme de texte extrait (pages 1 à ${pages.length} sur ${totalPages}) : il suffit à sa lecture rapide.`
+      : "Le document est donné sous forme de texte extrait, page par page.";
+  return { text, note };
+}
+
+/** How a quick read asks the model: a short answer, no thinking. */
+const QUICK_REQUEST: AttachmentRequestSettings = {
+  maxTokens: QUICK_READ_SETTINGS.maxTokens,
+  effort: null,
+};
+
 /** Said to the model when its first answer was not the JSON asked for. */
 const AGAIN =
   "Ta réponse précédente n'était pas l'objet JSON demandé. Rends uniquement cet objet JSON, complet, sans texte avant ni après.";
@@ -245,7 +309,7 @@ export type AnalysisOptions = {
 };
 
 type Outcome =
-  | { kind: "analysed"; analysis: DocumentAnalysis }
+  | { kind: "analysed"; analysis: DocumentAnalysis | QuickRead; level: AnalysisLevel }
   /** `final`: not sent again by itself. */
   | { kind: "failed"; error: AnalysisFailure; final: boolean }
   | { kind: "released" };
@@ -294,6 +358,7 @@ async function close(admin: Admin, documentId: string, outcome: Outcome): Promis
       ? await admin.rpc("document_analysis_record", {
           p_document: documentId,
           p_analysis: outcome.analysis,
+          p_level: outcome.level,
         })
       : outcome.kind === "released"
         ? await admin.rpc("document_analysis_release", { p_document: documentId })
@@ -362,17 +427,22 @@ async function analyzeOne(
     }
   }
 
+  const level = analysisLevelOf(document);
+  const settings = level === "quick" ? QUICK_READ_SETTINGS : ATTACHMENT_SETTINGS;
   const call: TextCall =
     scripted ??
     (isAiMock()
-      ? mockDocumentAnalysis(document)
+      ? level === "quick"
+        ? mockDocumentQuickRead(document)
+        : mockDocumentAnalysis(document)
       : (request) =>
           createModelMessage(request, {
-            timeout: ATTACHMENT_SETTINGS.timeoutMs,
-            maxRetries: ATTACHMENT_SETTINGS.maxRetries,
+            timeout: settings.timeoutMs,
+            maxRetries: settings.maxRetries,
             signal,
           }));
   const context = { admin, document, call, signal, pages };
+  if (level === "quick") return quickReadOne(context, mediaType, data);
   // Longer than we send as a file: its text instead (DECISIONS.md 2026-12-07).
   if (pages !== null && pages > ATTACHMENT_LIMITS.pdfPages) return analyzeText(context, data);
 
@@ -394,7 +464,7 @@ async function analyzeOne(
   if (!generation.ok && generation.error === "too_long" && mediaType === "application/pdf") {
     return analyzeText(context, data);
   }
-  return outcomeOf(document, generation);
+  return outcomeOf(document, generation, fullParser(document));
 }
 
 type TextContext = {
@@ -438,7 +508,80 @@ async function analyzeText(context: TextContext, data: Uint8Array): Promise<Outc
   if (generation.message) {
     await logAnalysis(admin, document, prompt, generation.message, text.length);
   }
-  return outcomeOf(document, generation);
+  return outcomeOf(document, generation, fullParser(document));
+}
+
+/**
+ * The quick read of a document (DECISIONS.md 2026-12-10), with MODELS.quick,
+ * on its beginning only: an image, or a PDF of a few pages, as a file; a
+ * longer PDF as the text of its first pages, when it has one; a scan as a
+ * file within our limit of pages (its images are cheap for this model),
+ * « too_long » beyond.
+ */
+async function quickReadOne(
+  context: TextContext,
+  mediaType: AttachmentMediaType,
+  data: Uint8Array,
+): Promise<Outcome> {
+  const { admin, document, call, signal, pages } = context;
+  const system = quickReadSystemPrompt();
+  const prompt = withAgain(document, quickReadPrompt(document));
+  const log = {
+    userId: document.owner_id,
+    entityId: document.document_id,
+    kind: "document_quick_read",
+  };
+  const asFile = async (pageCount: number | null) => {
+    logMode(document, "quick_file", pageCount, null);
+    const generation = await generateFromAttachment(
+      call,
+      attachmentRequest(
+        MODELS.quick,
+        system,
+        encodeAttachment(mediaType, data),
+        prompt,
+        QUICK_REQUEST,
+      ),
+      log,
+    );
+    if (generation.message) await logAnalysis(admin, document, prompt, generation.message);
+    return outcomeOf(document, generation, quickParser);
+  };
+
+  if (
+    mediaType !== "application/pdf" ||
+    (pages !== null && pages <= QUICK_READ_SETTINGS.maxPages)
+  ) {
+    return asFile(pages);
+  }
+  const extracted = await pdfTextByPage(data, {
+    maxBytes: ATTACHMENT_LIMITS.pdfBytes,
+    timeoutMs: TEXT_MODE.timeoutMs,
+    maxPages: QUICK_READ_SETTINGS.maxPages,
+    maxChars: QUICK_READ_SETTINGS.maxChars,
+    signal,
+  });
+  if (extracted && usableText(extracted.pages)) {
+    const { text, note } = quickReadText(extracted.pages, extracted.totalPages);
+    logMode(document, "quick_text", extracted.totalPages, text.length);
+    const withNote = `${note}\n${prompt}`;
+    const generation = await generateFromAttachment(
+      call,
+      extractedTextRequest(MODELS.quick, system, text, withNote, QUICK_REQUEST),
+      log,
+    );
+    if (generation.message) {
+      await logAnalysis(admin, document, withNote, generation.message, text.length);
+    }
+    return outcomeOf(document, generation, quickParser);
+  }
+  // A scan: the file itself, within our limit of pages.
+  const totalPages = extracted?.totalPages ?? pages;
+  if (totalPages !== null && totalPages > ATTACHMENT_LIMITS.pdfPages) {
+    logMode(document, "text_unusable", totalPages, 0);
+    return failed("too_long", true);
+  }
+  return asFile(totalPages);
 }
 
 const extractedChars = (pages: readonly string[]) =>
@@ -447,7 +590,7 @@ const extractedChars = (pages: readonly string[]) =>
 /** How a document was given to the model: ids and sizes only, never its content. */
 function logMode(
   document: Claimed,
-  mode: "file" | "text" | "text_truncated" | "text_unusable",
+  mode: "file" | "text" | "text_truncated" | "text_unusable" | "quick_file" | "quick_text",
   pages: number | null,
   chars: number | null,
 ): void {
@@ -464,12 +607,29 @@ function withAgain(document: Claimed, prompt: string): string {
   return document.last_error === "invalid" ? `${prompt}\n\n${AGAIN}` : prompt;
 }
 
+type Analysed = Extract<Outcome, { kind: "analysed" }>;
+type Parser = (text: string) => Analysed | null;
+
+/** A full analysis, for the type the seller declared. */
+const fullParser =
+  (document: Claimed): Parser =>
+  (text) => {
+    const analysis = parseDocumentAnalysis(text, document.type);
+    return analysis ? { kind: "analysed", analysis, level: "full" } : null;
+  };
+
+/** A quick read: its type, its date, its validity, its quality, nothing else. */
+const quickParser: Parser = (text) => {
+  const analysis = parseQuickRead(text);
+  return analysis ? { kind: "analysed", analysis, level: "quick" } : null;
+};
+
 /** What an answer of the model, or its absence, means for the document. */
-function outcomeOf(document: Claimed, generation: AttachmentGeneration): Outcome {
+function outcomeOf(document: Claimed, generation: AttachmentGeneration, parse: Parser): Outcome {
   const again = document.last_error === "invalid";
   if (generation.ok) {
-    const analysis = parseDocumentAnalysis(generation.text, document.type);
-    if (analysis) return { kind: "analysed", analysis };
+    const analysed = parse(generation.text);
+    if (analysed) return analysed;
     console.error("[sale-file] analysis not usable", { entity_id: document.document_id });
     // Asked once more by a later run, then closed.
     return failed("invalid", again);

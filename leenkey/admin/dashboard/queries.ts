@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { requireAdmin } from "@/core/auth/session";
 import { adminRefunds, refundCounts } from "@/leenkey/admin/refunds/queries";
+import { adminNotaryTransmissions } from "@/leenkey/sale-file/notary-transmission-queries";
+import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { frAdminDashboard } from "@/lib/i18n/sections/adminDashboard";
 import { frAdminUsers } from "@/lib/i18n/sections/adminUsers";
 import { createClient } from "@/lib/supabase/server";
@@ -48,7 +50,9 @@ export type AdminTodoItem = {
     | "identityFile"
     /** One line for all the withdrawals to refund, one for the credit notes (DECISIONS.md 2026-11-25). */
     | "refund"
-    | "creditNote";
+    | "creditNote"
+    /** A sale file to check before it goes to the notary (DECISIONS.md 2026-12-10): `id` is its listing. */
+    | "notary";
   id: string;
   /** The listing (« Maison 5 pièces · LK-0006 »), the subject of a case, the motive of a report. */
   label: string;
@@ -161,13 +165,14 @@ export function mergeTodo(groups: readonly AdminTodoItem[][], limit: number = TO
  * documents to check and the identity files still stored after their
  * document reached its end (DECISIONS.md 2026-11-23), the withdrawals to
  * refund and the credit notes to create, one line each (DECISIONS.md
- * 2026-11-25), the oldest first.
+ * 2026-11-25), the sale files to check before they go to the notary
+ * (DECISIONS.md 2026-12-10), the oldest first.
  */
 export async function adminTodo(limit: number = TODO_LIMIT): Promise<QueryResult<AdminTodoItem[]>> {
   await requireAdmin();
   try {
     const supabase = await createClient();
-    const [listings, cases, reports, proofs, identities, identityFiles, refunds] =
+    const [listings, cases, reports, proofs, identities, identityFiles, refunds, notary] =
       await Promise.all([
         supabase
           .from("listings")
@@ -225,6 +230,7 @@ export async function adminTodo(limit: number = TODO_LIMIT): Promise<QueryResult
           .order("created_at", { ascending: true })
           .limit(limit),
         adminRefunds(),
+        adminNotaryTransmissions(null),
       ]);
     // The refunds unread: the rest of « À traiter » shows all the same (their page says it).
     const owed = refundCounts(refunds.ok ? refunds.data : []);
@@ -234,6 +240,7 @@ export async function adminTodo(limit: number = TODO_LIMIT): Promise<QueryResult
     if (proofs.error) throw new Error(`financing: ${proofs.error.code}`);
     if (identities.error) throw new Error(`identity: ${identities.error.code}`);
     if (identityFiles.error) throw new Error(`identity files: ${identityFiles.error.code}`);
+    if (!notary.ok) throw new Error("notary transmissions");
     // The refunds have a legal deadline: their lines are always shown, the
     // other items fill the rest, the oldest first.
     const pinned: AdminTodoItem[] = [
@@ -316,6 +323,24 @@ export async function adminTodo(limit: number = TODO_LIMIT): Promise<QueryResult
           since: row.updated_at ?? row.created_at,
           coverPath: null,
         })),
+        // The checks asked by sellers whose plan has it: the page of the listing.
+        notary.data.flatMap((row) =>
+          row.status === "review_requested" && row.listingId
+            ? [
+                {
+                  kind: "notary" as const,
+                  id: row.listingId,
+                  label: shortLabel(
+                    [row.reference, frNotaryTransmission.admin.todo(row.documents.length)]
+                      .filter(Boolean)
+                      .join(" · "),
+                  ),
+                  since: row.reviewRequestedAt ?? row.createdAt,
+                  coverPath: null,
+                },
+              ]
+            : [],
+        ),
       ],
       Math.max(limit - pinned.length, 0),
     );

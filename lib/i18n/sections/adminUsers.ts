@@ -25,7 +25,7 @@ export const frAdminUsers = {
     submit: "Rechercher",
   },
   limited: (count: number) =>
-    `Les ${count}\u00A0premiers comptes sont affichés : précisez la recherche ou le filtre.`,
+    `Les ${count}\u00A0premiers comptes sont affichés\u00A0: précisez la recherche ou le filtre.`,
   table: {
     label: "Comptes",
     user: "Compte",
@@ -52,7 +52,7 @@ export const frAdminUsers = {
   empty: {
     title: "Aucun compte",
     text: "Aucun compte ne correspond à ce filtre.",
-    search: (query: string) => `Aucun compte ne correspond à « ${query} ».`,
+    search: (query: string) => `Aucun compte ne correspond à «\u00A0${query}\u00A0».`,
     action: "Voir tous les comptes",
   },
   error: "Les comptes n'ont pas pu être chargés.",
@@ -79,14 +79,14 @@ export const frAdminUsers = {
     noProject: "Non renseigné",
     conversations: "Conversations",
     conversationsNote:
-      "Les métadonnées seulement : le contenu des messages n'est lu qu'en cas de signalement.",
+      "Les métadonnées seulement\u00A0: le contenu des messages n'est lu qu'en cas de signalement.",
     conversationsEmpty: "Aucune conversation.",
     // The account sells: the other side is a buyer, and the reverse.
     asSeller: (name: string) => `Échange avec ${name}, acquéreur`,
     asBuyer: (name: string) => `Échange avec ${name}, vendeur`,
     deletedAccount: "un compte supprimé",
     closed: "Close",
-    lastMessage: (when: string) => `Dernier message : ${when}`,
+    lastMessage: (when: string) => `Dernier message\u00A0: ${when}`,
     // L2-07: the offers the account sent or received, read in /admin/offres.
     offers: "Offres",
     offersNote: "Les offres d'achat que ce compte a envoyées ou reçues.",
@@ -100,7 +100,7 @@ export const frAdminUsers = {
     },
     history: "Historique",
     historyEmpty: "Aucune décision pour l'instant.",
-    self: "C'est votre compte : vous ne pouvez pas le suspendre.",
+    self: "C'est votre compte\u00A0: vous ne pouvez pas le suspendre.",
     team: "Un compte de l'équipe ne se suspend pas.",
     error: "La fiche de ce compte n'a pas pu être chargée.",
   },
@@ -113,7 +113,7 @@ export const frAdminUsers = {
     } as Record<string, string>,
     other: "Modifié",
     by: (name: string) => `par ${name}`,
-    reason: (reason: string) => `Motif : ${reason}`,
+    reason: (reason: string) => `Motif\u00A0: ${reason}`,
   },
   actions: {
     label: (name: string) => `Décisions sur le compte de ${name}`,
@@ -122,7 +122,7 @@ export const frAdminUsers = {
   },
   dialog: {
     title: "Suspendre le compte",
-    text: "Le compte ne pourra plus publier, écrire ni utiliser l'assistant ; ses annonces restent en ligne. Son titulaire reçoit ce motif par email.",
+    text: "Le compte ne pourra plus publier, écrire ni utiliser l'assistant\u00A0; ses annonces restent en ligne. Son titulaire reçoit ce motif par email.",
     reason: "Motif envoyé au titulaire du compte",
     confirm: "Suspendre le compte",
   },
@@ -137,16 +137,16 @@ export const frAdminUsers = {
     suspended: "Compte suspendu.",
     unsuspended: "Compte réactivé.",
     emailSent: "Le titulaire du compte est prévenu par email.",
-    emailFailed: "L'email au titulaire n'a pas pu partir : prévenez-le autrement.",
+    emailFailed: "L'email au titulaire n'a pas pu partir\u00A0: prévenez-le autrement.",
   },
   errors: {
     invalid: "Le motif doit faire au moins 3 caractères.",
     conflict:
-      "Le statut de ce compte a déjà changé, ou c'est un compte de l'équipe : rechargez la page.",
+      "Le statut de ce compte a déjà changé, ou c'est un compte de l'équipe\u00A0: rechargez la page.",
     notFound: "Ce compte n'existe plus.",
     forbidden: "Cette action est réservée à l'équipe Leenkey.",
     unavailable: "La décision n'a pas pu être enregistrée. Réessayez.",
     network:
-      "Pas de réponse du serveur : la décision a peut-être été enregistrée. Rechargez la page pour vérifier le statut du compte avant de recommencer.",
+      "Pas de réponse du serveur\u00A0: la décision a peut-être été enregistrée. Rechargez la page pour vérifier le statut du compte avant de recommencer.",
   },
 } as const;

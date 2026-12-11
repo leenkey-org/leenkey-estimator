@@ -113,6 +113,36 @@ export type Database = {
           },
         ]
       }
+      ai_budget_alerts: {
+        Row: {
+          created_at: string
+          estimated_usd: number
+          id: string
+          month: string
+          sent_at: string | null
+          threshold_usd: number
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          estimated_usd: number
+          id?: string
+          month: string
+          sent_at?: string | null
+          threshold_usd: number
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          estimated_usd?: number
+          id?: string
+          month?: string
+          sent_at?: string | null
+          threshold_usd?: number
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       ai_conversations: {
         Row: {
           context: string
@@ -917,6 +947,7 @@ export type Database = {
           analysis: Json | null
           analysis_attempts: number
           analysis_error: string | null
+          analysis_level: string | null
           analysis_retried_at: string[]
           analysis_started_at: string | null
           analyzed_at: string | null
@@ -942,6 +973,7 @@ export type Database = {
           analysis?: Json | null
           analysis_attempts?: number
           analysis_error?: string | null
+          analysis_level?: string | null
           analysis_retried_at?: string[]
           analysis_started_at?: string | null
           analyzed_at?: string | null
@@ -967,6 +999,7 @@ export type Database = {
           analysis?: Json | null
           analysis_attempts?: number
           analysis_error?: string | null
+          analysis_level?: string | null
           analysis_retried_at?: string[]
           analysis_started_at?: string | null
           analyzed_at?: string | null
@@ -1600,6 +1633,128 @@ export type Database = {
             foreignKeyName: "messages_sender_id_fkey"
             columns: ["sender_id"]
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notary_transmission_openings: {
+        Row: {
+          created_at: string
+          document_id: string | null
+          id: string
+          kind: string
+          transmission_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          document_id?: string | null
+          id?: string
+          kind: string
+          transmission_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          document_id?: string | null
+          id?: string
+          kind?: string
+          transmission_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notary_transmission_openings_document_id_fkey"
+            columns: ["document_id"]
+            referencedRelation: "documents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notary_transmission_openings_transmission_id_fkey"
+            columns: ["transmission_id"]
+            referencedRelation: "notary_transmissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notary_transmissions: {
+        Row: {
+          checked_at: string | null
+          checked_by: string | null
+          created_at: string
+          created_by: string
+          document_ids: string[]
+          expires_at: string | null
+          id: string
+          notary_email: string | null
+          notary_name: string | null
+          notary_office: string | null
+          property_id: string
+          review_requested_at: string | null
+          revoked_at: string | null
+          sent_at: string | null
+          status: string
+          team_note: string | null
+          token_hash: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          checked_at?: string | null
+          checked_by?: string | null
+          created_at?: string
+          created_by: string
+          document_ids: string[]
+          expires_at?: string | null
+          id?: string
+          notary_email?: string | null
+          notary_name?: string | null
+          notary_office?: string | null
+          property_id: string
+          review_requested_at?: string | null
+          revoked_at?: string | null
+          sent_at?: string | null
+          status?: string
+          team_note?: string | null
+          token_hash?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          checked_at?: string | null
+          checked_by?: string | null
+          created_at?: string
+          created_by?: string
+          document_ids?: string[]
+          expires_at?: string | null
+          id?: string
+          notary_email?: string | null
+          notary_name?: string | null
+          notary_office?: string | null
+          property_id?: string
+          review_requested_at?: string | null
+          revoked_at?: string | null
+          sent_at?: string | null
+          status?: string
+          team_note?: string | null
+          token_hash?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notary_transmissions_checked_by_fkey"
+            columns: ["checked_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notary_transmissions_created_by_fkey"
+            columns: ["created_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notary_transmissions_property_id_fkey"
+            columns: ["property_id"]
+            referencedRelation: "properties"
             referencedColumns: ["id"]
           },
         ]
@@ -2517,6 +2672,7 @@ export type Database = {
         Row: {
           auto_trigger: string | null
           code: string
+          done_title: string | null
           id: string
           owner: string | null
           position: number
@@ -2527,6 +2683,7 @@ export type Database = {
         Insert: {
           auto_trigger?: string | null
           code: string
+          done_title?: string | null
           id?: string
           owner?: string | null
           position: number
@@ -2537,6 +2694,7 @@ export type Database = {
         Update: {
           auto_trigger?: string | null
           code?: string
+          done_title?: string | null
           id?: string
           owner?: string | null
           position?: number
@@ -3333,6 +3491,17 @@ export type Database = {
           cache_write_tokens: number
         }[]
       }
+      ai_month_usage: {
+        Args: { p_month?: string }
+        Returns: {
+          model: string
+          answers: number
+          input_tokens: number
+          output_tokens: number
+          cache_read_tokens: number
+          cache_write_tokens: number
+        }[]
+      }
       admin_case_add_note: {
         Args: { p_case: string; p_body: string }
         Returns: string
@@ -3505,6 +3674,33 @@ export type Database = {
           seller_first_name: string
           seller_last_name: string
           plan: Database["public"]["Enums"]["plan_code"]
+        }[]
+      }
+      admin_notary_transmissions: {
+        Args: { p_property?: string }
+        Returns: {
+          id: string
+          property_id: string
+          listing_id: string
+          reference: string
+          notary_email: string
+          review_requested_at: string
+          team_note: string
+          checked_at: string
+          checked_by_first_name: string
+          sent_at: string
+          expires_at: string
+          revoked_at: string
+          last_opened_at: string
+          created_at: string
+          listing_title: string
+          city: string
+          seller_first_name: string
+          seller_last_name: string
+          status: string
+          documents: Json
+          notary_name: string
+          notary_office: string
         }[]
       }
       admin_offer_counts: {
@@ -4236,6 +4432,8 @@ export type Database = {
           analyzed_at: string
           error: string
           document_id: string
+          level: string
+          upgrading: boolean
         }[]
       }
       document_analysis_claim: {
@@ -4254,6 +4452,7 @@ export type Database = {
           type: Database["public"]["Enums"]["document_type"]
           title: string
           storage_path: string
+          level: string
         }[]
       }
       document_analysis_fail: {
@@ -4261,7 +4460,7 @@ export type Database = {
         Returns: undefined
       }
       document_analysis_record: {
-        Args: { p_document: string; p_analysis: Json }
+        Args: { p_document: string; p_analysis: Json; p_level?: string }
         Returns: boolean
       }
       document_analysis_release: {
@@ -4400,6 +4599,13 @@ export type Database = {
       }
       has_buyer_relation: {
         Args: { b: string; p: string }
+        Returns: boolean
+      }
+      property_has_feature: {
+        Args: {
+          p_feature: Database["public"]["Enums"]["plan_feature"]
+          p_property: string
+        }
         Returns: boolean
       }
       has_entitlement: {
@@ -4708,6 +4914,104 @@ export type Database = {
       listings_compliance_remind: {
         Args: { p_now?: string }
         Returns: number
+      }
+      notary_documents_kept: {
+        Args: { p_document_ids: string[]; p_property: string }
+        Returns: string[]
+      }
+      notary_notification_data: {
+        Args: { p_transmission: string }
+        Returns: Json
+      }
+      notary_notify_team: {
+        Args: { p_transmission: string; p_type: string }
+        Returns: undefined
+      }
+      notary_property_lock: {
+        Args: { p_property: string }
+        Returns: undefined
+      }
+      notary_review_required: {
+        Args: { p_property: string }
+        Returns: boolean
+      }
+      notary_team_requests_read: {
+        Args: { p_transmission: string }
+        Returns: undefined
+      }
+      notary_token_new: {
+        Args: Record<PropertyKey, never>
+        Returns: Record<string, unknown>
+      }
+      notary_transmission_by_token: {
+        Args: { p_token: string }
+        Returns: Json
+      }
+      notary_transmission_check: {
+        Args: { p_note?: string; p_id: string }
+        Returns: undefined
+      }
+      notary_transmission_decide: {
+        Args: { p_note: string; p_checked: boolean; p_id: string }
+        Returns: undefined
+      }
+      notary_transmission_files: {
+        Args: { p_token: string; p_document_id?: string }
+        Returns: {
+          mime_type: string
+          document_id: string
+          size_bytes: number
+          storage_path: string
+          type: Database["public"]["Enums"]["document_type"]
+          title: string
+        }[]
+      }
+      notary_transmission_missing: {
+        Args: { p_id: string; p_note: string }
+        Returns: undefined
+      }
+      notary_transmission_of_token: {
+        Args: { p_token: string }
+        Returns: {
+          checked_at: string | null
+          checked_by: string | null
+          created_at: string
+          created_by: string
+          document_ids: string[]
+          expires_at: string | null
+          id: string
+          notary_email: string | null
+          notary_name: string | null
+          notary_office: string | null
+          property_id: string
+          review_requested_at: string | null
+          revoked_at: string | null
+          sent_at: string | null
+          status: string
+          team_note: string | null
+          token_hash: string | null
+          updated_at: string | null
+        }
+      }
+      notary_transmission_prepare: {
+        Args: { p_document_ids: string[]; p_property: string }
+        Returns: string
+      }
+      notary_transmission_request_review: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      notary_transmission_resend: {
+        Args: { p_id: string }
+        Returns: string
+      }
+      notary_transmission_revoke: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      notary_transmission_send: {
+        Args: { p_id: string }
+        Returns: string
       }
       notification_add: {
         Args: {
@@ -5235,6 +5539,8 @@ export type Database = {
           public_facts_approved_at: string
           retries_left: number
           waiting_since: string
+          level: string
+          upgrading: boolean
         }[]
       }
       shared_document_answers: {
@@ -5254,6 +5560,10 @@ export type Database = {
           listing_id: string
           listing_title: string
         }[]
+      }
+      shared_document_answers_withheld: {
+        Args: { p_listing?: string }
+        Returns: number
       }
       shared_document_summaries: {
         Args: Record<PropertyKey, never>
@@ -5582,6 +5892,7 @@ export type Database = {
         | "deep_document_review"
         | "notary_coordination"
         | "closing_follow_up"
+        | "ai_extended"
       property_type: "appartement" | "maison" | "terrain" | "autre"
       user_role: "seller" | "buyer" | "admin"
       visit_status: "requested" | "confirmed" | "done" | "cancelled"
@@ -5827,6 +6138,7 @@ export const Constants = {
         "deep_document_review",
         "notary_coordination",
         "closing_follow_up",
+        "ai_extended",
       ],
       property_type: ["appartement", "maison", "terrain", "autre"],
       user_role: ["seller", "buyer", "admin"],

@@ -335,9 +335,9 @@ describe("the acknowledgment of a withdrawal (2026-11-26)", () => {
     expect(text).toMatch(
       /Ce qui reste\n\n \* Votre annonce\n \* Vos documents\n \* Vos messages\n \* L'avancement de votre vente/,
     );
-    expect(text).toContain("Tout est conservé : votre vente continue.");
-    expect(text).toContain("Demande reçue le : 26 novembre 2026 à 10:05");
-    expect(text).toContain("Montant à rembourser : 1 500 €");
+    expect(text).toContain("Tout est conservé\u00A0: votre vente continue.");
+    expect(text).toContain("Demande reçue le\u00A0: 26 novembre 2026 à 10:05");
+    expect(text).toContain("Montant à rembourser\u00A0: 1 500 €");
     expect(text).toMatch(/Nous vous remboursons 1 500 € au plus tard 14 jours après votre demande/);
     expect(text).not.toContain("Vous revenez à la formule");
   });
@@ -356,7 +356,7 @@ describe("the acknowledgment of a withdrawal (2026-11-26)", () => {
       EMAIL_PLAIN_TEXT,
     );
     expect(text).toMatch(
-      /Vous revenez à la formule Accompagné : elle continue jusqu'à son échéance/,
+      /Vous revenez à la formule Accompagné\s: elle continue jusqu'à son échéance/,
     );
     expect(text).toContain(
       "Les prestations payantes de votre formule s'arrêtent dès votre demande.",

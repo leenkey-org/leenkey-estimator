@@ -249,7 +249,7 @@ export const adminCase = cache(async (id: string): Promise<QueryResult<AdminCase
         supabase
           .from("sale_steps")
           .select(
-            "id, code, position, title, owner, tasks:sale_step_tasks(id, title, owner, auto_trigger, position)",
+            "id, code, position, title, owner, tasks:sale_step_tasks(id, title, done_title, owner, auto_trigger, position)",
           )
           .eq("plan", progress.plan)
           .order("position", { ascending: true }),
@@ -284,7 +284,11 @@ export const adminCase = cache(async (id: string): Promise<QueryResult<AdminCase
               ["leenkey", "both"].includes(task.owner ?? current?.owner ?? ""),
           )
           .sort((a, b) => a.position - b.position)
-          .map((task) => ({ id: task.id, title: task.title, done: doneIds.has(task.id) })),
+          .map((task) => {
+            const isDone = doneIds.has(task.id);
+            // Done, a task can say what was done (audit UX P-04).
+            return { id: task.id, title: (isDone && task.done_title) || task.title, done: isDone };
+          }),
       };
     }
 

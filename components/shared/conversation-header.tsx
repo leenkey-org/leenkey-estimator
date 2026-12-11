@@ -6,8 +6,9 @@ import { cn } from "@/lib/utils";
 /**
  * Header of a conversation (docs/DESIGN.md 10.5): white, bottom border,
  * padding 16 × 16 × 12. Back (IconButton stone), thumbnail of the property
- * 44 × 44, title 14 px 600 (the H1 of the page) and subtitle 12 px
- * --lk-ink-3, both cut on one line, then `action` (« Voir l'annonce ») and
+ * 44 × 44, title 14 px 600 (the H1 of the page) cut on one line and subtitle
+ * 12 px --lk-ink-3 on two lines at most below 768 px (audit UX P-08), one
+ * from 768 px, then `action` (« Voir l'annonce ») and
  * the menu (MoreVertical) on the right. With `href`, the thumbnail and the
  * title lead to the property. The adviser's variant: `avatar` (« LK »).
  */
@@ -67,7 +68,9 @@ export function ConversationHeader({
               title
             )}
           </Title>
-          {subtitle ? <p className="truncate text-lk-caption text-lk-ink-3">{subtitle}</p> : null}
+          {subtitle ? (
+            <p className="line-clamp-2 text-lk-caption text-lk-ink-3 md:line-clamp-1">{subtitle}</p>
+          ) : null}
         </div>
       </div>
       {action}

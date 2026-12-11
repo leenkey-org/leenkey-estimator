@@ -34,7 +34,7 @@ export const frAccount = {
     deleteValue: "Fermer le compte, puis effacer vos données",
   },
   notSet: "Non renseigné",
-  emailPending: (email: string) => `Nouvelle adresse à confirmer : ${email}`,
+  emailPending: (email: string) => `Nouvelle adresse à confirmer\u00A0: ${email}`,
   roles: {
     seller: {
       label: "Je vends",
@@ -50,10 +50,10 @@ export const frAccount = {
     },
     add: "Ajouter",
     // Name of the button for screen readers: « Ajouter J'achète ».
-    addLabel: (role: string) => `Ajouter « ${role} »`,
-    added: (role: string) => `« ${role} » est ajouté à votre compte.`,
+    addLabel: (role: string) => `Ajouter «\u00A0${role}\u00A0»`,
+    added: (role: string) => `«\u00A0${role}\u00A0» est ajouté à votre compte.`,
     error: "Ce changement n'a pas pu être enregistré. Réessayez dans un instant.",
-    suspended: "Votre compte est suspendu : aucun espace ne peut y être ajouté.",
+    suspended: "Votre compte est suspendu\u00A0: aucun espace ne peut y être ajouté.",
   },
   // The deletion of the account (L2-10, SPEC-V2 sections 19 and 21).
   deletion: {
@@ -73,15 +73,15 @@ export const frAccount = {
       title: "Au bout de 30 jours",
       items: [
         "Nous effaçons votre nom, votre téléphone, votre projet d'achat, vos photos, vos justificatifs, l'adresse de vos biens, vos favoris, vos conversations avec l'assistant et vos notifications.",
-        "Votre adresse email ne permet plus de se connecter. Elle reste liée au compte fermé jusque-là : une nouvelle inscription avec elle n'est possible qu'après ces 30 jours.",
-        "La suppression ne s'annule pas, et aucun email ne la confirme : cette page est la dernière étape.",
+        "Votre adresse email ne permet plus de se connecter. Elle reste liée au compte fermé jusque-là\u00A0: une nouvelle inscription avec elle n'est possible qu'après ces 30 jours.",
+        "La suppression ne s'annule pas, et aucun email ne la confirme\u00A0: cette page est la dernière étape.",
       ],
     },
     kept: {
       title: "Ce que nous gardons",
       items: [
         "Vos commandes et factures, que la loi nous impose de garder 10 ans.",
-        "Les offres d'achat envoyées, telles qu'elles ont été envoyées : elles engagent aussi l'autre partie.",
+        "Les offres d'achat envoyées, telles qu'elles ont été envoyées\u00A0: elles engagent aussi l'autre partie.",
         "Les messages échangés, que vos interlocuteurs gardent dans leurs conversations.",
         "Vos demandes à l'équipe Leenkey et les conditions que vous avez acceptées.",
         "Les caractéristiques et les prix de vos biens (ville, surface, pièces), sans leur adresse, et vos annonces, sans leur titre ni leur texte.",
@@ -96,12 +96,12 @@ export const frAccount = {
       "Je comprends que mon compte est fermé tout de suite et que mes données sont effacées au bout de 30 jours.",
     submit: "Supprimer mon compte",
     admin:
-      "Un compte de l'équipe Leenkey ne se supprime pas depuis cette page : demandez sa fermeture au gérant de Leenkey.",
+      "Un compte de l'équipe Leenkey ne se supprime pas depuis cette page\u00A0: demandez sa fermeture au gérant de Leenkey.",
     errors: {
       passwordRequired: "Indiquez votre mot de passe.",
       confirmRequired: "Cochez la case pour confirmer.",
       saleInProgress: (email: string) =>
-        `Une vente est en cours sur votre compte (une offre acceptée) : vous pourrez le supprimer une fois le bien vendu. Une question ? Écrivez-nous à ${email}.`,
+        `Une vente est en cours sur votre compte (une offre acceptée)\u00A0: vous pourrez le supprimer une fois le bien vendu. Une question\u00A0? Écrivez-nous à ${email}.`,
       export: "Vos données n'ont pas pu être préparées. Réessayez dans un instant.",
     },
   },
@@ -118,7 +118,7 @@ export const frAccount = {
     json: "Fichier technique (JSON), pour reprendre vos données dans un autre service",
     error: "Vos données n'ont pas pu être lues. Réessayez dans un instant.",
     /** The categories with nothing in them, on one line at the end. */
-    emptyCategories: (names: string) => `Rien dans : ${names}.`,
+    emptyCategories: (names: string) => `Rien dans\u00A0: ${names}.`,
     none: { m: "Aucun", f: "Aucune" },
     count: (count: number, one: string, many: string) => `${count}\u00A0${count > 1 ? many : one}`,
     at: (day: string, time: string) => `${day} à ${time}`,
@@ -417,7 +417,7 @@ export const frAccount = {
     pending: (email: string) =>
       `Le changement vers ${email} attend encore sa confirmation. Ouvrez les deux liens reçus, ou demandez-en de nouveaux ci-dessous.`,
     field: "Nouvelle adresse email",
-    note: "Pour protéger votre compte, nous envoyons un lien à votre adresse actuelle et un autre à la nouvelle : le changement est fait une fois les deux liens ouverts. Ils sont valables une heure.",
+    note: "Pour protéger votre compte, nous envoyons un lien à votre adresse actuelle et un autre à la nouvelle\u00A0: le changement est fait une fois les deux liens ouverts. Ils sont valables une heure.",
     submit: "Recevoir les liens de confirmation",
     sent: (current: string, next: string) =>
       `Deux liens sont partis, à ${current} et à ${next}. Ouvrez-les tous les deux pour terminer le changement.`,
@@ -432,7 +432,7 @@ export const frAccount = {
     current: "Mot de passe actuel",
     next: "Nouveau mot de passe",
     confirm: "Confirmez le nouveau mot de passe",
-    forgot: "Mot de passe oublié ?",
+    forgot: "Mot de passe oublié\u00A0?",
     note: "Une fois le mot de passe modifié, vos autres appareils sont déconnectés.",
     submit: "Enregistrer le mot de passe",
     errors: {
@@ -448,7 +448,7 @@ export const frAccount = {
     halfMetaTitle: "Plus qu'un lien · Leenkey",
     halfTitle: "Plus qu'un lien",
     halfLead:
-      "Cette adresse est confirmée. Ouvrez maintenant le lien envoyé à votre autre adresse : le changement est fait une fois les deux liens ouverts.",
+      "Cette adresse est confirmée. Ouvrez maintenant le lien envoyé à votre autre adresse\u00A0: le changement est fait une fois les deux liens ouverts.",
     halfAction: "Se connecter",
     doneMetaTitle: "Adresse modifiée · Leenkey",
     doneTitle: "Votre adresse email est modifiée",

@@ -135,7 +135,7 @@ test("un acquéreur déclare son projet ; son vendeur voit le statut, pas les mo
     await buyer.goto("/acquereur/profil");
     const proof = buyer.getByRole("region", { name: "Justificatif de financement" });
     await expect(
-      proof.getByText(/^Justificatifs acceptés : accord de principe bancaire/),
+      proof.getByText(/^Justificatifs acceptés\s: accord de principe bancaire/),
     ).toBeVisible();
     // Nothing chosen: each field says what is missing.
     await proof.getByRole("button", { name: "Déposer le justificatif" }).click();

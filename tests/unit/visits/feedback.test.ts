@@ -152,9 +152,9 @@ describe("the request of the day after (visit.feedback_requested)", () => {
     expect(plain(buyer.detail)).toBe(
       "samedi 21 novembre à 10 h 30 · « Maison familiale 5 pièces »",
     );
-    expect(describeNotification(view("seller")).title).toBe("Visite de Chloé : votre note");
+    expect(describeNotification(view("seller")).title).toBe("Visite de Chloé\u00A0: votre note");
     expect(describeNotification(view("seller", {}))).toMatchObject({
-      title: "Visite passée : votre note",
+      title: "Visite passée\u00A0: votre note",
       detail: null,
     });
     expect(inFilter(view("buyer"), "visitsOffers")).toBe(true);

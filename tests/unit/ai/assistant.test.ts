@@ -545,11 +545,15 @@ describe("chatRequest", () => {
 });
 
 describe("dailyLimit", () => {
-  it("per role, the highest of several, the admin without limit (SPEC-V2 12)", () => {
+  it("per role, the highest of several, the admin without limit (SPEC-V2 12, DECISIONS.md 2026-12-10)", () => {
     expect(dailyLimit(["buyer"], { hasPaidProperty: false })).toBe(20);
-    expect(dailyLimit(["seller"], { hasPaidProperty: false })).toBe(30);
+    // 10 a day for a seller without a paid property (was 30).
+    expect(dailyLimit(["seller"], { hasPaidProperty: false })).toBe(10);
+    expect(AI_DAILY_LIMITS.seller).toBe(10);
     expect(dailyLimit(["seller"], { hasPaidProperty: true })).toBe(100);
-    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: false })).toBe(30);
+    // A seller who buys too: the limit of the buyer, the highest.
+    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: false })).toBe(20);
+    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: true })).toBe(100);
     expect(dailyLimit(["admin", "seller"], { hasPaidProperty: false })).toBeNull();
     expect(dailyLimit([], { hasPaidProperty: false })).toBe(0);
     expect(AI_DAILY_LIMITS.sellerPaid).toBe(100);
@@ -830,7 +834,7 @@ describe("the texts of the assistant (CLAUDE.md section 16)", () => {
 
   it("the message at the limit of the day, word for word (SPEC-V2 12, decision of 2026-11-11)", () => {
     expect(fr.assistant.errors.quota).toBe(
-      "Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant ? Écrivez à l'équipe Leenkey.",
+      "Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant\u00A0? Écrivez à l'équipe Leenkey.",
     );
     // The adviser belongs to the paid plans: never promised to every seller.
     expect(fr.assistant.errors.quota).not.toMatch(/conseiller/i);

@@ -86,7 +86,7 @@ export const EMAIL_PLAIN_TEXT = {
         builder: { addInline: (text: string, options?: { noWordTransform?: boolean }) => void },
       ) => {
         walk(elem.children, builder);
-        builder.addInline(" : ", { noWordTransform: true });
+        builder.addInline("\u00A0: ", { noWordTransform: true });
       },
     },
     selectors: [
@@ -117,6 +117,11 @@ export type EmailLayoutProps = {
   internal?: boolean;
   /** Why the recipient gets it, when they do not sell (a buyer, L1-22). */
   why?: string;
+  /**
+   * The link to the notification settings, under `why`; none for a person
+   * without an account (the notary of a seller, DECISIONS.md 2026-12-10).
+   */
+  preferences?: boolean;
   /** The essential: what happened and its key facts, before the button. */
   children: ReactNode;
   /** What complements it, after the button. */
@@ -132,6 +137,7 @@ export function EmailLayout({
   action,
   internal = false,
   why = t.footer.why,
+  preferences = true,
   children,
   more,
   details,
@@ -260,13 +266,18 @@ export function EmailLayout({
               t.footer.internal
             ) : (
               <>
-                {why}{" "}
-                <Link
-                  href={`${siteUrl}/compte/notifications`}
-                  style={{ color: MUTED, textDecoration: "underline" }}
-                >
-                  {t.footer.preferences}
-                </Link>
+                {why}
+                {preferences ? (
+                  <>
+                    {" "}
+                    <Link
+                      href={`${siteUrl}/compte/notifications`}
+                      style={{ color: MUTED, textDecoration: "underline" }}
+                    >
+                      {t.footer.preferences}
+                    </Link>
+                  </>
+                ) : null}
               </>
             )}
           </Text>

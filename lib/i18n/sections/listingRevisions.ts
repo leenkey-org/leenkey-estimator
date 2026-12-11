@@ -9,7 +9,7 @@ export const frListingRevisions = {
   sellerIntro:
     "Chaque modification faite depuis la mise en ligne est notée ici, et nous en sommes informés.",
   adminTitle: "Modifications depuis la mise en ligne",
-  adminIntro: "Faites sans nouvelle relecture : à contrôler.",
+  adminIntro: "Faites sans nouvelle relecture\u00A0: à contrôler.",
   empty: "Aucune modification depuis la mise en ligne.",
   unavailable: "L'historique ne peut pas être affiché pour le moment.",
   limited: (count: number) => `Les ${count} dernières modifications.`,
@@ -26,7 +26,7 @@ export const frListingRevisions = {
   pct: (value: number) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value)}${NBSP}%`,
   byTeam: "par l'équipe Leenkey",
   // L1-30e: the reason of a change made by the team from the back office.
-  reason: (reason: string) => `Motif : ${reason}`,
+  reason: (reason: string) => `Motif\u00A0: ${reason}`,
   // In review, the history shows only the changes of the team (L1-30e).
   pendingIntro: "Modifications faites par notre équipe pendant la relecture de votre annonce.",
   showTexts: "Voir l'ancienne et la nouvelle description",

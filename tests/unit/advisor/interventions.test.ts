@@ -130,8 +130,8 @@ describe("the counter of the interventions of a property", () => {
     expect(t.counter(2, 4)).toBe("2\u00A0interventions utilisées sur\u00A04");
     expect(t.counter(1, 4)).toBe("1\u00A0intervention utilisée sur\u00A04");
     expect(t.counter(0, 6)).toBe("0\u00A0intervention utilisée sur\u00A06");
-    expect(t.initialMeeting.todo).toBe("Rendez-vous initial : à planifier");
-    expect(t.initialMeeting.done).toBe("Rendez-vous initial : fait");
+    expect(t.initialMeeting.todo).toBe("Rendez-vous initial\u00A0: à planifier");
+    expect(t.initialMeeting.done).toBe("Rendez-vous initial\u00A0: fait");
     expect(t.seller.used.text(4)).toBe("Les 4\u00A0interventions de votre formule sont utilisées.");
     expect(t.seller.used.upgrade("Sérénité", 6)).toBe("La formule Sérénité en comprend 6.");
   });

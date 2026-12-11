@@ -188,10 +188,10 @@ describe("what a change of a case says", () => {
       "La note doit faire de 1 à 4 000 caractères.",
     );
     expect(caseFeedback(status("closed"), invalid).text).toBe(
-      "Cette modification n'est pas possible : rechargez la page.",
+      "Cette modification n'est pas possible\u00A0: rechargez la page.",
     );
     expect(caseFeedback(status("closed"), { ok: false, error: "conflict" }).text).toBe(
-      "Ce dossier a déjà changé : rechargez la page.",
+      "Ce dossier a déjà changé\u00A0: rechargez la page.",
     );
     expect(caseFeedback(status("closed"), null)).toMatchObject({ tone: "danger", reload: true });
   });
@@ -209,10 +209,10 @@ describe("what a decision on a report says", () => {
     });
     expect(reportFeedback("warn", { ok: true, data: { email: "failed" } })).toMatchObject({
       tone: "warning",
-      text: "Avertissement enregistré. L'email n'a pas pu partir : prévenez l'utilisateur autrement.",
+      text: "Avertissement enregistré. L'email n'a pas pu partir\u00A0: prévenez l'utilisateur autrement.",
     });
     expect(reportFeedback("warn", { ok: false, error: "conflict" }).text).toBe(
-      "Ce signalement est déjà clos, ou personne ne peut être averti : rechargez la page.",
+      "Ce signalement est déjà clos, ou personne ne peut être averti\u00A0: rechargez la page.",
     );
     expect(reportFeedback("resolve", null)).toMatchObject({ tone: "danger", reload: true });
   });

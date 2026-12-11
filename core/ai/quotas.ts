@@ -1,15 +1,17 @@
 // Daily limits of messages to the assistant (SPEC-V2 section 12), per role,
-// never in a column. Provisional values, to adjust after the acceptance on
-// the real consumption; the assistant is part of the free plan: its limit
-// must let a seller really sell. An account with several roles gets the
-// highest limit of its roles. The count is profiles.ai_messages_today,
+// never in a column. The assistant is part of the free plan: its limit must
+// let a seller really sell. 10 for a seller without a paid property since
+// 2026-12-10 (was 30; Cédric and Younes, DECISIONS.md 2026-12-10: about
+// 0.01 $ a message, a monthly budget of 100 $ at launch). An account with
+// several roles gets the highest limit of its roles. The count is profiles.ai_messages_today,
 // restarted at midnight in Europe/Paris (SQL function ai_quota_consume).
 
 export type QuotaRole = "seller" | "buyer" | "admin";
 
 export const AI_DAILY_LIMITS = {
   buyer: 20,
-  seller: 30,
+  /** A seller without a property under a paid plan (DECISIONS.md 2026-12-10). */
+  seller: 10,
   /** A seller with at least one property under a paid plan. */
   sellerPaid: 100,
   /** The admin: no limit. */

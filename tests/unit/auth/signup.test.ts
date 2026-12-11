@@ -40,7 +40,7 @@ describe("signUpSchema", () => {
     expect(result.success).toBe(false);
     if (result.success) return;
     expect(fieldErrors(result.error)).toEqual({
-      role: "Choisissez « Je vends » ou « J'achète ».",
+      role: "Choisissez «\u00A0Je vends\u00A0» ou «\u00A0J'achète\u00A0».",
       fullName: "Indiquez votre prénom et votre nom.",
       email: "Cet email n'est pas valide.",
       phone: "Ce numéro n'est pas valide.",

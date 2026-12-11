@@ -53,12 +53,40 @@ export function encodeAttachment(mediaType: AttachmentMediaType, data: Uint8Arra
   return { mediaType, base64: Buffer.from(data).toString("base64") };
 }
 
+/**
+ * How a request reads a file: its answer at most, and the effort of its
+ * thinking; `effort: null` asks for no thinking at all (a quick read, with a
+ * model that thinks only when told to).
+ */
+export type AttachmentRequestSettings = {
+  maxTokens: number;
+  effort: "low" | "medium" | "high" | null;
+};
+
+const READING: AttachmentRequestSettings = {
+  maxTokens: ATTACHMENT_SETTINGS.maxTokens,
+  effort: ATTACHMENT_SETTINGS.effort,
+};
+
+function reading(settings: AttachmentRequestSettings) {
+  return {
+    max_tokens: settings.maxTokens,
+    ...(settings.effort === null
+      ? {}
+      : {
+          thinking: { type: "adaptive" as const },
+          output_config: { effort: settings.effort },
+        }),
+  };
+}
+
 /** The request of a text about a file: its rules (system), the file, then what to write. */
 export function attachmentRequest(
   model: string,
   system: string,
   attachment: Attachment,
   prompt: string,
+  settings: AttachmentRequestSettings = READING,
 ): ModelRequest {
   const data = attachment.base64;
   const file: Anthropic.ContentBlockParam =
@@ -67,12 +95,10 @@ export function attachmentRequest(
       : { type: "image", source: { type: "base64", media_type: attachment.mediaType, data } };
   return {
     model,
-    max_tokens: ATTACHMENT_SETTINGS.maxTokens,
+    ...reading(settings),
     system: [{ type: "text", text: system }],
     // The file first, what to do with it after (the order advised for a long document).
     messages: [{ role: "user", content: [file, { type: "text", text: prompt }] }],
-    thinking: { type: "adaptive" },
-    output_config: { effort: ATTACHMENT_SETTINGS.effort },
   };
 }
 
@@ -86,10 +112,11 @@ export function extractedTextRequest(
   system: string,
   documentText: string,
   prompt: string,
+  settings: AttachmentRequestSettings = READING,
 ): ModelRequest {
   return {
     model,
-    max_tokens: ATTACHMENT_SETTINGS.maxTokens,
+    ...reading(settings),
     system: [{ type: "text", text: system }],
     messages: [
       {
@@ -104,8 +131,6 @@ export function extractedTextRequest(
         ],
       },
     ],
-    thinking: { type: "adaptive" },
-    output_config: { effort: ATTACHMENT_SETTINGS.effort },
   };
 }
 

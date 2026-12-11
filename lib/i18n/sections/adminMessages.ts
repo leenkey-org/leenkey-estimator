@@ -17,14 +17,14 @@ export const frAdminMessages = {
   unread: "Non lu",
   // The seller wrote last, more than 24 h ago (in orange, SPEC section 17).
   late: (waiting: string) => `En attente depuis ${waiting}`,
-  mine: (body: string) => `Leenkey : ${body}`,
+  mine: (body: string) => `Leenkey\u00A0: ${body}`,
   closed: "Fermée",
   noName: "Vendeur",
   empty: {
     title: "Aucune conversation",
     text: "Les conversations avec les vendeurs d'une formule Accompagné ou Sérénité arrivent ici, dès le paiement.",
     filteredTitle: "Aucune conversation pour cette formule",
-    filteredText: "Choisissez « Toutes » pour voir les autres conversations.",
+    filteredText: "Choisissez «\u00A0Toutes\u00A0» pour voir les autres conversations.",
   },
   error: "Les messages n'ont pas pu être chargés.",
   retry: "Réessayer",

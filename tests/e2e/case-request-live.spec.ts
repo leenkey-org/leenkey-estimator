@@ -116,7 +116,7 @@ test("l'assistant transmet la demande à l'équipe après confirmation ; l'équi
     `Je voudrais écrire à l'équipe Leenkey : un acquéreur conteste la surface (${run})`,
   );
   const request = card.last();
-  await expect(request.getByText(/^Bien : /)).toBeVisible();
+  await expect(request.getByText(/^Bien\s: /)).toBeVisible();
   await expect(request.getByText("Objet", { exact: true })).toBeVisible();
   await expect(request).toContainText("Demande d'un vendeur");
   await expect(request).toContainText(run);
@@ -124,7 +124,7 @@ test("l'assistant transmet la demande à l'équipe après confirmation ; l'équi
   await request.getByRole("button", { name: "Envoyer" }).click();
   await expect(
     request.getByText(
-      /Demande transmise à l'équipe Leenkey : nous vous répondons par email sous 48\sh, 7\sj\/7\./,
+      /Demande transmise à l'équipe Leenkey\s: nous vous répondons par email sous 48\sh, 7\sj\/7\./,
     ),
   ).toBeVisible();
   await expect(chat(page).getByText("C'est transmis à l'équipe Leenkey.")).toBeVisible();
@@ -147,7 +147,7 @@ test("l'assistant transmet la demande à l'équipe après confirmation ; l'équi
   await expect(row).toHaveCount(1);
   await expect(row).toContainText("Assistant");
   await expect(row).toContainText("LK-0012");
-  await row.getByRole("link", { name: /^Ouvrir le dossier « Demande d'un vendeur/ }).click();
+  await row.getByRole("link", { name: /^Ouvrir le dossier «\sDemande d'un vendeur/ }).click();
   await expect(team).toHaveURL(/\/admin\/dossiers\/[0-9a-f-]{36}$/);
   const summary = team.getByRole("region", { name: "Résumé de l'assistant" });
   await expect(summary).toContainText(run);

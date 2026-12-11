@@ -125,7 +125,7 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
 
   // The counts of the tab, read once the leftovers of an earlier attempt are
   // taken back: every count below is a change from these.
-  const notaryFile = seller.getByText(/^Dossier notaire : \d+ \/ \d+ pièces$/);
+  const notaryFile = seller.getByText(/^Dossier notaire\s: \d+ \/ \d+ pièces$/);
   const propertyGroup = seller.getByRole("region", { name: "Documents du bien" });
   const propertyCount = propertyGroup.getByText(/^\d+ sur \d+$/);
   const stages = seller.getByRole("region", { name: "Les étapes de votre dossier" });
@@ -141,7 +141,7 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
     await clearLeftovers(seller);
     // A flat: the notary file counts the 18 documents asked for up to the agreement.
     const SIZES = /(\d+) sur (\d+)/;
-    const [done, total] = await readCount(notaryFile, /Dossier notaire : (\d+) \/ (\d+) pièces/);
+    const [done, total] = await readCount(notaryFile, /Dossier notaire\s: (\d+) \/ (\d+) pièces/);
     filed = done;
     expect(total).toBe(18);
     // The three categories of the list, each with its progress.
@@ -163,13 +163,13 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
     atListing = atStage;
     expect(askedAtStage).toBe(9);
     await expect(listingStage).toHaveText(
-      /^En cours : Dès la mise en vente.* · À déposer maintenant : (Titre de propriété, )?DPE, .* et \d+ autres?$/,
+      /^En cours\s: Dès la mise en vente.* · À déposer maintenant\s: (Titre de propriété, )?DPE, .* et \d+ autres?$/,
     );
     await expect(
-      stages.getByRole("link", { name: /À venir : Avant le compromis.*\d+ sur 9 pièces$/ }),
+      stages.getByRole("link", { name: /À venir\s: Avant le compromis.*\d+ sur 9 pièces$/ }),
     ).toBeVisible();
     await expect(
-      stages.getByRole("link", { name: /À venir : Avant la signature.*\d+ sur 1 pièce$/ }),
+      stages.getByRole("link", { name: /À venir\s: Avant la signature.*\d+ sur 1 pièce$/ }),
     ).toBeVisible();
     // The identity documents are never filed on Leenkey: an information, no
     // deposit, and no type for them in the list of the deposit.
@@ -200,7 +200,7 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
     await expect(listingStage).toContainText(
       `${atListing + 1} sur 9 pièces · À déposer maintenant : `,
     );
-    await expect(listingStage).not.toHaveText(/maintenant : .*\bDPE\b/);
+    await expect(listingStage).not.toHaveText(/maintenant\s: .*\bDPE\b/);
   });
 
   await test.step("la liste se filtre par étape, chaque pièce dit quand elle sert", async () => {
@@ -238,7 +238,7 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
     await expectNoSeriousViolation(seller);
 
     // A stage of the card leads to its documents.
-    await seller.getByRole("link", { name: /En cours : Dès la mise en vente/ }).click();
+    await seller.getByRole("link", { name: /En cours\s: Dès la mise en vente/ }).click();
     await expect(seller).toHaveURL(/etape=mise-en-vente/);
     await expect(propertyCount).toHaveText(`${atListing + 1} sur 9`);
     await expect(property.getByText("Mesurage loi Carrez")).toBeVisible();
@@ -298,7 +298,7 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
     // city): in the full suite, buyer_c is in contact with other properties too.
     await buyer
       .getByRole("button", {
-        name: /^Demander l'accès aux documents : Appartement 3.*Savigny-sur-Orge$/,
+        name: /^Demander l'accès aux documents\s: Appartement 3.*Savigny-sur-Orge$/,
       })
       .click();
     // The message of the button, or already the state it leaves once the page
@@ -462,7 +462,7 @@ test("dossier de vente : dépôt, non concerné, demande d'accès, partage, ouve
 
   await test.step("une maison hors copropriété : ni pièces de copropriété ni état daté", async () => {
     await seller.goto(HOUSE_TAB);
-    await expect(seller.getByText(/Dossier notaire : \d+ \/ 11 pièces/)).toBeVisible();
+    await expect(seller.getByText(/Dossier notaire\s: \d+ \/ 11 pièces/)).toBeVisible();
     await expect(
       seller.getByRole("heading", { name: "Documents du bien", level: 3 }),
     ).toBeVisible();

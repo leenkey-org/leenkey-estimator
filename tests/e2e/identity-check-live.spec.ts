@@ -306,7 +306,7 @@ test("pièce d'identité : réservation bloquée, dépôt, réservation, libell�
     const card = identity(buyer);
     await expect(
       card.getByText(
-        /^Nous n'avons pas pu vérifier la pièce que vous aviez déposée\. Notre remarque : La pièce a expiré/,
+        /^Nous n'avons pas pu vérifier la pièce que vous aviez déposée\. Notre remarque\s: La pièce a expiré/,
       ),
     ).toBeVisible();
     expect((await buyer.request.get(documentHref)).status()).toBe(404);
@@ -314,7 +314,7 @@ test("pièce d'identité : réservation bloquée, dépôt, réservation, libell�
       sql(
         `select (email_after is not null)::text || ':' || (data->>'reason') from public.notifications where profile_id = '${BUYER}' and type = 'identity.refused'`,
       ),
-    ).toBe("true:La pièce a expiré : déposez une pièce en cours de validité.");
+    ).toBe("true:La pièce a expiré\u00A0: déposez une pièce en cours de validité.");
     await expectNoSeriousViolation(buyer);
     // Another document, deposited at once; the visit already booked was never cancelled.
     await card.getByLabel("Type de pièce").selectOption("carte_identite");

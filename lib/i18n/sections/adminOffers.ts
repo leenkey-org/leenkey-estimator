@@ -30,7 +30,7 @@ export const frAdminOffers = {
     clear: "Voir toutes les offres",
   },
   limited: (count: number) =>
-    `Les ${count}\u00A0premières offres sont affichées : précisez la recherche ou le filtre.`,
+    `Les ${count}\u00A0premières offres sont affichées\u00A0: précisez la recherche ou le filtre.`,
   table: {
     label: "Offres",
     offer: "Offre",
@@ -49,7 +49,7 @@ export const frAdminOffers = {
   empty: {
     title: "Aucune offre",
     text: "Les offres d'achat envoyées par les acquéreurs apparaissent ici.",
-    search: (query: string) => `Aucune offre ne correspond à « ${query} ».`,
+    search: (query: string) => `Aucune offre ne correspond à «\u00A0${query}\u00A0».`,
     filter: "Aucune offre avec ce statut.",
     action: "Voir toutes les offres",
   },
@@ -71,7 +71,7 @@ export const frAdminOffers = {
     document: "Document de l'offre",
     history: "Historique",
     readOnly:
-      "Lecture seule : l'offre appartient à son acquéreur et à son vendeur. L'équipe ne l'accepte, ne la refuse et ne la modifie jamais à leur place.",
+      "Lecture seule\u00A0: l'offre appartient à son acquéreur et à son vendeur. L'équipe ne l'accepte, ne la refuse et ne la modifie jamais à leur place.",
   },
   // « Marquer comme analysée »: the task of the team of the sale.
   analysis: {
@@ -80,20 +80,20 @@ export const frAdminOffers = {
       "La formule de ce bien comprend des explications du conseiller sur ses offres. Une fois l'offre expliquée au vendeur, sans recommandation ni négociation, cochez la tâche de sa vente.",
     mark: "Marquer comme analysée",
     doneOn: (date: string) => `Offre analysée avec le conseiller le ${date}.`,
-    done: "La tâche « Offre analysée avec le conseiller » est cochée sur la vente.",
-    stale: "La tâche était déjà cochée : la fiche est à jour.",
+    done: "La tâche «\u00A0Offre analysée avec le conseiller\u00A0» est cochée sur la vente.",
+    stale: "La tâche était déjà cochée\u00A0: la fiche est à jour.",
     noRight:
-      "La formule de ce bien ne comprend plus l'analyse de ses offres : la fiche est à jour.",
+      "La formule de ce bien ne comprend plus l'analyse de ses offres\u00A0: la fiche est à jour.",
     failed: "La tâche n'a pas pu être cochée. Réessayez dans un instant.",
   },
   precontract: {
     title: "Avant-contrat",
     intro:
-      "La formule de ce bien comprend le suivi jusqu'à la signature : vous pouvez enregistrer les dates de l'avant-contrat à la place du vendeur. La saisie est tracée.",
+      "La formule de ce bien comprend le suivi jusqu'à la signature\u00A0: vous pouvez enregistrer les dates de l'avant-contrat à la place du vendeur. La saisie est tracée.",
     none: "Aucun avant-contrat enregistré pour cette offre.",
-    indicative: "Date indicative : le notaire fait foi.",
+    indicative: "Date indicative\u00A0: le notaire fait foi.",
     // An acquisition by an SCI (answer of Cédric of 2026-11-19): said to the team, plainly.
     noPeriod:
-      "Acquisition par une SCI : aucun délai de rétractation n'est affiché, ni au vendeur ni à l'acquéreur.",
+      "Acquisition par une SCI\u00A0: aucun délai de rétractation n'est affiché, ni au vendeur ni à l'acquéreur.",
   },
 } as const;

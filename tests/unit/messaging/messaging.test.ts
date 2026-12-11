@@ -101,7 +101,7 @@ describe("a conversation in the messaging", () => {
       "Bonjour, à samedi",
     );
     expect(messagePreview(conversation({ lastMessageMine: true, lastMessageBody: "Oui" }))).toBe(
-      "Vous : Oui",
+      "Vous\u00A0: Oui",
     );
   });
 

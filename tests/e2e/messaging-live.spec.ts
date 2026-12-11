@@ -206,7 +206,7 @@ test("premier message depuis une annonce, liste du vendeur, signalement", async 
     await expect(buyer.getByText("Avec Bruno", { exact: true })).toBeVisible();
     await expect(buyer.getByText("Bruno vous répond ici.")).toBeVisible();
     await expect(field(buyer)).toHaveValue(
-      "Bonjour, je souhaiterais visiter votre bien. Quelles sont vos disponibilités ?",
+      "Bonjour, je souhaiterais visiter votre bien. Quelles sont vos disponibilités\u00A0?",
     );
     await expectNoSeriousViolation(buyer);
   });

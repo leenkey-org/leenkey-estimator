@@ -198,7 +198,7 @@ test("un acquéreur fait une offre en sept étapes et l'envoie ; son vendeur la 
   await test.step("étape 5 : les conditions, l'avertissement affiché d'emblée", async () => {
     await expect(step(page, "Étape 5 sur 7 · Conditions de l'offre")).toBeVisible();
     await expect(
-      page.getByText(/^Attention : les conditions juridiques définitives de la vente/),
+      page.getByText(/^Attention\s: les conditions juridiques définitives de la vente/),
     ).toContainText("la condition suspensive de financement devra notamment");
     await expect(page.getByText("Offre formulée avec recours à un prêt immobilier.")).toBeVisible();
     await page.getByLabel("Autre situation à préciser").check();
@@ -219,7 +219,7 @@ test("un acquéreur fait une offre en sept étapes et l'envoie ; son vendeur la 
     await expect(step(page, "Étape 6 sur 7 · Durée de validité")).toBeVisible();
     await expect(page.getByLabel("Votre offre est valable")).toHaveValue("5");
     await expect(
-      page.getByText(/^La présente offre est valable jusqu'au : \d{2}\/\d{2}\/\d{4} à \d{2}:00$/),
+      page.getByText(/^La présente offre est valable jusqu'au\s: \d{2}\/\d{2}\/\d{4} à \d{2}:00$/),
     ).toBeVisible();
     await next(page).click();
   });
@@ -242,7 +242,7 @@ test("un acquéreur fait une offre en sept étapes et l'envoie ; son vendeur la 
     await expect(step(page, "Relecture de votre offre")).toBeVisible();
     const document = page.getByRole("article");
     await expect(document.getByRole("heading", { name: "OFFRE D'ACHAT LEENKEY" })).toBeVisible();
-    await expect(document).toContainText(/Référence de l'offre : LK-\d{4}-\d{5}/);
+    await expect(document).toContainText(/Référence de l'offre\s: LK-\d{4}-\d{5}/);
     await expect(document).toContainText(
       "Nous soussignés Chloé Dubois et Marc Dubois formulons une offre d'achat",
     );
@@ -279,7 +279,7 @@ test("un acquéreur fait une offre en sept étapes et l'envoie ; son vendeur la 
     await expect(page.getByText("Votre offre a été envoyée au vendeur.")).toBeVisible();
     await expect(page.getByText("Envoyée", { exact: true })).toBeVisible();
     await expect(page.getByRole("article")).toContainText(
-      /Date et heure d'émission : \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2}/,
+      /Date et heure d'émission\s: \d{2}\/\d{2}\/\d{4} à \d{2}:\d{2}/,
     );
     await expect(page.getByRole("article")).toContainText(/Déclarations acceptées le/);
     // No confirmed visit: the town, and the sentence that says where the address is.
@@ -550,13 +550,13 @@ test("un acquéreur fait une offre en sept étapes et l'envoie ; son vendeur la 
     await section.getByLabel(/^Date de notification ou de remise de l'avant-contrat/).fill(day);
     await section.getByRole("button", { name: "Enregistrer" }).click();
     await expect(section).toContainText(
-      /Fin du délai légal de rétractation de l'acquéreur : \d{2}\/\d{2}\/\d{4}\. Date indicative calculée à partir de la date que vous avez renseignée\. Votre notaire fait foi\./,
+      /Fin du délai légal de rétractation de l'acquéreur\s: \d{2}\/\d{2}\/\d{4}\. Date indicative calculée à partir de la date que vous avez renseignée\. Votre notaire fait foi\./,
     );
     expect(await seriousViolations(seller)).toEqual([]);
     await shots(seller, "seller-precontract");
     await page.reload();
     await expect(buyerSection).toContainText(
-      /Délai légal de rétractation de 10 jours : jusqu'au \d{2}\/\d{2}\/\d{4}\./,
+      /Délai légal de rétractation de 10 jours\s: jusqu'au \d{2}\/\d{2}\/\d{4}\./,
     );
     await expect(buyerSection).toContainText("Date indicative. Votre notaire fait foi.");
     expect(await seriousViolations(page)).toEqual([]);

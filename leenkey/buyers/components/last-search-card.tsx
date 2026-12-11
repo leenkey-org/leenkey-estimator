@@ -28,9 +28,17 @@ type State =
  * this browser, its criteria and its listings published since it was last
  * seen, to resume it or start a new one; without one, the way to the
  * listings. Read after the first paint (localStorage): skeletons of about
- * the same height meanwhile.
+ * the same height meanwhile. One main button per screen (DESIGN.md 13.2,
+ * audit UX P-10): `primary` false while the buyer file is incomplete, its
+ * « Compléter mon dossier » is then the main one and this card's secondary.
  */
-export function LastSearchCard({ className }: { className?: string }) {
+export function LastSearchCard({
+  primary = true,
+  className,
+}: {
+  primary?: boolean;
+  className?: string;
+}) {
   const [state, setState] = useState<State>({ kind: "reading" });
 
   useEffect(() => {
@@ -112,7 +120,7 @@ export function LastSearchCard({ className }: { className?: string }) {
         <div className="grid gap-2.5 sm:max-w-120 sm:grid-cols-2">
           {search ? (
             <>
-              <Button asChild>
+              <Button asChild variant={primary ? "primary" : "secondary"}>
                 <Link href={search.href}>{t.lastSearch.resume}</Link>
               </Button>
               <Button asChild variant="outline-ink">
@@ -120,7 +128,11 @@ export function LastSearchCard({ className }: { className?: string }) {
               </Button>
             </>
           ) : (
-            <Button asChild className="sm:col-span-2 md:col-span-1">
+            <Button
+              asChild
+              variant={primary ? "primary" : "secondary"}
+              className="sm:col-span-2 md:col-span-1"
+            >
               <Link href={SEARCH_PATH}>{t.start.action}</Link>
             </Button>
           )}

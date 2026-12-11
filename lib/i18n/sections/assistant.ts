@@ -9,14 +9,14 @@ export const frAssistant = {
   thread: "Conversation avec l'assistant",
   you: "Vous",
   intro:
-    "Posez vos questions sur votre vente : les étapes, votre annonce, vos contacts. L'assistant peut aussi modifier la description ou le prix de votre annonce, toujours après votre confirmation.",
+    "Posez vos questions sur votre vente\u00A0: les étapes, votre annonce, vos contacts. L'assistant peut aussi modifier la description ou le prix de votre annonce, toujours après votre confirmation.",
   suggestionsLabel: "Exemples de questions",
   suggestions: [
-    "Que dois-je faire maintenant ?",
+    "Que dois-je faire maintenant\u00A0?",
     "Améliore la description de mon annonce",
-    "Combien de personnes ont vu mon annonce ?",
+    "Combien de personnes ont vu mon annonce\u00A0?",
   ],
-  disclaimer: "L'assistant peut se tromper : vérifiez les informations importantes.",
+  disclaimer: "L'assistant peut se tromper\u00A0: vérifiez les informations importantes.",
   howItWorks: "Comment fonctionne l'assistant",
   field: "Votre question",
   send: "Envoyer",
@@ -26,19 +26,19 @@ export const frAssistant = {
   action: {
     descriptionTitle: "Modifier la description de l'annonce",
     priceTitle: "Modifier le prix de l'annonce",
-    property: (name: string) => `Bien : ${name}`,
+    property: (name: string) => `Bien\u00A0: ${name}`,
     before: "Actuellement",
     after: "Proposé",
-    valuation: (value: string) => `Analyse de valeur : ${value}`,
-    gap: (gap: string) => `Écart avec l'analyse de valeur : ${gap}`,
+    valuation: (value: string) => `Analyse de valeur\u00A0: ${value}`,
+    gap: (gap: string) => `Écart avec l'analyse de valeur\u00A0: ${gap}`,
     unknown: "L'assistant propose une modification de votre annonce.",
     confirm: "Confirmer",
     cancel: "Annuler",
     states: {
       confirmed: "Modification enregistrée.",
-      declined: "Modification annulée : rien n'a changé.",
-      superseded: "Proposition non confirmée : rien n'a changé.",
-      error: "La modification n'a pas pu être faite : rien n'a changé.",
+      declined: "Modification annulée\u00A0: rien n'a changé.",
+      superseded: "Proposition non confirmée\u00A0: rien n'a changé.",
+      error: "La modification n'a pas pu être faite\u00A0: rien n'a changé.",
     },
     // contact_advisor (L1-34): the question passed on to the adviser.
     handoff: {
@@ -49,9 +49,9 @@ export const frAssistant = {
       confirm: "Envoyer",
       states: {
         confirmed:
-          "Message envoyé à votre conseiller Leenkey : sa réponse arrivera dans la messagerie.",
-        declined: "Message annulé : rien n'a été envoyé.",
-        superseded: "Message non confirmé : rien n'a été envoyé.",
+          "Message envoyé à votre conseiller Leenkey\u00A0: sa réponse arrivera dans la messagerie.",
+        declined: "Message annulé\u00A0: rien n'a été envoyé.",
+        superseded: "Message non confirmé\u00A0: rien n'a été envoyé.",
         error: "Le message n'a pas pu être envoyé.",
       },
     },
@@ -62,16 +62,16 @@ export const frAssistant = {
       listing: (title: string, city: string) => `${title}, ${city}`,
       asking: "Prix affiché",
       offered: "Votre prix",
-      gap: (gap: string) => `Écart avec le prix affiché : ${gap}`,
-      draft: (price: string) => `Votre brouillon indique ${price} : ce prix sera remplacé.`,
-      note: "Rien n'est envoyé au vendeur : vous complétez et relisez votre offre avant de l'envoyer.",
+      gap: (gap: string) => `Écart avec le prix affiché\u00A0: ${gap}`,
+      draft: (price: string) => `Votre brouillon indique ${price}\u00A0: ce prix sera remplacé.`,
+      note: "Rien n'est envoyé au vendeur\u00A0: vous complétez et relisez votre offre avant de l'envoyer.",
       confirm: "Préparer mon offre",
       open: "Continuer mon offre",
       states: {
         confirmed:
           "Votre offre est préparée avec ce prix. Complétez-la, puis envoyez-la vous-même.",
-        declined: "Préparation annulée : rien n'a changé.",
-        superseded: "Proposition non confirmée : rien n'a changé.",
+        declined: "Préparation annulée\u00A0: rien n'a changé.",
+        superseded: "Proposition non confirmée\u00A0: rien n'a changé.",
         error: "Votre offre n'a pas pu être préparée.",
       },
     },
@@ -86,9 +86,9 @@ export const frAssistant = {
       confirm: "Créer l'alerte",
       open: "Voir mes alertes",
       states: {
-        confirmed: "Votre alerte est créée : vous recevrez les nouveaux biens par email.",
-        declined: "Alerte annulée : rien n'a été créé.",
-        superseded: "Proposition non confirmée : rien n'a été créé.",
+        confirmed: "Votre alerte est créée\u00A0: vous recevrez les nouveaux biens par email.",
+        declined: "Alerte annulée\u00A0: rien n'a été créé.",
+        superseded: "Proposition non confirmée\u00A0: rien n'a été créé.",
         error: "L'alerte n'a pas pu être créée.",
       },
     },
@@ -103,14 +103,14 @@ export const frAssistant = {
       more: (count: number) =>
         count === 1 ? "et 1 autre créneau libre" : `et ${count} autres créneaux libres`,
       replaces: (firstName: string) =>
-        `${firstName} a déjà une invitation en cours : celle-ci la remplace.`,
-      note: "L'invitation est valable 7\u00A0jours. L'acquéreur choisit son créneau ; l'adresse exacte ne lui est donnée qu'une fois la visite confirmée.",
+        `${firstName} a déjà une invitation en cours\u00A0: celle-ci la remplace.`,
+      note: "L'invitation est valable 7\u00A0jours. L'acquéreur choisit son créneau\u00A0; l'adresse exacte ne lui est donnée qu'une fois la visite confirmée.",
       confirm: "Envoyer l'invitation",
       states: {
         confirmed:
-          "Invitation envoyée : l'acquéreur la reçoit dans votre conversation et choisit son créneau.",
-        declined: "Invitation annulée : rien n'a été envoyé.",
-        superseded: "Invitation non confirmée : rien n'a été envoyé.",
+          "Invitation envoyée\u00A0: l'acquéreur la reçoit dans votre conversation et choisit son créneau.",
+        declined: "Invitation annulée\u00A0: rien n'a été envoyé.",
+        superseded: "Invitation non confirmée\u00A0: rien n'a été envoyé.",
         error: "L'invitation n'a pas pu être envoyée.",
       },
     },
@@ -123,9 +123,9 @@ export const frAssistant = {
       confirm: "Envoyer",
       states: {
         confirmed:
-          "Demande transmise à l'équipe Leenkey : nous vous répondons par email sous 48\u00A0h, 7\u00A0j/7.",
-        declined: "Demande annulée : rien n'a été envoyé.",
-        superseded: "Demande non confirmée : rien n'a été envoyé.",
+          "Demande transmise à l'équipe Leenkey\u00A0: nous vous répondons par email sous 48\u00A0h, 7\u00A0j/7.",
+        declined: "Demande annulée\u00A0: rien n'a été envoyé.",
+        superseded: "Demande non confirmée\u00A0: rien n'a été envoyé.",
         error: "La demande n'a pas pu être envoyée.",
       },
     },
@@ -140,7 +140,7 @@ export const frAssistant = {
     sent: "Votre demande est transmise à l'équipe Leenkey. Nous vous répondons par email sous 48\u00A0h, 7\u00A0j/7.",
     // The plan of the property has an adviser: the request is theirs.
     advisor:
-      "La formule de ce bien comprend un conseiller Leenkey : écrivez-lui directement dans la messagerie.",
+      "La formule de ce bien comprend un conseiller Leenkey\u00A0: écrivez-lui directement dans la messagerie.",
     advisorLink: "Écrire à mon conseiller",
     errors: {
       invalid: (min: number) =>
@@ -157,13 +157,13 @@ export const frAssistant = {
     // Decision of 2026-11-11: the team answers every seller (after-sales); the adviser
     // belongs to the paid plans, shown greyed without one.
     quota:
-      "Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant ? Écrivez à l'équipe Leenkey.",
+      "Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant\u00A0? Écrivez à l'équipe Leenkey.",
     quotaAction: "Écrire à l'équipe Leenkey",
     quotaAdvisor: "Écrire à mon conseiller",
     quotaAdvisorLocked: "Accessible avec la formule Accompagné",
     auth: "Votre session a expiré. Reconnectez-vous pour continuer.",
     conditions:
-      "Acceptez les conditions d'utilisation mises à jour pour continuer : rechargez la page.",
+      "Acceptez les conditions d'utilisation mises à jour pour continuer\u00A0: rechargez la page.",
     cut: "La réponse de l'assistant a été interrompue. Reformulez votre question si besoin.",
     retry: "Réessayer",
   },
@@ -181,16 +181,16 @@ export const frAssistant = {
     nothing: "Il n'y a pas encore de message de l'acquéreur auquel répondre.",
     // Under a suggested reply (DECISIONS.md 2026-11-27, asked by Cédric):
     // where its facts come from, written from our own labels.
-    sourcesLine: (labels: string) => `Sources : ${labels}`,
+    sourcesLine: (labels: string) => `Sources\u00A0: ${labels}`,
     notShared: (labels: readonly string[]) =>
       labels.length === 1
-        ? `Ce document n'est pas partagé avec cet acquéreur : ${labels[0]}.`
-        : `Ces documents ne sont pas partagés avec cet acquéreur : ${labels.join(", ")}.`,
+        ? `Ce document n'est pas partagé avec cet acquéreur\u00A0: ${labels[0]}.`
+        : `Ces documents ne sont pas partagés avec cet acquéreur\u00A0: ${labels.join(", ")}.`,
     detailsLabel: "Sources et note de l'assistant",
     givenNotShared: (labels: string) =>
-      `Cette suggestion peut reprendre des documents que vous n'avez pas partagés avec cet acquéreur : ${labels}.`,
+      `Cette suggestion peut reprendre des documents que vous n'avez pas partagés avec cet acquéreur\u00A0: ${labels}.`,
     noteTitle: "À vérifier avant d'envoyer",
-    noteHelp: "Cette note vous est destinée : elle n'est pas envoyée à l'acquéreur.",
+    noteHelp: "Cette note vous est destinée\u00A0: elle n'est pas envoyée à l'acquéreur.",
   },
   // It leads to /vendeur, « Mon espace vendeur » since 2026-12-08 (audit UX).
   back: "Retour à mon espace vendeur",
@@ -200,20 +200,20 @@ export const frAssistant = {
       "Décrivez le bien que vous cherchez, posez vos questions sur une annonce ou sur les étapes d'un achat. L'assistant peut aussi préparer votre offre d'achat, toujours après votre confirmation.",
     suggestions: [
       "Je cherche un 3\u00A0pièces à Savigny-sur-Orge",
-      "Comment se passe une offre d'achat ?",
-      "Que vérifier avant de visiter un bien ?",
+      "Comment se passe une offre d'achat\u00A0?",
+      "Que vérifier avant de visiter un bien\u00A0?",
     ],
     // Opened from a listing: about it.
     listingSuggestions: [
-      "Que faut-il savoir sur ce bien ?",
-      "Comment faire une offre sur ce bien ?",
-      "Quelles questions poser au vendeur ?",
+      "Que faut-il savoir sur ce bien\u00A0?",
+      "Comment faire une offre sur ce bien\u00A0?",
+      "Quelles questions poser au vendeur\u00A0?",
     ],
     // Opened from « Documents partagés » (L3-07): about the documents shared with the buyer.
     documentSuggestions: [
-      "Que disent les documents partagés sur ce bien ?",
-      "Y a-t-il des points d'attention dans les documents ?",
-      "Quelle est la surface indiquée dans les documents ?",
+      "Que disent les documents partagés sur ce bien\u00A0?",
+      "Y a-t-il des points d'attention dans les documents\u00A0?",
+      "Quelle est la surface indiquée dans les documents\u00A0?",
     ],
     reading: "L'assistant consulte les annonces…",
     readingDocuments: "L'assistant consulte les documents partagés…",
@@ -221,7 +221,7 @@ export const frAssistant = {
     backToListing: "Retour à l'annonce",
     backToDocuments: "Retour aux documents partagés",
     // On the page of a listing, for a buyer signed in.
-    ask: "Une question sur ce bien ?",
+    ask: "Une question sur ce bien\u00A0?",
     askAction: "Demander à l'assistant",
     refused: "L'assistant ne peut pas répondre à cette demande. L'équipe Leenkey peut vous aider.",
   },

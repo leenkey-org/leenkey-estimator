@@ -486,9 +486,9 @@ describe("offer document", () => {
   it("has the title, the reference, the version, the date of issue", () => {
     expect(document.title).toBe("OFFRE D'ACHAT LEENKEY");
     expect(document.meta).toEqual([
-      "Référence de l'offre : LK-2026-00012",
-      "Version : 1",
-      "Date et heure d'émission : 13/11/2026 à 14:05",
+      "Référence de l'offre\u00A0: LK-2026-00012",
+      "Version\u00A0: 1",
+      "Date et heure d'émission\u00A0: 13/11/2026 à 14:05",
     ]);
     expect(document.footer).toBe("LK-2026-00012 · version 1");
   });
@@ -507,7 +507,7 @@ describe("offer document", () => {
 
   it("says the price in figures and in words, the financing declared, the validity", () => {
     expect(texts).toContain(
-      "Je soussigné(e) Jean Dupont formule une offre d'achat portant sur le bien désigné ci-dessus au prix de :",
+      "Je soussigné(e) Jean Dupont formule une offre d'achat portant sur le bien désigné ci-dessus au prix de\u00A0:",
     );
     expect(texts).toContain(`338${NNBSP}000${NNBSP}€`);
     expect(texts).toContain("trois cent trente-huit mille euros");
@@ -517,7 +517,7 @@ describe("offer document", () => {
     expect(texts).toContain("Simulation réalisée");
     expect(texts).toContain("Offre formulée avec recours à un prêt immobilier.");
     expect(texts).toContain("Vente préalable d'un autre bien");
-    expect(texts).toContain("La présente offre est valable jusqu'au : 18/11/2026 à 14:00");
+    expect(texts).toContain("La présente offre est valable jusqu'au\u00A0: 18/11/2026 à 14:00");
     expect(texts).toContain("Je confirme avoir visité le bien");
     expect(texts).toContain("Déclarations acceptées le 13/11/2026 à 14:05.");
     expect(texts).toContain("91600 Savigny-sur-Orge");
@@ -548,7 +548,7 @@ describe("offer document", () => {
     expect(acceptanceConditions(offer)).toEqual([
       "Condition suspensive de financement (prêt immobilier)",
       "Vente préalable d'un autre bien",
-      "Précisions : Vente de notre appartement en cours.",
+      "Précisions\u00A0: Vente de notre appartement en cours.",
     ]);
     expect(
       acceptanceConditions({
@@ -562,7 +562,7 @@ describe("offer document", () => {
     ).toEqual([
       "Obtention d'une autorisation particulière",
       "Autre situation à préciser",
-      "Précisions : Accord de la copropriété.",
+      "Précisions\u00A0: Accord de la copropriété.",
     ]);
     expect(
       acceptanceConditions({
@@ -599,14 +599,14 @@ describe("offer document", () => {
     );
     const jointTexts = documentTexts(joint);
     expect(jointTexts).toContain(
-      "Nous soussignés Jean Dupont et Marie Dupont formulons une offre d'achat portant sur le bien désigné ci-dessus au prix de :",
+      "Nous soussignés Jean Dupont et Marie Dupont formulons une offre d'achat portant sur le bien désigné ci-dessus au prix de\u00A0:",
     );
     expect(jointTexts).toContain("Co-acquéreur 1");
     expect(jointTexts).toContain("À deux / indivision");
     expect(jointTexts).toContain("Offre formulée sans recours à un prêt immobilier.");
     expect(jointTexts).toContain("Aucun autre élément signalé.");
     expect(jointTexts).toContain("Je formule mon offre sans visite préalable");
-    expect(jointTexts).toContain("Date et heure d'émission : à l'envoi de l'offre");
+    expect(jointTexts).toContain("Date et heure d'émission\u00A0: à l'envoi de l'offre");
     // The words come from the code until the database writes them.
     expect(jointTexts).toContain("trois cent trente-huit mille euros");
     expect(jointTexts).not.toContain("Apport personnel");
@@ -662,8 +662,8 @@ describe("summary for the seller (templates, no model)", () => {
       offerPriceLabel: `338${NNBSP}000${NNBSP}€`,
       priceGapLabel: `${MINUS}12${NNBSP}000${NNBSP}€ · ${MINUS}3,4${NNBSP}%`,
       financingDeclared: [
-        `Apport : 90${NNBSP}000${NNBSP}€`,
-        `Prêt envisagé : 275${NNBSP}000${NNBSP}€`,
+        `Apport\u00A0: 90${NNBSP}000${NNBSP}€`,
+        `Prêt envisagé\u00A0: 275${NNBSP}000${NNBSP}€`,
       ],
       financingStatus: "document_checked",
       financingLines: ["Document fourni", "Contrôlé par Leenkey le 30/09/2026"],
@@ -714,7 +714,7 @@ describe("summary for the seller (templates, no model)", () => {
     expect(equal.priceGapLabel).toBeNull();
     expect(equal.analysis.slice(0, 3)).toEqual([
       "L'offre est égale au prix demandé.",
-      "L'acquéreur déclare financer l'acquisition avec un prêt, sans apport. Un justificatif de financement a été fourni ; Leenkey ne l'a pas encore contrôlé.",
+      "L'acquéreur déclare financer l'acquisition avec un prêt, sans apport. Un justificatif de financement a été fourni\u00A0; Leenkey ne l'a pas encore contrôlé.",
       "L'offre mentionne également une vente préalable d'un autre bien, l'obtention d'une autorisation particulière et une autre situation à préciser.",
     ]);
     expect(equal.financingLines).toEqual(["Document fourni"]);
@@ -828,7 +828,7 @@ describe("withdrawal period after an avant-contrat (indicative, L2-04b)", () => 
     expect(showsWithdrawalPeriod("other")).toBe(true);
     // Never a legal conclusion: « peut ne pas concerner », the notary says.
     expect(fr.offer.followUp.precontract.companyNote).toBe(
-      "Ce délai peut ne pas concerner une acquisition faite par une société : votre notaire vous le confirme.",
+      "Ce délai peut ne pas concerner une acquisition faite par une société\u00A0: votre notaire vous le confirme.",
     );
     expect(fr.offer.seller.precontract.companyNote).toBe(fr.offer.followUp.precontract.companyNote);
     expect(fr.offer.followUp.precontract.noPeriod).toMatch(/SCI/);
@@ -839,7 +839,7 @@ describe("withdrawal period after an avant-contrat (indicative, L2-04b)", () => 
     // starts the day after, its tenth day is that day plus ten.
     expect(withdrawalPeriodEnd("2026-11-16")).toBe("2026-11-26");
     expect(fr.offer.seller.precontract.notifiedAtHelp).toMatch(
-      /signé électroniquement, indiquez la date de sa signature : le délai court à compter du lendemain/,
+      /signé électroniquement, indiquez la date de sa signature\s: le délai court à compter du lendemain/,
     );
     // The buyer reads the sentence of the SPEC only: no legal conclusion for them.
     expect(JSON.stringify(fr.offer.followUp.precontract)).not.toMatch(/électroniquement/);
@@ -889,7 +889,7 @@ describe("withdrawal period after an avant-contrat (indicative, L2-04b)", () => 
       "Vous êtes sur le point de retirer votre offre. Le vendeur en sera immédiatement informé et votre retrait sera enregistré dans Leenkey.",
     );
     expect(`${t.accepted.title} ${t.accepted.text}`).toBe(
-      "Vous souhaitez renoncer à votre projet ? Votre offre a déjà été acceptée par le vendeur. Les conséquences dépendent de votre situation et de l'avancement de la transaction. Contactez le vendeur et votre notaire avant toute démarche.",
+      "Vous souhaitez renoncer à votre projet\u00A0? Votre offre a déjà été acceptée par le vendeur. Les conséquences dépendent de votre situation et de l'avancement de la transaction. Contactez le vendeur et votre notaire avant toute démarche.",
     );
     expect(t.precontract.unknownStart).toBe(
       "Le point de départ de votre délai de rétractation dépend de la date de notification ou de remise de l'avant-contrat. Votre notaire peut vous l'indiquer.",
@@ -989,7 +989,7 @@ describe("offer texts", () => {
       "Aucun versement n'est demandé ou encaissé par Leenkey au titre de cette offre d'achat.",
     );
     expect(fr.offer.conditions.warning).toMatch(
-      /^Attention : les conditions juridiques définitives/,
+      /^Attention\s: les conditions juridiques définitives/,
     );
     expect(fr.offer.review.send).toBe("Envoyer mon offre au vendeur");
     expect(fr.offer.declarations.review).toBe("Relire mon offre");

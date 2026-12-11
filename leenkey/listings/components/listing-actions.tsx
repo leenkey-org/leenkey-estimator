@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Calendar, FileSignature } from "lucide-react";
+import { Calendar, FileSignature, type LucideIcon } from "lucide-react";
 import type { PublicListing } from "../queries";
 import type { ContactLinks } from "../presentation";
-import { Button } from "@/components/shared/button";
+import { Button, buttonVariants } from "@/components/shared/button";
 import { PriceBlock } from "@/components/shared/price-block";
 import { frListing } from "@/lib/i18n/sections/listing";
+import { cn } from "@/lib/utils";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { listing: frListing } as const;
@@ -19,9 +20,44 @@ const t = fr.listing.actions;
 // to the desktop price.
 
 /**
+ * An icon of the mobile bar and its short label under it (audit UX P-09,
+ * Cédric 2026-12-10): one link, named in full (« Demander une visite »).
+ */
+function BarLink({
+  href,
+  name,
+  label,
+  icon: Icon,
+}: {
+  href: string;
+  name: string;
+  label: string;
+  icon: LucideIcon;
+}) {
+  return (
+    <Link
+      href={href}
+      prefetch={false}
+      aria-label={name}
+      className="group flex w-12 shrink-0 flex-col items-center gap-0.5 rounded-lk-sm text-lk-micro font-semibold text-lk-blue focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lk-brand-blue focus-visible:outline-solid"
+    >
+      <span
+        className={cn(
+          buttonVariants({ variant: "secondary", size: "md" }),
+          "inline-flex size-10 items-center justify-center px-0 group-hover:bg-lk-blue-tint [&_svg]:size-4.5",
+        )}
+      >
+        <Icon aria-hidden="true" />
+      </span>
+      {label}
+    </Link>
+  );
+}
+
+/**
  * Mobile action bar, fixed at the bottom (docs/DESIGN.md 10.3), in the way of
  * Airbnb since L1-60: the price and its price per m² on the left, the visit,
- * the offer (L2-03) and « Contacter » on the right.
+ * the offer (L2-03), each with its short label, and « Contacter » on the right.
  */
 export function ActionBar({
   links,
@@ -40,16 +76,8 @@ export function ActionBar({
         size="sm"
         className="mr-auto min-w-0"
       />
-      <Button asChild variant="secondary" size="lg" className="w-12 shrink-0 px-0 [&_svg]:size-5">
-        <Link href={links.visit} prefetch={false} aria-label={t.visit}>
-          <Calendar aria-hidden="true" />
-        </Link>
-      </Button>
-      <Button asChild variant="secondary" size="lg" className="w-12 shrink-0 px-0 [&_svg]:size-5">
-        <Link href={links.offer} prefetch={false} aria-label={t.offer}>
-          <FileSignature aria-hidden="true" />
-        </Link>
-      </Button>
+      <BarLink href={links.visit} name={t.visit} label={t.visitShort} icon={Calendar} />
+      <BarLink href={links.offer} name={t.offer} label={t.offerShort} icon={FileSignature} />
       <Button asChild variant="cta" size="lg" className="shrink-0 px-6">
         <Link href={links.contact} prefetch={false} aria-label={t.contact}>
           {t.contactShort}

@@ -27,6 +27,8 @@ import { OutOfZoneFlag } from "@/leenkey/admin/components/listing-place";
 import { ReviewPanel } from "@/leenkey/admin/components/listing-review";
 import { adminListing } from "@/leenkey/admin/queries";
 import { RegulatoryMentions } from "@/leenkey/listings/components/listing-body";
+import { NotaryReview, type NotaryReviewItem } from "@/leenkey/admin/components/notary-review";
+import { adminNotaryTransmissions } from "@/leenkey/sale-file/notary-transmission-queries";
 import { ConsistencyPoints } from "@/leenkey/sale-file/components/consistency-points";
 import { RefreshList } from "@/leenkey/sale-file/components/refresh-list";
 import { teamPropertyFileReview } from "@/leenkey/sale-file/consistency-data";
@@ -38,6 +40,7 @@ import { galleryPhotos, listingKeyFigures } from "@/leenkey/listings/presentatio
 import { capitalize, formatDateShort, formatDateTime, formatRelative } from "@/lib/format";
 import { frAdminListings } from "@/lib/i18n/sections/adminListings";
 import { frListingRevisions } from "@/lib/i18n/sections/listingRevisions";
+import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { frPlan } from "@/lib/i18n/sections/plan";
 import { adminListingsHref, listingEditable } from "@/lib/validations/admin";
 import { AdminPage } from "../../_components/admin-page";
@@ -46,6 +49,7 @@ import { AdminPage } from "../../_components/admin-page";
 const fr = {
   adminListings: frAdminListings,
   listingRevisions: frListingRevisions,
+  notaryTransmission: frNotaryTransmission,
   plan: frPlan,
 } as const;
 
@@ -103,13 +107,36 @@ export default async function AdminListingPage({ params }: Props) {
     (detail.status !== "pending" || !revisions.ok || revisions.data.entries.length > 0);
   const now = new Date();
   // The request to bring it into line (DECISIONS.md 2026-11-22).
-  const [compliance, consistency] = await Promise.all([
+  const [compliance, consistency, notaryFiles] = await Promise.all([
     listingCompliance(listing.id),
     // What the seller declared against their documents (DECISIONS.md
     // 2026-12-06) and the documents to refresh or to complete (DECISIONS.md
     // 2026-12-08), read only; a help: nothing shown when it cannot be read.
     teamPropertyFileReview(detail.propertyId),
+    // The file sent to the notary, and the checks asked (DECISIONS.md 2026-12-10).
+    adminNotaryTransmissions(detail.propertyId),
   ]);
+  const notaryItems: NotaryReviewItem[] = notaryFiles.ok
+    ? notaryFiles.data.map((item) => ({
+        id: item.id,
+        status: item.status,
+        documents: item.documents,
+        requestedOn: item.reviewRequestedAt ? formatDateTime(item.reviewRequestedAt, now) : null,
+        checkedOn: item.checkedAt ? formatDateTime(item.checkedAt, now) : null,
+        checkedBy: item.checkedByFirstName,
+        teamNote: item.teamNote,
+        sent:
+          item.sentAt && item.notaryEmail
+            ? {
+                name: item.notaryName ?? "",
+                office: item.notaryOffice ?? "",
+                email: item.notaryEmail,
+                on: formatDateTime(item.sentAt, now),
+              }
+            : null,
+        lastOpenedOn: item.lastOpenedAt ? formatDateTime(item.lastOpenedAt, now) : null,
+      }))
+    : [];
   const request = compliance.ok ? compliance.data : null;
   const reason =
     detail.status === "rejected"
@@ -255,6 +282,25 @@ export default async function AdminListingPage({ params }: Props) {
             />
           ) : null}
         </section>
+
+        {!notaryFiles.ok || notaryItems.length > 0 ? (
+          <section
+            id="dossier-notaire"
+            aria-labelledby="dossier-notaire-titre"
+            className="flex scroll-mt-24 flex-col gap-4"
+          >
+            <SectionTitle id="dossier-notaire-titre">
+              {fr.notaryTransmission.admin.title}
+            </SectionTitle>
+            {notaryFiles.ok ? (
+              <NotaryReview items={notaryItems} />
+            ) : (
+              <InlineAlert tone="danger" live={false}>
+                {t.error}
+              </InlineAlert>
+            )}
+          </section>
+        ) : null}
 
         <section aria-labelledby="pre-analyse" className="flex flex-col gap-4">
           <SectionTitle id="pre-analyse">{t.review.title}</SectionTitle>

@@ -81,7 +81,8 @@ export const PUBLIC_FACTS_BY_TYPE: Partial<Record<DocumentType, readonly PublicF
   taxe_fonciere: ["taxe_fonciere"],
 };
 
-const isoDate = z
+/** A day written AAAA-MM-JJ that exists. */
+export const isoDate = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine((value) => {
@@ -130,7 +131,7 @@ export const CHECKED_FACTS_BY_TYPE: Partial<Record<DocumentType, readonly Checke
   bail: ["nature", "loyer_mensuel", "depot_garantie", "date_effet"],
 };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
@@ -215,7 +216,7 @@ export const documentAnalysisSchema = z.object({
 export type DocumentAnalysis = z.infer<typeof documentAnalysisSchema>;
 
 /** A text of the model as it is kept: no contact detail, its length bounded. */
-const text = (value: unknown, max: number): unknown =>
+export const modelText = (value: unknown, max: number): unknown =>
   typeof value === "string"
     ? Array.from(redactContacts(value.trim())).slice(0, max).join("")
     : value;
@@ -224,7 +225,7 @@ const text = (value: unknown, max: number): unknown =>
  * The object of an answer of the model: the first « { » to the last « } »
  * (a model may wrap its JSON in a code fence, or say a word before it).
  */
-function jsonObject(answer: string): unknown {
+export function jsonObject(answer: string): unknown {
   const start = answer.indexOf("{");
   const end = answer.lastIndexOf("}");
   if (start === -1 || end <= start) return undefined;
@@ -262,15 +263,15 @@ export function parseDocumentAnalysis(
         : raw.type_detected,
     date: raw.date === "" || raw.date === undefined ? null : raw.date,
     key_facts: items(raw.key_facts, ANALYSIS_LIMITS.facts, (item) => ({
-      label: text(item.label, ANALYSIS_LIMITS.label),
-      value: text(item.value, ANALYSIS_LIMITS.value),
+      label: modelText(item.label, ANALYSIS_LIMITS.label),
+      value: modelText(item.value, ANALYSIS_LIMITS.value),
     })),
     points_of_attention: items(raw.points_of_attention, ANALYSIS_LIMITS.points, (item) => ({
       level: item.level,
-      text: text(item.text, ANALYSIS_LIMITS.point),
+      text: modelText(item.text, ANALYSIS_LIMITS.point),
     })),
-    summary_seller: text(raw.summary_seller, ANALYSIS_LIMITS.summary),
-    summary_buyer: text(raw.summary_buyer, ANALYSIS_LIMITS.summary),
+    summary_seller: modelText(raw.summary_seller, ANALYSIS_LIMITS.summary),
+    summary_buyer: modelText(raw.summary_buyer, ANALYSIS_LIMITS.summary),
     public_facts:
       raw.public_facts === undefined || raw.public_facts === null || isRecord(raw.public_facts)
         ? raw.quality === "ok"
@@ -282,7 +283,7 @@ export function parseDocumentAnalysis(
     quality_note:
       raw.quality_note === "" || raw.quality_note === undefined
         ? null
-        : text(raw.quality_note, ANALYSIS_LIMITS.note),
+        : modelText(raw.quality_note, ANALYSIS_LIMITS.note),
   };
   const parsed = documentAnalysisSchema.safeParse(candidate);
   return parsed.success ? parsed.data : null;

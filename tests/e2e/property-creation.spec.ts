@@ -222,7 +222,7 @@ test("créer un bien en mobile : adresse, caractéristiques, reprise depuis Ma v
   // The number of a DPE of premises fills it, from the register of ADEME.
   await page.getByLabel("Numéro du DPE").fill("2091t0000003c");
   await page.getByRole("button", { name: "Récupérer les informations de mon DPE" }).click();
-  await expect(page.getByText(/^Repris du registre de l'ADEME : classe énergie F/)).toBeVisible();
+  await expect(page.getByText(/^Repris du registre de l'ADEME\s: classe énergie F/)).toBeVisible();
   await expect(page.getByLabel("Numéro du DPE")).toHaveValue("2091T0000003C");
   await expect(page.getByLabel("Consommation")).toHaveValue("310");
   await expectNoSeriousViolation(page);
@@ -359,7 +359,7 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
   await expect(date).toHaveValue("2021-05-10");
   await expect(
     energy.getByText(
-      /^Ce DPE n'est plus valable : un DPE doit dater du 1er juillet 2021 au plus tôt et de moins de 10 ans\./,
+      /^Ce DPE n'est plus valable\s: un DPE doit dater du 1er juillet 2021 au plus tôt et de moins de 10 ans\./,
     ),
   ).toBeVisible();
   // The DPE of business premises is not the one of a flat.
@@ -374,7 +374,7 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
   await expect(page).toHaveURL(`/vendeur/biens/${id}/caracteristiques`);
   await expect(
     energy.getByText(
-      /^Repris du registre de l'ADEME : classe énergie C, classe climat B, DPE du 12 mars 2024\. Vérifiez ces informations\. Il reste à indiquer les dépenses annuelles d'énergie/,
+      /^Repris du registre de l'ADEME\s: classe énergie C, classe climat B, DPE du 12 mars 2024\. Vérifiez ces informations\. Il reste à indiquer les dépenses annuelles d'énergie/,
     ),
   ).toBeVisible();
   await expect(energy.getByText(/code postal 75011/)).toHaveCount(0);
@@ -431,7 +431,7 @@ test("envoyer une annonce en validation en mobile : prix, description, aperçu",
   await expect(page.getByText("Logement à consommation énergétique excessive.")).toBeVisible();
   await expect(
     page.getByText(
-      /^Montant estimé des dépenses annuelles d'énergie pour un usage standard : entre 1\s980\s€ et 2\s680\s€ par an\. Prix moyens des énergies indexés au 1er janvier 2023 \(abonnements compris\)\.$/,
+      /^Montant estimé des dépenses annuelles d'énergie pour un usage standard\s: entre 1\s980\s€ et 2\s680\s€ par an\. Prix moyens des énergies indexés au 1er janvier 2023 \(abonnements compris\)\.$/,
     ),
   ).toBeVisible();
   // Its figures stay with the team (Q78); never the date nor the number of

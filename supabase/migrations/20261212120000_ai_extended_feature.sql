@@ -1,0 +1,11 @@
+-- « IA par formule » (Cédric et Younes, DECISIONS.md 2026-12-10): the right
+-- `ai_extended` (« Assistant étendu ») of the paid plans: the full analysis
+-- of the documents of the sale file, and the answers of the assistant of a
+-- buyer from the documents shared with them. Without it (Autonomie), a
+-- document filed is given a quick read only (its type, its date, its
+-- validity), and the assistant of a buyer answers without the documents.
+--
+-- Only the value, in a migration of its own: Postgres refuses a new value of
+-- an enum in the transaction that adds it (as 'bail' and 'ddt'). Its rows of
+-- plan_entitlements and what reads it: 20261212120100_ai_plans_budget.sql.
+alter type public.plan_feature add value if not exists 'ai_extended';

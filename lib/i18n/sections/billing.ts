@@ -81,15 +81,15 @@ export const frBilling = {
   upgrade: (plan: string, price: string) => `Passer à ${plan} pour ${price}`,
   reassurance:
     "Paiement sécurisé par carte via Stripe. Reçu envoyé par email. Forfait payé une fois, pour ce bien. Sans abonnement.",
-  sold: "Ce bien est vendu : il n'y a plus de formule à choisir.",
+  sold: "Ce bien est vendu\u00A0: il n'y a plus de formule à choisir.",
   noProperty: {
     title: "Aucun bien pour l'instant",
-    text: "Une formule se choisit pour un bien : créez d'abord votre annonce.",
+    text: "Une formule se choisit pour un bien\u00A0: créez d'abord votre annonce.",
     action: "Créer mon annonce",
   },
   closed: {
     title: "Les formules payantes ouvrent bientôt",
-    text: "Pour être accompagné dès maintenant, écrivez-nous : nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
+    text: "Pour être accompagné dès maintenant, écrivez-nous\u00A0: nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
     action: "Nous écrire",
   },
   error: "Les formules n'ont pas pu être chargées.",
@@ -103,13 +103,13 @@ export const frBilling = {
     vatLabel: "TVA",
     vatValue: "Non applicable, article 293 B du CGI (franchise en base de TVA).",
     upgradeValue: (price: string, from: string) =>
-      `${price} : la différence avec ${from}, déjà payée`,
+      `${price}\u00A0: la différence avec ${from}, déjà payée`,
     duration: "Durée",
     durationValue:
       "12 mois à partir du paiement, renouvelables à l'échéance, jamais automatiquement. Sans renouvellement, votre bien repasse en Autonomie.",
     withdrawal: "Rétractation",
     withdrawalValue:
-      "Vous pouvez renoncer au contrat pendant 14 jours après la commande. Les prestations payantes s'arrêtent dès votre demande ; nous vous remboursons sous 14 jours.",
+      "Vous pouvez renoncer au contrat pendant 14 jours après la commande. Les prestations payantes s'arrêtent dès votre demande\u00A0; nous vous remboursons sous 14 jours.",
     mediator: "Médiateur de la consommation",
     mediatorPending: "En cours de désignation.",
     includes: "Ce qui est compris",
@@ -131,22 +131,22 @@ export const frBilling = {
   errors: {
     session: "Votre session a expiré. Reconnectez-vous pour commander.",
     suspended:
-      "Votre compte est suspendu : il ne permet pas de commander une formule pour le moment.",
+      "Votre compte est suspendu\u00A0: il ne permet pas de commander une formule pour le moment.",
     invalid: "Cochez la case pour accepter les conditions générales.",
     termsChanged:
-      "Les conditions générales viennent d'être mises à jour : rechargez la page pour lire la nouvelle version avant de payer.",
+      "Les conditions générales viennent d'être mises à jour\u00A0: rechargez la page pour lire la nouvelle version avant de payer.",
     notFound: "Ce bien n'existe plus.",
-    sold: "Ce bien est vendu : il n'y a plus de formule à choisir.",
+    sold: "Ce bien est vendu\u00A0: il n'y a plus de formule à choisir.",
     current: "Cette formule est déjà la vôtre pour ce bien.",
     withdrawn:
-      "Votre rétractation est en cours : il n'est pas possible de commander une autre formule pour ce bien d'ici le remboursement.",
+      "Votre rétractation est en cours\u00A0: il n'est pas possible de commander une autre formule pour ce bien d'ici le remboursement.",
     lower: "Votre formule actuelle comprend déjà celle-ci.",
     closed: "Les formules payantes ne sont pas encore ouvertes à la commande.",
     unavailable:
       "Le paiement n'est pas disponible pour le moment. Réessayez dans quelques minutes.",
-    network: "Pas de réponse du serveur : rien n'a été débité. Réessayez.",
+    network: "Pas de réponse du serveur\u00A0: rien n'a été débité. Réessayez.",
   },
-  cancelled: "Le paiement a été annulé : rien n'a été débité.",
+  cancelled: "Le paiement a été annulé\u00A0: rien n'a été débité.",
   // « Mes factures et paiements » (Cédric, 2026-11-26): every payment of
   // the seller, its invoice and the credit notes of its refunds.
   payments: {
@@ -156,7 +156,7 @@ export const frBilling = {
     error: "Vos factures ne sont pas disponibles pour le moment. Réessayez dans quelques instants.",
     /** After a download that could not be served (?document=indisponible). */
     documentUnavailable:
-      "Ce document n'est pas encore disponible. Réessayez dans quelques minutes ; s'il manque toujours, écrivez-nous.",
+      "Ce document n'est pas encore disponible. Réessayez dans quelques minutes\u00A0; s'il manque toujours, écrivez-nous.",
     payment: (plan: string, property: string) => `Formule ${plan} · ${property}`,
     paidOn: (date: string) => `Payé le ${date}`,
     unknownProperty: "Bien supprimé",
@@ -179,13 +179,13 @@ export const frBilling = {
   withdrawal: {
     title: "Droit de rétractation",
     text: (date: string) =>
-      `Vous pouvez renoncer à votre formule, sans motif, jusqu'au ${date} inclus. Les prestations payantes s'arrêtent dès votre demande ; nous vous remboursons sous 14 jours.`,
+      `Vous pouvez renoncer à votre formule, sans motif, jusqu'au ${date} inclus. Les prestations payantes s'arrêtent dès votre demande\u00A0; nous vous remboursons sous 14 jours.`,
     // After a passage (Accompagné, then Sérénité): what may be renounced (2026-11-26).
     choice: {
       intro:
-        "Vous pouvez renoncer, sans motif, à votre dernière commande seule ou à vos deux commandes. Les prestations concernées s'arrêtent dès votre demande ; nous vous remboursons sous 14 jours.",
+        "Vous pouvez renoncer, sans motif, à votre dernière commande seule ou à vos deux commandes. Les prestations concernées s'arrêtent dès votre demande\u00A0; nous vous remboursons sous 14 jours.",
       onlyUpgrade: (plan: string, kept: string) =>
-        `Le délai de rétractation de votre formule ${kept} est passé : vous pouvez renoncer à votre passage à ${plan} et revenir à la formule ${kept}. Les prestations propres à ${plan} s'arrêtent dès votre demande ; nous vous remboursons sous 14 jours.`,
+        `Le délai de rétractation de votre formule ${kept} est passé\u00A0: vous pouvez renoncer à votre passage à ${plan} et revenir à la formule ${kept}. Les prestations propres à ${plan} s'arrêtent dès votre demande\u00A0; nous vous remboursons sous 14 jours.`,
       legend: "Votre choix",
       upgrade: (kept: string) => `Revenir à la formule ${kept}`,
       full: (free: string) => `Renoncer aux deux formules et revenir à ${free}`,
@@ -193,10 +193,10 @@ export const frBilling = {
         `Nous vous remboursons ${amount}. Possible jusqu'au ${date} inclus.`,
     },
     early:
-      "Vous avez demandé que les prestations commencent avant la fin de ce délai : en cas de rétractation, nous vous remboursons tout de même l'intégralité du prix.",
+      "Vous avez demandé que les prestations commencent avant la fin de ce délai\u00A0: en cas de rétractation, nous vous remboursons tout de même l'intégralité du prix.",
     action: "Renoncer au contrat",
-    dialogTitle: "Renoncer à votre formule ?",
-    dialogTitleUpgrade: (kept: string) => `Revenir à la formule ${kept} ?`,
+    dialogTitle: "Renoncer à votre formule\u00A0?",
+    dialogTitleUpgrade: (kept: string) => `Revenir à la formule ${kept}\u00A0?`,
     dialogText: (plan: string, property: string, date: string) =>
       `Formule ${plan} pour ${property}, souscrite le ${date}.`,
     // The confirmation says what stops now, what stays, and the refund (2026-11-26).
@@ -204,7 +204,7 @@ export const frBilling = {
     stopsAll: "Les prestations payantes de votre formule.",
     keepsTitle: "Ce qui reste",
     keeps:
-      "Votre annonce, vos documents, vos messages et l'avancement de votre vente sont conservés : votre vente continue.",
+      "Votre annonce, vos documents, vos messages et l'avancement de votre vente sont conservés\u00A0: votre vente continue.",
     keepsPlan: (kept: string) =>
       `Votre formule ${kept} continue jusqu'à son échéance initiale, avec votre conseiller et l'historique de votre accompagnement.`,
     refundTitle: "Votre remboursement",
@@ -213,38 +213,38 @@ export const frBilling = {
     dialogEmail: (email: string) => `Un accusé de réception part à ${email}.`,
     dialogName: (name: string) => `Au nom de ${name}.`,
     dialogReplaced: (plan: string, date: string) =>
-      `Votre formule ${plan}, souscrite le ${date} puis remplacée, est encore dans son délai : elle est comprise dans cette rétractation.`,
+      `Votre formule ${plan}, souscrite le ${date} puis remplacée, est encore dans son délai\u00A0: elle est comprise dans cette rétractation.`,
     confirm: "Confirmer la rétractation",
     labels: { back: "Retour", close: "Fermer", cancel: "Annuler" },
     done: (date: string) =>
-      `Rétractation enregistrée le ${date}. Les prestations concernées sont arrêtées depuis votre demande. Nous vous remboursons sous 14 jours, par le moyen de paiement utilisé ; un accusé de réception vous a été envoyé par email.`,
+      `Rétractation enregistrée le ${date}. Les prestations concernées sont arrêtées depuis votre demande. Nous vous remboursons sous 14 jours, par le moyen de paiement utilisé\u00A0; un accusé de réception vous a été envoyé par email.`,
     doneNoEmail: (date: string, email: string) =>
-      `Rétractation enregistrée le ${date}. Les prestations concernées sont arrêtées depuis votre demande. Nous vous remboursons sous 14 jours, par le moyen de paiement utilisé. L'accusé de réception n'a pas pu partir par email : cette page en tient lieu, et vous pouvez le demander à ${email}.`,
+      `Rétractation enregistrée le ${date}. Les prestations concernées sont arrêtées depuis votre demande. Nous vous remboursons sous 14 jours, par le moyen de paiement utilisé. L'accusé de réception n'a pas pu partir par email\u00A0: cette page en tient lieu, et vous pouvez le demander à ${email}.`,
     // A request recorded, still to refund: said again on each visit.
     pendingFull: (date: string, amount: string, deadline: string, free: string) =>
-      `Rétractation enregistrée le ${date}. Vos prestations payantes sont arrêtées depuis cette date : votre bien est en ${free}. Votre annonce, vos documents, vos messages et l'avancement de votre vente sont conservés. Il reste ${amount} à vous rembourser, au plus tard le ${deadline}, par le moyen de paiement utilisé.`,
+      `Rétractation enregistrée le ${date}. Vos prestations payantes sont arrêtées depuis cette date\u00A0: votre bien est en ${free}. Votre annonce, vos documents, vos messages et l'avancement de votre vente sont conservés. Il reste ${amount} à vous rembourser, au plus tard le ${deadline}, par le moyen de paiement utilisé.`,
     pendingUpgrade: (date: string, amount: string, deadline: string, kept: string) =>
-      `Rétractation enregistrée le ${date} : votre bien est revenu à la formule ${kept}, qui continue jusqu'à son échéance initiale. Il reste ${amount} à vous rembourser, au plus tard le ${deadline}, par le moyen de paiement utilisé.`,
+      `Rétractation enregistrée le ${date}\u00A0: votre bien est revenu à la formule ${kept}, qui continue jusqu'à son échéance initiale. Il reste ${amount} à vous rembourser, au plus tard le ${deadline}, par le moyen de paiement utilisé.`,
     withdrawnNote:
-      "Votre rétractation est en cours : il n'est pas possible de commander une autre formule pour ce bien d'ici le remboursement.",
+      "Votre rétractation est en cours\u00A0: il n'est pas possible de commander une autre formule pour ce bien d'ici le remboursement.",
     errors: {
       session: "Votre session a expiré. Reconnectez-vous pour renoncer au contrat.",
       over: "Le délai de rétractation de 14 jours est passé. Pour toute question, écrivez-nous à contact@leenkey.fr.",
-      notInForce: "Cette formule n'est plus en vigueur : la rétractation ne s'applique plus.",
+      notInForce: "Cette formule n'est plus en vigueur\u00A0: la rétractation ne s'applique plus.",
       notOffered:
-        "Ce choix n'est plus possible : rechargez la page pour voir ce à quoi vous pouvez encore renoncer.",
+        "Ce choix n'est plus possible\u00A0: rechargez la page pour voir ce à quoi vous pouvez encore renoncer.",
       unavailable:
         "La rétractation n'a pas pu être enregistrée. Réessayez, ou écrivez-nous à contact@leenkey.fr.",
     },
   },
   confirmation: {
     pendingTitle: "Paiement en cours de confirmation",
-    pendingText: "Stripe nous confirme votre paiement : cela prend quelques secondes.",
+    pendingText: "Stripe nous confirme votre paiement\u00A0: cela prend quelques secondes.",
     slowText:
-      "La confirmation prend plus de temps que prévu. Ne relancez pas le paiement : vous recevrez un email dès qu'elle arrive. Vous pouvez aussi recharger la page.",
+      "La confirmation prend plus de temps que prévu. Ne relancez pas le paiement\u00A0: vous recevrez un email dès qu'elle arrive. Vous pouvez aussi recharger la page.",
     heldTitle: "Paiement reçu",
     heldText:
-      "Nous vérifions votre commande avant d'activer la formule : l'équipe Leenkey vous écrit sous 24\u00A0h.",
+      "Nous vérifions votre commande avant d'activer la formule\u00A0: l'équipe Leenkey vous écrit sous 24\u00A0h.",
     reload: "Recharger la page",
     doneTitle: "C'est activé.",
     doneNow: (plan: string) =>

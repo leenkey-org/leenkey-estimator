@@ -18,6 +18,7 @@ import { Composer } from "@/components/shared/composer";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { ConversationHeader } from "@/components/shared/conversation-header";
 import { FinancingMention, type FinancingStatus } from "@/components/shared/financing-badge";
+import { LearnMore } from "@/components/shared/learn-more";
 import { IconButton, iconButtonVariants } from "@/components/shared/icon-button";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { MessageBubble, MessageDate, SystemMessage } from "@/components/shared/message-bubble";
@@ -78,7 +79,7 @@ export type ConversationViewProps = {
   /**
    * The seller's view: the financing status of the buyer, said by the header
    * (« Avec Chloé · Informations déclarées »), never an amount; its mention
-   * under the header (L1-25).
+   * folded under the header, at the top of the thread (L1-25, audit UX P-08).
    */
   financing?: FinancingStatus | null;
   /** Unread when the page was read: marked read on opening. */
@@ -363,16 +364,24 @@ export function ConversationView({
             ) : null
           }
         />
-        {/* Under the status of the header, in sight however far the thread is scrolled. */}
-        {financing ? (
-          <FinancingMention className="border-b border-lk-line bg-lk-surface px-4 py-2" />
-        ) : null}
         {reported ? (
           <div className="border-b border-lk-line bg-lk-surface px-4 py-2.5">
             <InlineAlert tone="success">{t.thread.reported}</InlineAlert>
           </div>
         ) : null}
       </div>
+
+      {/* The mention of the status of the header, once and folded (audit UX
+          P-08, Cédric 2026-12-10; SPEC-V2 section 4 allows a tooltip): it
+          scrolls away with the top of the thread. */}
+      {financing ? (
+        <LearnMore
+          summary={t.thread.financingAbout}
+          className="border-b border-lk-line bg-lk-surface px-4"
+        >
+          <FinancingMention className="pb-2" />
+        </LearnMore>
+      ) : null}
 
       <div role="log" aria-label={t.thread.label} className="flex flex-1 flex-col gap-3 p-4">
         {threadItems(messages, now).map((item) => {

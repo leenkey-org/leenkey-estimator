@@ -295,7 +295,7 @@ describe("the step and the next action in words", () => {
     const byHand: NextAction = { rule: "task", step, task, href: null };
     expect(nextActionView(byHand, links, NOW)).toMatchObject({
       title: "Choisissez votre notaire",
-      detail: "Étape « Préparer ma vente avec le notaire ».",
+      detail: "Étape «\u00A0Préparer ma vente avec le notaire\u00A0».",
       primary: { label: "C'est fait", taskId: "t-notary", taskTitle: "Notaire choisi" },
       secondary: { href: "/vendeur/biens/p1/etapes" },
     });

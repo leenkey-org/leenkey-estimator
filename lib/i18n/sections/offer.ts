@@ -133,13 +133,13 @@ export const frOffer = {
     noGap: "Aucun",
     errors: {
       price: "Indiquez un prix en euros, sans centimes.",
-      tooHigh: "Ce prix est trop élevé : vérifiez-le.",
+      tooHigh: "Ce prix est trop élevé\u00A0: vérifiez-le.",
     },
   },
 
   financing: {
     title: "Financement",
-    question: "Comment financez-vous votre acquisition ?",
+    question: "Comment financez-vous votre acquisition\u00A0?",
     modes: {
       loan: { title: "Avec prêt", hint: "Avec recours à un prêt immobilier" },
       no_loan: { title: "Sans prêt", hint: "Sans recours à un prêt immobilier" },
@@ -166,7 +166,7 @@ export const frOffer = {
       price: "Prix proposé",
       fees: (rate: string) => `Frais d'acquisition indicatifs (${rate})`,
       total: "Budget global estimé",
-      note: "Estimation indicative des frais d'acquisition. Le montant exact dépend du bien et du régime applicable : votre notaire vous le précisera.",
+      note: "Estimation indicative des frais d'acquisition. Le montant exact dépend du bien et du régime applicable\u00A0: votre notaire vous le précisera.",
       compare: (funds: string, total: string) =>
         `Votre apport et votre prêt représentent ${funds} pour un budget global estimé à ${total}.`,
     },
@@ -185,7 +185,7 @@ export const frOffer = {
   conditions: {
     title: "Conditions de l'offre",
     warning:
-      "Attention : les conditions juridiques définitives de la vente seront déterminées avec le ou les notaires lors de la préparation de l'avant-contrat. Une information renseignée ici ne remplace pas la rédaction d'une condition suspensive adaptée par le professionnel chargé de l'acte.",
+      "Attention\u00A0: les conditions juridiques définitives de la vente seront déterminées avec le ou les notaires lors de la préparation de l'avant-contrat. Une information renseignée ici ne remplace pas la rédaction d'une condition suspensive adaptée par le professionnel chargé de l'acte.",
     warningLoan:
       "Pour un achat financé par prêt, la condition suspensive de financement devra notamment être correctement reprise dans l'avant-contrat.",
     financing: "Financement",
@@ -199,7 +199,7 @@ export const frOffer = {
     other: "Autre situation à préciser",
     details: "Précisions",
     detailsHelp:
-      "À renseigner si vous cochez « Obtention d'une autorisation particulière » ou « Autre situation à préciser ».",
+      "À renseigner si vous cochez «\u00A0Obtention d'une autorisation particulière\u00A0» ou «\u00A0Autre situation à préciser\u00A0».",
     count: (count: string, max: string) => `${count} / ${max}`,
     errors: {
       details: "Précisez l'autorisation attendue ou la situation.",
@@ -211,8 +211,8 @@ export const frOffer = {
     title: "Durée de validité",
     duration: "Votre offre est valable",
     days: (days: number) => `${days} jours`,
-    until: (date: string) => `La présente offre est valable jusqu'au : ${date}`,
-    help: "Passé ce délai, votre offre expire : le vendeur ne peut plus l'accepter.",
+    until: (date: string) => `La présente offre est valable jusqu'au\u00A0: ${date}`,
+    help: "Passé ce délai, votre offre expire\u00A0: le vendeur ne peut plus l'accepter.",
     errors: {
       range: "La validité d'une offre va de 2 à 10 jours. Choisissez-la de nouveau.",
     },
@@ -283,7 +283,7 @@ export const frOffer = {
   followUp: {
     withdraw: "Retirer mon offre",
     withdrawDialog: {
-      title: "Retirer votre offre ?",
+      title: "Retirer votre offre\u00A0?",
       description:
         "Vous êtes sur le point de retirer votre offre. Le vendeur en sera immédiatement informé et votre retrait sera enregistré dans Leenkey.",
       confirm: "Retirer mon offre",
@@ -293,37 +293,39 @@ export const frOffer = {
     },
     withdrawnOn: (date: string) => `Offre retirée le ${date}.`,
     declined: "Le vendeur a refusé cette offre.",
-    expired: "Offre expirée : le vendeur ne peut plus l'accepter.",
+    expired: "Offre expirée\u00A0: le vendeur ne peut plus l'accepter.",
     newOffer: "Faire une nouvelle offre",
     /** While the offer waits: a change is a new offer. */
     newOfferToChange:
-      "Pour modifier un élément de votre offre, faites-en une nouvelle : elle reprend son contenu et remplace celle-ci à son envoi.",
+      "Pour modifier un élément de votre offre, faites-en une nouvelle\u00A0: elle reprend son contenu et remplace celle-ci à son envoi.",
     /** Once it is over (declined, expired, withdrawn). */
     newOfferAgain:
-      "Vous pouvez faire une nouvelle offre sur ce bien : elle reprend le contenu de celle-ci.",
+      "Vous pouvez faire une nouvelle offre sur ce bien\u00A0: elle reprend le contenu de celle-ci.",
     accepted: {
-      title: "Vous souhaitez renoncer à votre projet ?",
+      title: "Vous souhaitez renoncer à votre projet\u00A0?",
       text: "Votre offre a déjà été acceptée par le vendeur. Les conséquences dépendent de votre situation et de l'avancement de la transaction. Contactez le vendeur et votre notaire avant toute démarche.",
     },
     precontract: {
       title: "Avant-contrat",
       signedOn: (date: string) => `Avant-contrat signé le ${date}.`,
-      periodEnd: (date: string) => `Délai légal de rétractation de 10 jours : jusqu'au ${date}.`,
+      periodEnd: (date: string) =>
+        `Délai légal de rétractation de 10 jours\u00A0: jusqu'au ${date}.`,
       indicative: "Date indicative. Votre notaire fait foi.",
       unknownStart:
         "Le point de départ de votre délai de rétractation dépend de la date de notification ou de remise de l'avant-contrat. Votre notaire peut vous l'indiquer.",
       // An acquisition by an SCI: no period shown (answer of Cédric of 2026-11-19).
       noPeriod:
-        "Votre acquisition est faite par une SCI : aucun délai de rétractation n'est affiché. Votre notaire vous confirme ce qui s'applique à votre situation.",
+        "Votre acquisition est faite par une SCI\u00A0: aucun délai de rétractation n'est affiché. Votre notaire vous confirme ce qui s'applique à votre situation.",
       // An acquisition « Autre », which may be a company.
       companyNote:
-        "Ce délai peut ne pas concerner une acquisition faite par une société : votre notaire vous le confirme.",
+        "Ce délai peut ne pas concerner une acquisition faite par une société\u00A0: votre notaire vous le confirme.",
     },
     errors: {
       generic: "Votre demande n'a pas pu être enregistrée. Réessayez.",
       signedOut: "Votre session a expiré. Reconnectez-vous pour continuer.",
-      expired: "Cette offre a expiré : elle ne peut plus être retirée.",
-      answered: "Cette offre n'est plus en cours : elle a reçu une réponse ou a déjà été retirée.",
+      expired: "Cette offre a expiré\u00A0: elle ne peut plus être retirée.",
+      answered:
+        "Cette offre n'est plus en cours\u00A0: elle a reçu une réponse ou a déjà été retirée.",
       closed: "Une nouvelle offre n'est pas possible sur ce bien pour le moment.",
     },
     // The offers of the buyer, on their home (docs/DESIGN.md 12.10).
@@ -365,8 +367,8 @@ export const frOffer = {
     gap: "Écart",
     noGap: "Aucun",
     financing: "Financement déclaré",
-    downPayment: (amount: string) => `Apport : ${amount}`,
-    loan: (amount: string) => `Prêt envisagé : ${amount}`,
+    downPayment: (amount: string) => `Apport\u00A0: ${amount}`,
+    loan: (amount: string) => `Prêt envisagé\u00A0: ${amount}`,
     noLoan: "Sans recours à un prêt immobilier",
     proof: "Justificatif financement",
     proofProvided: "Document fourni",
@@ -383,7 +385,7 @@ export const frOffer = {
     withoutLoan: "L'acquéreur déclare financer l'acquisition sans recours à un prêt immobilier.",
     proofCheckedSentence: "Un justificatif de financement a été fourni et contrôlé par Leenkey.",
     proofProvidedSentence:
-      "Un justificatif de financement a été fourni ; Leenkey ne l'a pas encore contrôlé.",
+      "Un justificatif de financement a été fourni\u00A0; Leenkey ne l'a pas encore contrôlé.",
     proofNoneSentence: "Aucun justificatif de financement n'a été fourni.",
     conditions: (list: string) => `L'offre mentionne également ${list}.`,
     conditionNames: {
@@ -426,11 +428,11 @@ export const frOffer = {
       declined: (date: string) => `Vous avez refusé cette offre le ${date}.`,
       withdrawn: (date: string) => `L'acquéreur a retiré cette offre le ${date}.`,
       expired: (date: string) =>
-        `Cette offre a expiré le ${date} : vous ne pouvez plus l'accepter.`,
+        `Cette offre a expiré le ${date}\u00A0: vous ne pouvez plus l'accepter.`,
       superseded: "L'acquéreur a remplacé cette offre par une nouvelle.",
     },
     declineDialog: {
-      title: "Refuser cette offre ?",
+      title: "Refuser cette offre\u00A0?",
       description: "L'acquéreur sera informé de votre refus. Vous pouvez lui laisser un message.",
       message: "Message à l'acquéreur",
       count: (count: string, max: string) => `${count} / ${max}`,
@@ -456,7 +458,7 @@ export const frOffer = {
       // The conditions of the offer, in the recap (answer of Cédric of 2026-11-19).
       conditions: "Conditions de l'offre",
       conditionLoan: "Condition suspensive de financement (prêt immobilier)",
-      conditionDetails: (details: string) => `Précisions : ${details}`,
+      conditionDetails: (details: string) => `Précisions\u00A0: ${details}`,
       noCondition: "Aucune condition signalée",
       warning: [
         "L'acceptation d'une offre d'achat peut produire des conséquences juridiques. Prenez connaissance de l'intégralité de l'offre avant de confirmer.",
@@ -471,10 +473,10 @@ export const frOffer = {
     errors: {
       generic: "Votre réponse n'a pas pu être enregistrée. Réessayez.",
       signedOut: "Votre session a expiré. Reconnectez-vous pour continuer.",
-      expired: "Cette offre a expiré : elle ne peut plus être acceptée ni refusée.",
+      expired: "Cette offre a expiré\u00A0: elle ne peut plus être acceptée ni refusée.",
       answered:
-        "Cette offre n'attend plus de réponse : elle a été retirée, remplacée ou a déjà reçu la vôtre.",
-      offSale: "Votre annonce n'est plus en vente : cette offre ne peut pas être acceptée.",
+        "Cette offre n'attend plus de réponse\u00A0: elle a été retirée, remplacée ou a déjà reçu la vôtre.",
+      offSale: "Votre annonce n'est plus en vente\u00A0: cette offre ne peut pas être acceptée.",
       tooLong: "Votre message dépasse 1 000 caractères.",
     },
     history: {
@@ -491,7 +493,7 @@ export const frOffer = {
         pdf_generated: "Document généré",
         precontract_recorded: "Avant-contrat enregistré",
       },
-      message: (text: string) => `Message du vendeur : « ${text} »`,
+      message: (text: string) => `Message du vendeur\u00A0: «\u00A0${text}\u00A0»`,
     },
     tab: {
       metaTitle: "Offres · Ma vente · Leenkey",
@@ -513,20 +515,21 @@ export const frOffer = {
       signedAt: "Date de signature de l'avant-contrat",
       notifiedAt: "Date de notification ou de remise de l'avant-contrat à l'acquéreur",
       notifiedAtHelp:
-        "Si vous la connaissez. Pour un avant-contrat signé électroniquement, indiquez la date de sa signature : le délai court à compter du lendemain. Cette date sert à indiquer une date indicative de fin du délai légal de rétractation de l'acquéreur.",
+        "Si vous la connaissez. Pour un avant-contrat signé électroniquement, indiquez la date de sa signature\u00A0: le délai court à compter du lendemain. Cette date sert à indiquer une date indicative de fin du délai légal de rétractation de l'acquéreur.",
       // An acquisition by an SCI: no period shown (answer of Cédric of 2026-11-19).
       noPeriod:
-        "Acquisition par une SCI : aucun délai de rétractation n'est affiché. Votre notaire vous confirme ce qui s'applique.",
+        "Acquisition par une SCI\u00A0: aucun délai de rétractation n'est affiché. Votre notaire vous confirme ce qui s'applique.",
       // An acquisition « Autre », which may be a company.
       companyNote:
-        "Ce délai peut ne pas concerner une acquisition faite par une société : votre notaire vous le confirme.",
+        "Ce délai peut ne pas concerner une acquisition faite par une société\u00A0: votre notaire vous le confirme.",
       save: "Enregistrer",
       edit: "Modifier",
       cancel: "Annuler",
       saved: "Avant-contrat enregistré.",
       signedOn: (date: string) => `Avant-contrat signé le ${date}.`,
       notifiedOn: (date: string) => `Notifié ou remis à l'acquéreur le ${date}.`,
-      periodEnd: (date: string) => `Fin du délai légal de rétractation de l'acquéreur : ${date}.`,
+      periodEnd: (date: string) =>
+        `Fin du délai légal de rétractation de l'acquéreur\u00A0: ${date}.`,
       indicative:
         "Date indicative calculée à partir de la date que vous avez renseignée. Votre notaire fait foi.",
       errors: {
@@ -534,7 +537,8 @@ export const frOffer = {
         notifiedAt: "Indiquez une date entre la signature de l'avant-contrat et aujourd'hui.",
         generic: "L'avant-contrat n'a pas pu être enregistré. Réessayez.",
         signedOut: "Votre session a expiré. Reconnectez-vous pour continuer.",
-        closed: "Cette offre n'est plus acceptée : l'avant-contrat ne peut pas être enregistré.",
+        closed:
+          "Cette offre n'est plus acceptée\u00A0: l'avant-contrat ne peut pas être enregistré.",
       },
     },
     dashboard: {
@@ -548,10 +552,10 @@ export const frOffer = {
   // The document of the offer, on the screen and in the PDF.
   document: {
     title: "OFFRE D'ACHAT LEENKEY",
-    reference: (reference: string) => `Référence de l'offre : ${reference}`,
-    version: (version: number) => `Version : ${version}`,
-    issued: (date: string) => `Date et heure d'émission : ${date}`,
-    notIssued: "Date et heure d'émission : à l'envoi de l'offre",
+    reference: (reference: string) => `Référence de l'offre\u00A0: ${reference}`,
+    version: (version: number) => `Version\u00A0: ${version}`,
+    issued: (date: string) => `Date et heure d'émission\u00A0: ${date}`,
+    notIssued: "Date et heure d'émission\u00A0: à l'envoi de l'offre",
     sections: {
       buyer: "L'acquéreur",
       property: "Le bien concerné",
@@ -563,7 +567,7 @@ export const frOffer = {
     },
     coBuyer: (index: number) => `Co-acquéreur ${index}`,
     mode: "Acquisition envisagée",
-    modeOther: (text: string) => `Autre : ${text}`,
+    modeOther: (text: string) => `Autre\u00A0: ${text}`,
     sci: {
       name: "Dénomination",
       status: "État",
@@ -572,9 +576,9 @@ export const frOffer = {
       representative: "Représentant",
     },
     undersigned: (name: string) =>
-      `Je soussigné(e) ${name} formule une offre d'achat portant sur le bien désigné ci-dessus au prix de :`,
+      `Je soussigné(e) ${name} formule une offre d'achat portant sur le bien désigné ci-dessus au prix de\u00A0:`,
     undersignedMany: (names: string) =>
-      `Nous soussignés ${names} formulons une offre d'achat portant sur le bien désigné ci-dessus au prix de :`,
+      `Nous soussignés ${names} formulons une offre d'achat portant sur le bien désigné ci-dessus au prix de\u00A0:`,
     and: "et",
     priceReserve:
       "Le prix proposé s'entend sous réserve des conditions et modalités indiquées dans la présente offre.",
@@ -586,11 +590,11 @@ export const frOffer = {
     declaredByBuyer: "Informations déclarées par l'acquéreur.",
     lender: "Établissement bancaire / courtier",
     years: (years: number) => `${years} ans`,
-    progressOther: (text: string) => `Autre : ${text}`,
+    progressOther: (text: string) => `Autre\u00A0: ${text}`,
     noOther: "Aucun autre élément signalé.",
     addressWithheld:
       "L'adresse exacte du bien figure dans l'offre reçue par le vendeur. Elle est communiquée à l'acquéreur dès qu'une visite du bien est confirmée.",
-    validUntil: (date: string) => `La présente offre est valable jusqu'au : ${date}`,
+    validUntil: (date: string) => `La présente offre est valable jusqu'au\u00A0: ${date}`,
     acceptedAt: (date: string) => `Déclarations acceptées le ${date}.`,
     at: "à",
     footer: (reference: string, version: number) => `${reference} · version ${version}`,

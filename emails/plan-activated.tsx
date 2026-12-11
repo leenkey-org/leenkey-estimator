@@ -155,7 +155,7 @@ export function PlanActivatedEmail({
             >
               {t
                 .form(
-                  `LEENKEY, ${legal.address} ; ${legal.contactEmail}`,
+                  `LEENKEY, ${legal.address}\u00A0; ${legal.contactEmail}`,
                   planName,
                   property,
                   orderedOn,

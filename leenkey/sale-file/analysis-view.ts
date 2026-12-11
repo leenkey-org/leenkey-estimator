@@ -11,6 +11,7 @@ import {
   type PublicFactKey,
   type PublicFacts,
 } from "@/lib/validations/document-analysis";
+import { storedQuickRead, type QuickRead } from "@/lib/validations/document-quick-read";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { saleFile: frSaleFile } as const;
@@ -47,7 +48,16 @@ export type SellerAnalysis = {
   status: AnalysisStatus;
   /** Why there is no analysis, when it failed (or was never started). */
   error: AnalysisError | null;
+  /** The full analysis (L3-05); null for a quick read. */
   analysis: DocumentAnalysis | null;
+  /**
+   * The quick read of a property without `ai_extended` (DECISIONS.md
+   * 2026-12-10): the type, the date, the validity, the quality; null for a
+   * full analysis.
+   */
+  quick: QuickRead | null;
+  /** A quick read waiting for its full analysis (the plan of the property now has `ai_extended`). */
+  upgrading: boolean;
   /** The seller shows its public facts on the listing. */
   publicFactsShown: boolean;
   /** « Relancer l'analyse » left today for this document. */
@@ -63,6 +73,9 @@ type AnalysisRow = {
   public_facts_approved_at: string | null;
   retries_left: number | null;
   waiting_since?: string | null;
+  /** « quick » or « full »; an analysis without one is a full one. */
+  level?: string | null;
+  upgrading?: boolean | null;
 };
 
 /** A row of document_analyses as the tab of the seller shows it. */
@@ -71,11 +84,14 @@ export function sellerAnalysis(
   type: DocumentType,
   now: Date = new Date(),
 ): SellerAnalysis {
-  const analysis = row.status === "done" ? storedDocumentAnalysis(row.analysis, type) : null;
+  const isQuick = row.level === "quick";
+  const analysis =
+    row.status === "done" && !isQuick ? storedDocumentAnalysis(row.analysis, type) : null;
+  const quick = row.status === "done" && isQuick ? storedQuickRead(row.analysis) : null;
   // Done, but not an analysis we can show: said as a failure, never half shown.
   const status: AnalysisStatus =
     row.status === "done"
-      ? analysis
+      ? analysis || quick
         ? "done"
         : "failed"
       : row.status === "failed"
@@ -92,6 +108,8 @@ export function sellerAnalysis(
     status,
     error,
     analysis,
+    quick,
+    upgrading: quick !== null && row.upgrading === true,
     publicFactsShown: analysis !== null && row.public_facts_approved_at !== null,
     retriesLeft:
       row.status === "failed" && error !== null && !NO_RETRY.includes(error)
@@ -100,6 +118,15 @@ export function sellerAnalysis(
     delayed:
       status === "pending" && !Number.isNaN(since) && now.getTime() - since > PENDING_DELAY_MS,
   };
+}
+
+/**
+ * The date read in a document, full analysis or quick read, when the file
+ * reads well (quality « ok »): what the checklist and the freshness use.
+ */
+export function analysisDate(state: SellerAnalysis | null | undefined): string | null {
+  const read = state?.analysis ?? state?.quick ?? null;
+  return read?.quality === "ok" ? read.date : null;
 }
 
 export type PublicFactLine = { key: PublicFactKey; label: string; value: string };

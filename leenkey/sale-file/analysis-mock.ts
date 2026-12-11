@@ -8,6 +8,7 @@ import {
   type DocumentAnalysis,
   type DocumentQuality,
 } from "@/lib/validations/document-analysis";
+import type { QuickRead } from "@/lib/validations/document-quick-read";
 
 // The analysis of the end-to-end tests (AI_MOCK=1, L3-05): the same analysis
 // for the same type and title, no call to the API, the file not read. The
@@ -123,4 +124,28 @@ export function mockAnalysis(type: DocumentType, title: string): DocumentAnalysi
 /** The model of the tests for one document: its analysis, as the JSON the real one writes. */
 export function mockDocumentAnalysis(document: { type: DocumentType; title: string }): TextCall {
   return async () => mockAnswer(JSON.stringify(mockAnalysis(document.type, document.title)));
+}
+
+/**
+ * The quick read the model of the tests writes (DECISIONS.md 2026-12-10):
+ * the type, the date and the quality its full analysis would give, the end
+ * of validity of a DPE (10 years), nothing else.
+ */
+export function mockQuickRead(type: DocumentType, title: string): QuickRead {
+  const { type_detected, date, quality, quality_note } = mockAnalysis(type, title);
+  return {
+    type_detected,
+    date,
+    valid_until:
+      quality === "ok" && type === "dpe" && date
+        ? `${Number(date.slice(0, 4)) + 10}${date.slice(4)}`
+        : null,
+    quality,
+    quality_note,
+  };
+}
+
+/** The model of the tests for the quick read of one document, as the JSON the real one writes. */
+export function mockDocumentQuickRead(document: { type: DocumentType; title: string }): TextCall {
+  return async () => mockAnswer(JSON.stringify(mockQuickRead(document.type, document.title)));
 }

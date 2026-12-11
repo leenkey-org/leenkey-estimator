@@ -83,8 +83,8 @@ export function AtypiqueStep1({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="De quel bien s'agit-il ?"
-        subtitle="Les biens atypiques n'ont presque pas de comparables : plus votre description est précise, plus l'estimation le sera."
+        title="De quel bien s'agit-il&nbsp;?"
+        subtitle="Les biens atypiques n'ont presque pas de comparables&nbsp;: plus votre description est précise, plus l'estimation le sera."
       />
       <div className="space-y-6">
         <Field label="Type de bien" required error={errors?.atypique_type}>
@@ -240,7 +240,7 @@ export function AtypiqueStep2({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Qu'est-ce qui rend ce bien unique ?"
+        title="Qu'est-ce qui rend ce bien unique&nbsp;?"
         subtitle="C'est précisément ce qui échappe au prix au mètre carré — et ce qui fait la différence à la vente."
       />
       <div className="space-y-2">
@@ -279,8 +279,8 @@ export function AtypiqueStep3({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Dans quel état se trouve le bien ?"
-        subtitle="Sur ce type de bien, l'état pèse plus lourd que partout ailleurs : une toiture de château se chiffre en centaines de milliers d'euros."
+        title="Dans quel état se trouve le bien&nbsp;?"
+        subtitle="Sur ce type de bien, l'état pèse plus lourd que partout ailleurs&nbsp;: une toiture de château se chiffre en centaines de milliers d'euros."
       />
       <div className="space-y-5">
         {POSTES_ATYPIQUE.map((poste) => (
@@ -297,7 +297,7 @@ export function AtypiqueStep3({ form, set }: P) {
       <SectionTitle>Diagnostic de performance énergétique</SectionTitle>
       <p className="text-lk-compact text-lk-ink-2">
         Obligatoire à la vente. Sur ce type de bien, il est souvent défavorable — les acquéreurs le
-        savent et l'intègrent : mieux vaut l'afficher que le laisser deviner.
+        savent et l'intègrent&nbsp;: mieux vaut l'afficher que le laisser deviner.
       </p>
       <Field label="Étiquette énergie (DPE)">
         <DpeRow value={form.dpe} onChange={(v) => set({ dpe: v })} />
@@ -364,8 +364,8 @@ export function AtypiqueStep4({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Dans quel cadre se trouve le bien ?"
-        subtitle="Sur un bien d'exception, l'acquéreur vient souvent de loin : l'accessibilité et le cadre pèsent autant que le bien lui-même."
+        title="Dans quel cadre se trouve le bien&nbsp;?"
+        subtitle="Sur un bien d'exception, l'acquéreur vient souvent de loin&nbsp;: l'accessibilité et le cadre pèsent autant que le bien lui-même."
       />
       <div className="space-y-6">
         <Field label="Cadre">
@@ -453,7 +453,7 @@ export function AtypiqueStep5({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Que peut-on faire de ce bien ?"
+        title="Que peut-on faire de ce bien&nbsp;?"
         subtitle="Un bien d'exception qui peut générer des revenus s'adresse à une clientèle bien plus large qu'une simple résidence."
       />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -512,7 +512,7 @@ export function AtypiqueStep6({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Quelles contraintes pèsent sur le bien ?"
+        title="Quelles contraintes pèsent sur le bien&nbsp;?"
         subtitle="Sur un bien d'exception elles sont fréquentes. Les déclarer évite qu'elles ressortent au moment de la signature."
       />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -546,7 +546,7 @@ export function AtypiqueStep7({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Que coûte et que rapporte le bien ?"
+        title="Que coûte et que rapporte le bien&nbsp;?"
         subtitle="Un bien d'exception qui s'autofinance change complètement de catégorie aux yeux d'un acquéreur."
       />
       <div className="grid gap-5 md:grid-cols-2">

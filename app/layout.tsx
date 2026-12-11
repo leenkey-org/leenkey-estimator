@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@vercel/analytics/react";
 import { ConsentManager } from "@/components/analytics/consent-manager";
+import { VercelAnalytics } from "@/components/analytics/vercel-analytics";
 import { EnvBanner } from "@/components/shared/env-banner";
 import { GradientDefs } from "@/components/shared/gradient-defs";
 import { NativeLinks } from "@/core/native/native-links";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://leenkey.fr"),
   title: "Leenkey — Vendez votre bien immobilier, accompagné à chaque étape",
   description:
-    "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence : analyse de valeur, dossier, annonce, négociation, jusqu'à la signature. Forfait fixe et transparent.",
+    "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence\u00A0: analyse de valeur, dossier, annonce, négociation, jusqu'à la signature. Forfait fixe et transparent.",
   alternates: { canonical: "/" },
   icons: {
     icon: [
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Leenkey — Vendez votre bien immobilier, accompagné à chaque étape",
     description:
-      "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence : de l'analyse de valeur à la signature. Forfait fixe et transparent.",
+      "La plateforme qui accompagne les propriétaires dans la vente de leur bien, sans agence\u00A0: de l'analyse de valeur à la signature. Forfait fixe et transparent.",
     type: "website",
     url: "https://leenkey.fr/",
     siteName: "Leenkey",
@@ -65,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SpaceProvider>{children}</SpaceProvider>
         {/* The page before, for « Retour aux annonces » (DECISIONS 2026-10-26). */}
         <RouteHistory />
-        <Analytics />
+        <VercelAnalytics />
         <ConsentManager analyticsEnabled={analytics} gaId={GA_ID} />
         {/* The mobile application (APP-01): links of emails and push notifications tapped. */}
         <NativeLinks hosts={APP_LINK_HOSTS} />

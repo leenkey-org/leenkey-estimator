@@ -59,7 +59,7 @@ export const frEmails = {
   listingReceived: {
     subject: (reference: string) => `Votre annonce est bien reçue (${reference})`,
     title: "Votre annonce est bien reçue",
-    text: (title: string) => `Nous avons bien reçu « ${title} ».`,
+    text: (title: string) => `Nous avons bien reçu «\u00A0${title}\u00A0».`,
     next: "Nous la relisons sous 24\u00A0h et vous prévenons par email dès qu'elle est en ligne, ou s'il faut la corriger.",
     action: "Voir ma vente",
   },
@@ -69,71 +69,87 @@ export const frEmails = {
       count > 1
         ? `${count} nouveaux messages${name ? ` ${of(name)}` : ""}`
         : `Nouveau message${name ? ` ${of(name)}` : ""}`,
-    about: (listing: string) => `À propos de «\u00A0${listing}\u00A0» :`,
+    about: (listing: string) => `À propos de «\u00A0${listing}\u00A0»\u00A0:`,
     more: (count: number) =>
       count === 1 ? "Et un autre message." : `Et ${count} autres messages.`,
     // Its words may hold a link: never in an email (core/notifications/user-text.ts).
-    hidden: "Ce message contient un lien ou une adresse : lisez-le sur Leenkey.",
-    replyHint: "Pour répondre, écrivez sur Leenkey : une réponse à cet email ne lui parvient pas.",
+    hidden: "Ce message contient un lien ou une adresse\u00A0: lisez-le sur Leenkey.",
+    replyHint:
+      "Pour répondre, écrivez sur Leenkey\u00A0: une réponse à cet email ne lui parvient pas.",
     action: "Lire la conversation",
     // L1-34: the adviser to the seller; a seller to the team (internal).
     advisorSender: "votre conseiller Leenkey",
     advisorTeamSubject: (name: string | null, reference: string | null, count: number) =>
       `${count > 1 ? `${count} messages` : "Message"} ${name ? of(name) : "d'un vendeur"} à son conseiller${reference ? ` (${reference})` : ""}`,
-    advisorTeamReply: "Répondez depuis le back office : le vendeur voit votre prénom.",
+    advisorTeamReply: "Répondez depuis le back office\u00A0: le vendeur voit votre prénom.",
     // A request for an intervention of the adviser (DECISIONS.md 2026-11-23).
     advisorTeamInterventionSubject: (name: string | null, reference: string | null) =>
       `Demande d'intervention ${name ? of(name) : "d'un vendeur"}${reference ? ` (${reference})` : ""}`,
     advisorTeamIntervention:
-      "Planifiez l'intervention avec le vendeur dans la conversation, puis marquez-la faite dans le back office : elle est alors comptée dans sa formule.",
+      "Planifiez l'intervention avec le vendeur dans la conversation, puis marquez-la faite dans le back office\u00A0: elle est alors comptée dans sa formule.",
     advisorTeamInterventionAction: "Voir la demande",
   },
   // L1-22: several listings sent for review at once, in one email (SPEC-V2 10).
+  // The monthly budget of the model (DECISIONS.md 2026-12-10), to the team.
+  aiBudget: {
+    subject: (threshold: string, month: string) =>
+      `Assistant IA\u00A0: ${threshold} dépassés en ${month}`,
+    title: (threshold: string) => `La consommation de l'assistant dépasse ${threshold} ce mois-ci`,
+    text: (estimate: string, month: string) =>
+      `Estimation de la consommation de ${month}\u00A0: ${estimate}, à partir des tokens enregistrés (conversations, suggestions, analyses de documents, assistant du site).`,
+    cap: (cap: string) =>
+      `Budget du mois\u00A0: ${cap}. Le plafond se règle dans la console d'Anthropic, où la consommation exacte se lit aussi.`,
+    capReached:
+      "Le budget du mois est atteint\u00A0: au plafond fixé dans la console d'Anthropic, l'assistant cesse de répondre jusqu'au mois suivant.",
+    action: "Voir la consommation",
+  },
   listingsToReview: {
     subject: (count: number) => `${count} annonces à valider`,
     title: (count: number) => `${count} annonces attendent votre relecture`,
-    text: "Elles sont arrivées presque en même temps : les voici ensemble.",
+    text: "Elles sont arrivées presque en même temps\u00A0: les voici ensemble.",
     action: "Ouvrir les annonces à valider",
   },
   listingToReview: {
     subject: (reference: string) => `Annonce à valider (${reference})`,
     title: "Une annonce attend votre relecture",
-    text: (title: string) => `« ${title} » vient d'être envoyée en validation.`,
+    text: (title: string) => `«\u00A0${title}\u00A0» vient d'être envoyée en validation.`,
     details: (reference: string, place: string, price: string, seller: string | null) =>
       [reference, place, price, seller].filter(Boolean).join(" · "),
-    deadline: "Objectif : une réponse au vendeur sous 24\u00A0h.",
+    deadline: "Objectif\u00A0: une réponse au vendeur sous 24\u00A0h.",
     action: "Relire l'annonce",
   },
   listingPublished: {
     subject: (reference: string) => `Votre annonce est en ligne (${reference})`,
     title: "Votre annonce est en ligne",
     text: (title: string) =>
-      `Nous avons relu « ${title} » : elle est maintenant visible des acquéreurs sur Leenkey.`,
-    tips: "Les premiers jours comptent : répondez vite aux messages et proposez des visites.",
+      `Nous avons relu «\u00A0${title}\u00A0»\u00A0: elle est maintenant visible des acquéreurs sur Leenkey.`,
+    tips: "Les premiers jours comptent\u00A0: répondez vite aux messages et proposez des visites.",
     action: "Voir mon annonce",
   },
   listingRejected: {
     subject: (reference: string) => `Votre annonce est à corriger (${reference})`,
     title: "Votre annonce est à corriger",
-    text: (title: string) => `Nous avons relu « ${title} » : elle ne peut pas encore être publiée.`,
+    text: (title: string) =>
+      `Nous avons relu «\u00A0${title}\u00A0»\u00A0: elle ne peut pas encore être publiée.`,
     reason: "Ce qu'il faut corriger",
-    next: "Corrigez-la depuis votre espace vendeur et renvoyez-la : nous la relisons sous 24\u00A0h.",
+    next: "Corrigez-la depuis votre espace vendeur et renvoyez-la\u00A0: nous la relisons sous 24\u00A0h.",
     // The way to contest a decision of moderation (DSA, article 17; /signalement).
     contest: {
       before: "Si vous n'êtes pas d'accord avec cette décision, écrivez-nous à ",
-      after: " : nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
+      after: "\u00A0: nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
     },
     action: "Corriger mon annonce",
   },
   listingSuspended: {
     subject: (reference: string) => `Votre annonce est suspendue (${reference})`,
     title: "Votre annonce est suspendue",
-    text: (title: string) => `« ${title} » n'est plus visible des acquéreurs pour le moment.`,
+    text: (title: string) =>
+      `«\u00A0${title}\u00A0» n'est plus visible des acquéreurs pour le moment.`,
     reason: "Motif",
     // Around the address, a mailto link. Delay of the contact form (CLAUDE.md 16), Q44.
     contest: {
       before: "Si vous n'êtes pas d'accord ou si vous avez corrigé le problème, écrivez-nous à ",
-      after: " : nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
+      after: "\u00A0: nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
     },
     // « Mon espace vendeur », never « Cockpit » (Cédric, DECISIONS.md 2026-12-09).
     action: "Voir mon espace vendeur",
@@ -147,48 +163,48 @@ export const frEmails = {
       `Confirmation de votre souscription Leenkey · ${plan} · ${property}`,
     title: (plan: string) => `Votre formule ${plan} est activée`,
     text: (plan: string, property: string) =>
-      `Merci : votre formule ${plan} est active pour votre bien ${property}.`,
+      `Merci\u00A0: votre formule ${plan} est active pour votre bien ${property}.`,
     ordered: (plan: string, amount: string, property: string, date: string) =>
       `Votre formule ${plan}, au prix de ${amount} pour le bien ${property}, a été souscrite le ${date}.`,
     orderedUpgrade: (plan: string, amount: string, property: string, date: string) =>
       `Votre passage à la formule ${plan}, au prix de ${amount} pour le bien ${property}, a été souscrit le ${date}.`,
     vat: "TVA non applicable, article 293 B du CGI.",
     duration: (until: string) =>
-      `Durée du contrat : 12 mois, jusqu'au ${until}, sans renouvellement automatique. À l'échéance, votre bien repasse en Autonomie : votre annonce reste en ligne.`,
+      `Durée du contrat\u00A0: 12 mois, jusqu'au ${until}, sans renouvellement automatique. À l'échéance, votre bien repasse en Autonomie\u00A0: votre annonce reste en ligne.`,
     includes: "Ce que comprend votre formule",
     terms: (cgu: string, cgv: string) =>
-      `Vous avez accepté nos conditions générales d'utilisation (version du ${cgu}) et de vente (version du ${cgv}), à relire à tout moment :`,
+      `Vous avez accepté nos conditions générales d'utilisation (version du ${cgu}) et de vente (version du ${cgv}), à relire à tout moment\u00A0:`,
     cgv: "conditions générales de vente",
     cgu: "conditions générales d'utilisation",
     withdrawalTitle: "Votre droit de rétractation",
     withdrawal: (date: string, email: string) =>
-      `Vous pouvez renoncer à votre formule, sans motif, jusqu'au ${date} inclus : depuis votre espace (« Renoncer au contrat », sur la page de votre formule), par email à ${email}, ou avec le formulaire ci-dessous. Nous vous remboursons au plus tard 14 jours après votre demande, par le moyen de paiement utilisé, sans frais.`,
+      `Vous pouvez renoncer à votre formule, sans motif, jusqu'au ${date} inclus\u00A0: depuis votre espace («\u00A0Renoncer au contrat\u00A0», sur la page de votre formule), par email à ${email}, ou avec le formulaire ci-dessous. Nous vous remboursons au plus tard 14 jours après votre demande, par le moyen de paiement utilisé, sans frais.`,
     withdrawalEarly:
-      "Vous avez demandé que les prestations commencent avant la fin de ce délai : en cas de rétractation, nous vous remboursons tout de même l'intégralité du prix.",
+      "Vous avez demandé que les prestations commencent avant la fin de ce délai\u00A0: en cas de rétractation, nous vous remboursons tout de même l'intégralité du prix.",
     formTitle: "Formulaire de rétractation",
     form: (address: string, plan: string, reference: string, date: string) => [
       `À l'attention de ${address}.`,
-      "Je vous notifie par la présente ma rétractation du contrat de prestation de services ci-dessous :",
-      `Formule souscrite : ${plan}`,
-      `Référence du bien : ${reference}`,
-      `Commandée le : ${date}`,
-      "Nom et prénom : ____________________",
-      "Adresse : ____________________",
-      "Adresse électronique : ____________________",
-      "Date : ____________________",
-      "Signature (uniquement sur papier) : ____________________",
+      "Je vous notifie par la présente ma rétractation du contrat de prestation de services ci-dessous\u00A0:",
+      `Formule souscrite\u00A0: ${plan}`,
+      `Référence du bien\u00A0: ${reference}`,
+      `Commandée le\u00A0: ${date}`,
+      "Nom et prénom\u00A0: ____________________",
+      "Adresse\u00A0: ____________________",
+      "Adresse électronique\u00A0: ____________________",
+      "Date\u00A0: ____________________",
+      "Signature (uniquement sur papier)\u00A0: ____________________",
     ],
-    mediator: (name: string) => `Médiateur de la consommation : ${name}.`,
-    mediatorPending: "Médiateur de la consommation : en cours de désignation.",
-    paid: (amount: string) => `Montant payé : ${amount}, une seule fois, pour ce bien.`,
+    mediator: (name: string) => `Médiateur de la consommation\u00A0: ${name}.`,
+    mediatorPending: "Médiateur de la consommation\u00A0: en cours de désignation.",
+    paid: (amount: string) => `Montant payé\u00A0: ${amount}, une seule fois, pour ce bien.`,
     contactNow: "Votre conseiller Leenkey vous contacte sous 1\u00A0jour ouvré.",
     contactLater: (date: string) =>
       `Votre conseiller Leenkey vous contacte à partir du ${date}, après le délai de rétractation de 14\u00A0jours.`,
     // The invoice of the order (Cédric, 2026-11-26): attached, or to download.
     invoiceAttached:
-      "Votre facture acquittée est jointe à cet email. Vous la retrouvez à tout moment dans votre espace, rubrique « Mes factures et paiements ».",
+      "Votre facture acquittée est jointe à cet email. Vous la retrouvez à tout moment dans votre espace, rubrique «\u00A0Mes factures et paiements\u00A0».",
     invoiceLink:
-      "Votre facture acquittée est à télécharger dans votre espace, rubrique « Mes factures et paiements » :",
+      "Votre facture acquittée est à télécharger dans votre espace, rubrique «\u00A0Mes factures et paiements\u00A0»\u00A0:",
     invoiceLinkLabel: "télécharger ma facture",
     action: "Voir ma formule",
   },
@@ -212,11 +228,11 @@ export const frEmails = {
       "Rien n'est supprimé. La formule en vigueur pour votre bien est indiquée dans votre espace.",
     // The date is the one of the credit note (Stripe), not of the refund itself.
     creditNoteAttached: (number: string, date: string) =>
-      `Votre avoir ${number}, émis le ${date}, est joint à cet email. Vous le retrouvez à tout moment dans votre espace, rubrique « Mes factures et paiements ».`,
+      `Votre avoir ${number}, émis le ${date}, est joint à cet email. Vous le retrouvez à tout moment dans votre espace, rubrique «\u00A0Mes factures et paiements\u00A0».`,
     creditNoteLink: (number: string, date: string) =>
-      `Votre avoir ${number}, émis le ${date}, est à télécharger dans votre espace, rubrique « Mes factures et paiements » :`,
+      `Votre avoir ${number}, émis le ${date}, est à télécharger dans votre espace, rubrique «\u00A0Mes factures et paiements\u00A0»\u00A0:`,
     creditNoteLinkLabel: "télécharger mon avoir",
-    contact: (email: string) => `Pour toute question : ${email}.`,
+    contact: (email: string) => `Pour toute question\u00A0: ${email}.`,
     action: "Voir mes factures et paiements",
   },
   // L1-40: the acknowledgment of a withdrawal, to the seller.
@@ -229,17 +245,17 @@ export const frEmails = {
       `Elle comprend la formule ${plan}, souscrite le ${ordered} puis remplacée, encore dans son délai.`,
     // What stops at once and what stays (DECISIONS.md 2026-11-26).
     kept: (plan: string) =>
-      `Vous revenez à la formule ${plan} : elle continue jusqu'à son échéance initiale, avec votre conseiller et l'historique de votre accompagnement.`,
+      `Vous revenez à la formule ${plan}\u00A0: elle continue jusqu'à son échéance initiale, avec votre conseiller et l'historique de votre accompagnement.`,
     // Lists (avenant n° 2): the services that stop, then the items of `kept`.
     stopsTitle: "Ce qui s'arrête dès votre demande",
     stopsAll: "Les prestations payantes de votre formule s'arrêtent dès votre demande.",
     keepsTitle: "Ce qui reste",
-    keepsNote: "Tout est conservé : votre vente continue.",
+    keepsNote: "Tout est conservé\u00A0: votre vente continue.",
     refund: (amount: string) =>
       `Nous vous remboursons ${amount} au plus tard 14 jours après votre demande, par le moyen de paiement utilisé lors de la commande, sans frais.`,
     early:
-      "Vous aviez demandé un démarrage immédiat des prestations : le remboursement reste intégral.",
-    contact: (email: string) => `Pour toute question : ${email}.`,
+      "Vous aviez demandé un démarrage immédiat des prestations\u00A0: le remboursement reste intégral.",
+    contact: (email: string) => `Pour toute question\u00A0: ${email}.`,
     action: "Voir ma formule",
   },
   // L1-40: withdrawals to refund, to the team (grouped).
@@ -250,17 +266,18 @@ export const frEmails = {
         : `Rétractation à rembourser · formule ${plan} · ${property}`,
     title: (count: number) =>
       count > 1 ? `${count}\u00A0rétractations à rembourser` : "Une rétractation à rembourser",
-    text: "Les prestations payantes concernées sont arrêtées dès la demande. À rembourser depuis Stripe sous 14 jours ; le suivi est dans « Remboursements », une note dans le dossier du bien.",
+    text: "Les prestations payantes concernées sont arrêtées dès la demande. À rembourser depuis Stripe sous 14 jours\u00A0; le suivi est dans «\u00A0Remboursements\u00A0», une note dans le dossier du bien.",
     item: (plan: string, property: string, amount: string, at: string) =>
       `Formule ${plan} · ${property} · ${amount} à rembourser · demande du ${at}`,
     backTo: (plan: string) => `retour à ${plan}`,
-    early: "démarrage immédiat demandé : remboursement intégral tout de même",
+    early: "démarrage immédiat demandé\u00A0: remboursement intégral tout de même",
     action: "Voir les remboursements",
   },
   // L2-04a: an offer received, to its seller (SPEC-V2 18: amount, gap,
   // financing status, a link; never the PDF).
   offerReceived: {
-    subject: (reference: string, price: string) => `Offre d'achat reçue : ${price} · ${reference}`,
+    subject: (reference: string, price: string) =>
+      `Offre d'achat reçue\u00A0: ${price} · ${reference}`,
     title: "Vous avez reçu une offre d'achat",
     text: (buyer: string | null, property: string) =>
       buyer
@@ -273,7 +290,7 @@ export const frEmails = {
     financing: "Financement",
     validity: (date: string) =>
       `Cette offre est valable jusqu'au ${date}. Passé ce délai, elle expire.`,
-    read: "Lisez l'offre complète et son analyse avant de répondre : vous pouvez l'accepter, la refuser ou en discuter avec l'acquéreur.",
+    read: "Lisez l'offre complète et son analyse avant de répondre\u00A0: vous pouvez l'accepter, la refuser ou en discuter avec l'acquéreur.",
     action: "Voir l'offre",
   },
   // L2-04a: the answer of the seller, to the buyer of the offer.
@@ -312,11 +329,11 @@ export const frEmails = {
     subject: (reference: string) => `Offre d'achat expirée · ${reference}`,
     title: "Offre d'achat expirée",
     buyerText: (price: string, property: string, date: string | null) =>
-      `Votre offre de ${price} pour le bien «\u00A0${property}\u00A0» a expiré${date ? ` le ${date}` : ""} : le vendeur ne peut plus l'accepter.`,
+      `Votre offre de ${price} pour le bien «\u00A0${property}\u00A0» a expiré${date ? ` le ${date}` : ""}\u00A0: le vendeur ne peut plus l'accepter.`,
     buyerNext:
-      "Tant que l'annonce est en ligne, vous pouvez faire une nouvelle offre sur ce bien : elle reprend le contenu de celle-ci.",
+      "Tant que l'annonce est en ligne, vous pouvez faire une nouvelle offre sur ce bien\u00A0: elle reprend le contenu de celle-ci.",
     sellerText: (price: string, property: string, date: string | null) =>
-      `L'offre de ${price} reçue pour votre bien «\u00A0${property}\u00A0» a expiré${date ? ` le ${date}` : ""} : elle ne peut plus être acceptée.`,
+      `L'offre de ${price} reçue pour votre bien «\u00A0${property}\u00A0» a expiré${date ? ` le ${date}` : ""}\u00A0: elle ne peut plus être acceptée.`,
     sellerNext: "Vous pouvez échanger avec l'acquéreur dans la messagerie.",
     buyerAction: "Voir mon offre",
     sellerAction: "Voir l'offre",
@@ -335,7 +352,7 @@ export const frEmails = {
           ? "votre bien"
           : "le bien",
     calendar: "Le fichier joint à cet email ajoute la visite à votre agenda.",
-    icsSummary: (title: string | null) => (title ? `Visite : ${title}` : "Visite"),
+    icsSummary: (title: string | null) => (title ? `Visite\u00A0: ${title}` : "Visite"),
     icsBuyer: "Visite réservée sur Leenkey. Vous pouvez annuler jusqu'à 2 h avant la visite.",
     icsSeller: (buyer: string | null) =>
       buyer ? `Visite de ${buyer}, réservée sur Leenkey.` : "Visite réservée sur Leenkey.",
@@ -357,17 +374,17 @@ export const frEmails = {
       subject: (date: string) => `Visite confirmée · ${date}`,
       title: "Visite confirmée",
       buyerText: (property: string, date: string) =>
-        `Votre visite pour ${property} est confirmée : ${date}.`,
+        `Votre visite pour ${property} est confirmée\u00A0: ${date}.`,
       buyerCancel: "Vous pouvez annuler jusqu'à 2 h avant la visite.",
       sellerText: (buyer: string | null, property: string, date: string) =>
-        `${buyer ?? "Un acquéreur"} a réservé une visite de ${property} : ${date}.`,
+        `${buyer ?? "Un acquéreur"} a réservé une visite de ${property}\u00A0: ${date}.`,
       sellerNext: "Vous retrouvez cette visite dans l'onglet Visites de votre bien.",
       buyerAction: "Voir ma visite",
       sellerAction: "Voir mes visites",
       // The technical sheet of the property (DECISIONS.md 2026-11-24): a link
       // to the site, read once signed in; never a file in the email.
       sheetText:
-        "Avant la visite, retrouvez les caractéristiques du bien dans sa fiche technique :",
+        "Avant la visite, retrouvez les caractéristiques du bien dans sa fiche technique\u00A0:",
       sheetLink: "Fiche technique du bien (PDF)",
     },
     cancelled: {
@@ -384,12 +401,12 @@ export const frEmails = {
       sellerAction: "Voir mes visites",
     },
     reminder: {
-      subject: (hour: string) => `Rappel : visite demain à ${hour}`,
+      subject: (hour: string) => `Rappel\u00A0: visite demain à ${hour}`,
       title: "Votre visite a lieu demain",
       buyerText: (property: string, date: string) =>
-        `Nous vous rappelons votre visite pour ${property} : demain, ${date}.`,
+        `Nous vous rappelons votre visite pour ${property}\u00A0: demain, ${date}.`,
       sellerText: (buyer: string | null, property: string, date: string) =>
-        `Nous vous rappelons la visite de ${property} par ${buyer ?? "un acquéreur"} : demain, ${date}.`,
+        `Nous vous rappelons la visite de ${property} par ${buyer ?? "un acquéreur"}\u00A0: demain, ${date}.`,
       buyerAction: "Voir ma visite",
       sellerAction: "Voir mes visites",
     },
@@ -397,14 +414,14 @@ export const frEmails = {
     feedback: {
       buyerSubject: "Votre retour sur votre visite",
       sellerSubject: "Votre note sur la visite de votre bien",
-      title: "Comment s'est passée la visite ?",
+      title: "Comment s'est passée la visite\u00A0?",
       buyerText: (property: string, date: string) => `Vous avez visité ${property} ${date}.`,
       buyerNext:
         "Dites au vendeur votre intérêt pour ce bien, de 1 à 5, avec un commentaire si vous le souhaitez. Il lit votre retour tel que vous l'écrivez.",
       sellerText: (buyer: string | null, property: string, date: string) =>
         `${buyer ?? "Un acquéreur"} a visité ${property} ${date}.`,
       sellerNext:
-        "Vous pouvez écrire une note sur cette visite : elle reste privée, l'acquéreur ne la lit pas. Son retour s'affiche sur la même page dès qu'il le donne.",
+        "Vous pouvez écrire une note sur cette visite\u00A0: elle reste privée, l'acquéreur ne la lit pas. Son retour s'affiche sur la même page dès qu'il le donne.",
       delay: "Cette page reste ouverte 7 jours après la visite.",
       buyerAction: "Donner mon retour",
       sellerAction: "Voir la visite",
@@ -441,7 +458,7 @@ export const frEmails = {
         `${buyer ?? "Un acquéreur"} souhaite consulter les documents de votre bien${title ? ` «\u00A0${title}\u00A0»` : ""}.`,
       financing: "Financement",
       choice:
-        "Vous choisissez : accorder l'accès partage vos documents avec cet acquéreur, refuser ne partage rien.",
+        "Vous choisissez\u00A0: accorder l'accès partage vos documents avec cet acquéreur, refuser ne partage rien.",
       action: "Répondre à la demande",
     },
     // L3-05: documents the assistant could not read as what they should be,
@@ -458,7 +475,7 @@ export const frEmails = {
           ? `En lisant les documents du dossier de vente${property}, notre assistant en a relevé ${count} à vérifier.`
           : `En lisant un document du dossier de vente${property}, notre assistant a relevé qu'il est à vérifier.`;
       },
-      line: (document: string, problem: string) => `${document} : ${problem}`,
+      line: (document: string, problem: string) => `${document}\u00A0: ${problem}`,
       unnamed: "Un document",
       problems: {
         illegible: "illisible",
@@ -486,10 +503,10 @@ export const frEmails = {
       text: (title: string | null) =>
         `D'après les dates lues par notre assistant dans le dossier de vente${title ? ` de votre bien «\u00A0${title}\u00A0»` : ""}, des pièces sont à actualiser ou à compléter avant de les transmettre au notaire.`,
       line: (label: string, title: string | null, state: string) =>
-        `${label}${title ? ` («\u00A0${title}\u00A0»)` : ""} : ${state}.`,
+        `${label}${title ? ` («\u00A0${title}\u00A0»)` : ""}\u00A0: ${state}.`,
       help: "Vérifiez avec le professionnel qui a établi chaque document, puis déposez la pièce à jour dans votre dossier.",
       mention:
-        "Une aide pour préparer votre dossier : elle ne dit pas si un document est valable. Votre diagnostiqueur, votre syndic et votre notaire font foi.",
+        "Une aide pour préparer votre dossier\u00A0: elle ne dit pas si un document est valable. Votre diagnostiqueur, votre syndic et votre notaire font foi.",
       action: "Voir mes documents",
     },
   },
@@ -559,14 +576,14 @@ export const frEmails = {
       upgrade
         ? `Le vendeur de ${property} passe à ${plan}.`
         : `Le vendeur de ${property} a souscrit la formule ${plan}.`,
-    earlyStart: "Démarrage immédiat demandé : premier contact sous 1\u00A0jour ouvré.",
+    earlyStart: "Démarrage immédiat demandé\u00A0: premier contact sous 1\u00A0jour ouvré.",
     lateStart:
-      "Pas de démarrage immédiat : premier contact à partir du 15e\u00A0jour, après le délai de rétractation.",
+      "Pas de démarrage immédiat\u00A0: premier contact à partir du 15e\u00A0jour, après le délai de rétractation.",
     heldSubject: (plan: string, property: string) =>
       `Paiement de la formule ${plan} à vérifier · ${property}`,
     heldTitle: "Paiement à vérifier",
     heldText: (plan: string, property: string) =>
-      `Le vendeur de ${property} a payé la formule ${plan} : elle n'est pas activée, la commande est à vérifier. Écrivez-lui sous 24\u00A0h pour l'activer ou la rembourser.`,
+      `Le vendeur de ${property} a payé la formule ${plan}\u00A0: elle n'est pas activée, la commande est à vérifier. Écrivez-lui sous 24\u00A0h pour l'activer ou la rembourser.`,
     check: "À vérifier",
     action: "Voir les dossiers",
   },
@@ -579,7 +596,7 @@ export const frEmails = {
     next: "En cas de nouveau manquement, votre compte pourra être suspendu.",
     contest: {
       before: "Si vous n'êtes pas d'accord, écrivez-nous à ",
-      after: " : nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
+      after: "\u00A0: nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
     },
   },
   // L1-30c: reports, to the team (cron of L1-22, grouped).
@@ -614,9 +631,9 @@ export const frEmails = {
         : "Une offre d'achat a été acceptée sur une vente avec conseiller.",
     item: (reference: string, property: string | null) =>
       property ? `Offre ${reference} · ${property}` : `Offre ${reference}`,
-    price: (price: string) => `Prix accepté : ${price}`,
+    price: (price: string) => `Prix accepté\u00A0: ${price}`,
     noPrice: "Offre à lire dans le back office.",
-    next: "La suite revient au vendeur et à son notaire ; la formule de la vente prévoit l'accompagnement d'un conseiller.",
+    next: "La suite revient au vendeur et à son notaire\u00A0; la formule de la vente prévoit l'accompagnement d'un conseiller.",
     action: (count: number) => (count > 1 ? "Voir les offres" : "Ouvrir l'offre"),
   },
   // 2026-11-21: the offers received on sales with an adviser since the last
@@ -635,9 +652,9 @@ export const frEmails = {
         : "Une offre d'achat a été reçue sur une vente avec conseiller.",
     item: (reference: string, property: string | null) =>
       property ? `Offre ${reference} · ${property}` : `Offre ${reference}`,
-    price: (price: string) => `Prix proposé : ${price}`,
+    price: (price: string) => `Prix proposé\u00A0: ${price}`,
     noPrice: "Offre à lire dans le back office.",
-    next: "Le vendeur n'a pas encore répondu ; la formule de la vente prévoit l'accompagnement d'un conseiller.",
+    next: "Le vendeur n'a pas encore répondu\u00A0; la formule de la vente prévoit l'accompagnement d'un conseiller.",
     action: (count: number) => (count > 1 ? "Voir les offres" : "Ouvrir l'offre"),
   },
   // 2026-11-21: a proof of financing checked by the team, to its buyer.
@@ -646,10 +663,10 @@ export const frEmails = {
     subject: "Votre justificatif de financement est vérifié",
     title: "Votre justificatif est vérifié",
     text: (type: string | null) =>
-      `Nous avons contrôlé votre justificatif de financement${type ? ` (${type})` : ""} : votre dossier affiche désormais « Justificatif vérifié ».`,
+      `Nous avons contrôlé votre justificatif de financement${type ? ` (${type})` : ""}\u00A0: votre dossier affiche désormais «\u00A0Justificatif vérifié\u00A0».`,
     next: "Les vendeurs voient ce statut, le type du document et la date de notre contrôle, jamais le document. Nous supprimons le fichier après ce contrôle.",
     scope:
-      "Ce contrôle porte sur la présence du document et sa cohérence apparente avec votre projet : il ne garantit pas l'obtention de votre financement.",
+      "Ce contrôle porte sur la présence du document et sa cohérence apparente avec votre projet\u00A0: il ne garantit pas l'obtention de votre financement.",
     action: "Voir mon projet d'achat",
     why: "Vous recevez cet email parce que vous avez déposé un justificatif de financement sur Leenkey.",
   },
@@ -659,7 +676,7 @@ export const frEmails = {
   identityChecked: {
     subject: "Votre identité est vérifiée",
     title: "Votre identité est vérifiée",
-    text: "Nous avons vérifié la pièce d'identité que vous avez déposée : votre espace affiche désormais « Identité vérifiée par Leenkey ».",
+    text: "Nous avons vérifié la pièce d'identité que vous avez déposée\u00A0: votre espace affiche désormais «\u00A0Identité vérifiée par Leenkey\u00A0».",
     next: "Les vendeurs dont vous visitez le bien voient cette mention, jamais le document. Nous supprimons le fichier après cette vérification. Nous ne gardons que le type de la pièce et les dates, jamais le fichier ni ce qu'il contient.",
     action: "Voir mon projet d'achat",
     why: "Vous recevez cet email parce que vous avez déposé une pièce d'identité sur Leenkey.",
@@ -668,8 +685,8 @@ export const frEmails = {
     subject: "Votre pièce d'identité est à déposer de nouveau",
     title: "Nous n'avons pas pu vérifier votre pièce d'identité",
     text: "Nous avons examiné la pièce d'identité que vous avez déposée et nous n'avons pas pu la vérifier.",
-    reason: (reason: string) => `Notre remarque : ${reason}`,
-    next: "Nous supprimons son fichier. Vos visites déjà réservées sont conservées ; pour en réserver une autre, déposez une nouvelle pièce depuis votre espace.",
+    reason: (reason: string) => `Notre remarque\u00A0: ${reason}`,
+    next: "Nous supprimons son fichier. Vos visites déjà réservées sont conservées\u00A0; pour en réserver une autre, déposez une nouvelle pièce depuis votre espace.",
     action: "Déposer une pièce d'identité",
     why: "Vous recevez cet email parce que vous avez déposé une pièce d'identité sur Leenkey.",
   },
@@ -678,20 +695,20 @@ export const frEmails = {
   // deletion. To its seller; an answer goes to Leenkey.
   listingCompliance: {
     listing: (title: string | null) => (title ? ` «\u00A0${title}\u00A0»` : ""),
-    reason: (reason: string) => `Notre remarque : ${reason}`,
+    reason: (reason: string) => `Notre remarque\u00A0: ${reason}`,
     why: "Vous recevez cet email parce que vous avez publié une annonce sur Leenkey.",
     requested: {
       subject: (reference: string) => `Votre annonce ${reference} est à mettre en conformité`,
       title: "Votre annonce est à mettre en conformité",
       text: (listing: string, date: string) =>
-        `Nous avons relu votre annonce${listing} : elle est à modifier avant le ${date}.`,
+        `Nous avons relu votre annonce${listing}\u00A0: elle est à modifier avant le ${date}.`,
       next: "Sans modification de votre part à cette date, nous pourrons la supprimer. Pour en parler, répondez simplement à cet email.",
       action: "Voir mon annonce",
     },
     reminder: {
       subject: (reference: string) =>
-        `Rappel : votre annonce ${reference} est à mettre en conformité`,
-      title: "Rappel : votre annonce est à mettre en conformité",
+        `Rappel\u00A0: votre annonce ${reference} est à mettre en conformité`,
+      title: "Rappel\u00A0: votre annonce est à mettre en conformité",
       text: (listing: string, date: string) =>
         `Votre annonce${listing} n'a pas été modifiée depuis notre demande. Il vous reste jusqu'au ${date}.`,
       next: "Sans modification de votre part à cette date, nous pourrons la supprimer. Pour en parler, répondez simplement à cet email.",
@@ -701,7 +718,7 @@ export const frEmails = {
       subject: (reference: string) => `Votre annonce ${reference} a été supprimée`,
       title: "Nous avons supprimé votre annonce",
       text: (listing: string) =>
-        `Votre annonce${listing} n'a pas été mise en conformité dans le délai demandé : nous l'avons supprimée. Elle n'est plus visible des acquéreurs.`,
+        `Votre annonce${listing} n'a pas été mise en conformité dans le délai demandé\u00A0: nous l'avons supprimée. Elle n'est plus visible des acquéreurs.`,
       next: "Vos conversations restent lisibles dans votre messagerie. Pour en parler, répondez simplement à cet email.",
       action: "Ouvrir Ma vente",
     },
@@ -717,9 +734,9 @@ export const frEmails = {
       title: "le titre",
       description: "la description",
     } as Record<string, string>,
-    changed: (fields: readonly string[]) => `Modifié : ${fields.join(", ")}.`,
-    price: (before: string, after: string) => `Prix : ${before} → ${after}.`,
-    reason: (reason: string) => `Notre motif : ${reason}`,
+    changed: (fields: readonly string[]) => `Modifié\u00A0: ${fields.join(", ")}.`,
+    price: (before: string, after: string) => `Prix\u00A0: ${before} → ${after}.`,
+    reason: (reason: string) => `Notre motif\u00A0: ${reason}`,
     reasonInApp: "Notre motif est à lire dans l'historique de votre annonce.",
     next: "La modification figure dans l'historique de votre annonce. Pour en parler, répondez simplement à cet email.",
     action: "Voir mon annonce",
@@ -771,7 +788,7 @@ export const frEmails = {
     reason: "Motif",
     contest: {
       before: "Si vous n'êtes pas d'accord, écrivez-nous à ",
-      after: " : nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
+      after: "\u00A0: nous vous répondons sous 48\u00A0h, 7\u00A0j/7.",
     },
   },
 } as const;

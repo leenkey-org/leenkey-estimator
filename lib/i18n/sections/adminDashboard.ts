@@ -8,7 +8,7 @@ export const frAdminDashboard = {
     label: "Chiffres du back office",
     listings: "Annonces à valider",
     oldest: (wait: string, late: boolean) =>
-      `Plus ancienne : ${wait}${late ? " · au-delà de 24\u00A0h" : " · objectif 24\u00A0h"}`,
+      `Plus ancienne\u00A0: ${wait}${late ? " · au-delà de 24\u00A0h" : " · objectif 24\u00A0h"}`,
     none: "Rien en attente",
     cases: "Dossiers ouverts",
     reports: "Signalements ouverts",
@@ -40,6 +40,8 @@ export const frAdminDashboard = {
       identityFile: "Fichier d'une pièce d'identité à supprimer",
       refund: "Remboursements",
       creditNote: "Avoirs",
+      // DECISIONS.md 2026-12-10: a sale file to check before it goes to the notary.
+      notary: "Dossier notaire à vérifier",
     },
     // DECISIONS.md 2026-11-25: one line for the refunds, one for the credit notes.
     refunds: (count: number) =>
@@ -57,7 +59,7 @@ export const frAdminDashboard = {
     written: (time: string) => `Écrit à ${time} par l'assistant, d'après les chiffres ci-dessous.`,
     note: "Mis à jour au plus une fois par heure. Les chiffres du tableau de bord font foi.",
     regenerate: "Régénérer",
-    tooSoon: "Le résumé vient d'être écrit : vous pourrez le régénérer dans quelques minutes.",
+    tooSoon: "Le résumé vient d'être écrit\u00A0: vous pourrez le régénérer dans quelques minutes.",
     unavailable:
       "Le résumé du jour n'est pas disponible pour le moment. Les chiffres du tableau de bord restent à jour.",
     retry: "Réessayer",

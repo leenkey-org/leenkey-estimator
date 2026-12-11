@@ -99,7 +99,7 @@ export function Step1({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Quel type de bien souhaitez-vous vendre ?"
+        title="Quel type de bien souhaitez-vous vendre&nbsp;?"
         subtitle="Sélectionnez la catégorie qui correspond le mieux à votre bien."
       />
       <div className={cn("lk-field", errors?.type && "lk-field-error")}>
@@ -169,7 +169,7 @@ export function Step2({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Où se situe votre bien ?"
+        title="Où se situe votre bien&nbsp;?"
         subtitle="L'adresse nous permet d'analyser le marché local pour affiner votre rapport de valorisation."
       />
       <div className="space-y-5">
@@ -317,7 +317,7 @@ export function Step3({ form, set, errors }: P) {
 
   return (
     <div className="space-y-8">
-      <StepHeader title="Quelle est la superficie de votre bien ?" />
+      <StepHeader title="Quelle est la superficie de votre bien&nbsp;?" />
       <div className="grid gap-6 md:grid-cols-2">
         {isAppart ? [carrezField, habitableField] : habitableField}
         {showTerrain && (
@@ -398,7 +398,7 @@ export function Step4({ form, set, errors }: P) {
 
   return (
     <div className="space-y-8">
-      <StepHeader title="Comment est composé votre bien ?" />
+      <StepHeader title="Comment est composé votre bien&nbsp;?" />
       <div className="space-y-6">
         <Field
           label="Nombre de pièces principales"
@@ -571,7 +571,7 @@ export function Step5({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Votre bien dispose-t-il de ces éléments ?"
+        title="Votre bien dispose-t-il de ces éléments&nbsp;?"
         subtitle="Sélectionnez tout ce qui correspond, puis précisez la superficie ou le nombre de places."
       />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -638,7 +638,7 @@ const ETATS: { v: EtatGeneral; t: string; d: string }[] = [
   {
     v: "a_renover",
     t: "À rénover entièrement",
-    d: "Travaux importants requis : structure, électricité, plomberie, isolation. Bien à fort potentiel pour investisseur ou acheteur averti.",
+    d: "Travaux importants requis\u00A0: structure, électricité, plomberie, isolation. Bien à fort potentiel pour investisseur ou acheteur averti.",
   },
 ];
 
@@ -646,7 +646,7 @@ export function Step6({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Dans quel état se trouve votre bien ?"
+        title="Dans quel état se trouve votre bien&nbsp;?"
         subtitle="Soyez honnête — une estimation juste est plus utile qu'une estimation optimiste."
       />
       <div className={cn("lk-field", errors?.etat && "lk-field-error")}>
@@ -738,7 +738,7 @@ export function Step7({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Quels équipements et prestations votre bien inclut-il ?"
+        title="Quels équipements et prestations votre bien inclut-il&nbsp;?"
         subtitle="Ces éléments influencent significativement la valeur de votre bien."
       />
       <div className="space-y-2">
@@ -828,7 +828,7 @@ export function Step8({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Connaissez-vous le DPE de votre bien ?"
+        title="Connaissez-vous le DPE de votre bien&nbsp;?"
         subtitle="Le Diagnostic de Performance Énergétique a un impact direct sur la valeur et la vente de votre bien. Les réponses ci-dessous permettent de construire votre profil énergétique."
       />
 
@@ -849,7 +849,7 @@ export function Step8({ form, set }: P) {
           </Field>
           {passoire && (
             <Field
-              label="Audit énergétique réalisé ?"
+              label="Audit énergétique réalisé&nbsp;?"
               hint="obligatoire depuis 2023 pour vendre un logement classé F ou G"
             >
               <PillGroup
@@ -870,7 +870,7 @@ export function Step8({ form, set }: P) {
           </Field>
           {/* Précisions ouvertes seulement quand elles ont un sens. */}
           {form.chauffage === "Pompe à chaleur" && (
-            <Field label="Quel type de pompe à chaleur ?">
+            <Field label="Quel type de pompe à chaleur&nbsp;?">
               <PillGroup
                 value={form.pac_type}
                 onChange={(v) => set({ pac_type: v })}
@@ -879,7 +879,7 @@ export function Step8({ form, set }: P) {
             </Field>
           )}
           {form.chauffage === "Gaz naturel" && (
-            <Field label="Quel type de chaudière gaz ?">
+            <Field label="Quel type de chaudière gaz&nbsp;?">
               <PillGroup
                 value={form.chaudiere_gaz_type}
                 onChange={(v) => set({ chaudiere_gaz_type: v })}
@@ -888,7 +888,7 @@ export function Step8({ form, set }: P) {
             </Field>
           )}
           {form.chauffage === "Bois" && (
-            <Field label="Quel équipement bois ?">
+            <Field label="Quel équipement bois&nbsp;?">
               <PillGroup
                 value={form.bois_type}
                 onChange={(v) => set({ bois_type: v })}
@@ -896,7 +896,7 @@ export function Step8({ form, set }: P) {
               />
             </Field>
           )}
-          <Field label="Chauffage individuel ou collectif ?">
+          <Field label="Chauffage individuel ou collectif&nbsp;?">
             <PillGroup
               value={form.chauffage_mode}
               onChange={(v) => set({ chauffage_mode: v })}
@@ -910,7 +910,7 @@ export function Step8({ form, set }: P) {
               options={EAU_CHAUDE_OPTS}
             />
           </Field>
-          <Field label="Eau chaude individuelle ou collective ?">
+          <Field label="Eau chaude individuelle ou collective&nbsp;?">
             <PillGroup
               value={form.eau_chaude_mode}
               onChange={(v) => set({ eau_chaude_mode: v })}
@@ -919,14 +919,14 @@ export function Step8({ form, set }: P) {
           </Field>
 
           <SectionTitle>Isolation et ventilation</SectionTitle>
-          <Field label="Les combles sont-ils isolés ?">
+          <Field label="Les combles sont-ils isolés&nbsp;?">
             <PillGroup
               value={form.isolation_combles}
               onChange={(v) => set({ isolation_combles: v })}
               options={ISOLATION_COMBLES}
             />
           </Field>
-          <Field label="Les murs sont-ils isolés ?">
+          <Field label="Les murs sont-ils isolés&nbsp;?">
             <PillGroup
               value={form.isolation_murs}
               onChange={(v) => set({ isolation_murs: v })}
@@ -1108,7 +1108,7 @@ export function Step9({ form, set, errors }: P) {
                 placeholder="180"
               />
             </Field>
-            <Field label="Procédure en cours en copropriété ?">
+            <Field label="Procédure en cours en copropriété&nbsp;?">
               <PillGroup
                 value={form.procedure_copro}
                 onChange={(v) => set({ procedure_copro: v })}
@@ -1154,7 +1154,7 @@ export function Step10({ form, set, errors }: P) {
     <div className="space-y-8">
       <StepHeader title="Parlez-nous de votre projet de vente." />
       <div className="space-y-6">
-        <Field label="Pourquoi vendez-vous ?" hint="optionnel mais recommandé">
+        <Field label="Pourquoi vendez-vous&nbsp;?" hint="optionnel mais recommandé">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {RAISONS.map((r) => (
               <OptionCard
@@ -1167,7 +1167,7 @@ export function Step10({ form, set, errors }: P) {
             ))}
           </div>
         </Field>
-        <Field label="Dans quel délai souhaitez-vous vendre ?" required error={errors?.delai}>
+        <Field label="Dans quel délai souhaitez-vous vendre&nbsp;?" required error={errors?.delai}>
           <div className="grid gap-3 sm:grid-cols-2">
             {DELAIS.map((d) => (
               <OptionCard
@@ -1180,7 +1180,7 @@ export function Step10({ form, set, errors }: P) {
             ))}
           </div>
         </Field>
-        <Field label="Avez-vous déjà fait estimer votre bien ?">
+        <Field label="Avez-vous déjà fait estimer votre bien&nbsp;?">
           <PillGroup
             value={form.estimation_prealable}
             onChange={(v) => set({ estimation_prealable: v })}
@@ -1189,7 +1189,7 @@ export function Step10({ form, set, errors }: P) {
         </Field>
         {hasEst && (
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Quel était le prix estimé ? (€)">
+            <Field label="Quel était le prix estimé&nbsp;? (€)">
               <TextInput
                 type="number"
                 min={0}
@@ -1202,7 +1202,7 @@ export function Step10({ form, set, errors }: P) {
                 placeholder="350000"
               />
             </Field>
-            <Field label="Étiez-vous satisfait de cette estimation ?">
+            <Field label="Étiez-vous satisfait de cette estimation&nbsp;?">
               <PillGroup
                 value={form.satisfait_estimation}
                 onChange={(v) => set({ satisfait_estimation: v })}
@@ -1211,7 +1211,7 @@ export function Step10({ form, set, errors }: P) {
             </Field>
           </div>
         )}
-        <Field label="Avez-vous une idée du prix souhaité ?">
+        <Field label="Avez-vous une idée du prix souhaité&nbsp;?">
           <PillGroup
             value={form.prix_souhaite_connu}
             onChange={(v) => set({ prix_souhaite_connu: v })}
@@ -1231,14 +1231,14 @@ export function Step10({ form, set, errors }: P) {
             />
           </Field>
         )}
-        <Field label="Avez-vous un acheteur potentiel identifié ?">
+        <Field label="Avez-vous un acheteur potentiel identifié&nbsp;?">
           <PillGroup
             value={form.acheteur_identifie}
             onChange={(v) => set({ acheteur_identifie: v })}
             options={["Oui", "Non"]}
           />
         </Field>
-        <Field label="Projet d'achat simultané (achat-revente) ?">
+        <Field label="Projet d'achat simultané (achat-revente)&nbsp;?">
           <PillGroup
             value={form.projet_achat_simultane}
             onChange={(v) => set({ projet_achat_simultane: v })}
@@ -1246,7 +1246,7 @@ export function Step10({ form, set, errors }: P) {
           />
         </Field>
         {form.projet_achat_simultane === "Oui" && (
-          <Field label="Avez-vous trouvé le bien à acheter ?">
+          <Field label="Avez-vous trouvé le bien à acheter&nbsp;?">
             <PillGroup
               value={form.bien_achat_trouve}
               onChange={(v) => set({ bien_achat_trouve: v })}
@@ -1292,7 +1292,7 @@ export function Step12({
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Où envoyer votre rapport de valorisation ?"
+        title="Où envoyer votre rapport de valorisation&nbsp;?"
         subtitle="Votre rapport de valorisation personnalisé est prêt. Entrez vos coordonnées pour le recevoir gratuitement et sans engagement."
       />
       <div className="space-y-5">
@@ -1333,7 +1333,7 @@ export function Step12({
             placeholder="06 12 34 56 78"
           />
         </Field>
-        <Field label="Comment avez-vous connu Leenkey ?">
+        <Field label="Comment avez-vous connu Leenkey&nbsp;?">
           <PillGroup value={form.source} onChange={(v) => set({ source: v })} options={SOURCES} />
         </Field>
         <Field label="Disponibilités pour un appel">

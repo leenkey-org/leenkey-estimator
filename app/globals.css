@@ -263,10 +263,12 @@ html:has([data-sticky-subheader="conversation"]) {
   --lk-sticky-subheader: --spacing(18.25);
 }
 
+/* The header of the seller's view: its subtitle (the financing status) on
+   two lines below 768 px (audit UX P-08); its mention is no longer sticky. */
 html:has([data-sticky-subheader="conversation-financing"]) {
-  --lk-sticky-subheader: --spacing(36);
+  --lk-sticky-subheader: --spacing(21.5);
   @variant md {
-    --lk-sticky-subheader: --spacing(31.5);
+    --lk-sticky-subheader: --spacing(18.25);
   }
 }
 
