@@ -85,6 +85,22 @@ export default async function PropertyVisitsPage({ params }: Props) {
         <InlineAlert
           tone="warning"
           live={false}
+          details={
+            <>
+              <ul aria-label={t.ddt.missingList} className="list-disc pl-5">
+                {missing.map((type) => (
+                  <li key={type}>{fr.saleFile.types[type]}</li>
+                ))}
+              </ul>
+              <p className="mt-1">
+                {t.ddt.missingAfter}
+                {missing.some((type) => EXEMPTIBLE_DOCUMENTS.includes(type))
+                  ? ` ${t.ddt.notConcerned}`
+                  : null}
+                {slots.length > 0 ? ` ${t.ddt.slotsKept}` : null}
+              </p>
+            </>
+          }
           action={
             <Link
               href={`/vendeur/biens/${property.id}/documents#pieces`}
@@ -94,11 +110,7 @@ export default async function PropertyVisitsPage({ params }: Props) {
             </Link>
           }
         >
-          {t.ddt.missing(missing.map((type) => fr.saleFile.types[type]).join(", "))}
-          {missing.some((type) => EXEMPTIBLE_DOCUMENTS.includes(type))
-            ? ` ${t.ddt.notConcerned}`
-            : null}
-          {slots.length > 0 ? ` ${t.ddt.slotsKept}` : null}
+          {t.ddt.missing}
         </InlineAlert>
       ) : null}
 

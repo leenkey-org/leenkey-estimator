@@ -264,7 +264,7 @@ describe("what a decision says of its email", () => {
       accountFeedback("suspend", { ok: true, data: { suspended: true, email: "failed" } }),
     ).toEqual({
       tone: "warning",
-      text: "Compte suspendu. L'email au titulaire n'a pas pu partir : prévenez-le autrement.",
+      text: "Compte suspendu. L'email au titulaire n'a pas pu partir\u00A0: prévenez-le autrement.",
     });
     expect(
       accountFeedback("unsuspend", { ok: true, data: { suspended: false, email: null } }),
@@ -276,14 +276,14 @@ describe("what a decision says of its email", () => {
       "Fait. Email envoyé à la boîte de test (hors production).",
     );
     expect(withEmailNote("Fait.", "logged", { sent: "Envoyé.", failed: "Échec." }).text).toBe(
-      "Fait. Email non envoyé : environnement local.",
+      "Fait. Email non envoyé\u00A0: environnement local.",
     );
   });
 
   it("asks to reload after no answer, says a refusal", () => {
     expect(accountFeedback("suspend", null)).toMatchObject({ tone: "danger", reload: true });
     expect(accountFeedback("suspend", { ok: false, error: "conflict" }).text).toBe(
-      "Le statut de ce compte a déjà changé, ou c'est un compte de l'équipe : rechargez la page.",
+      "Le statut de ce compte a déjà changé, ou c'est un compte de l'équipe\u00A0: rechargez la page.",
     );
   });
 });

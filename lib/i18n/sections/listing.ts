@@ -178,10 +178,10 @@ export const frListing = {
   energy: {
     label: "Informations réglementaires",
     exempt: "Non soumis au DPE.",
-    exemptFor: (reason: string) => `Non soumis au DPE (motif : ${reason}).`,
+    exemptFor: (reason: string) => `Non soumis au DPE (motif\u00A0: ${reason}).`,
     excessive: "Logement à consommation énergétique excessive.",
     costs: (min: string, max: string, year: number) =>
-      `Montant estimé des dépenses annuelles d'énergie pour un usage standard : entre ${min} et ${max} par an. Prix moyens des énergies indexés au 1er janvier ${year} (abonnements compris).`,
+      `Montant estimé des dépenses annuelles d'énergie pour un usage standard\u00A0: entre ${min} et ${max} par an. Prix moyens des énergies indexés au 1er janvier ${year} (abonnements compris).`,
     risks:
       "Les informations sur les risques auxquels ce bien est exposé sont disponibles sur le site Géorisques\u00A0:",
     risksLink: "www.georisques.gouv.fr",
@@ -192,6 +192,9 @@ export const frListing = {
     contactShort: "Contacter",
     visit: "Demander une visite",
     offer: "Faire une offre",
+    // Under the two icons of the mobile bar (audit UX P-09, Cédric 2026-12-10).
+    visitShort: "Visite",
+    offerShort: "Offre",
     accountRequired:
       "Un compte acquéreur est nécessaire pour contacter le vendeur, demander une visite ou faire une offre.",
     // The preview of the seller before sending (L1-13).

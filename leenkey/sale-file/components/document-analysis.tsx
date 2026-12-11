@@ -1,9 +1,13 @@
+import Link from "next/link";
 import { Sparkles } from "lucide-react";
+import { buttonVariants } from "@/components/shared/button";
 import { InlineAlert } from "@/components/shared/inline-alert";
+import { ROUTES } from "@/leenkey/navigation/spaces";
 import type { DocumentType } from "@/lib/config/documents";
 import { formatDay } from "@/lib/format";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { cn } from "@/lib/utils";
+import type { QuickRead } from "@/lib/validations/document-quick-read";
 import {
   publicFactLines,
   type BuyerSummary,
@@ -115,6 +119,154 @@ function FactLines({ lines }: { lines: readonly PublicFactLine[] }) {
   );
 }
 
+/** A document « à vérifier », read by the full analysis or by the quick read. */
+function QualityAlert({
+  read,
+  type,
+}: {
+  read: Pick<QuickRead, "quality" | "quality_note" | "type_detected">;
+  type: DocumentType;
+}) {
+  if (read.quality === "ok") return null;
+  return (
+    <InlineAlert tone="warning" live={false}>
+      {read.quality === "wrong_type"
+        ? t.quality.wrong_type(fr.saleFile.types[type])
+        : t.quality[read.quality]}{" "}
+      {read.quality_note ? `${read.quality_note} ` : null}
+      {read.quality === "wrong_type" && read.type_detected === "ddt" && type !== "ddt"
+        ? t.quality.ddtHint
+        : t.quality.help}
+    </InlineAlert>
+  );
+}
+
+/**
+ * The quick read of a document (DECISIONS.md 2026-12-10): its type, its
+ * date, its validity when it writes one; the full analysis included with
+ * the paid plans (the example, once on the tab: AnalysisExample), or on its
+ * way after an upgrade.
+ */
+function QuickReadBox({
+  read,
+  type,
+  upgrading,
+}: {
+  read: QuickRead;
+  type: DocumentType;
+  upgrading: boolean;
+}) {
+  const facts = [
+    read.type_detected !== type && read.type_detected !== "autre"
+      ? t.quick.type(fr.saleFile.types[read.type_detected])
+      : null,
+    read.date ? t.documentDate(formatDay(read.date)) : null,
+    read.valid_until ? t.quick.validUntil(formatDay(read.valid_until)) : null,
+  ].filter((fact) => fact !== null);
+  return (
+    <div className={box}>
+      <QualityAlert read={read} type={type} />
+      <p className="flex items-center gap-1.5 text-lk-secondary font-semibold text-lk-ink">
+        <Sparkles aria-hidden="true" className="size-4 shrink-0 text-lk-blue" />
+        {t.quick.title}
+      </p>
+      <p className={caption}>{t.quick.intro}</p>
+      {facts.length > 0 ? (
+        <ul className="flex flex-col gap-0.5 text-lk-caption text-lk-ink-2">
+          {facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      ) : null}
+      {upgrading ? (
+        <p className={caption}>{t.quick.upgrading}</p>
+      ) : (
+        <p className={caption}>
+          {t.quick.included}{" "}
+          <a
+            href={`#${EXAMPLE_ID}`}
+            className="font-semibold text-lk-blue-dark underline-offset-4 hover:underline"
+          >
+            {t.quick.seeExample}
+          </a>
+        </p>
+      )}
+      <Mention />
+    </div>
+  );
+}
+
+/** The anchor of the example on the tab. */
+export const EXAMPLE_ID = "exemple-analyse";
+
+/**
+ * Where a property without the full analysis would read it (Cédric,
+ * 2026-12-10): a static example for a fictitious DPE, labelled « Exemple »,
+ * its detail partly blurred, with the plans that include the analysis and
+ * the way to choose one. Never a document of the seller, never their data.
+ */
+export function AnalysisExample({ propertyId }: { propertyId: string }) {
+  const example = t.example;
+  return (
+    <section
+      id={EXAMPLE_ID}
+      aria-labelledby="exemple-analyse-titre"
+      className="flex scroll-mt-24 flex-col gap-3 rounded-lk-md border border-dashed border-lk-line bg-lk-surface px-4 py-4"
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="rounded-full bg-lk-stone-2 px-2.5 py-1 text-lk-micro font-semibold text-lk-ink">
+          {example.badge}
+        </span>
+        <h3 id="exemple-analyse-titre" className="text-lk-secondary font-semibold text-lk-ink">
+          {example.title}
+        </h3>
+      </div>
+      <p className={caption}>{example.intro}</p>
+      <div className={box}>
+        <Heading />
+        <p className={caption}>{example.document}</p>
+        <p className="text-lk-secondary text-pretty text-lk-ink-2">{example.summary}</p>
+        <p className="sr-only">{example.blurred}</p>
+        {/* The detail, blurred: it shows what an analysis holds, not what it says. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none flex flex-col gap-2 blur-[3px] select-none"
+        >
+          <dl className="flex flex-col gap-1 text-lk-caption">
+            {example.facts.map((fact) => (
+              <div key={fact.label} className="flex flex-col sm:flex-row sm:gap-2">
+                <dt className="shrink-0 text-lk-ink-3 sm:w-2/5">{fact.label}</dt>
+                <dd className="min-w-0 text-lk-ink">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <ul className="flex flex-col gap-1 text-lk-caption text-lk-ink-2">
+            {example.points.map((point) => (
+              <li key={point.text}>
+                <span className="font-semibold text-lk-ink">{t.levels[point.level]} :</span>{" "}
+                {point.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="text-lk-secondary font-semibold text-lk-ink">{example.included}</p>
+        <p className={caption}>{example.text}</p>
+        <Link
+          href={`${ROUTES.plan}?bien=${propertyId}`}
+          className={cn(
+            buttonVariants({ variant: "secondary", size: "sm" }),
+            "inline-flex items-center justify-center self-start",
+          )}
+        >
+          {example.action}
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 /** Under a document of the seller: its analysis being written, written, or why there is none. */
 export function SellerDocumentAnalysis({
   propertyId,
@@ -129,6 +281,9 @@ export function SellerDocumentAnalysis({
     // The page reads itself again while an analysis is being written (one
     // AnalysisRefresher for the whole tab); after a while, it says so plainly.
     return <p className={caption}>{state.delayed ? t.delayed : t.pending}</p>;
+  }
+  if (state.status === "done" && state.quick) {
+    return <QuickReadBox read={state.quick} type={document.type} upgrading={state.upgrading} />;
   }
   if (state.status === "failed" || !state.analysis) {
     return (
@@ -155,19 +310,7 @@ export function SellerDocumentAnalysis({
     analysis.quality === "ok" ? publicFactLines(document.type, analysis.public_facts) : [];
   return (
     <div className={box}>
-      {analysis.quality !== "ok" ? (
-        <InlineAlert tone="warning" live={false}>
-          {analysis.quality === "wrong_type"
-            ? t.quality.wrong_type(fr.saleFile.types[document.type])
-            : t.quality[analysis.quality]}{" "}
-          {analysis.quality_note ? `${analysis.quality_note} ` : null}
-          {analysis.quality === "wrong_type" &&
-          analysis.type_detected === "ddt" &&
-          document.type !== "ddt"
-            ? t.quality.ddtHint
-            : t.quality.help}
-        </InlineAlert>
-      ) : null}
+      <QualityAlert read={analysis} type={document.type} />
       <Heading />
       <Findings
         date={analysis.date}

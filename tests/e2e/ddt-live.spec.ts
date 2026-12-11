@@ -142,7 +142,7 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
   const seller = await openBrowser(browser, base, false);
   const buyer = await openBrowser(browser, base, true);
 
-  const notaryFile = seller.getByText(/^Dossier notaire : \d+ \/ \d+ pièces$/);
+  const notaryFile = seller.getByText(/^Dossier notaire\s: \d+ \/ \d+ pièces$/);
   const propertyGroup = seller.getByRole("region", { name: "Documents du bien" });
   const propertyCount = propertyGroup.getByText(/^\d+ sur \d+$/);
   const stages = seller.getByRole("region", { name: "Les étapes de votre dossier" });
@@ -151,7 +151,7 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
   const line = (name: Diagnostic) => lines.filter({ has: seller.getByText(name, { exact: true }) });
   const deposit = seller.getByRole("button", { name: "Déposer mon DDT (un seul fichier)" });
   const provided = propertyGroup.getByRole("link", {
-    name: /^Fourni dans votre DDT : ouvrir le fichier/,
+    name: /^Fourni dans votre DDT\s: ouvrir le fichier/,
   });
   // The lines of the test that were to file at the start: what the DDT adds to the counts.
   const toFile = new Set<Diagnostic>();
@@ -172,7 +172,7 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
     await signIn(seller, "seller_a", TAB);
     await expect(seller.getByRole("heading", { name: "Documents", level: 2 })).toBeVisible();
     await clearLeftovers(seller);
-    const [done, total] = await readCount(notaryFile, /Dossier notaire : (\d+) \/ (\d+) pièces/);
+    const [done, total] = await readCount(notaryFile, /Dossier notaire\s: (\d+) \/ (\d+) pièces/);
     filed = done;
     expect(total).toBe(18);
     const [inGroup, asked] = await readCount(propertyCount, /(\d+) sur (\d+)/);
@@ -197,7 +197,7 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
       if ((await line(name).getByText("À déposer", { exact: true }).count()) > 0) toFile.add(name);
       if (
         (await line(name)
-          .getByRole("button", { name: /^Annuler « Non concerné »/ })
+          .getByRole("button", { name: /^Annuler «\sNon concerné\s»/ })
           .count()) > 0
       ) {
         notConcerned.add(name);
@@ -269,7 +269,7 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
     // In every count: the notary file, the category, the stage.
     await expectCounts(added(FIRST));
     // A line the DDT covers is no longer named among what is to file.
-    await expect(listingStage).not.toHaveText(/maintenant : .*\bDPE\b/);
+    await expect(listingStage).not.toHaveText(/maintenant\s: .*\bDPE\b/);
     // The link of a line opens the file of the DDT.
     const href = (await line("DPE").getByRole("link").getAttribute("href")) ?? "";
     expect(href).toBe(await file.getAttribute("href"));
@@ -348,7 +348,7 @@ test("DDT déposé en une fois : dépôt, diagnostics cochés, comptes, partage,
     await seller.getByRole("button", { name: `Retirer ${DDT}` }).click();
     const dialog = seller.getByRole("dialog");
     await expect(
-      dialog.getByText(/les diagnostics qu'il couvrait repassent « À déposer »/),
+      dialog.getByText(/les diagnostics qu'il couvrait repassent «\sÀ déposer\s»/),
     ).toBeVisible();
     await dialog.getByRole("button", { name: "Retirer le document" }).click();
     await expect(dialog).toHaveCount(0);

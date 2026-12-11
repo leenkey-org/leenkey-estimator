@@ -3,7 +3,7 @@
 // without an account, helped to choose a plan and to subscribe.
 
 export const frVisitorAssistant = {
-  open: "Une question ?",
+  open: "Une question\u00A0?",
   title: "Assistant Leenkey",
   close: "Fermer l'assistant",
   newConversation: "Nouvelle conversation",
@@ -14,9 +14,9 @@ export const frVisitorAssistant = {
     "Bonjour. Je réponds à vos questions sur Leenkey et je vous aide à choisir la formule adaptée à votre vente, puis à la souscrire.",
   suggestionsLabel: "Questions fréquentes",
   suggestions: [
-    "Est-ce vraiment gratuit ?",
-    "Quelle formule me convient ?",
-    "Comment souscrire à une formule ?",
+    "Est-ce vraiment gratuit\u00A0?",
+    "Quelle formule me convient\u00A0?",
+    "Comment souscrire à une formule\u00A0?",
   ],
   next: {
     label: "Pour avancer",
@@ -32,10 +32,10 @@ export const frVisitorAssistant = {
   errors: {
     unavailable: "L'assistant ne répond pas pour le moment. Réessayez dans quelques instants.",
     refused:
-      "L'assistant ne peut pas répondre à cette question. Écrivez-nous : nous vous répondons sous 48 h, 7 j/7.",
+      "L'assistant ne peut pas répondre à cette question. Écrivez-nous\u00A0: nous vous répondons sous 48 h, 7 j/7.",
     quota:
-      "Vous avez posé le nombre de questions possible pour aujourd'hui. Écrivez-nous : nous vous répondons sous 48 h, 7 j/7.",
-    busy: "L'assistant est très sollicité aujourd'hui. Écrivez-nous : nous vous répondons sous 48 h, 7 j/7.",
+      "Vous avez posé le nombre de questions possible pour aujourd'hui. Écrivez-nous\u00A0: nous vous répondons sous 48 h, 7 j/7.",
+    busy: "L'assistant est très sollicité aujourd'hui. Écrivez-nous\u00A0: nous vous répondons sous 48 h, 7 j/7.",
     cut: "La réponse de l'assistant a été interrompue. Reformulez votre question si besoin.",
     contact: "Nous écrire",
   },

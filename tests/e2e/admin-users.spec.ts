@@ -48,7 +48,7 @@ const feedback = (page: Page, text: string | RegExp) =>
   page.getByRole("status").filter({ hasText: text });
 
 // Local stack: no RESEND_API_KEY, or one with EMAIL_TEST_INBOX (.env.local).
-const EMAIL_NOTE = /Email non envoyé : environnement local\.|Email envoyé à la boîte de test/;
+const EMAIL_NOTE = /Email non envoyé\s: environnement local\.|Email envoyé à la boîte de test/;
 
 async function expectNoSeriousViolation(page: Page) {
   // The title arrives with the streamed metadata: wait for it before axe.
@@ -80,7 +80,7 @@ test("tableau de bord : compteurs, « À traiter », aucun écart d'accessibilit
     await expect(tiles.getByText(label, { exact: true })).toBeVisible();
   }
   // The seed has listings waiting for a review: the oldest with the 24 h target.
-  await expect(tiles.getByText(/Plus ancienne : .* · (objectif|au-delà de) 24\sh/)).toBeVisible();
+  await expect(tiles.getByText(/Plus ancienne\s: .* · (objectif|au-delà de) 24\sh/)).toBeVisible();
 
   // The sidebar counts what waits (one read with the dashboard).
   const sidebar = page.getByRole("navigation", { name: "Navigation du back office" });
@@ -204,7 +204,7 @@ test("utilisateurs : recherche, filtres, fiche d'un compte", async ({ page }) =>
   await expect(
     conversations.getByText("Échange avec David Moreau, acquéreur").first(),
   ).toBeVisible();
-  await expect(conversations.getByText(/Dernier message : /).first()).toBeVisible();
+  await expect(conversations.getByText(/Dernier message\s: /).first()).toBeVisible();
   await expect(page.getByRole("group", { name: /Décisions sur le compte de/ })).toBeVisible();
   await expectNoSeriousViolation(page);
 

@@ -8,7 +8,7 @@ export const frSpaces = {
   seller: {
     title: "Mettez votre bien en vente",
     // The two ways to start (DECISIONS 2026-10-26).
-    text: "Créez votre annonce, ou commencez par une analyse de valeur gratuite : tout est enregistré au fur et à mesure, vous reprenez quand vous voulez.",
+    text: "Créez votre annonce, ou commencez par une analyse de valeur gratuite\u00A0: tout est enregistré au fur et à mesure, vous reprenez quand vous voulez.",
   },
   // « Mon espace acquéreur », never « Cockpit » (Cédric, DECISIONS.md 2026-12-09).
   buyer: {

@@ -6,7 +6,7 @@ export const frBuyerSpace = {
     description: "Des biens vendus directement par leurs propriétaires. Sans frais d'agence.",
     error: "Une partie de votre espace n'a pas pu être chargée.",
     lastSearch: {
-      title: "Reprendre votre dernière recherche ?",
+      title: "Reprendre votre dernière recherche\u00A0?",
       reading: "Votre dernière recherche, en cours de lecture",
       any: "Tous les biens",
       resume: "Reprendre",
@@ -36,7 +36,7 @@ export const frBuyerSpace = {
         proof: "Votre justificatif de financement",
       },
       states: { done: "Fait", current: "À faire maintenant", todo: "À faire" },
-      text: "Un vendeur répond plus volontiers à un acquéreur dont le projet est clair. Il voit le statut de votre dossier ; vos montants n'apparaissent que dans les offres que vous envoyez.",
+      text: "Un vendeur répond plus volontiers à un acquéreur dont le projet est clair. Il voit le statut de votre dossier\u00A0; vos montants n'apparaissent que dans les offres que vous envoyez.",
       complete: "Compléter mon dossier",
       edit: "Modifier mon projet",
     },
@@ -79,7 +79,7 @@ export const frBuyerSpace = {
     // The name of the buyer home (« Votre dossier acquéreur », audit UX, 2026-12).
     status: "Votre dossier acquéreur",
     declaredRule:
-      "Projet, budget, apport et besoin de prêt renseignés : votre dossier passe à « Informations déclarées ».",
+      "Projet, budget, apport et besoin de prêt renseignés\u00A0: votre dossier passe à «\u00A0Informations déclarées\u00A0».",
     note: "Le vendeur voit le statut de votre dossier (déclaré, justificatif fourni, justificatif vérifié). Il ne voit ni votre justificatif ni les montants de votre profil. Les montants figurent uniquement dans les offres que vous choisissez d'envoyer.",
     project: "Votre projet",
     projects: {
@@ -96,7 +96,7 @@ export const frBuyerSpace = {
     loanAmount: "Montant du prêt",
     situation: "Votre situation",
     situationHelp: (count: string, max: string) =>
-      `Facultatif, ${count} sur ${max} caractères. Par exemple : couple, un enfant, CDI tous les deux.`,
+      `Facultatif, ${count} sur ${max} caractères. Par exemple\u00A0: couple, un enfant, CDI tous les deux.`,
     save: "Enregistrer",
     saved: "Votre projet est enregistré.",
     errors: {
@@ -104,7 +104,7 @@ export const frBuyerSpace = {
       cities: "20 villes au plus, de 80 caractères chacune.",
       situation: "280 caractères au plus.",
       generic: "Votre projet n'a pas pu être enregistré. Réessayez dans un instant.",
-      signedOut: "Votre session a pris fin : reconnectez-vous, puis réessayez.",
+      signedOut: "Votre session a pris fin\u00A0: reconnectez-vous, puis réessayez.",
       loadError: "Votre projet n'a pas pu être chargé.",
     },
   },

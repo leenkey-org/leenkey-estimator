@@ -47,7 +47,7 @@ export function LocalStep1({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Quel local souhaitez-vous vendre ?"
+        title="Quel local souhaitez-vous vendre&nbsp;?"
         subtitle="La destination et la répartition des surfaces déterminent la clientèle d'acquéreurs."
       />
       <div className="space-y-6">
@@ -130,7 +130,7 @@ export function LocalStep2({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Comment le local est-il configuré ?"
+        title="Comment le local est-il configuré&nbsp;?"
         subtitle="Un local d'angle avec une grande vitrine peut valoir 20 à 30 % de plus que le même local en linéaire."
       />
       <div className="space-y-6">
@@ -234,7 +234,7 @@ export function LocalStep3({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Où se situe le local ?"
+        title="Où se situe le local&nbsp;?"
         subtitle="C'est le premier facteur de valeur d'un commerce, loin devant l'état ou la surface."
       />
       <div className="space-y-6">
@@ -287,7 +287,7 @@ export function LocalStep4({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Comment accède-t-on au local ?"
+        title="Comment accède-t-on au local&nbsp;?"
         subtitle="Le stationnement et les livraisons conditionnent une bonne partie des activités possibles."
       />
       <div className="space-y-6">
@@ -328,8 +328,8 @@ export function LocalStep5({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Le local est-il loué ?"
-        subtitle="Un local occupé s'évalue d'abord à son rendement : le loyer en place détermine le prix qu'un investisseur acceptera."
+        title="Le local est-il loué&nbsp;?"
+        subtitle="Un local occupé s'évalue d'abord à son rendement&nbsp;: le loyer en place détermine le prix qu'un investisseur acceptera."
       />
       <div className="space-y-6">
         <Field label="Situation locative" required error={errors?.local_occupation}>
@@ -432,7 +432,7 @@ const ETATS: { v: EtatGeneral; t: string; d: string }[] = [
   {
     v: "a_renover",
     t: "À rénover entièrement",
-    d: "Local brut ou vétuste : électricité, sanitaires et devanture à reprendre.",
+    d: "Local brut ou vétuste\u00A0: électricité, sanitaires et devanture à reprendre.",
   },
 ];
 
@@ -447,7 +447,7 @@ export function LocalStep6({ form, set, errors }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Dans quel état se trouve le local ?"
+        title="Dans quel état se trouve le local&nbsp;?"
         subtitle="Un local aux normes et exploitable tout de suite se vend nettement plus cher qu'un local à reprendre."
       />
       <div className="space-y-6">
@@ -552,7 +552,7 @@ export function LocalStep7({ form, set }: P) {
   return (
     <div className="space-y-8">
       <StepHeader
-        title="Que peut-on faire du local ?"
+        title="Que peut-on faire du local&nbsp;?"
         subtitle="Plus les usages possibles sont nombreux, plus la clientèle d'acquéreurs est large — et le prix élevé."
       />
       <div className="space-y-6">

@@ -18,7 +18,7 @@ export const frSiteFaqPage = {
         { strong: "trois formules transparentes" },
         " à forfait fixe\u00A0— jamais de commission au pourcentage. La formule ",
         { strong: "Autonomie est gratuite" },
-        " : rapport de valeur de votre bien, création et publication de votre annonce avec l'aide de l'IA, messagerie, demandes de visite et réception des offres. Pour être accompagné, la formule ",
+        "\u00A0: rapport de valeur de votre bien, création et publication de votre annonce avec l'aide de l'IA, messagerie, demandes de visite et réception des offres. Pour être accompagné, la formule ",
         { strong: `Accompagné à 990${N}€` },
         " et la formule ",
         { strong: `Sérénité à 1${N}500${N}€` },

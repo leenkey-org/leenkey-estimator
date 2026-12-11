@@ -3,6 +3,7 @@ import type { FinancingStatus } from "@/components/shared/financing-badge";
 import type { DocumentType } from "@/lib/config/documents";
 import { createClient } from "@/lib/supabase/server";
 import {
+  analysisDate,
   buyerSummary,
   sellerAnalysis,
   type BuyerSummary,
@@ -134,7 +135,7 @@ export async function sellerSaleFile(
   // « À actualiser »: from the date read in a document that is what it says.
   const filed = rows.map((row) => ({
     ...row,
-    documentDate: row.analysis?.analysis?.quality === "ok" ? row.analysis.analysis.date : null,
+    documentDate: analysisDate(row.analysis),
   }));
   const buyerOf = new Map((buyers.data ?? []).map((buyer) => [buyer.buyer_id, buyer]));
   return {
@@ -297,6 +298,29 @@ export async function sharedDocumentAnswers(
         : [];
     }),
   };
+}
+
+/**
+ * How many documents shared with the caller (of the property of a listing,
+ * or of all) the assistant of a buyer may not read (DECISIONS.md
+ * 2026-12-10): their property has not `ai_extended`. A number only, read
+ * with the session of the caller (shared_document_answers_withheld); 0 when
+ * it cannot be read.
+ */
+export async function sharedDocumentsWithheld(listingId: string | null): Promise<number> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc(
+    "shared_document_answers_withheld",
+    listingId ? { p_listing: listingId } : {},
+  );
+  if (error) {
+    console.error("[sale-file] withheld documents read failed", {
+      entity_id: listingId,
+      code: error.code,
+    });
+    return 0;
+  }
+  return typeof data === "number" ? data : 0;
 }
 
 export type BuyerAccess = "none" | "pending" | "granted" | "declined";

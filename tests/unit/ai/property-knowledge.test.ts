@@ -465,16 +465,16 @@ describe("the sources the seller reads", () => {
   it("the sentences of the screen", () => {
     const t = fr.assistant.suggestion;
     expect(t.sourcesLine("DPE déposé le 12/11/2026, vos déclarations (annonce)")).toBe(
-      "Sources : DPE déposé le 12/11/2026, vos déclarations (annonce)",
+      "Sources\u00A0: DPE déposé le 12/11/2026, vos déclarations (annonce)",
     );
     expect(t.notShared(["DPE déposé le 12/11/2026"])).toBe(
-      "Ce document n'est pas partagé avec cet acquéreur : DPE déposé le 12/11/2026.",
+      "Ce document n'est pas partagé avec cet acquéreur\u00A0: DPE déposé le 12/11/2026.",
     );
     expect(t.notShared(["a", "b"])).toBe(
-      "Ces documents ne sont pas partagés avec cet acquéreur : a, b.",
+      "Ces documents ne sont pas partagés avec cet acquéreur\u00A0: a, b.",
     );
     expect(t.givenNotShared("a, b")).toBe(
-      "Cette suggestion peut reprendre des documents que vous n'avez pas partagés avec cet acquéreur : a, b.",
+      "Cette suggestion peut reprendre des documents que vous n'avez pas partagés avec cet acquéreur\u00A0: a, b.",
     );
     expect(t.noteHelp).toContain("pas envoyée à l'acquéreur");
   });

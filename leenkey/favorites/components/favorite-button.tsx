@@ -28,15 +28,18 @@ export type FavoriteButtonProps = {
    * white-float over a photo (gallery, card, DESIGN.md 7.1); stone in the
    * price column; photo: the heart alone over the photo of a card of
    * direction C (SPECS.md 2), white outline on a shaded fill, blue once saved;
-   * text: « Enregistrer » and its heart beside the title of a listing (L1-60).
+   * text: « Ajouter aux favoris » and its heart beside the title of a listing
+   * (L1-60, audit UX P-02 (b)).
    */
   variant?: "white-float" | "stone" | "tint" | "photo" | "text";
   className?: string;
 };
 
 /**
- * Heart of a listing (L1-18): a toggle button with a constant name and
- * aria-pressed, filled when saved. The change shows at once and is undone if
+ * Heart of a listing (L1-18): a button named after what a tap does,
+ * « Ajouter aux favoris » or « Retirer des favoris » (audit UX P-02 (b),
+ * Cédric 2026-12-10; a name that changes, hence no aria-pressed), filled
+ * when saved. The change shows at once and is undone if
  * it cannot be saved (refusal, network, new deployment); a status message
  * tells screen readers the outcome. Hearts of the same listing agree
  * (favorite-store.ts).
@@ -54,11 +57,18 @@ export function FavoriteButton({
   const [shown, setShown] = useOptimistic(saved);
   const [, startTransition] = useTransition();
   const [message, setMessage] = useState("");
-  const label = property ? t.addProperty(property) : t.add;
   const onPhoto = variant === "photo";
   const asText = variant === "text";
-  // The visible « Enregistrer » names the text variant (WCAG 2.5.3).
-  const name = asText ? undefined : label;
+  const label = (filled: boolean) =>
+    property
+      ? filled
+        ? t.removeProperty(property)
+        : t.addProperty(property)
+      : filled
+        ? t.remove
+        : t.add;
+  // The visible text names the text variant (WCAG 2.5.3).
+  const name = (filled: boolean) => (asText ? undefined : label(filled));
   const classes = cn(
     onPhoto
       ? "relative inline-flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-3 focus-visible:outline-offset-0 focus-visible:outline-lk-brand-blue focus-visible:outline-solid"
@@ -81,7 +91,7 @@ export function FavoriteButton({
           aria-hidden="true"
           className={cn("size-4", filled ? "fill-lk-blue text-lk-blue" : "text-lk-ink")}
         />
-        {t.save}
+        {filled ? t.remove : t.add}
       </>
     ) : onPhoto ? (
       <Heart
@@ -95,7 +105,7 @@ export function FavoriteButton({
 
   if (favorite === null) {
     return (
-      <Link href={signUpHref} prefetch={false} aria-label={name} className={classes}>
+      <Link href={signUpHref} prefetch={false} aria-label={name(false)} className={classes}>
         {heart(false)}
       </Link>
     );
@@ -105,8 +115,7 @@ export function FavoriteButton({
     <>
       <button
         type="button"
-        aria-label={name}
-        aria-pressed={shown}
+        aria-label={name(shown)}
         className={classes}
         onClick={() => {
           const next = !shown;

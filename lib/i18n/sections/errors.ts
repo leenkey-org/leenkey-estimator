@@ -11,7 +11,7 @@ export const frErrors = {
   },
   failed: {
     title: "Ça n'a pas fonctionné.",
-    text: "Réessayez dans un instant ; si le problème continue, écrivez-nous.",
+    text: "Réessayez dans un instant\u00A0; si le problème continue, écrivez-nous.",
     retry: "Réessayer",
     home: "Retour à l'accueil",
     contact: "Nous écrire",

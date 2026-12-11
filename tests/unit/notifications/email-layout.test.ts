@@ -98,7 +98,7 @@ describe("the logo of the emails", () => {
     }
   });
 
-  it("heads every email, from the address of the site, with its size and « Leenkey »", async () => {
+  it("heads every email, from the address of the site, with its size and «\u00A0Leenkey\u00A0»", async () => {
     const samples = emailSamples();
     expect(samples.length).toBeGreaterThanOrEqual(31);
     for (const sample of samples) {
@@ -192,12 +192,12 @@ describe("the templates of Supabase Auth", () => {
 describe("the key facts, before the button", () => {
   it("the order: the plan and its end, the property, the amount, the date", async () => {
     const plain = await text(PlanActivatedEmail(planActivatedSample));
-    expect(plain).toContain("Formule : Accompagné");
+    expect(plain).toContain("Formule\u00A0: Accompagné");
     expect(plain).toContain("Active jusqu'au 2 novembre 2027");
     // The property in one line, its reference under it (DECISIONS.md 2026-12-09).
     expect(spaced(plain)).toContain(`${LINE}\n\nLK-0009`);
-    expect(plain).toMatch(/Montant payé : 990\s€/);
-    expect(plain).toContain("Date de souscription : 2 novembre 2026");
+    expect(plain).toMatch(/Montant payé\s: 990\s€/);
+    expect(plain).toContain("Date de souscription\u00A0: 2 novembre 2026");
     const page = await html(PlanActivatedEmail(planActivatedSample));
     const facts = at(page, 'data-block="facts"');
     expect(facts).toBeGreaterThan(at(page, 'data-block="essential"'));
@@ -208,35 +208,35 @@ describe("the key facts, before the button", () => {
 
   it("the refund: the amount, the plan, the property, the credit note", async () => {
     const plain = await text(PlanRefundedEmail(planRefundedSample));
-    expect(plain).toMatch(/Montant remboursé : 990\s€/);
-    expect(plain).toContain("Formule : Accompagné");
+    expect(plain).toMatch(/Montant remboursé\s: 990\s€/);
+    expect(plain).toContain("Formule\u00A0: Accompagné");
     expect(spaced(plain)).toContain(`${LINE}\n\nLK-0009`);
-    expect(plain).toContain("Avoir : LK-0001-CN-01");
+    expect(plain).toContain("Avoir\u00A0: LK-0001-CN-01");
     expect(plain).toContain("Émis le 9 novembre 2026");
   });
 
   it("the offer: its price first, the asking price, the gap, the property, the validity", async () => {
     const plain = await text(OfferReceivedEmail(offerReceivedSample));
-    expect(plain).toMatch(/Offre reçue : 338\s000\s€/);
-    expect(plain).toMatch(/Prix demandé : 350\s000\s€/);
-    expect(plain).toContain("Écart : −12 000 € · −3,4 %");
+    expect(plain).toMatch(/Offre reçue\s: 338\s000\s€/);
+    expect(plain).toMatch(/Prix demandé\s: 350\s000\s€/);
+    expect(plain).toContain("Écart\u00A0: −12 000 € · −3,4 %");
     // The line of the property, the title of the listing under it.
     expect(spaced(plain)).toContain(`${LINE}\n\nBel appartement lumineux avec balcon`);
-    expect(plain).toContain("Financement : Justificatif vérifié");
-    expect(plain).toContain("Valable jusqu'au : 18/11/2026 à 14:00");
-    expect(plain.indexOf("Offre reçue :")).toBeLessThan(plain.indexOf("Prix demandé :"));
+    expect(plain).toContain("Financement\u00A0: Justificatif vérifié");
+    expect(plain).toContain("Valable jusqu'au\u00A0: 18/11/2026 à 14:00");
+    expect(plain.indexOf("Offre reçue\u00A0:")).toBeLessThan(plain.indexOf("Prix demandé\u00A0:"));
   });
 
   it("the visit: its date first, the property, the address for the buyer", async () => {
     const plain = await text(VisitBookedEmail(visitBookedSample));
-    expect(plain).toContain("Date et heure : samedi 21 novembre à 10 h 30");
+    expect(plain).toContain("Date et heure\u00A0: samedi 21 novembre à 10 h 30");
     expect(spaced(plain)).toContain(`${LINE}\n\nBel appartement lumineux avec balcon`);
-    expect(plain).toContain("Adresse : 12 rue des Lilas, 91360 Épinay-sur-Orge");
+    expect(plain).toContain("Adresse\u00A0: 12 rue des Lilas, 91360 Épinay-sur-Orge");
     const seller = await text(
       VisitBookedEmail({ ...visitBookedSample, seller: true, address: null, sheetUrl: null }),
     );
-    expect(seller).not.toContain("Adresse :");
-    expect(seller).toContain("Acquéreur : Chloé");
+    expect(seller).not.toContain("Adresse\u00A0:");
+    expect(seller).toContain("Acquéreur\u00A0: Chloé");
   });
 
   it("the messages: the excerpt before the button, the reply hint after", async () => {
@@ -254,12 +254,12 @@ describe("the key facts, before the button", () => {
 
   it("the property without its line: what the email said of it, as before", async () => {
     const plan = await text(PlanActivatedEmail({ ...planActivatedSample, propertyLine: null }));
-    expect(plan).toContain("Bien : LK-0009");
+    expect(plan).toContain("Bien\u00A0: LK-0009");
     expect(plan).not.toContain("Appartement ·");
     const offer = await text(OfferReceivedEmail({ ...offerReceivedSample, propertyLine: null }));
-    expect(offer).toContain("Bien : Bel appartement lumineux avec balcon");
+    expect(offer).toContain("Bien\u00A0: Bel appartement lumineux avec balcon");
     const visit = await text(VisitBookedEmail({ ...visitBookedSample, propertyLine: undefined }));
-    expect(visit).toContain("Bien : Bel appartement lumineux avec balcon");
+    expect(visit).toContain("Bien\u00A0: Bel appartement lumineux avec balcon");
     const messages = await html(NewMessagesEmail({ ...newMessagesSample, propertyLine: null }));
     expect(messages).not.toContain('data-block="facts"');
   });
@@ -302,7 +302,7 @@ describe("the services, as lists", () => {
         siteUrl: SITE,
       }),
     );
-    expect(plain).toContain("Fin de la formule : 2 décembre 2026");
+    expect(plain).toContain("Fin de la formule\u00A0: 2 décembre 2026");
     expect(plain).toContain("Ce que vous conservez\n\n * Votre annonce, qui reste en ligne");
     expect(plain).toContain("Ce qui s'arrête\n\n * L'accompagnement de votre conseiller");
   });
@@ -326,8 +326,8 @@ describe("the contractual mentions, last", () => {
       "Votre droit de rétractation",
       "jusqu&#x27;au 16 novembre 2026 inclus",
       "Formulaire de rétractation",
-      "Formule souscrite : Accompagné",
-      "Médiateur de la consommation : en cours de désignation.",
+      "Formule souscrite\u00A0: Accompagné",
+      "Médiateur de la consommation\u00A0: en cours de désignation.",
     ]) {
       // The last one: the preview line (hidden, first in the HTML) may say it too.
       expect(page.lastIndexOf(legal), legal).toBeGreaterThan(details);
@@ -335,7 +335,7 @@ describe("the contractual mentions, last", () => {
     // The invoice is said before the contractual block, and the plain text keeps it all.
     expect(at(page, "Votre facture acquittée est jointe")).toBeLessThan(details);
     const plain = await text(PlanActivatedEmail(planActivatedSample));
-    expect(plain.indexOf("Formule : Accompagné")).toBeLessThan(
+    expect(plain.indexOf("Formule\u00A0: Accompagné")).toBeLessThan(
       plain.indexOf("Informations contractuelles"),
     );
     expect(plain.indexOf("Informations contractuelles")).toBeLessThan(

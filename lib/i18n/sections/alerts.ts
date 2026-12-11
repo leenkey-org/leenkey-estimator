@@ -22,7 +22,7 @@ export const frAlerts = {
     confirm: "Créer l'alerte",
     doneTitle: "Votre alerte est créée",
     done: (name: string) =>
-      `« ${name} » est enregistrée. Vous recevrez par email les nouveaux biens qui correspondent, une fois par jour au plus.`,
+      `«\u00A0${name}\u00A0» est enregistrée. Vous recevrez par email les nouveaux biens qui correspondent, une fois par jour au plus.`,
     manage: "Gérer mes alertes",
     errors: {
       auth: "Votre session a expiré. Reconnectez-vous.",
@@ -30,7 +30,7 @@ export const frAlerts = {
       invalid: (max: number) =>
         `Vérifiez le nom de l'alerte (${max} caractères au plus) et les critères de votre recherche.`,
       limit: (max: number) =>
-        `Vous avez déjà ${max} alertes. Supprimez-en une depuis « Mes alertes » pour en créer une nouvelle.`,
+        `Vous avez déjà ${max} alertes. Supprimez-en une depuis «\u00A0Mes alertes\u00A0» pour en créer une nouvelle.`,
       unavailable: "Ça n'a pas fonctionné. Réessayez.",
     },
   },
@@ -45,12 +45,12 @@ export const frAlerts = {
     list: "Alertes",
     empty: {
       title: "Aucune alerte pour l'instant",
-      text: "Lancez une recherche, puis choisissez « Créer une alerte » : nous vous prévenons par email des nouveaux biens.",
+      text: "Lancez une recherche, puis choisissez «\u00A0Créer une alerte\u00A0»\u00A0: nous vous prévenons par email des nouveaux biens.",
       action: "Chercher un bien",
     },
     full: (max: number) =>
       `Vous avez ${max} alertes, le maximum. Supprimez-en une pour en créer une nouvelle.`,
-    emailsOff: "Les emails de vos alertes sont désactivés : vous ne recevez aucun email.",
+    emailsOff: "Les emails de vos alertes sont désactivés\u00A0: vous ne recevez aucun email.",
     emailsOffAction: "Les réactiver",
     homeLink: "Mes alertes",
     criteriaUnknown: "Critères à redéfinir",
@@ -65,9 +65,9 @@ export const frAlerts = {
     renameConfirm: "Enregistrer",
     delete: "Supprimer",
     deleteAbout: (name: string) => `Supprimer l'alerte ${name}`,
-    deleteTitle: "Supprimer cette alerte ?",
+    deleteTitle: "Supprimer cette alerte\u00A0?",
     deleteDescription: (name: string) =>
-      `« ${name} » sera supprimée : vous ne recevrez plus ses emails. Vos autres alertes ne changent pas.`,
+      `«\u00A0${name}\u00A0» sera supprimée\u00A0: vous ne recevrez plus ses emails. Vos autres alertes ne changent pas.`,
     deleteConfirm: "Supprimer l'alerte",
     errors: {
       auth: "Votre session a expiré. Reconnectez-vous.",

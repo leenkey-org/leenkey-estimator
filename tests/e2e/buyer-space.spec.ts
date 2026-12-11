@@ -218,7 +218,11 @@ test("le vendeur voit le statut de financement, jamais les montants", async ({ p
 
   await page.goto(CHLOE_WITH_ALICE);
   await expect(page.getByText("Avec Chloé · Informations déclarées")).toBeVisible();
-  await expect(page.getByText(/Leenkey ne garantit ni l'obtention du financement/)).toBeVisible();
+  // The mention once, folded under the header (audit UX P-08).
+  const mention = page.getByText(/Leenkey ne garantit ni l'obtention du financement/);
+  await expect(mention).toBeHidden();
+  await page.getByText("À propos du statut de financement").click();
+  await expect(mention).toBeVisible();
   await expect(page.locator("body")).not.toContainText(AMOUNTS);
 
   // The project of a buyer is never a page of the seller.

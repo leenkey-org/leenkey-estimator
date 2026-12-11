@@ -77,6 +77,20 @@ select conversation_open(:'listing1', 'Bonjour, puis-je voir le dossier ?');
 select conversation_open(:'listing2', 'Bonjour, puis-je voir le dossier ?');
 \o
 
+-- Both properties under a plan with `ai_extended` (DECISIONS.md 2026-12-10):
+-- the assistant of a buyer reads the documents of such a property only
+-- (the others: rls_ai_plans_budget.sql).
+reset role;
+insert into plans (code, name, tagline, price_cents, description, features, position) values
+  ('autonomie', 'Autonomie', 'Tous les outils.', 0, 'Gratuit', '{}', 1),
+  ('serenite', 'Sérénité', 'Jusqu''à la signature.', 150000, 'Sérénité', '{Dossier}', 3)
+on conflict (code) do nothing;
+insert into plan_entitlements (plan, feature) values ('serenite', 'ai_extended')
+on conflict do nothing;
+insert into subscriptions (property_id, owner_id, plan, amount_paid_cents, activated_at) values
+  (:'prop1', tests.uid('seller_a'), 'serenite', 150000, now() - interval '1 day'),
+  (:'prop2', tests.uid('seller_b'), 'serenite', 150000, now() - interval '1 day');
+
 -- The analyses, written by the scheduled task (service role).
 select '{"type_detected": "carrez", "date": "2025-03-14",
          "key_facts": [{"label": "Surface Carrez", "value": "66,5 m²"}],

@@ -33,7 +33,7 @@ export function RentabilitePanel({ stats }: { stats: Stats }) {
         </div>
         <p className="mt-1 text-lk-caption leading-relaxed text-lk-ink-3">
           {stats.surLoyersAttendus
-            ? "Aucun lot loué aujourd'hui : montant calculé à partir des loyers attendus que vous saisissez."
+            ? "Aucun lot loué aujourd'hui\u00A0: montant calculé à partir des loyers attendus que vous saisissez."
             : "C'est ce revenu, plus que la surface, qui fixe le prix d'un immeuble de rapport."}
         </p>
       </div>
@@ -125,11 +125,11 @@ export function RentabilitePanel({ stats }: { stats: Stats }) {
         <div className="text-lk-caption font-bold text-lk-blue">À retenir</div>
         <p className="mt-1.5 text-lk-caption leading-relaxed text-lk-ink">
           {stats.surLoyersAttendus
-            ? "Immeuble vide mais loyers attendus chiffrés : un acquéreur y lira le revenu atteignable. Pensez à renseigner chaque lot."
+            ? "Immeuble vide mais loyers attendus chiffrés\u00A0: un acquéreur y lira le revenu atteignable. Pensez à renseigner chaque lot."
             : stats.revenusAnnuels === 0
               ? "Sans loyer déclaré, l'immeuble sera valorisé sur son seul patrimoine, ce qui le dessert le plus souvent."
               : stats.tauxOccupation === 100
-                ? "Immeuble entièrement loué : le revenu est démontré, c'est l'argument le plus solide face à un investisseur."
+                ? "Immeuble entièrement loué\u00A0: le revenu est démontré, c'est l'argument le plus solide face à un investisseur."
                 : "Renseignez les loyers de tous les lots, y compris libres, pour montrer le revenu atteignable."}
         </p>
       </div>

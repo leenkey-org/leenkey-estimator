@@ -1,4 +1,4 @@
-import { MODEL_PRICES_USD } from "@/core/ai/models";
+import { knownModelPrice, tokensCostUsd } from "@/core/ai/budget";
 
 // The consumption of the assistant (L1-30d, SPEC-V2 17): the rows of
 // admin_ai_usage (day, context, model) summed by day and by context, with an
@@ -25,29 +25,13 @@ export type UsageTotal = {
   cost: number | null;
 };
 
-/** The price of a model, by its identifier or a dated version of it (« claude-sonnet-5-5-20261001 »). */
-function priceOf(model: string) {
-  const key = Object.keys(MODEL_PRICES_USD).find(
-    (name) => model === name || model.startsWith(`${name}-`),
-  );
-  return key ? MODEL_PRICES_USD[key] : null;
-}
-
-/** Prices of the prompt cache, against the price of an input token (Anthropic). */
-const CACHE_READ = 0.1;
-const CACHE_WRITE = 1.25;
-
+/** The cost of a row at the price of its model (core/ai/budget.ts); null for a model not listed. */
 export function rowCost(
   row: Pick<UsageInput, "model" | "inputTokens" | "outputTokens"> &
     Partial<Pick<UsageInput, "cacheReadTokens" | "cacheWriteTokens">>,
 ) {
-  const price = priceOf(row.model);
-  if (!price) return null;
-  const input =
-    row.inputTokens +
-    (row.cacheReadTokens ?? 0) * CACHE_READ +
-    (row.cacheWriteTokens ?? 0) * CACHE_WRITE;
-  return (input * price.input + row.outputTokens * price.output) / 1_000_000;
+  const price = knownModelPrice(row.model);
+  return price ? tokensCostUsd(row, price) : null;
 }
 
 function add(total: UsageTotal, row: UsageInput): UsageTotal {

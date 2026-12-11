@@ -615,7 +615,7 @@ export function LeenkeyWizard({
         <div className={cn(frame, "mt-4")}>
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lk-md bg-lk-blue-tint px-4 py-3.5 text-lk-secondary">
             <span className="text-lk-navy">
-              Nous avons retrouvé votre formulaire en cours. Voulez-vous reprendre ?
+              Nous avons retrouvé votre formulaire en cours. Voulez-vous reprendre&nbsp;?
             </span>
             <div className="flex gap-2">
               <button

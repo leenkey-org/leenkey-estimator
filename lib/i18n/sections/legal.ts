@@ -138,10 +138,10 @@ export const frLegal = {
       },
     ],
     noCookie:
-      "Vercel Web Analytics, la mesure d'audience de notre hébergeur, ne dépose ni cookie ni stockage dans votre navigateur. Les cartes sont chargées depuis les serveurs de Google, qui reçoivent l'adresse IP de votre appareil et la zone affichée ; aucun cookie n'est déposé par leenkey.fr pour elles.",
+      "Vercel Web Analytics, la mesure d'audience de notre hébergeur, ne dépose ni cookie ni stockage dans votre navigateur. Les cartes sont chargées depuis les serveurs de Google, qui reçoivent l'adresse IP de votre appareil et la zone affichée\u00A0; aucun cookie n'est déposé par leenkey.fr pour elles.",
     intro:
-      "Un cookie ou un stockage du navigateur garde une information sur votre appareil. Ceux qui sont nécessaires au fonctionnement du site, ou à un service que vous demandez, sont déposés sans accord préalable ; les autres ne le sont qu'avec votre accord, que vous pouvez refuser aussi simplement qu'accepter, et retirer à tout moment. Vous pouvez aussi les gérer dans les réglages de votre navigateur : bloquer ceux qui sont nécessaires peut empêcher certaines fonctions de marcher.",
-    manageText: "Vous pouvez changer d'avis à tout moment :",
+      "Un cookie ou un stockage du navigateur garde une information sur votre appareil. Ceux qui sont nécessaires au fonctionnement du site, ou à un service que vous demandez, sont déposés sans accord préalable\u00A0; les autres ne le sont qu'avec votre accord, que vous pouvez refuser aussi simplement qu'accepter, et retirer à tout moment. Vous pouvez aussi les gérer dans les réglages de votre navigateur\u00A0: bloquer ceux qui sont nécessaires peut empêcher certaines fonctions de marcher.",
+    manageText: "Vous pouvez changer d'avis à tout moment\u00A0:",
     contact: "Pour toute question sur les cookies, écrivez-nous à",
   },
   ai: {

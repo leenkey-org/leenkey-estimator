@@ -79,9 +79,9 @@ const fiabiliteLabel = {
  * réduirait.
  */
 const precisionLabel: Record<"elevee" | "moyenne" | "faible", string> = {
-  elevee: "fourchette resserrée : votre dossier est complet",
+  elevee: "fourchette resserrée\u00A0: votre dossier est complet",
   moyenne: "complétez votre dossier pour resserrer la fourchette",
-  faible: "fourchette large : il manque des informations déterminantes",
+  faible: "fourchette large\u00A0: il manque des informations déterminantes",
 };
 
 const tensionLabel = {
@@ -369,7 +369,7 @@ export function EstimationDashboard({
                   {r.prixM2.toLocaleString("fr-FR")} €/m²
                 </div>
                 <div className="mt-1 text-lk-caption text-lk-ink-2">
-                  Marché : {r.prixM2Marche.toLocaleString("fr-FR")} €/m²
+                  Marché&nbsp;: {r.prixM2Marche.toLocaleString("fr-FR")} €/m²
                 </div>
               </div>
               {/* Mini-jauge fiabilité */}
@@ -561,7 +561,8 @@ export function EstimationDashboard({
               </div>
 
               <p className="mt-3 text-lk-caption italic text-lk-ink-2">
-                Source : base de données publique DVF (Demandes de Valeurs Foncières) · data.gouv.fr
+                Source&nbsp;: base de données publique DVF (Demandes de Valeurs Foncières) ·
+                data.gouv.fr
               </p>
             </Card>
           )}
@@ -820,7 +821,7 @@ export function EstimationDashboard({
                           <Check className="size-8" />
                         </div>
                         <DialogPrimitive.Title className="mb-2 text-wide text-lk-h2 font-bold text-lk-ink">
-                          Demande envoyée !
+                          Demande envoyée&nbsp;!
                         </DialogPrimitive.Title>
                         <DialogPrimitive.Description className="text-lk-compact text-lk-ink-2">
                           Un conseiller Leenkey vous contactera dans les plus brefs délais.
@@ -869,7 +870,7 @@ export function EstimationDashboard({
                               {form.email} · {form.telephone}
                             </div>
                             <div className="mt-1 text-lk-caption text-lk-ink-2">
-                              Réf. dossier : <span className="tabular">{ref_}</span>
+                              Réf. dossier&nbsp;: <span className="tabular">{ref_}</span>
                             </div>
                           </div>
 

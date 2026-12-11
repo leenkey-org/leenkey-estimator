@@ -54,7 +54,15 @@ export default tseslint.config(
     },
   },
   {
-    files: ["app/api/webhooks/**", "app/api/cron/**", "leenkey/admin/actions.ts"],
+    // leenkey/sale-file/notary-files.ts: the files of a link sent to a notary,
+    // read after the database checked its token (DECISIONS.md 2026-12-10,
+    // CLAUDE.md sections 7 and 14): the one exception.
+    files: [
+      "app/api/webhooks/**",
+      "app/api/cron/**",
+      "leenkey/admin/actions.ts",
+      "leenkey/sale-file/notary-files.ts",
+    ],
     rules: { "no-restricted-imports": "off" },
   },
   eslintPluginPrettier,

@@ -7,7 +7,15 @@ import { isProduction } from "@/lib/env";
 // session and the technical routes (L1-20): nothing there to index, only
 // redirects to the login page. The share images of the listings stay open
 // (/api/og/, the longest rule wins): social networks read robots.txt.
-const PRIVATE_PATHS = [...PROTECTED_PREFIXES, "/api/", "/auth/", "/confirmation", "/reinitialiser"];
+// The link of a sale file sent to a notary holds its key (DECISIONS.md 2026-12-10).
+const PRIVATE_PATHS = [
+  ...PROTECTED_PREFIXES,
+  "/api/",
+  "/auth/",
+  "/confirmation",
+  "/reinitialiser",
+  "/notaire/",
+];
 
 export default function robots(): MetadataRoute.Robots {
   if (!isProduction()) return { rules: { userAgent: "*", disallow: "/" } };

@@ -182,7 +182,7 @@ test("à corriger : la remarque de Leenkey et « Corriger mon annonce »", async
   await signIn(page, "seller_b", `${sheet(16)}/annonce`);
   const main = page.getByRole("main");
   await expect(main.getByText("Votre annonce est à corriger")).toBeVisible();
-  await expect(main.getByText(/^Notre remarque : /)).toBeVisible();
+  await expect(main.getByText(/^Notre remarque\s: /)).toBeVisible();
   await expect(main.getByRole("link", { name: "Corriger mon annonce" })).toHaveAttribute(
     "href",
     `${sheet(16)}/apercu`,

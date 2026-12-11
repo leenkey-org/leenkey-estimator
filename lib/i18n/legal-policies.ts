@@ -34,9 +34,9 @@ const IDENTITY: LegalBlock = {
       { strong: "LEENKEY" },
       `, société par actions simplifiée unipersonnelle au capital de 1${S}000${S}€`,
     ],
-    [`Siège : 36 rue Pierre Brossolette, 91360 Épinay-sur-Orge, France`],
+    [`Siège\u00A0: 36 rue Pierre Brossolette, 91360 Épinay-sur-Orge, France`],
     [`RCS Évry 107${S}616${S}211 · TVA intracommunautaire FR53${S}107${S}616${S}211`],
-    ["Contact : ", email],
+    ["Contact\u00A0: ", email],
   ],
 };
 
@@ -57,7 +57,7 @@ const termsSections: readonly LegalSection[] = [
         ", qui s'appliquent aux formules payantes.",
       ),
       para(
-        "Elles restent consultables à tout moment sur cette page. Leur acceptation expresse est demandée à la création d'un compte ; la date et la version acceptées sont enregistrées.",
+        "Elles restent consultables à tout moment sur cette page. Leur acceptation expresse est demandée à la création d'un compte\u00A0; la date et la version acceptées sont enregistrées.",
       ),
     ],
   },
@@ -66,13 +66,13 @@ const termsSections: readonly LegalSection[] = [
     title: "2. Définitions",
     blocks: [
       list(
-        "« Leenkey » : l'éditeur du site, identifié dans les mentions légales.",
-        "« Utilisateur » : toute personne qui utilise le site.",
-        "« Vendeur » : l'utilisateur propriétaire d'un bien, ou autorisé à le présenter à la vente.",
-        "« Acquéreur » : la personne qui consulte des annonces, contacte un vendeur ou lui fait une offre.",
-        "« Annonce » : la présentation d'un bien publiée par un vendeur.",
-        "« Service » : toute fonctionnalité du site, gratuite ou payante.",
-        "« Assistant » : l'assistant fondé sur l'intelligence artificielle qui fournit des réponses ou des suggestions.",
+        "«\u00A0Leenkey\u00A0»\u00A0: l'éditeur du site, identifié dans les mentions légales.",
+        "«\u00A0Utilisateur\u00A0»\u00A0: toute personne qui utilise le site.",
+        "«\u00A0Vendeur\u00A0»\u00A0: l'utilisateur propriétaire d'un bien, ou autorisé à le présenter à la vente.",
+        "«\u00A0Acquéreur\u00A0»\u00A0: la personne qui consulte des annonces, contacte un vendeur ou lui fait une offre.",
+        "«\u00A0Annonce\u00A0»\u00A0: la présentation d'un bien publiée par un vendeur.",
+        "«\u00A0Service\u00A0»\u00A0: toute fonctionnalité du site, gratuite ou payante.",
+        "«\u00A0Assistant\u00A0»\u00A0: l'assistant fondé sur l'intelligence artificielle qui fournit des réponses ou des suggestions.",
       ),
     ],
   },
@@ -81,13 +81,13 @@ const termsSections: readonly LegalSection[] = [
     title: "3. Nature et périmètre de la plateforme",
     blocks: [
       para(
-        "Leenkey propose, selon les fonctionnalités disponibles : une analyse indicative de la valeur d'un bien ; des outils pour préparer le dossier de vente ; la création et la publication d'annonces ; un espace vendeur et un espace acquéreur ; la recherche, les favoris, la messagerie, les demandes de visite, les offres, le partage de documents et le suivi de la vente ; une aide à la compréhension des démarches, par des contenus, un assistant et l'accompagnement d'un conseiller lorsqu'il est prévu par la formule souscrite.",
+        "Leenkey propose, selon les fonctionnalités disponibles\u00A0: une analyse indicative de la valeur d'un bien\u00A0; des outils pour préparer le dossier de vente\u00A0; la création et la publication d'annonces\u00A0; un espace vendeur et un espace acquéreur\u00A0; la recherche, les favoris, la messagerie, les demandes de visite, les offres, le partage de documents et le suivi de la vente\u00A0; une aide à la compréhension des démarches, par des contenus, un assistant et l'accompagnement d'un conseiller lorsqu'il est prévu par la formule souscrite.",
       ),
       para(
         "Leenkey ne reçoit pas de mandat de vente par l'acceptation des CGU, ne représente ni le vendeur ni l'acquéreur, ne négocie pas et ne formule pas de contre-offre pour leur compte, ne signe aucun document à leur place et ne reçoit ni ne détient les fonds de la vente. Les parties mènent elles-mêmes leurs échanges et prennent elles-mêmes leurs décisions. Cette description ne dispense pas Leenkey du respect de la réglementation applicable à son activité, notamment la loi Hoguet.",
       ),
       para(
-        "Les annonces publiées sur Leenkey sont réservées à Leenkey : elles ne sont pas diffusées sur d'autres sites d'annonces.",
+        "Les annonces publiées sur Leenkey sont réservées à Leenkey\u00A0: elles ne sont pas diffusées sur d'autres sites d'annonces.",
       ),
     ],
   },
@@ -177,7 +177,7 @@ const termsSections: readonly LegalSection[] = [
         "Cet avis ne vaut ni mandat ni intervention au nom d'une partie. Leenkey ne contacte pas l'autre partie pour défendre un prix, ne mène pas de négociation, ne propose pas de contre-offre à la place d'un utilisateur et ne décide pas pour lui. Ses avis et synthèses ne remplacent ni une consultation juridique, ni l'avis d'un notaire, ni une analyse bancaire, ni une expertise.",
       ),
       para(
-        "Les demandes et les confirmations de visite relèvent des utilisateurs : Leenkey ne garantit ni la présence, ni la ponctualité, ni le comportement des personnes.",
+        "Les demandes et les confirmations de visite relèvent des utilisateurs\u00A0: Leenkey ne garantit ni la présence, ni la ponctualité, ni le comportement des personnes.",
       ),
     ],
   },
@@ -186,10 +186,10 @@ const termsSections: readonly LegalSection[] = [
     title: "10. Offres d'achat",
     blocks: [
       para(
-        "La plateforme peut proposer un outil de saisie, de transmission et de suivi des offres d'achat. Chaque partie relit et valide elle-même ses documents ; Leenkey n'accepte et ne refuse aucune offre à la place d'une partie. Une offre acceptée peut avoir des conséquences juridiques, et les conditions, délais et droits de rétractation propres à un achat immobilier ne sont pas ceux des services Leenkey. Le recours à un notaire est recommandé pour sécuriser la vente.",
+        "La plateforme peut proposer un outil de saisie, de transmission et de suivi des offres d'achat. Chaque partie relit et valide elle-même ses documents\u00A0; Leenkey n'accepte et ne refuse aucune offre à la place d'une partie. Une offre acceptée peut avoir des conséquences juridiques, et les conditions, délais et droits de rétractation propres à un achat immobilier ne sont pas ceux des services Leenkey. Le recours à un notaire est recommandé pour sécuriser la vente.",
       ),
       para(
-        "L'outil ne garantit pas la validité ni l'adéquation juridique de chaque offre à une situation particulière. Leenkey ne propose pas de signature électronique : les documents se signent en dehors de la plateforme, sous la responsabilité des parties.",
+        "L'outil ne garantit pas la validité ni l'adéquation juridique de chaque offre à une situation particulière. Leenkey ne propose pas de signature électronique\u00A0: les documents se signent en dehors de la plateforme, sous la responsabilité des parties.",
       ),
     ],
   },
@@ -198,10 +198,10 @@ const termsSections: readonly LegalSection[] = [
     title: "11. Projet et financement de l'acquéreur",
     blocks: [
       para(
-        "Les informations sur le budget, l'apport ou le crédit sont déclarées par l'acquéreur. L'indication qu'un justificatif a été fourni signifie seulement qu'il a été reçu ; l'indication qu'il a été vérifié par Leenkey désigne un contrôle de sa présence et de sa cohérence apparente. Aucune de ces indications ne certifie la solvabilité de l'acquéreur, ne vaut décision d'une banque ni ne garantit l'obtention d'un prêt.",
+        "Les informations sur le budget, l'apport ou le crédit sont déclarées par l'acquéreur. L'indication qu'un justificatif a été fourni signifie seulement qu'il a été reçu\u00A0; l'indication qu'il a été vérifié par Leenkey désigne un contrôle de sa présence et de sa cohérence apparente. Aucune de ces indications ne certifie la solvabilité de l'acquéreur, ne vaut décision d'une banque ni ne garantit l'obtention d'un prêt.",
       ),
       para(
-        "Leenkey n'est pas intermédiaire en crédit : elle ne recueille ni ne transmet de demande de prêt. Le vendeur voit le statut du financement d'un acquéreur qui l'a contacté, jamais ses montants ni ses justificatifs.",
+        "Leenkey n'est pas intermédiaire en crédit\u00A0: elle ne recueille ni ne transmet de demande de prêt. Le vendeur voit le statut du financement d'un acquéreur qui l'a contacté, jamais ses montants ni ses justificatifs.",
       ),
     ],
   },
@@ -210,7 +210,7 @@ const termsSections: readonly LegalSection[] = [
     title: "12. Assistant",
     blocks: [
       p(
-        "L'assistant produit des réponses et des suggestions automatiques qui peuvent être incomplètes ou inexactes ; il est toujours présenté comme tel. L'utilisateur vérifie ses propositions avant de s'en servir. Aucun message n'est envoyé et aucune modification n'est faite sans que l'utilisateur l'ait expressément confirmée, et l'assistant ne prend jamais seul de décision sur une offre, un prix ou un compte. Son fonctionnement est décrit sur la page ",
+        "L'assistant produit des réponses et des suggestions automatiques qui peuvent être incomplètes ou inexactes\u00A0; il est toujours présenté comme tel. L'utilisateur vérifie ses propositions avant de s'en servir. Aucun message n'est envoyé et aucune modification n'est faite sans que l'utilisateur l'ait expressément confirmée, et l'assistant ne prend jamais seul de décision sur une offre, un prix ou un compte. Son fonctionnement est décrit sur la page ",
         { link: "Intelligence artificielle", href: "/intelligence-artificielle" },
         ".",
       ),
@@ -286,7 +286,7 @@ const termsSections: readonly LegalSection[] = [
     title: "19. Évolution des CGU",
     blocks: [
       para(
-        "Une nouvelle version des CGU est présentée à l'utilisateur à sa connexion suivante, avec sa date d'entrée en vigueur ; il l'accepte pour continuer à utiliser son compte. Elle ne modifie pas rétroactivement les droits d'un consommateur ni les conditions essentielles d'une formule payante en cours.",
+        "Une nouvelle version des CGU est présentée à l'utilisateur à sa connexion suivante, avec sa date d'entrée en vigueur\u00A0; il l'accepte pour continuer à utiliser son compte. Elle ne modifie pas rétroactivement les droits d'un consommateur ni les conditions essentielles d'une formule payante en cours.",
       ),
     ],
   },
@@ -295,11 +295,11 @@ const termsSections: readonly LegalSection[] = [
     title: "20. Responsabilité et règlement des différends",
     blocks: [
       para(
-        "Leenkey est responsable de ses propres obligations légales et contractuelles ; aucune clause n'écarte la responsabilité qu'une disposition impérative lui impose. L'utilisateur répond des actes qu'il accomplit lui-même.",
+        "Leenkey est responsable de ses propres obligations légales et contractuelles\u00A0; aucune clause n'écarte la responsabilité qu'une disposition impérative lui impose. L'utilisateur répond des actes qu'il accomplit lui-même.",
       ),
-      write("Pour toute réclamation : "),
+      write("Pour toute réclamation\u00A0: "),
       para(
-        "Les CGU sont soumises au droit français, sous réserve des règles impératives de protection des consommateurs ; les juridictions compétentes sont celles que désigne la loi.",
+        "Les CGU sont soumises au droit français, sous réserve des règles impératives de protection des consommateurs\u00A0; les juridictions compétentes sont celles que désigne la loi.",
       ),
     ],
   },
@@ -344,33 +344,33 @@ const salesSections: readonly LegalSection[] = [
     blocks: [
       sub("Autonomie, gratuite"),
       para(
-        "Tous les outils pour gérer sa vente soi-même : rapport de valeur du bien ; création et publication de l'annonce sur Leenkey avec l'aide de l'assistant ; espace personnel et suivi de la vente ; messagerie et gestion des demandes de visite ; réception des offres d'achat ; accès aux informations communiquées par les acquéreurs ; assistant disponible à chaque étape ; checklist et liste des documents à préparer. Sans carte bancaire, sans durée limitée et sans obligation de passer à une formule payante. Elle ne comprend pas d'appel ni d'accompagnement par un conseiller.",
+        "Tous les outils pour gérer sa vente soi-même\u00A0: rapport de valeur du bien\u00A0; création et publication de l'annonce sur Leenkey avec l'aide de l'assistant\u00A0; espace personnel et suivi de la vente\u00A0; messagerie et gestion des demandes de visite\u00A0; réception des offres d'achat\u00A0; accès aux informations communiquées par les acquéreurs\u00A0; assistant disponible à chaque étape\u00A0; checklist et liste des documents à préparer. Sans carte bancaire, sans durée limitée et sans obligation de passer à une formule payante. Elle ne comprend pas d'appel ni d'accompagnement par un conseiller.",
       ),
       sub(`Accompagné, 990${S}€ par bien, pour 12 mois`),
-      para("Tout Autonomie, plus :"),
+      para("Tout Autonomie, plus\u00A0:"),
       list(
-        "un conseiller Leenkey dédié ;",
-        "un regard personnalisé sur le prix et la stratégie de vente ;",
-        "la relecture et l'optimisation de l'annonce ;",
-        "des recommandations pour valoriser le bien et préparer les visites ;",
-        "le suivi des performances de l'annonce et des pistes d'amélioration ;",
-        "un accompagnement pour préparer les échanges avec les acquéreurs ;",
-        "des explications sur les offres reçues et les points à examiner ;",
-        "une aide à la préparation et à l'organisation des documents ;",
+        "un conseiller Leenkey dédié\u00A0;",
+        "un regard personnalisé sur le prix et la stratégie de vente\u00A0;",
+        "la relecture et l'optimisation de l'annonce\u00A0;",
+        "des recommandations pour valoriser le bien et préparer les visites\u00A0;",
+        "le suivi des performances de l'annonce et des pistes d'amélioration\u00A0;",
+        "un accompagnement pour préparer les échanges avec les acquéreurs\u00A0;",
+        "des explications sur les offres reçues et les points à examiner\u00A0;",
+        "une aide à la préparation et à l'organisation des documents\u00A0;",
         "un rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes.",
       ),
       sub(`Sérénité, 1${S}500${S}€ par bien, pour 12 mois`),
-      para("Tout Accompagné, plus :"),
+      para("Tout Accompagné, plus\u00A0:"),
       list(
-        "6 interventions personnalisées de 20 minutes au lieu de 4 ;",
-        "2 vérifications de complétude du dossier documentaire : présence des pièces, lisibilité et documents manquants, sans validation juridique ;",
-        "la préparation du dossier de vente : organisation des documents, diagnostics et identification des pièces manquantes ;",
-        "l'analyse des documents : lecture des pièces disponibles et signalement des éventuels points de vigilance ;",
-        "le suivi jusqu'à la signature : accompagnement dans les démarches après l'acceptation de l'offre, rappel des échéances importantes et aide à la préparation des échanges avec le notaire.",
+        "6 interventions personnalisées de 20 minutes au lieu de 4\u00A0;",
+        "2 vérifications de complétude du dossier documentaire\u00A0: présence des pièces, lisibilité et documents manquants, sans validation juridique\u00A0;",
+        "la préparation du dossier de vente\u00A0: organisation des documents, diagnostics et identification des pièces manquantes\u00A0;",
+        "l'analyse des documents\u00A0: lecture des pièces disponibles et signalement des éventuels points de vigilance\u00A0;",
+        "le suivi jusqu'à la signature\u00A0: accompagnement dans les démarches après l'acceptation de l'offre, rappel des échéances importantes et aide à la préparation des échanges avec le notaire.",
       ),
-      sub("Le conseiller : rôle, disponibilité et interventions"),
+      sub("Le conseiller\u00A0: rôle, disponibilité et interventions"),
       para(
-        "Le conseiller accompagne le client dans la préparation et la bonne conduite de sa vente : compréhension du rapport de valeur et des étapes de la vente ; relecture et optimisation de l'annonce ; conseils de présentation du bien et de préparation des visites ; explications sur les offres reçues et les points à examiner ; aide à la préparation et à l'organisation des documents. Il ne contacte pas les acquéreurs, ne sélectionne pas les candidats, ne négocie pas et ne prend aucune décision commerciale à la place du client.",
+        "Le conseiller accompagne le client dans la préparation et la bonne conduite de sa vente\u00A0: compréhension du rapport de valeur et des étapes de la vente\u00A0; relecture et optimisation de l'annonce\u00A0; conseils de présentation du bien et de préparation des visites\u00A0; explications sur les offres reçues et les points à examiner\u00A0; aide à la préparation et à l'organisation des documents. Il ne contacte pas les acquéreurs, ne sélectionne pas les candidats, ne négocie pas et ne prend aucune décision commerciale à la place du client.",
       ),
       para(
         `Il est disponible du lundi au vendredi, de 9${S}h à 18${S}h, hors jours fériés, par messagerie ou par téléphone sur rendez-vous. Il répond ou propose un rendez-vous sous 2 jours ouvrés. L'assistant reste disponible 24${S}h/24 et 7${S}j/7.`,
@@ -383,7 +383,7 @@ const salesSections: readonly LegalSection[] = [
         "Aucune formule ne comprend la représentation du client, une négociation menée en son nom, la réalisation des visites par Leenkey, un reportage photographique, ni une prestation réservée à une profession réglementée, notamment aux notaires et aux avocats.",
       ),
       para(
-        "La fiche de la formule, telle qu'elle est présentée au moment de la commande, fait partie du contrat : elle est conservée et reprise dans l'email de confirmation de la commande. Aucune description générale ne donne droit à une prestation qu'elle ne comprend pas.",
+        "La fiche de la formule, telle qu'elle est présentée au moment de la commande, fait partie du contrat\u00A0: elle est conservée et reprise dans l'email de confirmation de la commande. Aucune description générale ne donne droit à une prestation qu'elle ne comprend pas.",
       ),
     ],
   },
@@ -392,10 +392,10 @@ const salesSections: readonly LegalSection[] = [
     title: "4. Prix et absence de commission",
     blocks: [
       para(
-        "Les prix sont exprimés en euros et sont les prix définitifs à payer : Leenkey bénéficie de la franchise en base de TVA, TVA non applicable, article 293 B du code général des impôts. Les forfaits sont fixes, attachés au bien désigné lors de la commande, et indépendants du prix de vente comme de la réussite de la vente. Aucun frais caché n'est appliqué ; tout service payant supplémentaire ferait l'objet d'une information complète et d'une commande distincte.",
+        "Les prix sont exprimés en euros et sont les prix définitifs à payer\u00A0: Leenkey bénéficie de la franchise en base de TVA, TVA non applicable, article 293 B du code général des impôts. Les forfaits sont fixes, attachés au bien désigné lors de la commande, et indépendants du prix de vente comme de la réussite de la vente. Aucun frais caché n'est appliqué\u00A0; tout service payant supplémentaire ferait l'objet d'une information complète et d'une commande distincte.",
       ),
       para(
-        `Le passage de la formule Accompagné à la formule Sérénité coûte la différence entre les deux prix, soit 510${S}€ ; il fait repartir la durée de 12 mois.`,
+        `Le passage de la formule Accompagné à la formule Sérénité coûte la différence entre les deux prix, soit 510${S}€\u00A0; il fait repartir la durée de 12 mois.`,
       ),
     ],
   },
@@ -404,13 +404,13 @@ const salesSections: readonly LegalSection[] = [
     title: "5. Commande et preuve",
     blocks: [
       para(
-        "Avant de payer, le client voit un récapitulatif de sa commande : la formule, le bien concerné, le contenu exact de la formule, le prix, la durée de 12 mois sans renouvellement automatique, le retour en formule Autonomie à l'échéance, le droit de rétractation de 14 jours et les coordonnées du médiateur de la consommation. Il peut revenir sur son choix avant de confirmer.",
+        "Avant de payer, le client voit un récapitulatif de sa commande\u00A0: la formule, le bien concerné, le contenu exact de la formule, le prix, la durée de 12 mois sans renouvellement automatique, le retour en formule Autonomie à l'échéance, le droit de rétractation de 14 jours et les coordonnées du médiateur de la consommation. Il peut revenir sur son choix avant de confirmer.",
       ),
       para(
-        "Il coche lui-même la case d'acceptation des CGU et des CGV, dont les versions sont affichées et enregistrées avec la date et l'heure, et, s'il le souhaite, la case de demande de démarrage immédiat des prestations. Aucune case n'est cochée d'avance. Le bouton « Commander et payer », suivi du prix, indique l'obligation de paiement.",
+        "Il coche lui-même la case d'acceptation des CGU et des CGV, dont les versions sont affichées et enregistrées avec la date et l'heure, et, s'il le souhaite, la case de demande de démarrage immédiat des prestations. Aucune case n'est cochée d'avance. Le bouton «\u00A0Commander et payer\u00A0», suivi du prix, indique l'obligation de paiement.",
       ),
       para(
-        "Après le paiement, le client reçoit par email la confirmation de sa commande : la formule, le prix, le bien, la date, la durée, le début des prestations, la fiche de la formule, les conditions acceptées, les informations sur la rétractation et le formulaire de rétractation.",
+        "Après le paiement, le client reçoit par email la confirmation de sa commande\u00A0: la formule, le prix, le bien, la date, la durée, le début des prestations, la fiche de la formule, les conditions acceptées, les informations sur la rétractation et le formulaire de rétractation.",
       ),
     ],
   },
@@ -419,7 +419,7 @@ const salesSections: readonly LegalSection[] = [
     title: "6. Paiement",
     blocks: [
       para(
-        "Le prix est payé à la souscription, par carte bancaire, sur la page de paiement sécurisée de notre prestataire Stripe. La formule est activée dès la confirmation du paiement. Les données de carte sont traitées par Stripe ; Leenkey ne les reçoit pas et ne les conserve pas. Le reçu et la facture sont envoyés par email.",
+        "Le prix est payé à la souscription, par carte bancaire, sur la page de paiement sécurisée de notre prestataire Stripe. La formule est activée dès la confirmation du paiement. Les données de carte sont traitées par Stripe\u00A0; Leenkey ne les reçoit pas et ne les conserve pas. Le reçu et la facture sont envoyés par email.",
       ),
     ],
   },
@@ -431,7 +431,7 @@ const salesSections: readonly LegalSection[] = [
         "Chaque formule Accompagné ou Sérénité est fournie pendant 12 mois à compter de sa souscription. La vente du bien ou l'arrêt du projet n'allongent ni ne réduisent cette durée.",
       ),
       para(
-        "Elle n'est jamais renouvelée automatiquement. Le client est prévenu 30 jours avant l'échéance ; il peut la renouveler pour 12 mois, au tarif en vigueur, ou choisir l'autre formule payante, par une nouvelle commande expresse. Sans renouvellement, le bien repasse en formule Autonomie : l'annonce reste en ligne et les outils restent disponibles ; l'accompagnement du conseiller s'arrête.",
+        "Elle n'est jamais renouvelée automatiquement. Le client est prévenu 30 jours avant l'échéance\u00A0; il peut la renouveler pour 12 mois, au tarif en vigueur, ou choisir l'autre formule payante, par une nouvelle commande expresse. Sans renouvellement, le bien repasse en formule Autonomie\u00A0: l'annonce reste en ligne et les outils restent disponibles\u00A0; l'accompagnement du conseiller s'arrête.",
       ),
     ],
   },
@@ -440,7 +440,7 @@ const salesSections: readonly LegalSection[] = [
     title: "8. Obligations de Leenkey",
     blocks: [
       para(
-        "Leenkey fournit avec diligence les services décrits dans la fiche de la formule. Le conseiller accompagne le client dans un rôle d'information et de conseil strictement délimité : il n'agit pas au nom du vendeur et n'accomplit aucun acte réservé à une profession réglementée.",
+        "Leenkey fournit avec diligence les services décrits dans la fiche de la formule. Le conseiller accompagne le client dans un rôle d'information et de conseil strictement délimité\u00A0: il n'agit pas au nom du vendeur et n'accomplit aucun acte réservé à une profession réglementée.",
       ),
       para(
         `Le conseiller prend un premier contact avec le client sous 1 jour ouvré après la souscription lorsque le démarrage immédiat a été demandé, et à partir du 15e jour sinon, à l'issue du délai de rétractation.`,
@@ -461,16 +461,16 @@ const salesSections: readonly LegalSection[] = [
     title: "10. Droit de rétractation de 14 jours",
     blocks: [
       para(
-        "Le client consommateur peut se rétracter sans motif pendant 14 jours à compter de la souscription. Le délai court à partir du lendemain de la commande ; s'il expire un samedi, un dimanche ou un jour férié, il est prolongé jusqu'au premier jour ouvrable suivant.",
+        "Le client consommateur peut se rétracter sans motif pendant 14 jours à compter de la souscription. Le délai court à partir du lendemain de la commande\u00A0; s'il expire un samedi, un dimanche ou un jour férié, il est prolongé jusqu'au premier jour ouvrable suivant.",
       ),
-      para("Pour se rétracter, il peut, au choix :"),
+      para("Pour se rétracter, il peut, au choix\u00A0:"),
       {
         kind: "list",
         items: [
           [
-            "utiliser le bouton « Renoncer au contrat », sur la page de sa formule dans son espace, visible pendant tout le délai, sans autre formalité préalable ;",
+            "utiliser le bouton «\u00A0Renoncer au contrat\u00A0», sur la page de sa formule dans son espace, visible pendant tout le délai, sans autre formalité préalable\u00A0;",
           ],
-          ["écrire une déclaration dénuée d'ambiguïté à ", email, " ;"],
+          ["écrire une déclaration dénuée d'ambiguïté à ", email, "\u00A0;"],
           ["envoyer le formulaire de rétractation ci-dessous, par email ou par courrier."],
         ],
       },
@@ -478,10 +478,10 @@ const salesSections: readonly LegalSection[] = [
         "Un accusé de réception lui est envoyé aussitôt par email. Les prestations payantes auxquelles le client renonce cessent dès l'enregistrement de sa demande, sans attendre le remboursement. Leenkey rembourse les sommes correspondantes au plus tard 14 jours après la demande, par le moyen de paiement utilisé lors de la commande, sans frais.",
       ),
       para(
-        "La rétractation ne met pas fin à la vente : le compte du client, son annonce, ses documents, ses échanges et l'avancement de sa vente sont conservés, et son bien repasse en formule Autonomie, ou en formule Accompagné dans le cas prévu ci-dessous.",
+        "La rétractation ne met pas fin à la vente\u00A0: le compte du client, son annonce, ses documents, ses échanges et l'avancement de sa vente sont conservés, et son bien repasse en formule Autonomie, ou en formule Accompagné dans le cas prévu ci-dessous.",
       ),
       para(
-        "Après un passage de la formule Accompagné à la formule Sérénité, chaque commande a son propre délai de 14 jours. Tant que les deux délais courent, le client peut, au choix, renoncer au passage seul et revenir à la formule Accompagné (remboursement du prix du passage), ou renoncer aux deux commandes et revenir à la formule Autonomie (remboursement des deux sommes payées). Lorsque le délai de la formule Accompagné est expiré, seul le passage à la formule Sérénité peut encore faire l'objet d'une rétractation. Le client qui revient à la formule Accompagné en conserve la durée initiale et l'historique de son accompagnement ; les interventions du conseiller déjà réalisées restent décomptées.",
+        "Après un passage de la formule Accompagné à la formule Sérénité, chaque commande a son propre délai de 14 jours. Tant que les deux délais courent, le client peut, au choix, renoncer au passage seul et revenir à la formule Accompagné (remboursement du prix du passage), ou renoncer aux deux commandes et revenir à la formule Autonomie (remboursement des deux sommes payées). Lorsque le délai de la formule Accompagné est expiré, seul le passage à la formule Sérénité peut encore faire l'objet d'une rétractation. Le client qui revient à la formule Accompagné en conserve la durée initiale et l'historique de son accompagnement\u00A0; les interventions du conseiller déjà réalisées restent décomptées.",
       ),
     ],
   },
@@ -502,7 +502,7 @@ const salesSections: readonly LegalSection[] = [
     title: "12. Retrait de l'annonce et résiliation",
     blocks: [
       para(
-        "Le client peut retirer son annonce et interrompre la vente à tout moment ; ce retrait ne met pas fin automatiquement à la formule souscrite. Une résiliation anticipée ne donne pas droit, à elle seule, à un remboursement intégral ou proportionnel, sauf disposition légale, manquement de Leenkey, accord particulier ou exercice du droit de rétractation. Les recours prévus par la loi, notamment la résolution du contrat ou la réduction du prix, restent ouverts.",
+        "Le client peut retirer son annonce et interrompre la vente à tout moment\u00A0; ce retrait ne met pas fin automatiquement à la formule souscrite. Une résiliation anticipée ne donne pas droit, à elle seule, à un remboursement intégral ou proportionnel, sauf disposition légale, manquement de Leenkey, accord particulier ou exercice du droit de rétractation. Les recours prévus par la loi, notamment la résolution du contrat ou la réduction du prix, restent ouverts.",
       ),
     ],
   },
@@ -520,7 +520,7 @@ const salesSections: readonly LegalSection[] = [
     title: "14. Garantie légale de conformité",
     blocks: [
       para(
-        "Lorsque les règles applicables aux contenus et services numériques s'appliquent, le client consommateur bénéficie de la garantie légale de conformité : mise en conformité, réduction du prix ou résolution du contrat, dans les conditions prévues par la loi, et mises à jour nécessaires au maintien de la conformité. Les présentes CGV ne limitent pas ces droits.",
+        "Lorsque les règles applicables aux contenus et services numériques s'appliquent, le client consommateur bénéficie de la garantie légale de conformité\u00A0: mise en conformité, réduction du prix ou résolution du contrat, dans les conditions prévues par la loi, et mises à jour nécessaires au maintien de la conformité. Les présentes CGV ne limitent pas ces droits.",
       ),
     ],
   },
@@ -539,7 +539,7 @@ const salesSections: readonly LegalSection[] = [
     title: "16. Médiation de la consommation",
     blocks: [
       para(
-        "Conformément aux articles L. 611-1 et suivants du Code de la consommation, après une réclamation écrite adressée à Leenkey et restée sans solution, le client consommateur peut recourir gratuitement au médiateur de la consommation dont Leenkey relève : le Centre de la Médiation de la Consommation de Conciliateurs de Justice (CM2C), 49 rue de Ponthieu, 75008 Paris, téléphone 01 89 47 00 14, site internet https://www.cm2c.net/. La demande de médiation est présentée au médiateur dans un délai d'un an à compter de la réclamation écrite adressée à Leenkey. Les coordonnées du médiateur figurent aussi dans le récapitulatif de chaque commande.",
+        "Conformément aux articles L. 611-1 et suivants du Code de la consommation, après une réclamation écrite adressée à Leenkey et restée sans solution, le client consommateur peut recourir gratuitement au médiateur de la consommation dont Leenkey relève\u00A0: le Centre de la Médiation de la Consommation de Conciliateurs de Justice (CM2C), 49 rue de Ponthieu, 75008 Paris, téléphone 01 89 47 00 14, site internet https://www.cm2c.net/. La demande de médiation est présentée au médiateur dans un délai d'un an à compter de la réclamation écrite adressée à Leenkey. Les coordonnées du médiateur figurent aussi dans le récapitulatif de chaque commande.",
       ),
     ],
   },
@@ -548,36 +548,36 @@ const salesSections: readonly LegalSection[] = [
     title: "17. Droit applicable et litiges",
     blocks: [
       para(
-        "Le contrat est soumis au droit français, sans préjudice des règles impératives qui protègent le consommateur. Les litiges relèvent des juridictions désignées par la loi ; aucune clause n'en réserve la connaissance à un tribunal particulier.",
+        "Le contrat est soumis au droit français, sans préjudice des règles impératives qui protègent le consommateur. Les litiges relèvent des juridictions désignées par la loi\u00A0; aucune clause n'en réserve la connaissance à un tribunal particulier.",
       ),
     ],
   },
   {
     id: "formulaire",
-    title: "Annexe : formulaire de rétractation",
+    title: "Annexe\u00A0: formulaire de rétractation",
     blocks: [
       para(
-        "À compléter et à renvoyer uniquement si vous souhaitez vous rétracter. Vous pouvez aussi utiliser le bouton « Renoncer au contrat » dans votre espace.",
+        "À compléter et à renvoyer uniquement si vous souhaitez vous rétracter. Vous pouvez aussi utiliser le bouton «\u00A0Renoncer au contrat\u00A0» dans votre espace.",
       ),
       {
         kind: "box",
         lines: [
           [
-            "À l'attention de LEENKEY, 36 rue Pierre Brossolette, 91360 Épinay-sur-Orge ; ",
+            "À l'attention de LEENKEY, 36 rue Pierre Brossolette, 91360 Épinay-sur-Orge\u00A0; ",
             email,
             ".",
           ],
           [
-            "Je vous notifie par la présente ma rétractation du contrat de prestation de services ci-dessous :",
+            "Je vous notifie par la présente ma rétractation du contrat de prestation de services ci-dessous\u00A0:",
           ],
-          ["Formule souscrite : ____________________"],
-          ["Référence du bien : ____________________"],
-          ["Commandée le : ____________________"],
-          ["Nom et prénom : ____________________"],
-          ["Adresse : ____________________"],
-          ["Adresse électronique : ____________________"],
-          ["Date : ____________________"],
-          ["Signature (uniquement en cas d'envoi sur papier) : ____________________"],
+          ["Formule souscrite\u00A0: ____________________"],
+          ["Référence du bien\u00A0: ____________________"],
+          ["Commandée le\u00A0: ____________________"],
+          ["Nom et prénom\u00A0: ____________________"],
+          ["Adresse\u00A0: ____________________"],
+          ["Adresse électronique\u00A0: ____________________"],
+          ["Date\u00A0: ____________________"],
+          ["Signature (uniquement en cas d'envoi sur papier)\u00A0: ____________________"],
         ],
       },
     ],
@@ -602,7 +602,7 @@ const privacySections: readonly LegalSection[] = [
       para(
         "LEENKEY, société dont les coordonnées figurent dans les mentions légales, décide de l'usage des données personnelles traitées pour ses services.",
       ),
-      write("Pour toute question sur vos données ou pour exercer vos droits : "),
+      write("Pour toute question sur vos données ou pour exercer vos droits\u00A0: "),
     ],
   },
   {
@@ -619,15 +619,15 @@ const privacySections: readonly LegalSection[] = [
     title: "3. Les données que nous traitons",
     blocks: [
       list(
-        "Compte : prénom, nom, adresse email, téléphone s'il est donné, rôle (vendeur, acquéreur), date et version des conditions acceptées.",
-        "Analyse de valeur : les réponses au questionnaire sur le bien, le prénom, le nom, l'adresse email et, s'il est donné, le numéro de téléphone.",
-        "Formulaire de contact : le motif, le prénom, le nom, l'adresse email, le téléphone s'il est donné et le message.",
-        "Bien et annonce : adresse et caractéristiques du bien, photos, description, prix, documents du dossier de vente, état d'avancement de la vente.",
-        "Projet acquéreur : critères de recherche, favoris, demandes de visite, offres, budget, apport et mode de financement déclarés, justificatif de financement s'il est déposé.",
-        "Échanges : messages entre utilisateurs et avec Leenkey, signalements, demandes d'aide.",
-        "Formules et paiements : formule choisie, historique des commandes, références et statut des paiements transmis par Stripe (jamais les numéros de carte).",
-        "Assistant : questions posées, réponses et suggestions produites, actions confirmées.",
-        "Données techniques : adresse IP, journaux de sécurité, cookies et stockage du navigateur décrits dans la politique cookies.",
+        "Compte\u00A0: prénom, nom, adresse email, téléphone s'il est donné, rôle (vendeur, acquéreur), date et version des conditions acceptées.",
+        "Analyse de valeur\u00A0: les réponses au questionnaire sur le bien, le prénom, le nom, l'adresse email et, s'il est donné, le numéro de téléphone.",
+        "Formulaire de contact\u00A0: le motif, le prénom, le nom, l'adresse email, le téléphone s'il est donné et le message.",
+        "Bien et annonce\u00A0: adresse et caractéristiques du bien, photos, description, prix, documents du dossier de vente, état d'avancement de la vente.",
+        "Projet acquéreur\u00A0: critères de recherche, favoris, demandes de visite, offres, budget, apport et mode de financement déclarés, justificatif de financement s'il est déposé.",
+        "Échanges\u00A0: messages entre utilisateurs et avec Leenkey, signalements, demandes d'aide.",
+        "Formules et paiements\u00A0: formule choisie, historique des commandes, références et statut des paiements transmis par Stripe (jamais les numéros de carte).",
+        "Assistant\u00A0: questions posées, réponses et suggestions produites, actions confirmées.",
+        "Données techniques\u00A0: adresse IP, journaux de sécurité, cookies et stockage du navigateur décrits dans la politique cookies.",
       ),
     ],
   },
@@ -636,14 +636,14 @@ const privacySections: readonly LegalSection[] = [
     title: "4. Pourquoi, et sur quelle base légale",
     blocks: [
       list(
-        "Produire l'analyse de valeur demandée et y répondre : mesures précontractuelles prises à votre demande.",
-        "Créer et gérer votre compte, publier une annonce, faire fonctionner la messagerie, les visites, les offres et le suivi de la vente : exécution des CGU.",
-        "Vendre et fournir les formules payantes, facturer : exécution du contrat et obligations comptables et fiscales.",
-        "Faire fonctionner l'assistant que vous utilisez : exécution du service demandé.",
-        "Relire les annonces, modérer les contenus, prévenir la fraude, limiter les abus et sécuriser le site : intérêt légitime de Leenkey et de ses utilisateurs, ou obligation légale.",
-        "Répondre à vos demandes sur vos données : obligation légale.",
-        "Mesurer l'audience du site sans cookie, avec Vercel Web Analytics (pages vues, données agrégées) : intérêt légitime de Leenkey.",
-        "Mesurer l'audience du site avec Google Analytics : votre consentement, que vous pouvez retirer à tout moment.",
+        "Produire l'analyse de valeur demandée et y répondre\u00A0: mesures précontractuelles prises à votre demande.",
+        "Créer et gérer votre compte, publier une annonce, faire fonctionner la messagerie, les visites, les offres et le suivi de la vente\u00A0: exécution des CGU.",
+        "Vendre et fournir les formules payantes, facturer\u00A0: exécution du contrat et obligations comptables et fiscales.",
+        "Faire fonctionner l'assistant que vous utilisez\u00A0: exécution du service demandé.",
+        "Relire les annonces, modérer les contenus, prévenir la fraude, limiter les abus et sécuriser le site\u00A0: intérêt légitime de Leenkey et de ses utilisateurs, ou obligation légale.",
+        "Répondre à vos demandes sur vos données\u00A0: obligation légale.",
+        "Mesurer l'audience du site sans cookie, avec Vercel Web Analytics (pages vues, données agrégées)\u00A0: intérêt légitime de Leenkey.",
+        "Mesurer l'audience du site avec Google Analytics\u00A0: votre consentement, que vous pouvez retirer à tout moment.",
       ),
       para(
         "Nous n'envoyons pas de prospection commerciale par email sans votre accord, et vous pouvez vous y opposer à tout moment.",
@@ -655,7 +655,7 @@ const privacySections: readonly LegalSection[] = [
     title: "5. Données obligatoires et facultatives",
     blocks: [
       para(
-        "Les champs nécessaires à l'inscription, au paiement ou à une fonctionnalité sont signalés ; les autres sont facultatifs. Sans une donnée obligatoire, le service concerné ne peut pas être rendu, sans empêcher les autres.",
+        "Les champs nécessaires à l'inscription, au paiement ou à une fonctionnalité sont signalés\u00A0; les autres sont facultatifs. Sans une donnée obligatoire, le service concerné ne peut pas être rendu, sans empêcher les autres.",
       ),
     ],
   },
@@ -664,7 +664,7 @@ const privacySections: readonly LegalSection[] = [
     title: "6. Ce que voient les autres utilisateurs",
     blocks: [
       list(
-        "Une annonce publiée montre le bien, ses photos, son prix et le prénom du vendeur. Son adresse exacte n'est jamais publiée : la carte montre une position approximative.",
+        "Une annonce publiée montre le bien, ses photos, son prix et le prénom du vendeur. Son adresse exacte n'est jamais publiée\u00A0: la carte montre une position approximative.",
         "Le vendeur voit le prénom d'un acquéreur qui le contacte et le statut de son financement, jamais ses montants ni ses justificatifs.",
         "Lorsqu'une offre est faite, les coordonnées complètes de l'acquéreur ne sont transmises au vendeur qu'une fois l'offre acceptée.",
         "Les documents du dossier de vente ne sont visibles que par les acquéreurs à qui le vendeur les a partagés.",
@@ -677,18 +677,18 @@ const privacySections: readonly LegalSection[] = [
     title: "7. Destinataires et prestataires",
     blocks: [
       para(
-        "Vos données sont traitées par l'équipe Leenkey et par les prestataires techniques suivants, qui n'en font usage que pour nous rendre leur service :",
+        "Vos données sont traitées par l'équipe Leenkey et par les prestataires techniques suivants, qui n'en font usage que pour nous rendre leur service\u00A0:",
       ),
       list(
-        "Vercel Inc. (États-Unis) : hébergement du site, serveurs de calcul à Paris, et mesure d'audience sans cookie (Vercel Web Analytics).",
-        "Supabase Inc. (États-Unis) : base de données, comptes et fichiers ; données hébergées dans l'Union européenne.",
-        "Stripe Payments Europe (Irlande) : paiement des formules et factures.",
-        "Anthropic PBC (États-Unis) : modèle d'intelligence artificielle de l'assistant et de l'analyse de valeur rédigée.",
-        "Resend (États-Unis) : envoi des emails.",
-        "Google (Gmail) : boîte de réception de l'équipe Leenkey, qui reçoit les demandes d'analyse de valeur, les rapports demandés et les messages du formulaire de contact.",
-        "Google (Google Maps Platform) : affichage des cartes, qui reçoit l'adresse IP du visiteur et la zone affichée, jamais l'adresse exacte d'un bien.",
-        "IGN, Géoplateforme (France) : suggestion et localisation des adresses saisies par les vendeurs, sans nom, email ni adresse IP.",
-        "Google (Google Analytics) : mesure d'audience, seulement après votre accord.",
+        "Vercel Inc. (États-Unis)\u00A0: hébergement du site, serveurs de calcul à Paris, et mesure d'audience sans cookie (Vercel Web Analytics).",
+        "Supabase Inc. (États-Unis)\u00A0: base de données, comptes et fichiers\u00A0; données hébergées dans l'Union européenne.",
+        "Stripe Payments Europe (Irlande)\u00A0: paiement des formules et factures.",
+        "Anthropic PBC (États-Unis)\u00A0: modèle d'intelligence artificielle de l'assistant et de l'analyse de valeur rédigée.",
+        "Resend (États-Unis)\u00A0: envoi des emails.",
+        "Google (Gmail)\u00A0: boîte de réception de l'équipe Leenkey, qui reçoit les demandes d'analyse de valeur, les rapports demandés et les messages du formulaire de contact.",
+        "Google (Google Maps Platform)\u00A0: affichage des cartes, qui reçoit l'adresse IP du visiteur et la zone affichée, jamais l'adresse exacte d'un bien.",
+        "IGN, Géoplateforme (France)\u00A0: suggestion et localisation des adresses saisies par les vendeurs, sans nom, email ni adresse IP.",
+        "Google (Google Analytics)\u00A0: mesure d'audience, seulement après votre accord.",
       ),
       para(
         "Vos données ne sont jamais vendues. Elles peuvent être communiquées aux autorités dans les cas prévus par la loi.",
@@ -700,7 +700,7 @@ const privacySections: readonly LegalSection[] = [
     title: "8. Intelligence artificielle",
     blocks: [
       p(
-        "Les fonctionnalités qui utilisent l'intelligence artificielle sont signalées comme telles. Les questions posées à l'assistant et les textes nécessaires à sa réponse (par exemple la description d'une annonce) sont transmis à Anthropic pour produire la réponse. Aucun justificatif de financement ni aucune pièce d'identité ne lui est transmis. Les échanges avec l'assistant sont enregistrés ; la dernière conversation reste affichée dans votre espace, et l'équipe Leenkey peut les relire pour la qualité du service. Le détail figure sur la page ",
+        "Les fonctionnalités qui utilisent l'intelligence artificielle sont signalées comme telles. Les questions posées à l'assistant et les textes nécessaires à sa réponse (par exemple la description d'une annonce) sont transmis à Anthropic pour produire la réponse. Aucun justificatif de financement ni aucune pièce d'identité ne lui est transmis. Les échanges avec l'assistant sont enregistrés\u00A0; la dernière conversation reste affichée dans votre espace, et l'équipe Leenkey peut les relire pour la qualité du service. Le détail figure sur la page ",
         { link: "Intelligence artificielle", href: "/intelligence-artificielle" },
         ".",
       ),
@@ -715,18 +715,18 @@ const privacySections: readonly LegalSection[] = [
         "Leenkey conserve les données personnelles uniquement pendant la durée nécessaire aux finalités pour lesquelles elles sont collectées, sous réserve des obligations légales et des nécessités de conservation de preuves.",
       ),
       list(
-        "Comptes utilisateurs : les informations du profil sont conservées pendant l'utilisation du compte. En cas d'inactivité prolongée, Leenkey pourra procéder à sa suppression après information préalable de l'utilisateur, selon une durée maximale de 3 ans d'inactivité, sauf justification particulière.",
-        "Biens, annonces, photos, messages, visites et conversations avec l'assistant IA dans l'espace personnel : les données sont conservées pendant la gestion du dossier immobilier, puis pendant une durée maximale de 12 mois après sa clôture, sauf suppression anticipée demandée par l'utilisateur ou nécessité justifiée de conservation.",
-        "Offres d'achat et réponses : conservées pendant la gestion du dossier. Les éléments nécessaires à la preuve d'une opération ou à la défense des droits pourront ensuite faire l'objet d'un archivage à accès restreint, pendant une durée maximale de 5 ans, sous réserve des délais légaux applicables.",
-        "Documents immobiliers : conservés pendant la gestion du dossier, puis supprimés dans un délai maximal de 6 mois après sa clôture, sauf obligation légale ou nécessité particulière dûment justifiée.",
-        "Pièces d'identité et justificatifs financiers éventuellement collectés : conservés uniquement pendant la durée nécessaire à la finalité annoncée. Ils sont supprimés dès qu'ils ne sont plus nécessaires, selon une procédure spécifique de suppression.",
-        "Analyses de valeur réalisées sans compte : 12 mois après leur création.",
-        "Conversations avec l'assistant du site sans compte : 30 jours. L'empreinte d'adresse IP utilisée pour limiter le nombre de questions est effacée le lendemain.",
-        "Empreintes d'adresses IP utilisées pour limiter les tentatives abusives : 48 heures au maximum.",
-        "Demandes de contact et échanges avec Leenkey : conservés pendant le traitement de la demande. Les données nécessaires à la prospection commerciale peuvent être conservées jusqu'à 3 ans après le dernier contact volontaire de la personne concernée, sous réserve de son droit d'opposition. Les échanges contractuels ou les réclamations peuvent être conservés plus longtemps lorsque cela est justifié.",
-        "Factures et pièces comptables : 10 ans conformément aux obligations légales.",
-        "Preuves de commande et conditions contractuelles acceptées : conservées pendant la durée nécessaire à l'exécution du contrat, puis archivées lorsque cela est justifié par les obligations légales ou la défense des droits de Leenkey, dans les limites des délais de prescription applicables.",
-        "Cookies et autres traceurs : selon les durées précisées dans la politique de cookies.",
+        "Comptes utilisateurs\u00A0: les informations du profil sont conservées pendant l'utilisation du compte. En cas d'inactivité prolongée, Leenkey pourra procéder à sa suppression après information préalable de l'utilisateur, selon une durée maximale de 3 ans d'inactivité, sauf justification particulière.",
+        "Biens, annonces, photos, messages, visites et conversations avec l'assistant IA dans l'espace personnel\u00A0: les données sont conservées pendant la gestion du dossier immobilier, puis pendant une durée maximale de 12 mois après sa clôture, sauf suppression anticipée demandée par l'utilisateur ou nécessité justifiée de conservation.",
+        "Offres d'achat et réponses\u00A0: conservées pendant la gestion du dossier. Les éléments nécessaires à la preuve d'une opération ou à la défense des droits pourront ensuite faire l'objet d'un archivage à accès restreint, pendant une durée maximale de 5 ans, sous réserve des délais légaux applicables.",
+        "Documents immobiliers\u00A0: conservés pendant la gestion du dossier, puis supprimés dans un délai maximal de 6 mois après sa clôture, sauf obligation légale ou nécessité particulière dûment justifiée.",
+        "Pièces d'identité et justificatifs financiers éventuellement collectés\u00A0: conservés uniquement pendant la durée nécessaire à la finalité annoncée. Ils sont supprimés dès qu'ils ne sont plus nécessaires, selon une procédure spécifique de suppression.",
+        "Analyses de valeur réalisées sans compte\u00A0: 12 mois après leur création.",
+        "Conversations avec l'assistant du site sans compte\u00A0: 30 jours. L'empreinte d'adresse IP utilisée pour limiter le nombre de questions est effacée le lendemain.",
+        "Empreintes d'adresses IP utilisées pour limiter les tentatives abusives\u00A0: 48 heures au maximum.",
+        "Demandes de contact et échanges avec Leenkey\u00A0: conservés pendant le traitement de la demande. Les données nécessaires à la prospection commerciale peuvent être conservées jusqu'à 3 ans après le dernier contact volontaire de la personne concernée, sous réserve de son droit d'opposition. Les échanges contractuels ou les réclamations peuvent être conservés plus longtemps lorsque cela est justifié.",
+        "Factures et pièces comptables\u00A0: 10 ans conformément aux obligations légales.",
+        "Preuves de commande et conditions contractuelles acceptées\u00A0: conservées pendant la durée nécessaire à l'exécution du contrat, puis archivées lorsque cela est justifié par les obligations légales ou la défense des droits de Leenkey, dans les limites des délais de prescription applicables.",
+        "Cookies et autres traceurs\u00A0: selon les durées précisées dans la politique de cookies.",
       ),
       para(
         "À l'expiration de ces durées, les données sont supprimées ou anonymisées. Lorsque leur conservation reste nécessaire pour respecter une obligation légale ou défendre un droit, elles sont placées en archivage à accès restreint.",
@@ -741,7 +741,7 @@ const privacySections: readonly LegalSection[] = [
     title: "10. Transferts hors de l'Union européenne",
     blocks: [
       para(
-        "Certains prestataires sont établis aux États-Unis ou peuvent y accéder aux données. Ces transferts sont encadrés par les garanties prévues par le RGPD : décision d'adéquation de la Commission européenne pour les entreprises certifiées au cadre de protection des données UE–États-Unis, ou clauses contractuelles types de la Commission européenne.",
+        "Certains prestataires sont établis aux États-Unis ou peuvent y accéder aux données. Ces transferts sont encadrés par les garanties prévues par le RGPD\u00A0: décision d'adéquation de la Commission européenne pour les entreprises certifiées au cadre de protection des données UE–États-Unis, ou clauses contractuelles types de la Commission européenne.",
       ),
     ],
   },
@@ -750,7 +750,7 @@ const privacySections: readonly LegalSection[] = [
     title: "11. Sécurité",
     blocks: [
       para(
-        "Nous protégeons vos données par des mesures adaptées : connexions chiffrées, mots de passe jamais stockés en clair, accès limité selon le rôle de chacun et vérifié par la base de données, liens temporaires pour les fichiers privés et limitation des tentatives répétées. En cas de violation de données présentant un risque pour vous, nous vous en informons dans les conditions prévues par la loi.",
+        "Nous protégeons vos données par des mesures adaptées\u00A0: connexions chiffrées, mots de passe jamais stockés en clair, accès limité selon le rôle de chacun et vérifié par la base de données, liens temporaires pour les fichiers privés et limitation des tentatives répétées. En cas de violation de données présentant un risque pour vous, nous vous en informons dans les conditions prévues par la loi.",
       ),
     ],
   },
@@ -766,7 +766,7 @@ const privacySections: readonly LegalSection[] = [
         ". Nous vous répondons dans un délai d'un mois, et pouvons vous demander un justificatif d'identité en cas de doute raisonnable.",
       ),
       p(
-        "Vous pouvez adresser une réclamation à la CNIL : ",
+        "Vous pouvez adresser une réclamation à la CNIL\u00A0: ",
         { link: "cnil.fr", href: "https://www.cnil.fr" },
         ".",
       ),
@@ -828,7 +828,7 @@ const reportingSections: readonly LegalSection[] = [
     title: "2. Contenus interdits",
     blocks: [
       para(
-        "Sont notamment interdits : les annonces fictives, les contenus frauduleux ou trompeurs, l'usurpation d'identité, les annonces ou messages discriminatoires, la diffusion de données personnelles d'autrui sans droit, les atteintes au droit d'auteur, les fichiers malveillants, les messages menaçants ou injurieux, le démarchage et la publicité dans la messagerie, et tout contenu contraire à la loi. Une information immobilière inexacte ou dépassée doit être corrigée sans délai par son auteur.",
+        "Sont notamment interdits\u00A0: les annonces fictives, les contenus frauduleux ou trompeurs, l'usurpation d'identité, les annonces ou messages discriminatoires, la diffusion de données personnelles d'autrui sans droit, les atteintes au droit d'auteur, les fichiers malveillants, les messages menaçants ou injurieux, le démarchage et la publicité dans la messagerie, et tout contenu contraire à la loi. Une information immobilière inexacte ou dépassée doit être corrigée sans délai par son auteur.",
       ),
     ],
   },
@@ -840,7 +840,7 @@ const reportingSections: readonly LegalSection[] = [
         "Chaque annonce est relue par l'équipe Leenkey avant sa publication. Leenkey examine aussi les signalements reçus et peut repérer des incohérences. Ces contrôles ne garantissent pas la conformité de tous les contenus.",
       ),
       para(
-        "Selon la gravité, les mesures peuvent être : une demande de correction, le refus de publier une annonce, sa suspension ou son retrait, un avertissement adressé à l'auteur d'un message, la suspension de son compte. Elles restent proportionnées.",
+        "Selon la gravité, les mesures peuvent être\u00A0: une demande de correction, le refus de publier une annonce, sa suspension ou son retrait, un avertissement adressé à l'auteur d'un message, la suspension de son compte. Elles restent proportionnées.",
       ),
     ],
   },
@@ -849,7 +849,7 @@ const reportingSections: readonly LegalSection[] = [
     title: "4. Signaler un contenu",
     blocks: [
       para(
-        "Depuis une conversation, le menu de la conversation propose « Signaler la conversation » : indiquez le motif, il est transmis à l'équipe Leenkey avec la conversation.",
+        "Depuis une conversation, le menu de la conversation propose «\u00A0Signaler la conversation\u00A0»\u00A0: indiquez le motif, il est transmis à l'équipe Leenkey avec la conversation.",
       ),
       write(
         "Pour une annonce ou tout autre contenu, écrivez à ",
@@ -884,14 +884,16 @@ const reportingSections: readonly LegalSection[] = [
     title: "7. Outils automatiques",
     blocks: [
       para(
-        "Aucun outil automatique ne prend de décision de modération : toute décision de refus, de retrait ou de suspension est prise par une personne de l'équipe Leenkey.",
+        "Aucun outil automatique ne prend de décision de modération\u00A0: toute décision de refus, de retrait ou de suspension est prise par une personne de l'équipe Leenkey.",
       ),
     ],
   },
   {
     id: "contact",
     title: "8. Point de contact",
-    blocks: [write("Pour les signalements, les contestations et les demandes des autorités : ")],
+    blocks: [
+      write("Pour les signalements, les contestations et les demandes des autorités\u00A0: "),
+    ],
   },
   {
     id: "mise-a-jour",
@@ -919,19 +921,19 @@ const aiSections: readonly LegalSection[] = [
     title: "1. Ce que fait l'assistant",
     blocks: [
       para(
-        "Dans votre espace vendeur, l'assistant Leenkey répond à vos questions sur la vente de votre bien, à partir de notre base de questions fréquentes et des informations de votre espace. Il peut aussi vous proposer un texte : une description d'annonce, une réponse à un message.",
+        "Dans votre espace vendeur, l'assistant Leenkey répond à vos questions sur la vente de votre bien, à partir de notre base de questions fréquentes et des informations de votre espace. Il peut aussi vous proposer un texte\u00A0: une description d'annonce, une réponse à un message.",
       ),
       para(
-        "Dans votre espace acquéreur et depuis une annonce, il cherche des annonces à partir de votre demande, répond à vos questions à partir de ce que l'annonce publie et de notre base de questions fréquentes, et peut préparer le brouillon de votre offre d'achat avec le prix que vous lui indiquez : vous complétez, relisez et envoyez votre offre vous-même.",
+        "Dans votre espace acquéreur et depuis une annonce, il cherche des annonces à partir de votre demande, répond à vos questions à partir de ce que l'annonce publie et de notre base de questions fréquentes, et peut préparer le brouillon de votre offre d'achat avec le prix que vous lui indiquez\u00A0: vous complétez, relisez et envoyez votre offre vous-même.",
       ),
       para(
-        "Sur la page d'une annonce, le « Résumé par l'assistant » reprend en deux phrases ce que le vendeur a publié.",
+        "Sur la page d'une annonce, le «\u00A0Résumé par l'assistant\u00A0» reprend en deux phrases ce que le vendeur a publié.",
       ),
       para(
         "Sur le site, sans compte, il répond à vos questions sur nos formules et vous aide à souscrire, à partir de nos formules et de notre FAQ seulement.",
       ),
       para(
-        "L'analyse de valeur d'un bien est calculée par notre moteur, sans intelligence artificielle ; l'assistant n'en rédige que le commentaire.",
+        "L'analyse de valeur d'un bien est calculée par notre moteur, sans intelligence artificielle\u00A0; l'assistant n'en rédige que le commentaire.",
       ),
     ],
   },

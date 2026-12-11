@@ -32,7 +32,9 @@ const t = fr.saleFile.seller.share;
  * access alone). `onConfirm` gets the documents to share now (not those
  * already shared) and gives back the error to show, null once done (the
  * parent then closes it). Mounted while open: each opening starts from what
- * is shared.
+ * is shared. Also the choice of the pieces sent to the notary (DECISIONS.md
+ * 2026-12-10): nothing shared, `initialIds` ticked (the selection kept), its
+ * own message when nothing is ticked.
  */
 export function ShareDialog({
   title,
@@ -40,6 +42,8 @@ export function ShareDialog({
   documents,
   sharedIds,
   grant = false,
+  initialIds = [],
+  noneChosen = t.noneChosen,
   confirmLabel,
   onConfirm,
   onClose,
@@ -50,12 +54,18 @@ export function ShareDialog({
   sharedIds: readonly string[];
   /** An access request: the confirmation may share nothing new. */
   grant?: boolean;
+  /** Ticked at the opening besides what is shared (a selection kept). */
+  initialIds?: readonly string[];
+  /** What is said when nothing new is ticked. */
+  noneChosen?: string;
   /** The label of the confirmation, from the number of documents to share now. */
   confirmLabel: (count: number) => string;
   onConfirm: (documentIds: string[]) => Promise<string | null>;
   onClose: () => void;
 }) {
-  const [selected, setSelected] = useState<string[]>(() => [...sharedIds]);
+  const [selected, setSelected] = useState<string[]>(() => [
+    ...new Set([...sharedIds, ...initialIds.filter((id) => documents.some((d) => d.id === id))]),
+  ]);
   const [error, setError] = useState<string | null>(null);
   const [working, start] = useTransition();
   const groups = shareGroups(documents, sharedIds);
@@ -82,7 +92,7 @@ export function ShareDialog({
         if (documents.length > 0 && toShare.length === 0) {
           // A request may be granted with what is shared already, never with nothing.
           if (!grant || selected.length === 0) {
-            return setError(grant ? t.noneGranted : t.noneChosen);
+            return setError(grant ? t.noneGranted : noneChosen);
           }
         }
         setError(null);

@@ -2,7 +2,7 @@ import "server-only";
 import { LEASE_KINDS, OCCUPANCY_OPTIONS } from "@/lib/validations/property";
 import { DPE_CLASSES } from "@/lib/validations/search";
 import { createClient } from "@/lib/supabase/server";
-import { sellerAnalysis } from "./analysis-view";
+import { analysisDate, sellerAnalysis } from "./analysis-view";
 import { buildChecklist, type FiledDocument } from "./checklist";
 import type { Characteristics } from "@/lib/validations/property";
 import {
@@ -80,7 +80,7 @@ async function readDocuments(
       title: row.title,
       createdAt: row.created_at,
       covers: row.covers,
-      documentDate: analysis?.analysis?.quality === "ok" ? analysis.analysis.date : null,
+      documentDate: analysisDate(analysis),
     })),
   };
 }
@@ -204,7 +204,7 @@ export async function sellerFileReviews(
       title: row.title,
       createdAt: row.created_at,
       covers: row.covers,
-      documentDate: analysis?.analysis?.quality === "ok" ? analysis.analysis.date : null,
+      documentDate: analysisDate(analysis),
     }));
     const c = property.characteristics;
     const checklist = buildChecklist(

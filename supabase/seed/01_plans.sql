@@ -53,7 +53,10 @@ create temporary table seed_entitlements on commit drop as
 select p.plan::public.plan_code as plan, f.feature::public.plan_feature as feature
 from (values ('accompagne'), ('serenite')) as p(plan)
 cross join (values ('advisor'), ('human_price_strategy'), ('human_listing_review'),
-                   ('human_offer_analysis'), ('negotiation_support')) as f(feature)
+                   ('human_offer_analysis'), ('negotiation_support'),
+                   -- « Assistant étendu » (DECISIONS.md 2026-12-10): the full
+                   -- analysis of the documents, the answers to the buyers from them.
+                   ('ai_extended')) as f(feature)
 union all
 select 'serenite'::public.plan_code, f.feature::public.plan_feature
 from (values ('sale_file_building'), ('deep_document_review'),

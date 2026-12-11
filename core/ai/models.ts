@@ -1,13 +1,21 @@
 // Models of the assistant (SPEC-V2 section 3), never written anywhere else.
 // The identifiers can be changed without a deployment of code
-// (AI_MODEL_FAST, AI_MODEL_SMART). A model given here must accept adaptive
-// thinking and the effort setting: Claude Sonnet 5.5 and Claude Opus 5.5 do.
+// (AI_MODEL_FAST, AI_MODEL_SMART, AI_MODEL_QUICK). The fast and the smart
+// models must accept adaptive thinking and the effort setting: Claude
+// Sonnet 5.5 and Claude Opus 5.5 do. The quick model is called without
+// either (QUICK_READ_SETTINGS).
 
 export const MODELS = {
   /** Conversation, suggestions, pre-analysis: where speed counts. */
   fast: process.env.AI_MODEL_FAST || "claude-sonnet-5-5",
   /** Documents of the sale, an offer explained, the daily brief of the admin. */
   smart: process.env.AI_MODEL_SMART || "claude-opus-5-5",
+  /**
+   * The quick read of a document of a property without `ai_extended`
+   * (DECISIONS.md 2026-12-10): its type, its date, its validity. The
+   * cheapest model.
+   */
+  quick: process.env.AI_MODEL_QUICK || "claude-haiku-5-5",
 } as const;
 
 /**
@@ -63,13 +71,33 @@ export const ATTACHMENT_SETTINGS = {
 } as const;
 
 /**
+ * The quick read of a document (DECISIONS.md 2026-12-10): one call of
+ * MODELS.quick, not streamed, without thinking; its answer is a small JSON
+ * (about 100 tokens). Only the beginning of the document is sent: its first
+ * pages as a file, or the first characters of its text (`maxChars`, about
+ * 2 500 tokens) when it is longer. Nobody waits for it on a screen.
+ */
+export const QUICK_READ_SETTINGS = {
+  maxTokens: 1_000,
+  /** Pages of a PDF sent as a file; beyond, its text. */
+  maxPages: 3,
+  /** Characters of extracted text sent at most. */
+  maxChars: 8_000,
+  timeoutMs: 30_000,
+  maxRetries: 2,
+} as const;
+
+/**
  * Prices of the models in dollars per million tokens (input, output), as
- * verified on 2026-10-15 (SPEC-V2 section 3, DECISIONS.md): the cost of the
- * back office (/admin/assistant, L1-30d) is shown from them, an indication
- * only (tokens read from the cache cost less, written to it a little more).
- * A model not listed shows its tokens without a cost.
+ * verified on 2026-10-15 (SPEC-V2 section 3, DECISIONS.md), Haiku added on
+ * 2026-12-10: the cost of the back office (/admin/assistant, L1-30d) is shown
+ * from them, an indication only (tokens read from the cache cost less,
+ * written to it a little more). A model not listed shows its tokens without
+ * a cost there; the budget of the month counts it at the highest price
+ * (core/ai/budget.ts).
  */
 export const MODEL_PRICES_USD: Record<string, { input: number; output: number }> = {
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
   "claude-sonnet-5-5": { input: 2, output: 10 },
   "claude-opus-5-5": { input: 4, output: 20 },
 };

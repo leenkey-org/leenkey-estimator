@@ -1,4 +1,5 @@
 import "server-only";
+import { monthCostUsd, parisMonth } from "@/core/ai/budget";
 import { requireAdmin } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import type { AiLogContext } from "@/lib/validations/admin-assistant";
@@ -113,6 +114,51 @@ export async function adminAiUsage(days = AI_USAGE_DAYS): Promise<QueryResult<Us
       cacheReadTokens: Number(row.cache_read_tokens),
       cacheWriteTokens: Number(row.cache_write_tokens),
     })),
+  };
+}
+
+export type AiMonth = {
+  /** Dollars, every model of the month (an unknown one at the highest price). */
+  estimateUsd: number;
+  /** The thresholds of the budget already told to the team this month. */
+  alertsSent: number[];
+};
+
+/**
+ * The month in progress (DECISIONS.md 2026-12-10): its estimated cost from
+ * the tokens logged (ai_month_usage) and the alerts of the budget sent
+ * (ai_budget_alerts, read by the team), with the session of the admin.
+ */
+export async function adminAiMonth(): Promise<QueryResult<AiMonth>> {
+  const admin = await requireAdmin();
+  const supabase = await createClient();
+  const [usage, alerts] = await Promise.all([
+    supabase.rpc("ai_month_usage", {}),
+    supabase.from("ai_budget_alerts").select("month, threshold_usd, sent_at"),
+  ]);
+  const failure = usage.error ?? alerts.error;
+  if (failure || !usage.data || !alerts.data) {
+    logFailure("month", failure ?? {}, admin.id);
+    return { ok: false, error: "unavailable" };
+  }
+  const month = parisMonth(new Date());
+  return {
+    ok: true,
+    data: {
+      estimateUsd: monthCostUsd(
+        usage.data.map((row) => ({
+          model: row.model,
+          inputTokens: Number(row.input_tokens),
+          outputTokens: Number(row.output_tokens),
+          cacheReadTokens: Number(row.cache_read_tokens),
+          cacheWriteTokens: Number(row.cache_write_tokens),
+        })),
+      ),
+      alertsSent: alerts.data
+        .filter((row) => row.month === month && row.sent_at !== null)
+        .map((row) => row.threshold_usd)
+        .sort((a, b) => a - b),
+    },
   };
 }
 

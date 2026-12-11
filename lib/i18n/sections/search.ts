@@ -97,7 +97,7 @@ export const frSearch = {
     parking: "Parking",
     elevator: "Ascenseur",
     minAboveMax: "Le maximum doit être supérieur ou égal au minimum.",
-    tooHigh: "Montant trop élevé : 1 000 000 000 € au plus.",
+    tooHigh: "Montant trop élevé\u00A0: 1 000 000 000 € au plus.",
     clear: "Tout effacer",
     show: (count: number) =>
       count === 0 ? "Aucun bien" : count === 1 ? "Voir 1 bien" : `Voir ${count}\u00A0biens`,
@@ -172,7 +172,7 @@ export const frSearch = {
     noListingTitle: "Aucun bien en vente pour le moment.",
   },
   error:
-    "Ça n'a pas fonctionné. Réessayez dans un instant ; si le problème continue, écrivez-nous.",
+    "Ça n'a pas fonctionné. Réessayez dans un instant\u00A0; si le problème continue, écrivez-nous.",
   retry: "Réessayer",
   card: {
     publishedToday: "Publié aujourd'hui",

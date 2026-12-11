@@ -15,6 +15,7 @@ import { Input } from "@/components/shared/input";
 import { LinkTabs } from "@/components/shared/link-tabs";
 import { SectionTitle } from "@/components/shared/section-title";
 import { StatTile } from "@/components/shared/stat-tile";
+import { AI_MONTHLY_BUDGET } from "@/core/ai/budget";
 import { requireAdmin } from "@/core/auth/session";
 import {
   EmbedButton,
@@ -26,6 +27,7 @@ import {
   AI_LOG_LIMIT,
   AI_USAGE_DAYS,
   adminAiConversations,
+  adminAiMonth,
   adminAiUsage,
   adminKnowledge,
   type KnowledgeRow,
@@ -216,6 +218,41 @@ async function JournalTab({ query }: { query: AssistantQuery }) {
   );
 }
 
+/** The month in progress against the budget (DECISIONS.md 2026-12-10). */
+async function MonthBudget() {
+  const month = await adminAiMonth();
+  if (!month.ok) {
+    return (
+      <InlineAlert tone="danger" action={retry(assistantHref({ tab: "consommation" }))}>
+        {t.usage.month.error}
+      </InlineAlert>
+    );
+  }
+  const dollars = (value: number) => `${formatInteger(value)}\u00A0$`;
+  const alerts = AI_MONTHLY_BUDGET.alertsUsd.filter(
+    (threshold) => threshold < AI_MONTHLY_BUDGET.capUsd,
+  );
+  return (
+    <section aria-labelledby="budget-du-mois" className={`flex flex-col gap-3 ${box}`}>
+      <SectionTitle id="budget-du-mois">{t.usage.month.title}</SectionTitle>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatTile
+          value={t.usage.costValue(month.data.estimateUsd)}
+          label={t.usage.month.estimate}
+        />
+      </div>
+      <p className="text-lk-secondary text-pretty text-lk-ink-2">
+        {t.usage.month.budget(dollars(AI_MONTHLY_BUDGET.capUsd), alerts.map(dollars).join(" et "))}
+      </p>
+      {month.data.alertsSent.length > 0 ? (
+        <p className="text-lk-caption text-lk-ink-3">
+          {t.usage.month.alertsSent(month.data.alertsSent.map(dollars).join(", "))}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 async function UsageTab() {
   const usage = await adminAiUsage();
   if (!usage.ok) {
@@ -232,6 +269,7 @@ async function UsageTab() {
   const now = new Date();
   return (
     <>
+      <MonthBudget />
       <p className="text-lk-secondary text-lk-ink-2">
         {environment} · {t.usage.days(AI_USAGE_DAYS)}
       </p>

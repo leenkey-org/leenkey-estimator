@@ -63,7 +63,7 @@ const feedback = (page: Page, text: string | RegExp) =>
   page.getByRole("status").filter({ hasText: text });
 
 // Local stack: no RESEND_API_KEY, or one with EMAIL_TEST_INBOX (.env.local).
-const EMAIL_NOTE = /Email non envoyé : environnement local\.|Email envoyé à la boîte de test/;
+const EMAIL_NOTE = /Email non envoyé\s: environnement local\.|Email envoyé à la boîte de test/;
 
 async function expectNoSeriousViolation(page: Page) {
   // The title arrives with the streamed metadata: wait for it before axe.
@@ -250,7 +250,7 @@ test.describe("bureau", () => {
     // Seed: LK-0006 has one photo and a description of 232 characters.
     await expect(line).toContainText("À vérifier");
     await expect(line).toContainText(
-      /À vérifier : 1[\s\u00A0]photo sur 6 conseillées, description courte \(232[\s\u00A0]caractères\)\./,
+      /À vérifier\s: 1[\s\u00A0]photo sur 6 conseillées, description courte \(232[\s\u00A0]caractères\)\./,
     );
 
     // L1-30d: the list as filtered, as a file; nothing for anyone else.
@@ -314,7 +314,7 @@ test.describe("téléphone", () => {
     const card = cards.getByRole("listitem").filter({ hasText: "LK-0006" });
     await expect(card).toHaveCount(1);
     // L1-30d: the pre-analysis in the card (AdminAnnonces).
-    await expect(card).toContainText(/Pré-analyse · À vérifier : 1[\s\u00A0]photo sur 6/);
+    await expect(card).toContainText(/Pré-analyse · À vérifier\s: 1[\s\u00A0]photo sur 6/);
     await expectNoSeriousViolation(page);
 
     const open = card.getByRole("button", { name: "Refuser", exact: true });

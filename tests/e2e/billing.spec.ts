@@ -454,12 +454,12 @@ test("rétractation à rembourser, remboursement dans Stripe, puis avoir pour l'
   const row = table
     .getByRole("row")
     .filter({ hasText: "LK-0009" })
-    .filter({ hasText: /Dû : 510\s€/ })
+    .filter({ hasText: /Dû\s: 510\s€/ })
     .filter({ hasText: "Rétractation – Remboursement en attente" });
   await expect(row).toHaveCount(1);
   await expect(row).toContainText(day.format(new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)));
   await expect(row.getByText(/^Avoir /)).toHaveCount(0);
-  await expect(row).toContainText(/Rétractation de 1\s500\s€ en 2\spaiements : reste 1\s500\s€/);
+  await expect(row).toContainText(/Rétractation de 1\s500\s€ en 2\spaiements\s: reste 1\s500\s€/);
   await expect(row).toContainText("Le vendeur revient à Autonomie");
   const stripe = row.getByRole("link", { name: /^Rembourser dans Stripe/ });
   const href = (await stripe.getAttribute("href")) ?? "";
@@ -502,8 +502,8 @@ test("rétractation à rembourser, remboursement dans Stripe, puis avoir pour l'
     .filter({ hasText: "LK-0009" })
     .filter({ hasText: "Rétractation – Remboursement en attente" });
   await expect(waiting).toHaveCount(1);
-  await expect(waiting).toContainText(/Dû : 990\s€/);
-  await expect(waiting).toContainText(/en 2\spaiements : reste 990\s€/);
+  await expect(waiting).toContainText(/Dû\s: 990\s€/);
+  await expect(waiting).toContainText(/en 2\spaiements\s: reste 990\s€/);
 
   // The seller sees the payment refunded and its credit note on the page of the plans.
   const context = await browser.newContext({ baseURL });

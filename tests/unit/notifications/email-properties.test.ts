@@ -306,10 +306,10 @@ describe("the line in the emails", () => {
     const gone = { ...offer, data: { ...offer.data, property_id: DELETED } };
     const lines = await properties();
     const deleted = await renderNotificationEmail(planned([gone]), undefined, lines);
-    expect(deleted?.text).toContain("Bien : Bel appartement lumineux avec balcon");
+    expect(deleted?.text).toContain("Bien\u00A0: Bel appartement lumineux avec balcon");
     expect(deleted?.text).not.toContain("Appartement ·");
     const unread = await renderNotificationEmail(planned([offer]));
-    expect(unread?.text).toContain("Bien : Bel appartement lumineux avec balcon");
+    expect(unread?.text).toContain("Bien\u00A0: Bel appartement lumineux avec balcon");
     const messages = await renderNotificationEmail(planned([message]));
     expect(messages?.text).not.toContain("Bien :");
   });

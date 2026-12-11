@@ -21,7 +21,9 @@ export type RateBucket =
   | "report"
   | "estimate"
   /** Per account, not per address (allowAccount): the PDFs of /vendeur/formule/document. */
-  | "document";
+  | "document"
+  /** The page and the downloads of a sale file sent to a notary (DECISIONS.md 2026-12-10). */
+  | "notary";
 
 /** The limits of rate_limit_hit, in requests per window (tests/unit/security). */
 export const RATE_LIMITS: Record<RateBucket, { limit: number; windowSeconds: number }> = {
@@ -32,6 +34,7 @@ export const RATE_LIMITS: Record<RateBucket, { limit: number; windowSeconds: num
   report: { limit: 5, windowSeconds: 3600 },
   estimate: { limit: 20, windowSeconds: 3600 },
   document: { limit: 30, windowSeconds: 900 },
+  notary: { limit: 60, windowSeconds: 900 },
 };
 
 const hmac = (key: string, text: string) => createHmac("sha256", key).update(text).digest("hex");

@@ -158,6 +158,10 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
     await seller.getByText("Voir le détail", { exact: true }).first().click();
     await expect(seller.getByText("Points clés").first()).toBeVisible();
     await expect(seller.getByText(MENTION).first()).toBeVisible();
+    // LK-0001 is under Accompagné (`ai_extended`, DECISIONS.md 2026-12-10):
+    // the full analysis, never the quick read nor the example.
+    await expect(seller.getByText("Lecture rapide", { exact: true })).toHaveCount(0);
+    await expect(seller.getByRole("region", { name: "Exemple d'analyse complète" })).toHaveCount(0);
     await expectNoSeriousViolation(seller);
   });
 
@@ -166,7 +170,7 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
       fileName: "pv.pdf",
       type: "pv_ag",
       title: PV,
-      shown: /Document à vérifier : illisible\./,
+      shown: /Document à vérifier\s: illisible\./,
     });
     await expect(
       seller.getByRole("button", { name: `Afficher sur l'annonce : ${PV}` }),
@@ -263,7 +267,7 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
     await expect(alert).toBeVisible();
     await expect(seller.getByText("Litige dans la copropriété", { exact: true })).toBeVisible();
     await expect(
-      seller.getByText(/« PV litige test » mentionne une procédure en cours/),
+      seller.getByText(/«\sPV litige test\s» mentionne une procédure en cours/),
     ).toBeVisible();
     await expect(seller.getByRole("link", { name: "Modifier ma réponse" })).toHaveAttribute(
       "href",
@@ -337,4 +341,61 @@ test("analyse des documents : aide à la lecture, document à vérifier, annonce
     await expect(seller.getByRole("link", { name: OLD, exact: true })).toHaveCount(0);
     await expect(item).toHaveCount(0);
   });
+});
+
+// « IA par formule » (DECISIONS.md 2026-12-10): LK-0002 of seller_a is under
+// Autonomie (no `ai_extended`). A document filed gets a quick read (its type,
+// its date, its validity), never a summary; the tab shows once an example of
+// the full analysis, labelled « Exemple », with the plans that include it. At
+// 1 280 px, then at 390 px, where the document is removed.
+test("Autonomie : lecture rapide d'un document et exemple d'analyse complète", async ({
+  browser,
+  baseURL,
+  request,
+}) => {
+  test.setTimeout(180_000);
+  const base = baseURL ?? "http://localhost:3100";
+  const HOUSE = "5eed1000-0000-4000-8000-000000000002";
+  const HOUSE_TAB = `/vendeur/biens/${HOUSE}/documents`;
+  const DPE = "DPE lecture rapide test";
+  for (const phone of [false, true]) {
+    const seller = await openBrowser(browser, base, phone);
+    await signIn(seller, "seller_a", HOUSE_TAB);
+    const example = seller.getByRole("region", { name: "Exemple d'analyse complète" });
+    if (!phone) {
+      await expect(example).toHaveCount(0);
+      await fileAndAnalyse(seller, request, {
+        fileName: "dpe-rapide.pdf",
+        type: "dpe",
+        title: DPE,
+        shown: "Lecture rapide",
+      });
+    }
+    // The quick read: the date read, the end of validity written in the
+    // document (the model of the tests: 14 March 2025, 10 years), no summary.
+    await expect(seller.getByText(/Document daté du 14\smars\s2025/).first()).toBeVisible();
+    await expect(
+      seller.getByText(/Fin de validité indiquée dans le document\s: 14\smars\s2035/).first(),
+    ).toBeVisible();
+    await expect(
+      seller.getByText("Résumé de l'assistant de test pour le vendeur (dpe)."),
+    ).toHaveCount(0);
+    // The example, never their document.
+    await expect(example).toBeVisible();
+    await expect(example.getByText("Exemple", { exact: true })).toBeVisible();
+    await expect(example).toContainText("Ce n'est pas l'un de vos documents.");
+    await expect(example).toContainText("Analyse complète incluse avec Accompagné et Sérénité");
+    await expect(example.getByRole("link", { name: "Choisir une formule" })).toHaveAttribute(
+      "href",
+      `/vendeur/formule?bien=${HOUSE}`,
+    );
+    await expectNoSeriousViolation(seller);
+    if (phone) {
+      await seller.getByRole("button", { name: `Retirer ${DPE}`, exact: true }).click();
+      await seller.getByRole("dialog").getByRole("button", { name: "Retirer le document" }).click();
+      await expect(seller.getByRole("link", { name: DPE, exact: true })).toHaveCount(0);
+      await expect(example).toHaveCount(0);
+    }
+    await seller.context().close();
+  }
 });

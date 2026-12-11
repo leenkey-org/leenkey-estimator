@@ -8,9 +8,9 @@ export const frSellStart = {
     "Commencez par une analyse de valeur gratuite, ou publiez directement votre annonce sur Leenkey.",
   // The pill above the title: the label of the call « Vendre mon bien ».
   badge: "Vendre mon bien",
-  title: "Comment voulez-vous commencer ?",
+  title: "Comment voulez-vous commencer\u00A0?",
   // The words of the title in the gradient.
-  accent: "commencer ?",
+  accent: "commencer\u00A0?",
   lead: "Les deux chemins mènent à votre annonce sur Leenkey.",
   valuation: {
     title: "Connaître la valeur de mon bien",
@@ -24,7 +24,7 @@ export const frSellStart = {
   },
   direct: {
     title: "Publier directement mon annonce",
-    text: "Vous connaissez votre prix : créez votre annonce, nous la relisons sous 24\u00A0h avant sa mise en ligne.",
+    text: "Vous connaissez votre prix\u00A0: créez votre annonce, nous la relisons sous 24\u00A0h avant sa mise en ligne.",
     action: "Publier mon annonce",
   },
 } as const;

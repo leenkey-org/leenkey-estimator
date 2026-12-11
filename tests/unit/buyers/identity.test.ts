@@ -264,7 +264,7 @@ describe("the notices to the buyer", () => {
       view("identity.refused", { document_id: DOC, reason: "Document illisible." }),
     ).toMatchObject({
       title: "Votre pièce d'identité n'a pas pu être vérifiée",
-      detail: "Notre remarque : Document illisible.",
+      detail: "Notre remarque\u00A0: Document illisible.",
       tone: "warning",
     });
     expect(view("identity.refused", { document_id: DOC }).detail).toBe(

@@ -21,9 +21,9 @@ export const frAuth = {
     phonePlaceholder: "06 00 00 00 00",
     passwordPlaceholder: "8 caractères minimum",
     strength: {
-      weak: "Robustesse : faible",
-      fair: "Robustesse : correcte",
-      strong: "Robustesse : bonne",
+      weak: "Robustesse\u00A0: faible",
+      fair: "Robustesse\u00A0: correcte",
+      strong: "Robustesse\u00A0: bonne",
     },
     termsBefore: "J'accepte les ",
     termsCgu: "conditions d'utilisation",
@@ -31,13 +31,13 @@ export const frAuth = {
     termsPrivacy: "politique de confidentialité",
     termsAfter: ".",
     submit: "Créer mon compte",
-    hasAccount: "Déjà un compte ?",
+    hasAccount: "Déjà un compte\u00A0?",
     login: "Se connecter",
     privacyNote: "Vos données restent confidentielles. Aucune diffusion à des tiers.",
     sentTitle: "Vérifiez votre boîte mail",
     sentText: (email: string) =>
       `Nous avons envoyé un lien de confirmation à ${email}. Cliquez dessus pour activer votre compte.`,
-    sentHint: "Rien reçu ? Regardez dans vos courriers indésirables, ou renvoyez l'email.",
+    sentHint: "Rien reçu\u00A0? Regardez dans vos courriers indésirables, ou renvoyez l'email.",
     resend: "Renvoyer l'email",
     resent: "C'est renvoyé. Ouvrez le lien du dernier email reçu.",
   },
@@ -45,9 +45,9 @@ export const frAuth = {
     metaTitle: "Se connecter · Leenkey",
     title: "Connectez-vous",
     lead: "Retrouvez votre vente ou votre recherche.",
-    forgot: "Mot de passe oublié ?",
+    forgot: "Mot de passe oublié\u00A0?",
     submit: "Se connecter",
-    noAccount: "Pas encore de compte ?",
+    noAccount: "Pas encore de compte\u00A0?",
     signup: "Créer un compte",
     linkExpired: "Ce lien n'est plus valable. Connectez-vous, ou demandez un nouveau lien.",
     // L2-10: after the deletion of the account, and a sign-in to it.
@@ -58,7 +58,7 @@ export const frAuth = {
   forgot: {
     metaTitle: "Mot de passe oublié · Leenkey",
     title: "Mot de passe oublié",
-    lead: "Indiquez votre email : nous vous envoyons un lien pour choisir un nouveau mot de passe.",
+    lead: "Indiquez votre email\u00A0: nous vous envoyons un lien pour choisir un nouveau mot de passe.",
     submit: "Envoyer le lien",
     sentTitle: "Vérifiez votre boîte mail",
     sentText:
@@ -91,7 +91,7 @@ export const frAuth = {
     submit: "Continuer",
   },
   errors: {
-    roleRequired: "Choisissez « Je vends » ou « J'achète ».",
+    roleRequired: "Choisissez «\u00A0Je vends\u00A0» ou «\u00A0J'achète\u00A0».",
     nameRequired: "Indiquez votre prénom et votre nom.",
     nameTooLong: "Ce nom est trop long.",
     emailRequired: "Indiquez votre email.",

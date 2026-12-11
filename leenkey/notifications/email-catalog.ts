@@ -56,6 +56,7 @@ import { frEmails } from "@/lib/i18n/sections/emails";
 import { frFinancingDocument } from "@/lib/i18n/sections/financingDocument";
 import { frFinancingStatus } from "@/lib/i18n/sections/financingStatus";
 import { frLegal } from "@/lib/i18n/sections/legal";
+import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { roleLabels } from "./catalog";
 import { absoluteUrl, siteUrl } from "@/lib/site";
@@ -152,6 +153,13 @@ const POLICIES: Record<string, EmailPolicy> = {
   // L1-30e (DECISIONS.md 2026-11-24): a listing changed by the team, to its seller: at once,
   // always sent (it is about their listing).
   "listing.team_edited": { audience: "recipient", throttleMinutes: 0 },
+  // DECISIONS.md 2026-12-10: the sale file sent to the notary. To the team, a check asked and a
+  // file sent: the first at once, the next ones together. To the seller, the decision of the
+  // team: at once, always sent (it is about their own sale).
+  "notary.review_requested": { audience: "team", throttleMinutes: 20 },
+  "notary.sent": { audience: "team", throttleMinutes: 20 },
+  "notary.checked": { audience: "recipient", throttleMinutes: 0 },
+  "notary.missing_piece": { audience: "recipient", throttleMinutes: 0 },
 };
 
 export function emailPolicy(type: string): EmailPolicy | null {
@@ -600,6 +608,87 @@ async function identityDecided(email: PlannedEmail): Promise<RenderedEmail | nul
       firstName: email.firstName,
       title: t.title,
       paragraphs: [t.text, ...(reason ? [t.reason(reason)] : [])],
+      more: [t.next],
+      action: { href: link, label: t.action },
+      why: t.why,
+      siteUrl: siteUrl(),
+    }),
+  );
+}
+
+/** The pieces a notification of the notary file speaks of. */
+function pieceCount(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+/**
+ * The sale file sent to the notary (DECISIONS.md 2026-12-10), to the team: a
+ * check asked, or a file sent (never a copy of the email to the notary nor
+ * its link). Who, which property, how many pieces; several together.
+ */
+async function notaryTeam(email: PlannedEmail): Promise<RenderedEmail | null> {
+  const [first] = email.items;
+  if (!first) return null;
+  const t =
+    email.type === "notary.sent"
+      ? frNotaryTransmission.emails.sent
+      : frNotaryTransmission.emails.reviewRequested;
+  const count = email.items.length;
+  const more = t.more(count);
+  return rendered(
+    t.subject(count),
+    AccountNoticeEmail({
+      firstName: null,
+      title: t.title,
+      paragraphs: [
+        t.text(
+          accountName(first),
+          requestProperty(first.data.reference),
+          pieceCount(first.data.count),
+        ),
+      ],
+      more: more ? [more] : [],
+      action: { href: absoluteUrl(first.link ?? "/admin"), label: t.action },
+      why: fr.emails.footer.why,
+      siteUrl: siteUrl(),
+      internal: true,
+    }),
+  );
+}
+
+/**
+ * The decision of the team on a sale file to send to the notary
+ * (DECISIONS.md 2026-12-10), to its seller: checked, or a piece missing,
+ * with the note the team wrote for them.
+ */
+async function notaryDecision(email: PlannedEmail): Promise<RenderedEmail | null> {
+  const last = email.items.at(-1);
+  if (!last) return null;
+  const notes = frNotaryTransmission.emails;
+  // Written by the team: made safe for a mail client all the same.
+  const note = emailSafeText(last.data.note);
+  const link = absoluteUrl(last.link ?? "/vendeur");
+  if (email.type === "notary.checked") {
+    const t = notes.checked;
+    return rendered(
+      t.subject,
+      AccountNoticeEmail({
+        firstName: email.firstName,
+        title: t.title,
+        paragraphs: [t.text, ...(note ? [notes.note(note)] : [])],
+        action: { href: link, label: t.action },
+        why: t.why,
+        siteUrl: siteUrl(),
+      }),
+    );
+  }
+  const t = notes.missingPiece;
+  return rendered(
+    t.subject,
+    AccountNoticeEmail({
+      firstName: email.firstName,
+      title: t.title,
+      paragraphs: [t.text, ...(note ? [notes.note(note)] : [])],
       more: [t.next],
       action: { href: link, label: t.action },
       why: t.why,
@@ -1337,6 +1426,12 @@ export function renderNotificationEmail(
       return listingCompliance(email, properties);
     case "listing.team_edited":
       return listingTeamEdited(email, properties);
+    case "notary.review_requested":
+    case "notary.sent":
+      return notaryTeam(email);
+    case "notary.checked":
+    case "notary.missing_piece":
+      return notaryDecision(email);
     default:
       return Promise.resolve(null);
   }
