@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SquarePen } from "lucide-react";
 import { frAssistant } from "@/lib/i18n/sections/assistant";
 import type { AssistantContext } from "@/lib/validations/assistant";
@@ -37,6 +37,8 @@ export function AssistantPageChat({
   back?: { href: string; label: string };
 }) {
   const [start, setStart] = useState({ key: 0, conversation: initial });
+  // The messages left today, kept for a new conversation (DECISIONS.md 2026-12-13).
+  const remaining = useRef(initial.remaining);
   return (
     <>
       <AssistantPageHeader
@@ -48,7 +50,7 @@ export function AssistantPageChat({
             onClick={() =>
               setStart((current) => ({
                 key: current.key + 1,
-                conversation: { conversationId: null, items: [] },
+                conversation: { conversationId: null, items: [], remaining: remaining.current },
               }))
             }
             className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2.5 text-lk-label font-semibold text-lk-blue hover:bg-lk-stone-2 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-lk-brand-blue focus-visible:outline-solid md:px-3"
@@ -68,6 +70,9 @@ export function AssistantPageChat({
         listingId={listingId}
         topic={topic}
         initial={start.conversation}
+        onRemainingChange={(left) => {
+          remaining.current = left;
+        }}
         className="bg-lk-bg"
       />
     </>

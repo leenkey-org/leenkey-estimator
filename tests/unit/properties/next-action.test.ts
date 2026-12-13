@@ -55,10 +55,10 @@ const TEMPLATE: [string, string, [string, string | null, string][]][] = [
     "notary",
     "Préparer un dossier complet pour que le notaire prenne le relais",
     [
-      ["notary_chosen", null, "seller"],
+      ["notary_chosen", "notary.chosen", "seller"],
       ["notary_file_complete", "documents.notary_ready", "seller"],
-      ["notary_file_sent", null, "seller"],
-      ["precontract_signed", null, "both"],
+      ["notary_file_sent", "notary.file_sent", "seller"],
+      ["precontract_signed", "precontract.signed", "both"],
     ],
   ],
   [
@@ -398,12 +398,43 @@ describe("next action of the seller (SPEC-V2 8.7)", () => {
   });
 
   it("a task ticked by hand has no address: it is ticked from the list of the tasks", () => {
-    expect(getNextAction(situation("published", "notary", ONLINE), NOW)).toEqual({
+    expect(getNextAction(situation("published", "closing", ONLINE), NOW)).toEqual({
       rule: "task",
-      step: expect.objectContaining({ code: "notary" }),
-      task: expect.objectContaining({ code: "notary_chosen", autoTrigger: null }),
+      step: expect.objectContaining({ code: "closing" }),
+      task: expect.objectContaining({ code: "conditions_lifted", autoTrigger: null }),
       href: null,
+      label: null,
     });
+  });
+
+  it("the notary step: a button for each task, ticked from the data (DECISIONS.md 2026-12-13)", () => {
+    const documents = `/vendeur/biens/${id}/documents`;
+    const steps: [string[], string, string, string][] = [
+      [[], "notary_chosen", "Choisir", `${documents}#notaire`],
+      [
+        ["notary_chosen"],
+        "notary_file_complete",
+        "Compléter",
+        `${documents}?etape=manquantes#pieces`,
+      ],
+      [
+        ["notary_chosen", "notary_file_complete"],
+        "notary_file_sent",
+        "Transmettre",
+        `${documents}#dossier-notaire`,
+      ],
+      [
+        ["notary_chosen", "notary_file_complete", "notary_file_sent"],
+        "precontract_signed",
+        "Déposer",
+        `${documents}?piece=avant_contrat#deposer`,
+      ],
+    ];
+    for (const [done, code, label, href] of steps) {
+      expect(
+        getNextAction(situation("published", "notary", [...ONLINE, ...done]), NOW),
+      ).toMatchObject({ rule: "task", task: { code }, label, href });
+    }
   });
 
   it("the deed signed is the listing marked as sold, from « Annonce et photos »", () => {

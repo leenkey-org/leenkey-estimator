@@ -37,6 +37,7 @@ import { OfferReceivedCard } from "@/leenkey/offers/components/offer-received-ca
 import { OfferSellerActions } from "@/leenkey/offers/components/offer-seller-actions";
 import { awaitingAnswer, buyerConversationHref, propertyOffers } from "@/leenkey/offers/seller";
 import { DashboardListingNotices } from "@/leenkey/properties/components/property-sheet";
+import { TaskActionLink } from "@/leenkey/properties/components/task-action-link";
 import { TaskDoneButton } from "@/leenkey/properties/components/task-done-button";
 import {
   advisorConversation,
@@ -533,6 +534,12 @@ export default async function SaleDashboardPage({ params }: Props) {
                   taskId={line.id}
                   title={line.title}
                   done={line.state === "done"}
+                />
+              ) : line.action ? (
+                <TaskActionLink
+                  href={line.action.href}
+                  label={line.action.label}
+                  title={line.title}
                 />
               ) : undefined,
             }))}

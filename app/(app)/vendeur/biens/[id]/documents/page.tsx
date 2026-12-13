@@ -80,6 +80,10 @@ const STAGE_PARAM: Record<DocumentStage, string> = {
 const stageOfParam = (value: string | string[] | undefined): DocumentStage | null =>
   (Object.keys(STAGE_PARAM) as DocumentStage[]).find((stage) => STAGE_PARAM[stage] === value) ??
   null;
+// « ?etape=manquantes »: the pieces the notary file still waits for (the
+// button « Compléter » of « Dossier notaire complet », DECISIONS.md
+// 2026-12-13; leenkey/properties/task-buttons.ts).
+const MISSING_PARAM = "manquantes";
 
 const card = "rounded-lk-xl border border-lk-line bg-lk-surface p-4";
 const sectionTitle = "text-lk-body font-semibold text-lk-ink";
@@ -214,8 +218,8 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
 
   // The stage chosen in the address, among those that have a line.
   const tab = `/vendeur/biens/${property.id}/documents`;
-  const stageHref = (stage: DocumentStage | null) =>
-    `${tab}${stage ? `?etape=${STAGE_PARAM[stage]}` : ""}#pieces`;
+  const stageHref = (stage: DocumentStage | "missing" | null) =>
+    `${tab}${stage === "missing" ? `?etape=${MISSING_PARAM}` : stage ? `?etape=${STAGE_PARAM[stage]}` : ""}#pieces`;
   const lines = checklist.groups.flatMap((group) => group.lines);
   // « Documents à actualiser ou à compléter » (avenant n° 2, DECISIONS.md
   // 2026-12-08): each with a link to the upload form, its type chosen.
@@ -227,9 +231,16 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   );
   const chosen = stageOfParam(etape);
   const stage = stagesWithLines.some((item) => item.stage === chosen) ? chosen : null;
+  const missingOnly = etape === MISSING_PARAM;
+  const missing = (line: ChecklistLine) =>
+    line.required && line.state === "missing" && NOTARY_FILE_STAGES.includes(line.stage);
   const groups = checklist.groups
     .map((group) => {
-      const shown = stage ? group.lines.filter((line) => line.stage === stage) : group.lines;
+      const shown = missingOnly
+        ? group.lines.filter(missing)
+        : stage
+          ? group.lines.filter((line) => line.stage === stage)
+          : group.lines;
       return { ...group, lines: shown, ...checklistProgress(shown) };
     })
     .filter((group) => group.lines.length > 0);
@@ -441,7 +452,8 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
         <FilterPills
           label={t.filter.label}
           items={[
-            { href: stageHref(null), label: t.filter.all, active: stage === null },
+            { href: stageHref(null), label: t.filter.all, active: stage === null && !missingOnly },
+            { href: stageHref("missing"), label: t.filter.missing, active: missingOnly },
             ...stagesWithLines.map((item) => ({
               href: stageHref(item.stage),
               label: fr.saleFile.stages[item.stage],
@@ -449,6 +461,9 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
             })),
           ]}
         />
+        {missingOnly && groups.length === 0 ? (
+          <p className="text-lk-compact text-lk-ink-2">{t.filter.missingEmpty}</p>
+        ) : null}
         {groups.map((group) => (
           <section
             key={group.category}
@@ -580,7 +595,11 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
       </div>
 
       {/* « Votre notaire » (DECISIONS.md 2026-12-02): who the notary file goes to. */}
-      <section aria-labelledby="file-notary-contact" className="flex flex-col gap-3">
+      <section
+        id="notaire"
+        aria-labelledby="file-notary-contact"
+        className="flex scroll-mt-24 flex-col gap-3"
+      >
         <div className="flex flex-col gap-1">
           <h3 id="file-notary-contact" className={sectionTitle}>
             {t.notaryContact.title}

@@ -1,9 +1,9 @@
 import { stepAction } from "@/core/steps/next-action";
 import type { Progress, Step, StepTask } from "@/core/steps/types";
 import type { ConversationSummary } from "@/leenkey/messaging/types";
-import { inCreation } from "./creation";
 import type { SellerProperty } from "./queries";
-import { creationHref, editHref, photosEditable, sheetHref, statusActions } from "./sheet";
+import { creationHref, sheetHref } from "./sheet";
+import { taskButton } from "./task-buttons";
 
 // The next action of a sale (SPEC-V2 8.7, L1-23), first rule that applies:
 // 1) listing refused, to correct; 2) offer received not read (L2);
@@ -39,8 +39,11 @@ export type NextAction =
   | { rule: "listingRejected"; href: string; reason: string | null }
   | { rule: "advisorUnread"; href: string; since: string }
   | { rule: "buyerWaiting"; href: string; firstName: string | null; since: string }
-  /** href null: a task ticked by hand, from the list of the tasks (L1-24). */
-  | { rule: "task"; step: Step; task: StepTask; href: string | null }
+  /**
+   * href and label: the button of the task (leenkey/properties/task-buttons.ts);
+   * null: a task ticked by hand, from the list of the tasks (L1-24).
+   */
+  | { rule: "task"; step: Step; task: StepTask; href: string | null; label: string | null }
   | { rule: "documentsToRefresh"; href: string; count: number }
   | { rule: "pointsToCheck"; href: string; count: number }
   | { rule: "advice"; step: Step };
@@ -91,41 +94,10 @@ export function situationOf(
 
 const ANSWER_WITHIN_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Where the seller does a task ticked by an event; null when nothing they do
- * on a screen ticks it: the analysis of value is made before the property
- * (L1-13b), the offers, the contacts, the first visit and the publication are
- * not their doing. The documents and the slots of visit (L3-07b): their tab.
- */
-export function taskHref(code: string, property: SaleSituation["property"]): string | null {
-  switch (code) {
-    case "property_complete":
-      return editHref(property, "characteristics");
-    case "photos_min6":
-      return photosEditable(property.listingStatus) ? sheetHref(property.id, "photos") : null;
-    case "listing_written":
-      return editHref(property, "listing");
-    case "listing_submitted":
-      return inCreation(property.listingStatus) ? creationHref(property) : null;
-    case "checklist_viewed":
-    case "diagnostics_listed":
-    case "notary_file_complete":
-      return sheetHref(property.id, "documents");
-    case "visit_slots_opened":
-      return sheetHref(property.id, "visites");
-    case "deed_signed":
-      return statusActions(property.listingStatus).includes("sold")
-        ? sheetHref(property.id, "annonce")
-        : null;
-    default:
-      return null;
-  }
-}
-
-/** The seller does the tasks that are theirs (or shared): by hand, or where taskHref leads. */
+/** The seller does the tasks that are theirs (or shared): by hand, or where their button leads. */
 export function sellerCanDo(task: StepTask, property: SaleSituation["property"]): boolean {
   if (task.owner !== "seller" && task.owner !== "both") return false;
-  return task.autoTrigger === null || taskHref(task.code, property) !== null;
+  return task.autoTrigger === null || taskButton(task.code, property) !== null;
 }
 
 export function getNextAction(situation: SaleSituation, now = new Date()): NextAction | null {
@@ -177,10 +149,12 @@ export function getNextAction(situation: SaleSituation, now = new Date()): NextA
       ? { rule: "pointsToCheck", href: sheetHref(property.id, "documents"), count }
       : { rule: "advice", step: action.step };
   }
+  const button = action.task.autoTrigger === null ? null : taskButton(action.task.code, property);
   return {
     rule: "task",
     step: action.step,
     task: action.task,
-    href: action.task.autoTrigger === null ? null : taskHref(action.task.code, property),
+    href: button?.href ?? null,
+    label: button?.label ?? null,
   };
 }

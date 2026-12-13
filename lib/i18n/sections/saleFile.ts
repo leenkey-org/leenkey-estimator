@@ -28,10 +28,14 @@ export const frSaleFile = {
     pre_etat_date: "Pré-état daté",
     etat_date: "État daté fourni par le syndic",
     facture_travaux: "Factures et justificatifs de travaux",
+    // Yearly (DECISIONS.md 2026-12-13, asked by Cédric).
+    entretien_chaudiere: "Attestation d'entretien chaudière",
     // A property sold rented (DECISIONS.md 2026-12-05, avenant n° 2).
     bail: "Bail et avenants",
     quittances_loyer: "Dernières quittances de loyer",
     etat_des_lieux: "État des lieux d'entrée",
+    // Filed once signed by every party: ticks « Avant-contrat signé » (DECISIONS.md 2026-12-13).
+    avant_contrat: "Avant-contrat signé (compromis ou promesse)",
     autre: "Documents complémentaires",
     // The one file of the diagnostician, filed at once (DECISIONS.md
     // 2026-11-23): never a line, the name a buyer reads.
@@ -206,7 +210,13 @@ export const frSaleFile = {
     stageMissing: (progress: string, names: string, now: boolean) =>
       `${progress} · ${now ? "À déposer maintenant" : "À déposer"}\u00A0: ${names}`,
     categoryProgress: (done: number, total: number) => `${done} sur ${total}`,
-    filter: { label: "Filtrer les pièces par étape", all: "Toutes" },
+    filter: {
+      label: "Filtrer les pièces par étape",
+      all: "Toutes",
+      // The pieces the notary file still waits for (DECISIONS.md 2026-12-13).
+      missing: "À fournir",
+      missingEmpty: "Toutes les pièces du dossier notaire sont fournies.",
+    },
     // Under the title of a category.
     categoryHelp: {
       coownership:
@@ -373,6 +383,11 @@ export const frSaleFile = {
       submit: "Déposer le document",
       sending: "Envoi du fichier…",
       added: "Document déposé.",
+      // The avant-contrat (DECISIONS.md 2026-12-13): filed once signed.
+      signed: "Je confirme que cet avant-contrat est signé par toutes les parties",
+      signedHelp:
+        "Une fois déposé, l'étape «\u00A0Avant-contrat signé\u00A0» de votre vente est cochée.",
+      unsigned: "Confirmez que l'avant-contrat est signé par toutes les parties.",
       errors: {
         auth: "Votre session a expiré. Reconnectez-vous.",
         invalid: "Choisissez un fichier, son type et son nom.",

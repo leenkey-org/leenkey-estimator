@@ -31,14 +31,14 @@ join (values
   ('prepare', 'property_complete', 'property.complete', 'seller', 2, 'A,C'),
   ('prepare', 'photos_min6', 'photos.min6', 'seller', 3, 'A,C'),
   ('prepare', 'checklist_viewed', 'documents.checklist_viewed', 'seller', 4, 'A,C'),
-  ('prepare', 'price_strategy', null, 'leenkey', 6, 'C'),
+  ('prepare', 'price_strategy', 'listing.price_confirmed', 'seller', 6, 'C'),
   ('publish', 'listing_written', 'listing.draft_complete', 'seller', 1, 'A,C'),
   ('publish', 'listing_submitted', 'listing.submitted', 'seller', 2, 'A,C'),
   ('publish', 'listing_published', 'listing.published', 'seller', 3, 'A,C'),
   ('contacts_visits', 'first_contact', 'conversation.created', 'seller', 1, 'A,C'),
   ('contacts_visits', 'first_visit_done', 'visit.done', 'seller', 3, 'A,C'),
   ('offers', 'offer_received', 'offer.submitted', 'seller', 1, 'A,C'),
-  ('notary', 'notary_chosen', null, 'seller', 1, 'A,C'),
+  ('notary', 'notary_chosen', 'notary.chosen', 'seller', 1, 'A,C'),
   ('closing', 'conditions_lifted', null, 'both', 1, 'A,C'),
   ('closing', 'deed_signed', 'listing.sold', 'both', 2, 'A,C'))
   as t(step_code, code, event, owner, position, plans)
@@ -67,12 +67,14 @@ grant execute on function tests.done(uuid, text), tests.step(uuid), tests.advanc
 select id as task_first_visit from sale_step_tasks t
  where t.code = 'first_visit_done'
    and t.step_id = (select id from sale_steps where plan = 'autonomie' and code = 'contacts_visits') \gset
-select id as task_notary from sale_step_tasks t
- where t.code = 'notary_chosen'
-   and t.step_id = (select id from sale_steps where plan = 'autonomie' and code = 'notary') \gset
-select id as task_notary_c from sale_step_tasks t
- where t.code = 'notary_chosen'
-   and t.step_id = (select id from sale_steps where plan = 'accompagne' and code = 'notary') \gset
+-- A task without event of a seller step (« Notaire choisi » has one since
+-- DECISIONS.md 2026-12-13: rls_sale_tasks_auto.sql).
+select id as task_manual from sale_step_tasks t
+ where t.code = 'conditions_lifted'
+   and t.step_id = (select id from sale_steps where plan = 'autonomie' and code = 'closing') \gset
+select id as task_manual_c from sale_step_tasks t
+ where t.code = 'conditions_lifted'
+   and t.step_id = (select id from sale_steps where plan = 'accompagne' and code = 'closing') \gset
 select id as task_published from sale_step_tasks t
  where t.code = 'listing_published'
    and t.step_id = (select id from sale_steps where plan = 'autonomie' and code = 'publish') \gset
@@ -161,7 +163,7 @@ select throws_ok(format($$insert into sale_task_status (property_id, task_id, do
                           values (%L, %L, now())$$, :'prop_a', :'task_first_visit'),
                  '42501', null, 'seller_a cannot tick by hand a task an event ticks');
 select lives_ok(format($$insert into sale_task_status (property_id, task_id, done_at, done_by)
-                         values (%L, %L, now(), tests.uid('seller_a'))$$, :'prop_a', :'task_notary'),
+                         values (%L, %L, now(), tests.uid('seller_a'))$$, :'prop_a', :'task_manual'),
                 'seller_a ticks a task without event of a seller step');
 select is(tests.step(:'prop_a'), 'contacts_visits', 'a task done by hand further on does not move the sale');
 select is(sale_declare_event(:'prop_a', 'documents.checklist_viewed'), true,
@@ -174,7 +176,7 @@ with u as (update sale_task_status set done_at = null
 select is((select count(*) from u)::int, 0, 'seller_a cannot untick « Annonce en ligne »');
 select ok(tests.done(:'prop_a', 'listing_published'), '« Annonce en ligne » still ticked');
 select throws_ok(format($$insert into sale_task_status (property_id, task_id, done_at)
-                          values (%L, %L, now())$$, :'prop_a', :'task_notary_c'),
+                          values (%L, %L, now())$$, :'prop_a', :'task_manual_c'),
                  '42501', null, 'seller_a cannot tick a task of the template of another plan');
 select throws_ok(format($$select sale_declare_event(%L, 'listing.published')$$, :'prop_a'),
                  '22023', null, 'an event of the database is never declared by a seller');
@@ -213,7 +215,7 @@ update profiles set suspended_at = now() where id = tests.uid('seller_b');
 select throws_ok(format($$select sale_declare_event(%L, 'documents.checklist_viewed')$$, :'prop_s'),
                  '42501', null, 'a suspended seller cannot declare an event');
 select throws_ok(format($$insert into sale_task_status (property_id, task_id, done_at)
-                          values (%L, %L, now())$$, :'prop_s', :'task_notary'),
+                          values (%L, %L, now())$$, :'prop_s', :'task_manual'),
                  '42501', null, 'a suspended seller cannot tick a task by hand');
 reset role;
 update profiles set suspended_at = null where id = tests.uid('seller_b');
@@ -228,10 +230,11 @@ returning id as sub_a \gset
 select is((select plan::text from sale_progress where property_id = :'prop_a'), 'accompagne',
           'a subscription activated: the sale is in Accompagné');
 select ok(tests.done(:'prop_a', 'listing_published') and tests.done(:'prop_a', 'first_contact')
-          and tests.done(:'prop_a', 'notary_chosen'),
+          and tests.done(:'prop_a', 'conditions_lifted'),
           'the tasks done kept by their code, by hand too');
-select ok(not tests.done(:'prop_a', 'price_strategy'), 'the Leenkey task of the plan to do');
-select is(tests.step(:'prop_a'), 'contacts_visits', 'a Leenkey task never blocks: same step');
+select ok(tests.done(:'prop_a', 'price_strategy'),
+          'the price task of the new template ticked from the listing sent (DECISIONS.md 2026-12-13)');
+select is(tests.step(:'prop_a'), 'contacts_visits', 'the plan switched: the sale stays at its step');
 update subscriptions set refunded_at = now() where id = :'sub_a';
 select is((select plan::text from sale_progress where property_id = :'prop_a'), 'autonomie',
           'refunded: back to Autonomie');

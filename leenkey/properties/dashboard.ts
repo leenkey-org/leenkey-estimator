@@ -3,7 +3,8 @@ import type { ConversationSummary } from "@/leenkey/messaging/types";
 import { formatRelative } from "@/lib/format";
 import { frSaleDashboard } from "@/lib/i18n/sections/saleDashboard";
 import type { NextAction } from "./next-action";
-import { sellerCanDo, taskHref, type SaleSituation } from "./next-action";
+import { sellerCanDo, type SaleSituation } from "./next-action";
+import { taskButton } from "./task-buttons";
 import type { SellerProperty } from "./queries";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -111,8 +112,9 @@ export function nextActionView(
         icon: "task",
         title: n.task.titles[action.task.code] ?? action.task.title,
         detail: n.task.text(action.step.title),
+        // The button of the task (DECISIONS.md 2026-12-13); « C'est fait » for a task by hand.
         primary: action.href
-          ? { label: n.task.action, href: action.href }
+          ? { label: action.label ?? n.task.action, href: action.href }
           : { label: n.task.done, taskId: action.task.id, taskTitle: action.task.title },
         secondary: { label: n.task.secondary, href: links.steps },
       };
@@ -162,8 +164,8 @@ export type TaskLine = {
   title: string;
   detail: string | null;
   state: "done" | "current" | "todo";
-  /** Where the seller does it. */
-  href: string | null;
+  /** Its button: where the seller does it (leenkey/properties/task-buttons.ts). */
+  action: ActionLink | null;
   /** The seller ticks it by hand (or unticks it). */
   manual: boolean;
 };
@@ -175,8 +177,9 @@ function byHand(task: StepTask): boolean {
 
 /**
  * The tasks of a step, as « À faire » lists them: the next one the seller can
- * do is current; a link where it is done; a box to tick the tasks by hand;
- * who does the others.
+ * do is current; a button where it is done (« Choisir », « Transmettre »…,
+ * DECISIONS.md 2026-12-13), ticked from what Leenkey then holds; « Fait » for
+ * the tasks by hand; who does the others.
  */
 export function taskLines(
   step: Step,
@@ -187,7 +190,11 @@ export function taskLines(
   return step.tasks.map((task) => {
     const done = task.doneAt !== null;
     const manual = editable && byHand(task);
-    const href = done || task.autoTrigger === null ? null : taskHref(task.code, property);
+    // Theirs only: a task of Leenkey says who does it.
+    const action =
+      done || task.autoTrigger === null || (task.owner !== "seller" && task.owner !== "both")
+        ? null
+        : taskButton(task.code, property);
     // Who does it: said of the tasks by hand even when they cannot be ticked
     // yet (a later step), never « automatically ».
     const detail =
@@ -197,7 +204,7 @@ export function taskLines(
           ? done
             ? null
             : t.todo.manual
-          : done || href
+          : done || action
             ? null
             : t.todo.automatic;
     return {
@@ -205,7 +212,7 @@ export function taskLines(
       title: task.title,
       detail,
       state: done ? "done" : task.id === next?.id ? "current" : "todo",
-      href,
+      action,
       manual,
     };
   });

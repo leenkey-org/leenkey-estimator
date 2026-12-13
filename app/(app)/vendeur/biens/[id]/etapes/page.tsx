@@ -3,6 +3,7 @@ import { HorizontalScroller } from "@/components/shared/horizontal-scroller";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { TaskList } from "@/components/shared/task-list";
 import { stepCount } from "@/core/steps/progress";
+import { TaskActionLink } from "@/leenkey/properties/components/task-action-link";
 import { TaskDoneButton } from "@/leenkey/properties/components/task-done-button";
 import { saleEditable, stepTickable, taskLines } from "@/leenkey/properties/dashboard";
 import { propertyForSheet } from "@/leenkey/properties/load";
@@ -102,6 +103,12 @@ export default async function PropertyStepsPage({ params }: Props) {
                       taskId={line.id}
                       title={line.title}
                       done={line.state === "done"}
+                    />
+                  ) : line.action ? (
+                    <TaskActionLink
+                      href={line.action.href}
+                      label={line.action.label}
+                      title={line.title}
                     />
                   ) : undefined,
                 }))}

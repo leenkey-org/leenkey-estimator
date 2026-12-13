@@ -19,6 +19,11 @@ export const frAssistant = {
   disclaimer: "L'assistant peut se tromper\u00A0: vérifiez les informations importantes.",
   howItWorks: "Comment fonctionne l'assistant",
   field: "Votre question",
+  // Near the field (Cédric, DECISIONS.md 2026-12-13); at 0, errors.quota.
+  remaining: (count: number) =>
+    count > 1
+      ? `${count}\u00A0messages restants aujourd'hui`
+      : `${count}\u00A0message restant aujourd'hui`,
   send: "Envoyer",
   writing: "L'assistant écrit…",
   reading: "L'assistant consulte votre dossier…",

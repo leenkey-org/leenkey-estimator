@@ -5509,9 +5509,17 @@ export type Database = {
         Args: { p_property_id: string }
         Returns: undefined
       }
+      sale_sync_tasks: {
+        Args: { p_property_id: string }
+        Returns: undefined
+      }
       sale_task_is_seller_manual: {
         Args: { p_property_id: string; p_task_id: string }
         Returns: boolean
+      }
+      sale_task_set: {
+        Args: { p_done: boolean; p_event: string; p_property_id: string }
+        Returns: undefined
       }
       search_knowledge: {
         Args: {
@@ -5898,6 +5906,8 @@ export type Database = {
         | "bail"
         | "quittances_loyer"
         | "etat_des_lieux"
+        | "avant_contrat"
+        | "entretien_chaudiere"
       financing_document_type:
         | "accord_principe"
         | "attestation_courtier"
@@ -6138,6 +6148,8 @@ export const Constants = {
         "bail",
         "quittances_loyer",
         "etat_des_lieux",
+        "avant_contrat",
+        "entretien_chaudiere",
       ],
       financing_document_type: [
         "accord_principe",
