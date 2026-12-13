@@ -1,10 +1,14 @@
 import "server-only";
 import { z } from "zod";
 import { DOCUMENT_CATEGORY, type DocumentType } from "@/lib/config/documents";
+import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
+import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { createClient } from "@/lib/supabase/server";
 import { createPublicClient } from "@/lib/supabase/public";
 import { effectiveStatus, isNotaryStatus, isNotaryToken, tokenReference } from "./notary-link";
 import type { NotaryStatus } from "./notary-link";
+import { notaryPieceName, parisDay } from "./notary-pieces";
+import { readNotarySummary, type NotarySummary } from "./notary-summary";
 import type { QueryResult } from "./queries";
 
 // The sale file sent to the notary (DECISIONS.md 2026-12-10), as its parties
@@ -30,7 +34,9 @@ export type SellerNotaryTransmission = {
   sentAt: string | null;
   expiresAt: string | null;
   revokedAt: string | null;
-  /** The last opening of its link by the notary (page, piece or ZIP). */
+  /** The last time pieces were added to it (« Ajouter des pièces »). */
+  completedAt: string | null;
+  /** The last opening of its link by the notary (page, piece, offer or ZIP). */
   lastOpenedAt: string | null;
 };
 
@@ -50,7 +56,7 @@ export async function sellerNotaryFile(propertyId: string): Promise<QueryResult<
     supabase
       .from("notary_transmissions")
       .select(
-        "id, status, document_ids, notary_name, notary_office, notary_email, review_requested_at, team_note, checked_at, sent_at, expires_at, revoked_at, created_at",
+        "id, status, document_ids, notary_name, notary_office, notary_email, review_requested_at, team_note, checked_at, sent_at, expires_at, revoked_at, completed_at, created_at",
       )
       .eq("property_id", propertyId)
       .order("created_at", { ascending: false })
@@ -102,6 +108,7 @@ export async function sellerNotaryFile(propertyId: string): Promise<QueryResult<
             sentAt: row.sent_at,
             expiresAt: row.expires_at,
             revokedAt: row.revoked_at,
+            completedAt: row.completed_at,
             lastOpenedAt: lastOpened.get(row.id) ?? null,
           },
         ]
@@ -200,27 +207,106 @@ export async function adminNotaryTransmissions(
   };
 }
 
+/** A piece of the file as the notary reads it: its number and its name, never a title typed. */
+export type NotaryPiece = {
+  id: string;
+  number: number;
+  /** « 05-DPE-2025-03-14.pdf ». */
+  name: string;
+  type: DocumentType;
+  /** The date read in it (YYYY-MM-DD), when the file reads well. */
+  date: string | null;
+  mimeType: string;
+  sizeBytes: number;
+  createdAt: string;
+};
+
 /** The page of a link, as the notary reads it. */
 export type NotaryLinkView = {
   sentAt: string;
   expiresAt: string;
+  completedAt: string | null;
   notaryOffice: string | null;
   sellerName: string | null;
   propertyType: "appartement" | "maison" | "terrain" | "autre";
   address: string;
-  documents: {
-    id: string;
-    type: DocumentType;
-    title: string;
-    mimeType: string;
-    sizeBytes: number;
-    createdAt: string;
-  }[];
+  /** The summary of the sale (null for a file sent before 2026-12-13). */
+  summary: NotarySummary | null;
+  /** The accepted offer, piece 1. */
+  offer: { reference: string; acceptedAt: string | null; name: string } | null;
+  documents: NotaryPiece[];
 };
 
-const linkSchema = z.object({
+const piecesSchema = z.object({
+  offer: z
+    .object({
+      reference: z.string(),
+      accepted_at: z.string().nullable(),
+    })
+    .nullable()
+    .catch(null),
+  documents: z.array(
+    z.object({
+      id: z.string(),
+      piece_number: z.number().int().positive(),
+      type: z.string(),
+      mime_type: z.string(),
+      size_bytes: z.number(),
+      created_at: z.string(),
+      document_date: z.string().nullable(),
+    }),
+  ),
+});
+
+type PiecesJson = z.infer<typeof piecesSchema>;
+
+/** The pieces of notary_pieces_json, named (the offer is the piece 1). */
+export function readNotaryPieces(value: PiecesJson): {
+  offer: NotaryLinkView["offer"];
+  documents: NotaryPiece[];
+} {
+  const offer = value.offer
+    ? {
+        reference: value.offer.reference,
+        acceptedAt: value.offer.accepted_at,
+        name: notaryPieceName({
+          number: 1,
+          label: frNotaryTransmission.offerPiece,
+          date: value.offer.accepted_at ? parisDay(value.offer.accepted_at) : null,
+          mimeType: "application/pdf",
+        }),
+      }
+    : null;
+  return {
+    offer,
+    documents: value.documents.flatMap((document) =>
+      isDocumentType(document.type)
+        ? [
+            {
+              id: document.id,
+              number: document.piece_number,
+              name: notaryPieceName({
+                number: document.piece_number,
+                label: frSaleFile.types[document.type],
+                date: document.document_date,
+                mimeType: document.mime_type,
+              }),
+              type: document.type,
+              date: document.document_date,
+              mimeType: document.mime_type,
+              sizeBytes: document.size_bytes,
+              createdAt: document.created_at,
+            },
+          ]
+        : [],
+    ),
+  };
+}
+
+const linkSchema = piecesSchema.extend({
   sent_at: z.string(),
   expires_at: z.string(),
+  completed_at: z.string().nullable().catch(null),
   notary_office: z.string().nullable(),
   seller_first_name: z.string().nullable(),
   seller_last_name: z.string().nullable(),
@@ -228,16 +314,7 @@ const linkSchema = z.object({
   address_line: z.string().nullable(),
   postal_code: z.string().nullable(),
   city: z.string().nullable(),
-  documents: z.array(
-    z.object({
-      id: z.string(),
-      type: z.string(),
-      title: z.string(),
-      mime_type: z.string(),
-      size_bytes: z.number(),
-      created_at: z.string(),
-    }),
-  ),
+  summary: z.unknown(),
 });
 
 /**
@@ -267,24 +344,43 @@ export async function notaryLinkView(token: string): Promise<QueryResult<NotaryL
     data: {
       sentAt: link.sent_at,
       expiresAt: link.expires_at,
+      completedAt: link.completed_at,
       notaryOffice: link.notary_office,
       sellerName: [link.seller_first_name, link.seller_last_name].filter(Boolean).join(" ") || null,
       propertyType: link.property_type,
       address: [link.address_line, place].filter(Boolean).join(", "),
-      documents: link.documents.flatMap((document) =>
-        isDocumentType(document.type)
-          ? [
-              {
-                id: document.id,
-                type: document.type,
-                title: document.title,
-                mimeType: document.mime_type,
-                sizeBytes: document.size_bytes,
-                createdAt: document.created_at,
-              },
-            ]
-          : [],
-      ),
+      summary: readNotarySummary(link.summary),
+      ...readNotaryPieces(link),
     },
+  };
+}
+
+/** What the emails to the notary need (notary_transmission_details: the owner or the team). */
+export type NotaryDetails = {
+  notaryName: string | null;
+  notaryEmail: string | null;
+  expiresAt: string | null;
+  summary: NotarySummary | null;
+  offer: NotaryLinkView["offer"];
+  documents: NotaryPiece[];
+};
+
+const detailsSchema = piecesSchema.extend({
+  notary_name: z.string().nullable(),
+  notary_email: z.string().nullable(),
+  expires_at: z.string().nullable(),
+  summary: z.unknown(),
+});
+
+/** Reads notary_transmission_details; null when it is not understood. */
+export function readNotaryDetails(value: unknown): NotaryDetails | null {
+  const parsed = detailsSchema.safeParse(value);
+  if (!parsed.success) return null;
+  return {
+    notaryName: parsed.data.notary_name,
+    notaryEmail: parsed.data.notary_email,
+    expiresAt: parsed.data.expires_at,
+    summary: readNotarySummary(parsed.data.summary),
+    ...readNotaryPieces(parsed.data),
   };
 }

@@ -189,9 +189,11 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
                 notaryOffice: item.notaryOffice ?? "",
                 notaryEmail: item.notaryEmail,
                 count: item.documentIds.length,
+                documentIds: item.documentIds,
                 sentOn: formatDateTime(item.sentAt, now),
                 validUntil: item.expiresAt ? legalDate(item.expiresAt) : null,
                 openedOn: item.lastOpenedAt ? formatDateTime(item.lastOpenedAt, now) : null,
+                completedOn: item.completedAt ? formatDateTime(item.completedAt, now) : null,
               },
             ]
           : [],

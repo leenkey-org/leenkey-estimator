@@ -96,6 +96,10 @@ const nextConfig: NextConfig = {
     // 2026-12-06), never locally where node_modules is whole.
     "/offres/[id]/pdf": PDF_FILES,
     "/visites/[id]/fiche-technique": PDF_FILES,
+    // The accepted offer of a file sent to the notary, alone or in its ZIP
+    // (DECISIONS.md 2026-12-13).
+    "/notaire/[token]/offre": PDF_FILES,
+    "/notaire/[token]/zip": PDF_FILES,
   },
   // Its renderer loads its own fonts and layout engine: not bundled.
   serverExternalPackages: ["@react-pdf/renderer"],

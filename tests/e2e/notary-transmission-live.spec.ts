@@ -14,12 +14,18 @@ import { devices, expect, test, type Browser, type Page } from "@playwright/test
 // is no longer valid. With the check (LK-0008 of seller_b, plan Sérénité:
 // the only property of the seed with the right « notary_coordination »):
 // seller_b asks for the check, the team sees it in « À traiter » and marks
-// it « Dossier vérifié », seller_b sends. The permissions are tested in
-// supabase/tests/rls_notary_transmissions.sql. Writes in the base: local
-// stack only (E2E_SEED=1, SEED_PASSWORD, E2E_MUTATE=1, project
-// « seed-mutations »); what it files, sends and records is removed before
-// and after (documents titled « Notaire E2E … », the notaries of LK-0006 and
-// LK-0008, their transmissions and notifications).
+// it « Dossier vérifié », seller_b sends. Version 2 (DECISIONS.md
+// 2026-12-13): LK-0006 is given an accepted offer of buyer_d (written in the
+// base, without the triggers of an offer: the seed has none accepted), so
+// the link opens with the offer as the piece 1 (its PDF drawn on the fly),
+// the pieces named from their number, type and date, the summary of the
+// sale; then seller_a adds a piece to the file sent: it appears on the same
+// link. The permissions are tested in supabase/tests/rls_notary_transmissions.sql
+// and rls_notary_file_v2.sql. Writes in the base: local stack only
+// (E2E_SEED=1, SEED_PASSWORD, E2E_MUTATE=1, project « seed-mutations »);
+// what it files, sends and records is removed before and after (documents
+// titled « Notaire E2E … », the notaries of LK-0006 and LK-0008, their
+// transmissions and notifications, the offer of buyer_d).
 
 const seeded = process.env.E2E_SEED === "1";
 const SEED_PASSWORD = process.env.SEED_PASSWORD;
@@ -45,6 +51,12 @@ const DIRECT = "5eed1000-0000-4000-8000-000000000006";
 const REVIEWED = "5eed1000-0000-4000-8000-000000000008";
 const PROPERTIES = `'${DIRECT}', '${REVIEWED}'`;
 const PREFIX = "Notaire E2E";
+/** The accepted offer of buyer_d on LK-0006, written by the spec. */
+const OFFER = "5eed9000-0000-4000-8000-00000000e2e6";
+const BUYER_D = "5eed0000-0000-4000-8000-00000000000d";
+/** « 02-Titre-de-propriete.pdf », with the date read by the analysis when there is one. */
+const pieceName = (number: string, words: string) =>
+  new RegExp(`^${number}-${words}(-\\d{4}-\\d{2}-\\d{2})?\\.pdf$`);
 
 /** The smallest PDF a reader opens. */
 const PDF = Buffer.from(
@@ -73,6 +85,42 @@ function clear() {
        delete from storage.objects
         where bucket_id = 'documents' and name in (select storage_path from gone);
        delete from public.property_notaries where property_id in (${PROPERTIES});`);
+  // An offer sent is never deleted by a trigger of the base: without them, here only.
+  sql(`set session_replication_role = replica;
+       delete from public.offer_property_addresses where offer_id = '${OFFER}';
+       delete from public.offer_events where offer_id = '${OFFER}';
+       delete from public.offers where id = '${OFFER}';`);
+}
+
+/** An offer of buyer_d on LK-0006, sent yesterday and accepted an hour ago. */
+function acceptedOffer() {
+  sql(`set session_replication_role = replica;
+       insert into public.offers
+         (id, reference, version, listing_id, buyer_id, seller_id, buyer_identity, co_buyers,
+          acquisition_mode, property_snapshot, price_cents, price_in_words, financing_mode,
+          down_payment_cents, loan_amount_cents, loan_duration_years, financing_status_at_submit,
+          condition_prior_sale, validity_until, visited, declarations, status, submitted_at,
+          answered_at)
+       select '${OFFER}', 'LK-2099-90006', 1, l.id, '${BUYER_D}', p.owner_id,
+              '{"last_name":"Moreau","first_name":"David","birth_date":"1985-05-05",
+                "address":{"line":"1 rue des Essais","postal_code":"91000","city":"Évry"},
+                "email":"david.moreau@exemple.test","phone":"0600000006"}'::jsonb,
+              '[]'::jsonb, 'own_name',
+              jsonb_build_object('listing_reference', l.reference, 'title', l.title,
+                                 'address', jsonb_build_object('postal_code', p.postal_code,
+                                                               'city', p.city),
+                                 'type', p.type, 'surface_m2', p.surface_m2, 'rooms', p.rooms,
+                                 'annexes', '[]'::jsonb, 'asking_price_cents', l.price_cents),
+              25000000, 'deux cent cinquante mille euros', 'loan', 5000000, 20000000, 20,
+              'declared', true, now() + interval '5 days', true,
+              jsonb_build_object('accuracy', true, 'price_and_financing_checked', true,
+                                 'legal_effects_understood', true, 'info_read', true,
+                                 'accepted_at', now() - interval '1 day'),
+              'accepted', now() - interval '1 day', now() - interval '1 hour'
+         from public.listings l join public.properties p on p.id = l.property_id
+        where l.property_id = '${DIRECT}' and l.deleted_at is null;
+       insert into public.offer_property_addresses (offer_id, address_line)
+       select '${OFFER}', address_line from public.properties where id = '${DIRECT}';`);
 }
 test.beforeAll(clear);
 test.afterAll(clear);
@@ -169,6 +217,11 @@ test("sans vérification : le vendeur envoie deux pièces, le notaire les télé
     await expect(section.getByRole("button", { name: "Envoyer au notaire" })).toHaveCount(0);
   });
 
+  await test.step("une offre acceptée sur le bien", async () => {
+    acceptedOffer();
+    expect(sql(`select status from public.offers where id = '${OFFER}'`)).toBe("accepted");
+  });
+
   await test.step("le vendeur indique son notaire", async () => {
     const contact = seller.getByRole("region", { name: "Votre notaire", exact: true });
     await contact.getByLabel("Nom du notaire").fill("Maître Claire Durand");
@@ -206,6 +259,11 @@ test("sans vérification : le vendeur envoie deux pièces, le notaire les télé
       sql(`select status || ':' || cardinality(document_ids) || ':' || notary_email
              from public.notary_transmissions where property_id = '${DIRECT}'`),
     ).toBe("sent:2:c.durand@notaires.test");
+    // The accepted offer and the summary, taken when the file left.
+    expect(
+      sql(`select (offer_id = '${OFFER}')::text || ':' || (summary->'offer'->>'price_cents')
+             from public.notary_transmissions where property_id = '${DIRECT}'`),
+    ).toBe("true:25000000");
     // The team is told (in the app), never with the link.
     expect(
       Number(sql(`select count(*) from public.notifications where type = 'notary.sent'`)),
@@ -221,18 +279,45 @@ test("sans vérification : le vendeur envoie deux pièces, le notaire les télé
       notary.getByRole("heading", { level: 1, name: /^Dossier transmis par .+ pour Maison · / }),
     ).toBeVisible();
     await expect(notary.getByText(/Transmis à Étude Durand et associés par Leenkey/)).toBeVisible();
-    for (const title of titles) await expect(notary.getByText(title)).toBeVisible();
+    // The pieces under their names: the offer first, then the order of the file.
+    const pieces = notary.getByRole("region", { name: "Les pièces du dossier" });
+    await expect(pieces.getByText(pieceName("01", "Offre-d-achat-acceptee"))).toBeVisible();
+    await expect(pieces.getByText(pieceName("02", "Titre-de-propriete"))).toBeVisible();
+    await expect(pieces.getByText(pieceName("03", "Etat-des-risques-ERP"))).toBeVisible();
+    // Never the titles typed by the seller.
+    for (const title of titles) await expect(notary.getByText(title)).toHaveCount(0);
+    // The summary of the sale.
+    const summary = notary.getByRole("region", { name: "Récapitulatif de la vente" });
+    await expect(summary.getByText("Prix accepté")).toBeVisible();
+    await expect(summary.getByText(/^250\s000\s€$/)).toBeVisible();
+    await expect(summary.getByText("Informations déclarées", { exact: true })).toBeVisible();
+    await expect(summary.getByText("Moreau")).toBeVisible();
+    await expect(summary.getByText("david.moreau@exemple.test")).toBeVisible();
+    await expect(summary.getByText("c.durand@notaires.test")).toBeVisible();
+    await expect(summary.getByText("Vente préalable d'un autre bien")).toBeVisible();
+    await expect(
+      summary.getByText(/ce n'est pas une signature électronique qualifiée/i),
+    ).toBeVisible();
     await expect(notary.getByText(/Une pièce manque\s\? Écrivez-nous à/)).toBeVisible();
     await expect(notary.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
     await expectNoSeriousViolation(notary);
     await notary.screenshot({ path: "test-results/notary-page-1280.png", fullPage: true });
 
-    const piece = notary.getByRole("link", { name: `Télécharger ${titles[0]}` });
+    const offer = notary.getByRole("link", { name: /^Télécharger 01-Offre-d-achat-acceptee/ });
+    const offerResponse = await notary.request.get((await offer.getAttribute("href")) ?? "");
+    expect(offerResponse.status()).toBe(200);
+    expect(offerResponse.headers()["content-type"]).toBe("application/pdf");
+    expect(offerResponse.headers()["content-disposition"]).toMatch(
+      /^attachment; filename="01-Offre-d-achat-acceptee-\d{4}-\d{2}-\d{2}\.pdf"/,
+    );
+    expect((await offerResponse.body()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
+
+    const piece = notary.getByRole("link", { name: /^Télécharger 03-Etat-des-risques-ERP/ });
     const pieceResponse = await notary.request.get((await piece.getAttribute("href")) ?? "");
     expect(pieceResponse.status()).toBe(200);
     expect(pieceResponse.headers()["content-type"]).toBe("application/pdf");
-    expect(pieceResponse.headers()["content-disposition"]).toContain(
-      'attachment; filename="notaire-e2e-erp.pdf"',
+    expect(pieceResponse.headers()["content-disposition"]).toMatch(
+      /^attachment; filename="03-Etat-des-risques-ERP(-\d{4}-\d{2}-\d{2})?\.pdf"/,
     );
     expect(pieceResponse.headers()["cache-control"]).toContain("no-store");
     expect((await pieceResponse.body()).subarray(0, 5).toString("latin1")).toBe("%PDF-");
@@ -243,14 +328,56 @@ test("sans vérification : le vendeur envoie deux pièces, le notaire les télé
     expect(zipResponse.headers()["content-disposition"]).toContain("dossier-de-vente.zip");
     const archive = await zipResponse.body();
     expect(archive.subarray(0, 2).toString("latin1")).toBe("PK");
-    expect(archive.toString("latin1")).toContain("notaire-e2e-erp.pdf");
-    expect(archive.toString("latin1")).toContain("notaire-e2e-titre.pdf");
+    expect(archive.toString("latin1")).toMatch(/01-Offre-d-achat-acceptee-\d{4}-\d{2}-\d{2}\.pdf/);
+    expect(archive.toString("latin1")).toMatch(/02-Titre-de-propriete(-\d{4}-\d{2}-\d{2})?\.pdf/);
+    expect(archive.toString("latin1")).toMatch(/03-Etat-des-risques-ERP(-\d{4}-\d{2}-\d{2})?\.pdf/);
+    expect(archive.toString("latin1")).not.toContain("notaire-e2e");
 
     // A document of the property outside the transmission is never served.
     const outside = await notary.request.get(`${link}/piece/00000000-0000-4000-8000-000000000000`, {
       maxRedirects: 0,
     });
     expect(outside.status()).toBe(303);
+  });
+
+  await test.step("le vendeur ajoute une pièce au dossier envoyé ; le même lien la montre", async () => {
+    const added = `${PREFIX} Complément`;
+    await seller.reload();
+    await file(seller, "autre", added);
+    await section.getByRole("button", { name: "Ajouter des pièces" }).click();
+    const choice = seller.getByRole("dialog", { name: "Les pièces à ajouter" });
+    await expect(choice).toBeVisible();
+    // Only what is not in the file yet.
+    for (const title of titles) {
+      await expect(choice.getByRole("checkbox", { name: new RegExp(title) })).toHaveCount(0);
+    }
+    await choice.getByRole("checkbox", { name: new RegExp(added) }).check();
+    await choice.getByRole("button", { name: "Continuer (1 pièce)" }).click();
+    const confirm = seller.getByRole("dialog", { name: "Compléter le dossier envoyé ?" });
+    await expect(confirm.getByText("Pièces ajoutées (1)")).toBeVisible();
+    await expect(confirm.getByText(added)).toBeVisible();
+    await confirm.getByRole("button", { name: "Compléter le dossier" }).click();
+    await expect(
+      section.getByText("Dossier complété : c.durand@notaires.test est prévenu."),
+    ).toBeVisible();
+    await expect(section.getByText(/Complété le /)).toBeVisible();
+    expect(
+      sql(`select cardinality(document_ids) || ':' || (completed_at is not null)::text || ':'
+                  || (expires_at > now() + interval '29 days')::text
+             from public.notary_transmissions where property_id = '${DIRECT}' and status = 'sent'`),
+    ).toBe("3:true:true");
+    expect(
+      Number(sql(`select count(*) from public.notifications where type = 'notary.completed'`)),
+    ).toBeGreaterThan(0);
+
+    // The same link, the new piece last.
+    await notary.goto(link);
+    const pieces = notary.getByRole("region", { name: "Les pièces du dossier" });
+    await expect(pieces.getByText(pieceName("04", "Documents-complementaires"))).toBeVisible();
+    await expect(notary.getByText(/^Dossier complété le /)).toBeVisible();
+    const piece = notary.getByRole("link", { name: /^Télécharger 04-Documents-complementaires/ });
+    const response = await notary.request.get((await piece.getAttribute("href")) ?? "");
+    expect(response.status()).toBe(200);
   });
 
   await test.step("le vendeur voit l'ouverture, coupe l'accès ; le lien n'est plus valable", async () => {

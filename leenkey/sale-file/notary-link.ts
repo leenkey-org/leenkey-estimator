@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { SALE_FILE_EXTENSIONS } from "@/lib/config/documents";
 
 // The link of a sale file sent to the notary (DECISIONS.md 2026-12-10):
 // plain functions for the server, the page of the notary and the tests. The
@@ -34,44 +33,14 @@ export const notaryPagePath = (token: string) => `/notaire/${token}`;
 export const notaryPiecePath = (token: string, documentId: string) =>
   `/notaire/${token}/piece/${documentId}`;
 export const notaryZipPath = (token: string) => `/notaire/${token}/zip`;
+/** The accepted offer of a link, its PDF drawn on the fly (DECISIONS.md 2026-12-13). */
+export const notaryOfferPath = (token: string) => `/notaire/${token}/offre`;
 
 /** Whether the pieces go in one ZIP: at least one, and 100 MB at most in all. */
 export function zipAllowed(sizes: readonly number[], max: number = NOTARY_ZIP_MAX_BYTES): boolean {
   if (sizes.length === 0) return false;
   const total = sizes.reduce((sum, size) => sum + Math.max(0, size), 0);
   return total <= max;
-}
-
-/** « Plan de la cave » → « plan-de-la-cave »: letters and digits, without accents. */
-function slug(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
-    .replace(/-+$/g, "");
-}
-
-const extensionOf = (mime: string): string =>
-  (SALE_FILE_EXTENSIONS as Record<string, string>)[mime] ?? "pdf";
-
-/**
- * The name a piece is downloaded under: its title (or its type), its
- * extension from its type of file; never the name of the file in storage.
- * `taken`: the names already used in a ZIP, a suffix keeps each one apart.
- */
-export function notaryFileName(
-  piece: { title: string; typeLabel: string; mimeType: string },
-  taken?: Set<string>,
-): string {
-  const base = slug(piece.title) || slug(piece.typeLabel) || "piece";
-  const extension = extensionOf(piece.mimeType);
-  let name = `${base}.${extension}`;
-  for (let n = 2; taken?.has(name); n += 1) name = `${base}-${n}.${extension}`;
-  taken?.add(name);
-  return name;
 }
 
 /** The header of a download, with the name in ASCII (RFC 6266). */

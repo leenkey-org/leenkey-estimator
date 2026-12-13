@@ -1015,16 +1015,26 @@ create table notary_transmissions (
   checked_by uuid references profiles(id) on delete set null,
   checked_at timestamptz,
   sent_at timestamptz,
-  expires_at timestamptz,               -- sent_at + 30 jours
+  expires_at timestamptz,               -- sent_at + 30 jours (ou ajout de pièces + 30 jours)
   revoked_at timestamptz,
+  -- DECISIONS.md 2026-12-13 : l'offre acceptée jointe (pièce 1, servie tant qu'elle reste acceptée), le
+  -- récapitulatif de la vente (instantané pris à l'envoi, au renvoi et à l'ajout de pièces : bien, prix accepté,
+  -- financement déclaré, conditions, parties et coordonnées, notaire ; les acquéreurs seulement par une offre
+  -- acceptée), la date du dernier ajout de pièces. Lisibles par colonne par le propriétaire et l'équipe.
+  offer_id uuid references offers(id) on delete set null,
+  summary jsonb,
+  completed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz
 );
--- Chaque ouverture du lien par le notaire (la page, une pièce, le ZIP), avec sa date seulement.
+-- document_ids est dans l'ordre du dossier (celui de la checklist) : les pièces sont numérotées dans cet ordre,
+-- après l'offre acceptée (pièce 1) ; notary_transmission_add_documents (propriétaire, lien ni coupé ni expiré,
+-- SQLSTATE LKN03 sinon) ajoute des pièces ou en remplace une par un document du même type, même jeton.
+-- Chaque ouverture du lien par le notaire (la page, une pièce, l'offre, le ZIP), avec sa date seulement.
 create table notary_transmission_openings (
   id uuid primary key default gen_random_uuid(),
   transmission_id uuid not null references notary_transmissions(id) on delete cascade,
-  kind text not null check (kind in ('page','document','zip')),
+  kind text not null check (kind in ('page','document','zip','offer')),
   document_id uuid references documents(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz
@@ -2300,6 +2310,7 @@ Onglet « Documents » de la fiche du bien :
   - Depuis le 2026-12-09 (Cédric, `DECISIONS.md`) : partage sélectif explicite, le vendeur coche les documents (par catégorie, « Tout le dossier » et « Les diagnostics » comme sélections rapides) et confirme, aussi pour accorder une demande d'accès ; il voit pour chaque acquéreur la liste de ce qui est partagé et retire un partage document par document.
 
 - Envoi au notaire (`DECISIONS.md` 2026-12-10, toutes les formules) : bloc « Envoyer le dossier à votre notaire » ; le vendeur coche les pièces (même boîte de dialogue que le partage sélectif), voit le destinataire (nom, étude, email du notaire enregistré, obligatoire) et les pièces, puis envoie : le notaire reçoit un email (« Dossier de vente — {adresse} », réponse vers contact@leenkey.fr) avec un lien sécurisé de 30 jours vers `/notaire/[jeton]` (sans compte : pièces une par une, ZIP jusqu'à 100 Mo, « Une pièce manque ? Écrivez-nous à contact@leenkey.fr. » ; non indexée, sans mesure d'audience, limitée par adresse). Le vendeur voit « Ouvert par l'étude le … », « Couper l'accès », « Renvoyer » (nouveau lien, l'ancien coupé). Avec le droit `notary_coordination` (Sérénité) : « Faire vérifier par l'équipe », l'équipe marque « Dossier vérifié » ou « Pièce manquante » (note) depuis la page de l'annonce du back office ou « À traiter », puis le vendeur envoie ; une sélection modifiée repart en vérification. L'équipe est notifiée de chaque envoi, sans copie de l'email.
+- Dossier notaire, version 2 (`DECISIONS.md` 2026-12-13) : **pièces nommées** par leur numéro dans l'ordre du dossier, le libellé du type et la date lue par l'analyse quand elle est connue (« 01-Titre-de-propriete.pdf », « 05-DPE-2025-03-14.pdf », ASCII), les mêmes sur la page, les téléchargements, le ZIP et les emails, jamais le nom de stockage ni le titre saisi par le vendeur ; **offre acceptée** du bien en pièce 1 « Offre d'achat acceptée » avec sa date d'acceptation (PDF dessiné à la demande depuis l'offre figée, comme `/offres/[id]/pdf`, route `/notaire/[jeton]/offre` et en tête du ZIP ; il dit l'envoi par l'acquéreur et l'acceptation par le vendeur sur Leenkey, sans parler de signature électronique qualifiée) ; **récapitulatif de la vente** sur la page et dans les emails au notaire (bien, prix accepté, financement déclaré, conditions suspensives, parties avec nom, prénom, téléphone et email — vendeur, acquéreurs, co-acquéreurs, SCI —, notaire du vendeur ; sans offre acceptée : le bien, le vendeur et « Aucune offre acceptée à ce jour. ») ; **« Ajouter des pièces »** sur un envoi en cours : documents pas encore envoyés, remplacement facultatif d'une pièce par un document du même type (l'ancienne quitte le lien, la nouvelle prend son numéro), même lien prolongé de 30 jours, email « Votre dossier a été complété » (il renvoie au lien du premier email), sans nouvelle vérification en Sérénité, l'équipe notifiée (`notary.completed`).
 
 > **Mise en œuvre (L3-04, `DECISIONS.md` 2026-11-18).** Onglet `/vendeur/biens/[id]/documents` ; appartement 16 pièces (électricité et gaz comptés séparément) ; « Non concerné » avec motif (`document_exemptions`) ; dépôt par adresse d'envoi signée, contrôle du contenu par le serveur ; partage par acquéreur (tout le dossier, les diagnostics, plus rien) ; demandes d'accès avec délai de 7 jours après un refus ; page `/acquereur/documents` ; fichier ouvert par `/documents/vente/[id]` (URL signée 10 minutes). Diagnostics personnalisés (Q77) : non faits, en attente d'arbitrage.
 
