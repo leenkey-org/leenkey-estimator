@@ -292,6 +292,8 @@ describe("emails of a plan", () => {
     expect(later).toContain("Bonjour Bruno,");
     expect(later).toContain("990 €");
     expect(later).toContain("à partir du mardi 17 novembre");
+    // The automated tools at once, only the adviser waits (Younes, 2026-12-13).
+    expect(later).toContain("dont l'assistant étendu, sont disponibles dès maintenant");
     const now = await render(
       PlanActivatedEmail({ ...seller, contactFrom: null }),
       EMAIL_PLAIN_TEXT,
@@ -323,7 +325,7 @@ describe("emails of a plan", () => {
     );
     expect(text).toContain("Vendeur\u00A0: Bruno Lefèvre");
     expect(text).toMatch(/Montant payé\s: 990\s€/);
-    expect(text).toContain("15e\u00A0jour");
+    expect(text).toContain("un jour ouvré après la fin du délai de rétractation");
     expect(text).not.toContain("À vérifier");
   });
 

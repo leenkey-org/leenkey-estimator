@@ -96,7 +96,7 @@ export const frSiteConcept = {
       },
       {
         title: "Un accompagnement humain",
-        text: "Un conseiller disponible aux moments qui comptent : votre prix, les offres reçues, la préparation des échanges avec le notaire. Pas un chatbot, une personne.",
+        text: "Un conseiller disponible aux moments qui comptent : comprendre votre rapport de valeur et les offres reçues, préparer les échanges avec le notaire. Pas un chatbot, une personne.",
       },
       {
         // V1: « Leenkey est entièrement gratuit […] tous les outils »; the

@@ -147,7 +147,7 @@ describe("the comparison table follows the rights of the plans", () => {
         ),
       );
     // SPEC-V2 11 bis, the table of the plans.
-    expect(fr.billing.comparison.rows).toHaveLength(18);
+    expect(fr.billing.comparison.rows).toHaveLength(20);
     expect(ticks("Publication sur Leenkey")).toEqual([true, true, true]);
     expect(ticks("Conseiller dédié")).toEqual([false, true, true]);
     expect(ticks("Aide à la préparation et à l'organisation des documents")).toEqual([
@@ -156,6 +156,21 @@ describe("the comparison table follows the rights of the plans", () => {
       true,
     ]);
     expect(ticks("Préparation du dossier de vente")).toEqual([false, false, true]);
-    expect(ticks("Suivi jusqu'à la signature")).toEqual([false, false, true]);
+    expect(
+      ticks("Accompagnement administratif jusqu'à la signature de l'acte authentique"),
+    ).toEqual([false, false, true]);
+    // Every plan sends the file to the notary; the paid plans have the
+    // extended assistant (DECISIONS.md 2026-12-10 and 2026-12-13).
+    expect(ticks("Envoi sécurisé du dossier au notaire")).toEqual([true, true, true]);
+    expect(
+      ticks(
+        "Assistant IA étendu\u00A0: analyse complète des documents, 100\u00A0questions par jour",
+      ),
+    ).toEqual([false, true, true]);
+    expect(ticks("Vérification du dossier par l'équipe avant son envoi au notaire")).toEqual([
+      false,
+      false,
+      true,
+    ]);
   });
 });

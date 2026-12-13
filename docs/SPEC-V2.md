@@ -1860,27 +1860,29 @@ Tests : Stripe CLI (`npm run stripe:listen`) en local, cartes de test documenté
 
 ### Contenu des formules (texte client, à charger dans `plans`)
 
-Textes de Younes du 2026-11-06 (`DECISIONS.md`), qui remplacent ceux du cahier des charges. Titre de la section des formules de l'accueil : « Les formules Leenkey », sous-titre « Vendez à votre rythme, avec l'accompagnement qui vous convient. »
+Textes de Younes du 2026-11-06 (`DECISIONS.md`), qui remplacent ceux du cahier des charges, relus par Cédric le 2026-12-13 (`DECISIONS.md` 2026-12-13 : IA par formule, limites de l'assistant, envoi au notaire, formulation des services du conseiller) et publiés le 14 décembre 2026 (`supabase/seed/01_plans.sql`, migration `20261214100000_plans_texts_2026_12.sql`, section 3 des CGV). Titre de la section des formules de l'accueil : « Les formules Leenkey », sous-titre « Vendez à votre rythme, avec l'accompagnement qui vous convient. »
 
 **Autonomie, gratuit.** « Tous les outils pour gérer votre vente vous-même. »
-Rapport de valeur de votre bien · Création et publication de votre annonce sur Leenkey avec l'aide de l'IA · Espace personnel et suivi de votre vente · Messagerie et gestion des demandes de visite · Réception des offres d'achat · Accès aux informations communiquées par les acquéreurs · Assistant IA disponible pour vous guider à chaque étape · Checklist et liste des documents à préparer.
+Rapport de valeur de votre bien · Création et publication de votre annonce sur Leenkey avec l'aide de l'IA · Espace personnel et suivi de votre vente · Messagerie et gestion des demandes de visite · Réception des offres d'achat · Accès aux informations communiquées par les acquéreurs · Assistant IA pour vous guider à chaque étape : 10 questions par jour · Checklist et liste des documents à préparer, avec la lecture automatique du type et de la date de validité de chaque document déposé · Envoi sécurisé de votre dossier à votre notaire.
 Gratuit, sans carte bancaire et sans obligation de passer à une formule payante. Pas d'appel avec un conseiller (le « call stratégique de 30 minutes » de la V1 n'est plus proposé).
 
-**Accompagné, 990 € TTC.** « Vous gérez votre vente, un conseiller vous accompagne à chaque étape. » Tout Autonomie, plus :
-Un conseiller Leenkey dédié · Un regard personnalisé sur votre prix et votre stratégie de vente · Relecture et optimisation de votre annonce · Recommandations pour valoriser votre bien et préparer les visites · Suivi des performances de votre annonce et pistes d'amélioration · Accompagnement pour préparer vos échanges avec les acquéreurs · Analyse des offres reçues et des informations de financement communiquées · Aide à la décision jusqu'à l'acceptation d'une offre.
+**Accompagné, 990 €.** « Vous gérez votre vente, un conseiller vous accompagne à chaque étape. » Tout Autonomie, plus :
+Un conseiller Leenkey dédié · Aide à la compréhension de votre rapport de valeur et des données du marché immobilier · Relecture et optimisation de votre annonce · Recommandations pour valoriser votre bien et préparer les visites · Suivi des performances de votre annonce et pistes d'amélioration · Outils et conseils méthodologiques pour organiser vos échanges avec les acquéreurs · Aide à la compréhension des informations figurant dans les offres reçues · Aide à la préparation et à l'organisation de vos documents · Assistant IA étendu : analyse complète de vos documents (synthèse, points d'attention, incohérences entre les pièces) et réponses aux questions des acquéreurs à partir des documents que vous partagez · Assistant IA : 100 questions par jour · 1 rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes.
 Forfait fixe par bien · 12 mois d'accompagnement.
 
-**Sérénité, 1 500 € TTC.** « Votre vente avance, nous vous accompagnons jusqu'à la signature. » Tout Accompagné, plus :
-Préparation de votre dossier de vente : organisation des documents, diagnostics et identification des pièces manquantes · Analyse des documents : lecture des pièces disponibles et signalement des éventuels points de vigilance · Suivi jusqu'à la signature : accompagnement dans les démarches après l'acceptation de l'offre, rappels des échéances importantes et aide à la préparation des échanges avec le notaire.
+**Sérénité, 1 500 €.** « Votre vente avance, nous vous accompagnons jusqu'à la signature. » Tout Accompagné, plus :
+6 interventions personnalisées de 20 minutes au lieu de 4 · 2 vérifications de complétude de votre dossier documentaire, sans validation juridique · Préparation de votre dossier de vente : organisation des documents, diagnostics et identification des pièces manquantes · Relecture de vos documents par l'équipe Leenkey, en plus de l'analyse automatique · Vérification de votre dossier par l'équipe avant son envoi au notaire, en plus des 2 vérifications de complétude : vous validez ensuite l'envoi · Accompagnement administratif et organisationnel après l'acceptation de l'offre, comprenant le rappel des échéances importantes et une aide à la préparation des échanges avec le notaire, jusqu'à la signature de l'acte authentique, dans la limite de la durée du forfait souscrit.
 Forfait fixe par bien · 12 mois d'accompagnement.
+
+Formulation des services du conseiller (Cédric, 2026-12-13, loi Hoguet) : jamais « regard personnalisé sur le prix », « stratégie de vente », « préparer les échanges avec les acquéreurs », « explications sur les offres » ni « suivi jusqu'à la signature » pour décrire ce que fait le conseiller.
 
 Ne jamais mentionner de « garantie juridique » ni de « relecture des actes » (exclu par le client), ni de photos professionnelles ou de visites réalisées par Leenkey (non proposées).
 
-**Durée et fin de formule** (décision du 2026-10-15 ; valeurs provisoires en attendant la fiche contractuelle de Cédric, Q30) : une formule payante couvre un bien pendant 12 mois à compter de la souscription, renouvelables à l'échéance, jamais automatiquement : au tarif en vigueur, pour 12 nouveaux mois, proposé par le rappel 30 jours avant l'échéance, avec le choix de l'autre formule payante à son prix (2026-11-06, Q75). Sans renouvellement, le bien repasse en Autonomie : l'annonce reste en ligne, les prestations humaines s'arrêtent. Un passage d'Accompagné à Sérénité fait repartir les 12 mois ; le vendeur qui renonce au passage seul retrouve la durée initiale de sa formule Accompagné (2026-11-26). Sans demande de démarrage immédiat à la commande, le conseiller ne contacte le client qu'à partir du 15e jour (délai de rétractation, section 11).
+**Durée et fin de formule** (décision du 2026-10-15 ; valeurs provisoires en attendant la fiche contractuelle de Cédric, Q30) : une formule payante couvre un bien pendant 12 mois à compter du début de l'accompagnement du conseiller (le jour de la souscription avec démarrage immédiat, sinon le lendemain de la fin du délai de rétractation ; CGV article 7, `DECISIONS.md` 2026-12-13), renouvelables à l'échéance, jamais automatiquement : au tarif en vigueur, pour 12 nouveaux mois, proposé par le rappel 30 jours avant l'échéance, avec le choix de l'autre formule payante à son prix (2026-11-06, Q75). Sans renouvellement, le bien repasse en Autonomie : l'annonce reste en ligne, les prestations humaines s'arrêtent. Un passage d'Accompagné à Sérénité fait repartir les 12 mois ; le vendeur qui renonce au passage seul retrouve la durée initiale de sa formule Accompagné (2026-11-26). Les outils automatiques de la formule (assistant étendu, 100 questions par jour) sont disponibles dès la validation du paiement ; sans demande de démarrage immédiat à la commande, l'accompagnement du conseiller débute à la fin du délai de rétractation, avec un premier contact dans un délai d'un jour ouvré (section 11, CGV articles 6, 8 et 11, décision de Younes du 2026-12-13). Le client qui se rétracte sans démarrage immédiat ne doit rien pour les outils automatiques utilisés.
 
 ### Tableau comparatif (page formules)
 
-Libellés alignés sur les fiches du 2026-11-06.
+Libellés alignés sur les fiches du 2026-11-06 et la formulation de Cédric du 2026-12-13 (`lib/i18n/sections/billing.ts`).
 
 | Fonctionnalité | Autonomie | Accompagné | Sérénité |
 |---|---|---|---|
@@ -1892,16 +1894,18 @@ Libellés alignés sur les fiches du 2026-11-06.
 | Messagerie acquéreurs | ✓ | ✓ | ✓ |
 | Agenda / visites | ✓ | ✓ | ✓ |
 | Réception d'offres structurées | ✓ | ✓ | ✓ |
-| Checklist des documents | ✓ | ✓ | ✓ |
+| Checklist des documents et lecture rapide de chaque document | ✓ | ✓ | ✓ |
+| Envoi sécurisé du dossier au notaire | ✓ | ✓ | ✓ |
 | Conseiller dédié | — | ✓ | ✓ |
-| Regard personnalisé sur le prix et la stratégie | — | ✓ | ✓ |
+| Aide à la compréhension du rapport de valeur et des données du marché | — | ✓ | ✓ |
 | Relecture et optimisation de l'annonce | — | ✓ | ✓ |
-| Analyse des offres et des informations de financement | — | ✓ | ✓ |
-| Aide à la décision jusqu'à l'acceptation d'une offre | — | ✓ | ✓ |
+| Aide à la compréhension des informations figurant dans les offres reçues | — | ✓ | ✓ |
+| Aide à la préparation et à l'organisation des documents | — | ✓ | ✓ |
+| Assistant IA étendu : analyse complète des documents, 100 questions par jour | — | ✓ | ✓ |
 | Préparation du dossier de vente | — | — | ✓ |
-| Analyse des documents | — | — | ✓ |
-| Aide à la préparation des échanges avec le notaire | — | — | ✓ |
-| Suivi jusqu'à la signature | — | — | ✓ |
+| Relecture des documents par l'équipe Leenkey | — | — | ✓ |
+| Vérification du dossier par l'équipe avant son envoi au notaire | — | — | ✓ |
+| Accompagnement administratif jusqu'à la signature de l'acte authentique | — | — | ✓ |
 
 ### Droits (`plan_entitlements`)
 

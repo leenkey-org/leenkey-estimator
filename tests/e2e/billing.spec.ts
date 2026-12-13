@@ -164,7 +164,7 @@ test("payer Accompagné : retour de Stripe, confirmation par le webhook, une seu
   });
   await expect(
     page.getByText(
-      /Votre formule Accompagné est active\. Votre conseiller Leenkey vous contacte à partir du /,
+      /Votre formule Accompagné est active\s: l'assistant étendu et les outils automatiques sont disponibles dès maintenant\. L'accompagnement de votre conseiller débute le /,
     ),
   ).toBeVisible();
   await expectNoSeriousViolation(page);

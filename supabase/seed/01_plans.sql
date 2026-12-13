@@ -1,5 +1,9 @@
 -- Plans and entitlements. Texts: SPEC-V2 section 11 bis, the plans as Younes
--- worded them on 2026-11-06 (DECISIONS.md), taglines in « nous ».
+-- worded them on 2026-11-06 (DECISIONS.md), taglines in « nous »; since
+-- 2026-12-14, the texts Cédric reviewed on 2026-12-13 (AI by plan, daily
+-- limits of the assistant, notary link, his wording of the adviser's services;
+-- DECISIONS.md 2026-12-13), the same as migration
+-- 20261214100000_plans_texts_2026_12.sql and section 3 of the CGV.
 -- description: first line shown before the feature list (empty: none),
 -- following lines after it. The price stays in price_cents only.
 -- stripe_price_id is filled by L1-26 from STRIPE_PRICE_* (test or live).
@@ -17,20 +21,23 @@ insert into public.plans (code, name, tagline, price_cents, scope, description, 
      'Messagerie et gestion des demandes de visite',
      'Réception des offres d''achat',
      'Accès aux informations communiquées par les acquéreurs',
-     'Assistant IA disponible pour vous guider à chaque étape',
-     'Checklist et liste des documents à préparer'
+     'Assistant IA pour vous guider à chaque étape : 10 questions par jour',
+     'Checklist et liste des documents à préparer, avec la lecture automatique du type et de la date de validité de chaque document déposé',
+     'Envoi sécurisé de votre dossier à votre notaire'
    ], 1, true, null),
   ('accompagne', 'Accompagné', 'Vous gérez votre vente, un conseiller vous accompagne à chaque étape.', 99000, 'property',
    E'Tout Autonomie, plus :\nForfait fixe par bien · 12 mois d''accompagnement',
    array[
      'Un conseiller Leenkey dédié',
-     'Un regard personnalisé sur votre prix et votre stratégie de vente',
+     'Aide à la compréhension de votre rapport de valeur et des données du marché immobilier',
      'Relecture et optimisation de votre annonce',
      'Recommandations pour valoriser votre bien et préparer les visites',
      'Suivi des performances de votre annonce et pistes d''amélioration',
-     'Accompagnement pour préparer vos échanges avec les acquéreurs',
-     'Explications sur les offres reçues et les points à examiner',
+     'Outils et conseils méthodologiques pour organiser vos échanges avec les acquéreurs',
+     'Aide à la compréhension des informations figurant dans les offres reçues',
      'Aide à la préparation et à l''organisation de vos documents',
+     'Assistant IA étendu : analyse complète de vos documents (synthèse, points d''attention, incohérences entre les pièces) et réponses aux questions des acquéreurs à partir des documents que vous partagez',
+     'Assistant IA : 100 questions par jour',
      '1 rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes'
    ], 2, true, 4),
   ('serenite', 'Sérénité', 'Votre vente avance, nous vous accompagnons jusqu''à la signature.', 150000, 'property',
@@ -39,8 +46,9 @@ insert into public.plans (code, name, tagline, price_cents, scope, description, 
      '6 interventions personnalisées de 20 minutes au lieu de 4.',
      '2 vérifications de complétude de votre dossier documentaire : présence des pièces, lisibilité et documents manquants, sans validation juridique.',
      'Préparation de votre dossier de vente : organisation des documents, diagnostics et identification des pièces manquantes.',
-     'Analyse des documents : lecture des pièces disponibles et signalement des éventuels points de vigilance.',
-     'Suivi jusqu''à la signature : accompagnement dans les démarches après l''acceptation de l''offre, rappels des échéances importantes et aide à la préparation des échanges avec le notaire.'
+     'Relecture de vos documents par l''équipe Leenkey : lecture des pièces disponibles et signalement des éventuels points de vigilance, en plus de l''analyse automatique.',
+     'Vérification de votre dossier par l''équipe avant son envoi au notaire, en plus des 2 vérifications de complétude : vous validez ensuite l''envoi.',
+     'Accompagnement administratif et organisationnel après l''acceptation de l''offre, comprenant le rappel des échéances importantes et une aide à la préparation des échanges avec le notaire, jusqu''à la signature de l''acte authentique, dans la limite de la durée du forfait souscrit.'
    ], 3, true, 6)
 on conflict (code) do update set
   name = excluded.name, tagline = excluded.tagline, price_cents = excluded.price_cents,

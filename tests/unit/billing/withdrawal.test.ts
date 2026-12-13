@@ -137,7 +137,10 @@ describe("withdrawPlan", () => {
       replaced: null,
       keptPlanName: null,
       // Everything paid stops: the rights of the plan, in the words of the comparison table.
-      stops: ["Conseiller dédié", "Regard personnalisé sur le prix et la stratégie"],
+      stops: [
+        "Conseiller dédié",
+        "Aide à la compréhension du rapport de valeur et des données du marché",
+      ],
     });
   });
 
@@ -169,8 +172,8 @@ describe("withdrawPlan", () => {
       keptPlanName: null,
       stops: [
         "Conseiller dédié",
-        "Regard personnalisé sur le prix et la stratégie",
-        "Aide à la préparation des échanges avec le notaire",
+        "Aide à la compréhension du rapport de valeur et des données du marché",
+        "Vérification du dossier par l'équipe avant son envoi au notaire",
       ],
     });
   });
@@ -201,7 +204,7 @@ describe("withdrawPlan", () => {
       replaced: null,
       keptPlanName: "Accompagné",
       // Only what the plan kept does not have.
-      stops: ["Aide à la préparation des échanges avec le notaire"],
+      stops: ["Vérification du dossier par l'équipe avant son envoi au notaire"],
     });
   });
 
@@ -324,13 +327,16 @@ describe("the acknowledgment of a withdrawal (2026-11-26)", () => {
         ...props,
         amount: "1 500 €",
         keptPlanName: null,
-        stops: ["Conseiller dédié", "Suivi jusqu'à la signature"],
+        stops: [
+          "Conseiller dédié",
+          "Accompagnement administratif jusqu'à la signature de l'acte authentique",
+        ],
       }),
       EMAIL_PLAIN_TEXT,
     );
     // What stops and what stays, as lists (« Refonte des e-mails », avenant n° 2).
     expect(text).toMatch(
-      /Ce qui s'arrête dès votre demande\n\n \* Conseiller dédié\n \* Suivi jusqu'à la signature/,
+      /Ce qui s'arrête dès votre demande\n\n \* Conseiller dédié\n \* Accompagnement administratif jusqu'à la signature de l'acte authentique/,
     );
     expect(text).toMatch(
       /Ce qui reste\n\n \* Votre annonce\n \* Vos documents\n \* Vos messages\n \* L'avancement de votre vente/,
@@ -475,7 +481,7 @@ describe("what may be renounced (2026-11-26)", () => {
         refund: "510\u202F€",
         lastDay: "9 décembre 2026",
         keptName: "Accompagné",
-        stops: ["Aide à la préparation des échanges avec le notaire"],
+        stops: ["Vérification du dossier par l'équipe avant son envoi au notaire"],
         includes: null,
       },
       {
@@ -483,7 +489,10 @@ describe("what may be renounced (2026-11-26)", () => {
         refund: "1\u202F500\u202F€",
         lastDay: "7 décembre 2026",
         keptName: "Autonomie",
-        stops: ["Conseiller dédié", "Aide à la préparation des échanges avec le notaire"],
+        stops: [
+          "Conseiller dédié",
+          "Vérification du dossier par l'équipe avant son envoi au notaire",
+        ],
         includes: { planName: "Accompagné", orderedOn: "21 novembre 2026" },
       },
     ]);

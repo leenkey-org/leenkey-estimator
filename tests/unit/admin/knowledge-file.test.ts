@@ -52,7 +52,7 @@ describe("parseKnowledgeFile", () => {
     const result = parseKnowledgeFile(
       readFileSync("supabase/seed/knowledge/faq-cedric-v2.md", "utf8"),
     );
-    expect(result.ok && result.cards.length).toBe(73);
+    expect(result.ok && result.cards.length).toBe(74);
   });
 });
 

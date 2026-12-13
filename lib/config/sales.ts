@@ -21,9 +21,14 @@ export const MEDIATOR: Mediator = {
 
 export const SALES_TERMS = {
   /** Published version (date) of the CGV accepted at checkout (/cgv, lib/i18n/legal-policies.ts). */
-  // 2026-11-26: article 10, the withdrawal after a passage and the services
-  // stopped at the request (DECISIONS.md 2026-11-26).
-  cgvVersion: "2026-11-26",
+  // 2026-12-14: section 3 reviewed by Cédric (AI by plan, daily limits,
+  // notary link, his wording of the adviser's services), the start of the
+  // paid services (articles 6 to 11) and article 14 (DECISIONS.md 2026-12-13).
+  // Each order records the version it accepted (legal_acceptances, context
+  // 'checkout', with its subscription; leenkey/billing/actions.ts refuses a
+  // stale one): the orders made before keep theirs, a new order must accept
+  // this one.
+  cgvVersion: "2026-12-14",
   /** The CGV for the launch are published (DECISIONS.md 2026-11-09, Q34). */
   cgvFinal: true,
   /** The consumer mediator Leenkey joined (Q32). */

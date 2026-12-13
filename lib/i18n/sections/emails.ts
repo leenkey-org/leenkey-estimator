@@ -198,8 +198,9 @@ export const frEmails = {
     mediatorPending: "Médiateur de la consommation\u00A0: en cours de désignation.",
     paid: (amount: string) => `Montant payé\u00A0: ${amount}, une seule fois, pour ce bien.`,
     contactNow: "Votre conseiller Leenkey vous contacte sous 1\u00A0jour ouvré.",
+    // Younes, 2026-12-13 (CGV articles 6 and 8): the automated tools at once.
     contactLater: (date: string) =>
-      `Votre conseiller Leenkey vous contacte à partir du ${date}, après le délai de rétractation de 14\u00A0jours.`,
+      `Les outils automatiques de votre formule, dont l'assistant étendu, sont disponibles dès maintenant. L'accompagnement de votre conseiller Leenkey débute à partir du ${date}, après le délai de rétractation de 14\u00A0jours\u00A0: il vous contacte dans un délai d'un jour ouvré.`,
     // The invoice of the order (Cédric, 2026-11-26): attached, or to download.
     invoiceAttached:
       "Votre facture acquittée est jointe à cet email. Vous la retrouvez à tout moment dans votre espace, rubrique «\u00A0Mes factures et paiements\u00A0».",
@@ -578,7 +579,7 @@ export const frEmails = {
         : `Le vendeur de ${property} a souscrit la formule ${plan}.`,
     earlyStart: "Démarrage immédiat demandé\u00A0: premier contact sous 1\u00A0jour ouvré.",
     lateStart:
-      "Pas de démarrage immédiat\u00A0: premier contact à partir du 15e\u00A0jour, après le délai de rétractation.",
+      "Pas de démarrage immédiat\u00A0: premier contact dans un délai d'un jour ouvré après la fin du délai de rétractation (outils automatiques déjà actifs).",
     heldSubject: (plan: string, property: string) =>
       `Paiement de la formule ${plan} à vérifier · ${property}`,
     heldTitle: "Paiement à vérifier",
