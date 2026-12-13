@@ -117,7 +117,7 @@ export const frBilling = {
     // Younes, 2026-12-13 (CGV articles 6, 7 and 11): the automated tools at
     // the payment, the 12 months from the start of the adviser.
     durationValue:
-      "12 mois à partir du début de l'accompagnement de votre conseiller\u00A0: dès le paiement si vous demandez un démarrage immédiat, sinon à la fin du délai de rétractation. Les outils automatiques, dont l'assistant étendu, sont disponibles dès le paiement. Renouvelable à l'échéance, jamais automatiquement\u00A0; sans renouvellement, votre bien repasse en Autonomie.",
+      "12 mois à partir du début de l'accompagnement de votre conseiller\u00A0: le jour du paiement si vous demandez à commencer tout de suite, sinon le lendemain de la fin du délai de rétractation. Les outils automatiques, dont l'assistant étendu, sont disponibles dès le paiement. Renouvelable à l'échéance, jamais automatiquement\u00A0; sans renouvellement, votre bien repasse en Autonomie.",
     withdrawal: "Rétractation",
     withdrawalValue:
       "Vous pouvez renoncer au contrat pendant 14 jours après la commande. Les prestations payantes s'arrêtent dès votre demande\u00A0; nous vous remboursons sous 14 jours.",

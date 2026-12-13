@@ -122,3 +122,26 @@ export function firstContactFrom(orderedAt: Date, earlyStart: boolean): Date | n
   if (earlyStart) return null;
   return new Date(`${addDays(withdrawalEnds(orderedAt), 1)}T12:00:00+01:00`);
 }
+
+/**
+ * The day the adviser's accompaniment starts, « YYYY-MM-DD » (DECISIONS.md
+ * 2026-12-13): the day of the order with an immediate start, otherwise the
+ * day after the last day of withdrawal. The 12 months of the plan run from
+ * it (plan_term_start in SQL, which sets subscriptions.ends_at).
+ */
+export function planTermStartDay(orderedAt: Date, earlyStart: boolean): string {
+  return earlyStart ? parisDay(orderedAt) : addDays(withdrawalEnds(orderedAt), 1);
+}
+
+/**
+ * The last day of the 12 months, as a moment of that day (noon in Paris):
+ * for a text when subscriptions.ends_at is not known. A start on 29 February
+ * ends on 28 February, as in Postgres.
+ */
+export function planTermEnds(orderedAt: Date, earlyStart: boolean): Date {
+  const start = planTermStartDay(orderedAt, earlyStart);
+  const year = Number(start.slice(0, 4)) + 1;
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const rest = start.slice(4) === "-02-29" && !leap ? "-02-28" : start.slice(4);
+  return new Date(`${year}${rest}T12:00:00+01:00`);
+}

@@ -35,6 +35,8 @@ export type SuggestionError =
   | "invalid"
   | "not_found"
   | "nothing"
+  /** The free assistant paused for the month (DECISIONS.md 2026-12-13). */
+  | "paused"
   | "quota"
   | "refused"
   | "unavailable";

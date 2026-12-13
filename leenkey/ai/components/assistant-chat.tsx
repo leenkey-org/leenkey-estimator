@@ -30,7 +30,7 @@ const fr = { assistant: frAssistant } as const;
 
 const t = fr.assistant;
 
-type ChatError = "unavailable" | "refused" | "quota" | "auth" | "conditions" | "cut";
+type ChatError = "unavailable" | "refused" | "quota" | "paused" | "auth" | "conditions" | "cut";
 
 const gapFormat = new Intl.NumberFormat("fr-FR", {
   maximumFractionDigits: 1,
@@ -183,6 +183,7 @@ function ActionContent({ preview, unknown }: { preview: ActionPreview | null; un
 
 const ERROR_OF: Record<string, ChatError> = {
   quota: "quota",
+  paused: "paused",
   auth: "auth",
   conditions: "conditions",
 };
@@ -675,7 +676,9 @@ export function AssistantChat({
         <div className="flex flex-col gap-2 border-t border-lk-line bg-lk-surface px-3 pt-2.5">
           {errorText ? (
             <InlineAlert
-              tone={error === "quota" || error === "cut" ? "warning" : "danger"}
+              tone={
+                error === "quota" || error === "paused" || error === "cut" ? "warning" : "danger"
+              }
               action={
                 // The adviser of the plan when it has one; the team otherwise (after-sales).
                 !atLimit || help === null || request !== "closed" ? null : advisor?.advisorHref ? (

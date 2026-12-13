@@ -165,6 +165,9 @@ export const frAssistant = {
     conditions:
       "Acceptez les conditions d'utilisation mises à jour pour continuer\u00A0: rechargez la page.",
     cut: "La réponse de l'assistant a été interrompue. Reformulez votre question si besoin.",
+    // The free assistant paused at 85 $ estimated in the month (DECISIONS.md 2026-12-13).
+    paused:
+      "L'assistant est momentanément indisponible. Il revient le 1er du mois prochain, ou plus tôt si nous le rétablissons.",
     retry: "Réessayer",
   },
   // The suggestions (L1-29, AssistantSuggestion): a reply in the messaging,

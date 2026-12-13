@@ -53,3 +53,49 @@ export function AiBudgetAlertEmail({
     </EmailLayout>
   );
 }
+
+// The free assistant paused at 85 $ estimated in the month (DECISIONS.md
+// 2026-12-13): to the team, once a month, from /api/cron/ai-budget.
+
+const p = fr.emails.aiFreePause;
+
+export function aiFreePauseSubject(threshold: string): string {
+  return p.subject(threshold);
+}
+
+export type AiFreePauseEmailProps = {
+  /** « 85 $ ». */
+  threshold: string;
+  /** « 85,40 $ ». */
+  estimate: string;
+  /** « 100 $ ». */
+  cap: string;
+  /** « décembre 2026 ». */
+  month: string;
+  /** The consumption in the back office (/admin/assistant), where the pause is lifted. */
+  usageUrl: string;
+  siteUrl: string;
+};
+
+export function AiFreePauseEmail({
+  threshold,
+  estimate,
+  cap,
+  month,
+  usageUrl,
+  siteUrl,
+}: AiFreePauseEmailProps) {
+  return (
+    <EmailLayout
+      internal
+      preview={p.text(estimate, month)}
+      title={p.title(threshold)}
+      siteUrl={siteUrl}
+      action={{ href: usageUrl, label: p.action }}
+    >
+      <Text style={emailText}>{p.text(estimate, month)}</Text>
+      <Text style={emailText}>{p.paused(cap)}</Text>
+      <Text style={emailText}>{p.lift}</Text>
+    </EmailLayout>
+  );
+}

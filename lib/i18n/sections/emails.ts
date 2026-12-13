@@ -103,6 +103,18 @@ export const frEmails = {
       "Le budget du mois est atteint\u00A0: au plafond fixé dans la console d'Anthropic, l'assistant cesse de répondre jusqu'au mois suivant.",
     action: "Voir la consommation",
   },
+  // The free assistant paused before the cap (DECISIONS.md 2026-12-13), to the team.
+  aiFreePause: {
+    subject: (threshold: string) => `Assistant gratuit en pause\u00A0: ${threshold} atteints`,
+    title: (threshold: string) =>
+      `L'assistant gratuit est en pause\u00A0: ${threshold} atteints ce mois-ci`,
+    text: (estimate: string, month: string) =>
+      `Estimation de la consommation de ${month}\u00A0: ${estimate}, à partir des tokens enregistrés.`,
+    paused: (cap: string) =>
+      `Pour ne pas atteindre le plafond de ${cap} fixé dans la console d'Anthropic, qui arrêterait l'assistant pour tout le monde, l'assistant est en pause pour les visiteurs du site et les comptes sans formule payante jusqu'au 1er du mois prochain. Les vendeurs qui ont une formule payante, l'équipe et les analyses de documents continuent.`,
+    lift: "Vous pouvez le rétablir pour ce mois depuis la page Consommation de l'assistant («\u00A0Rétablir pour ce mois\u00A0»).",
+    action: "Voir la consommation",
+  },
   listingsToReview: {
     subject: (count: number) => `${count} annonces à valider`,
     title: (count: number) => `${count} annonces attendent votre relecture`,

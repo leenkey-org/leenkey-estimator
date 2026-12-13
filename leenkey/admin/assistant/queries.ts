@@ -122,26 +122,38 @@ export type AiMonth = {
   estimateUsd: number;
   /** The thresholds of the budget already told to the team this month. */
   alertsSent: number[];
+  /**
+   * The breaker of the free assistant this month (DECISIONS.md 2026-12-13):
+   * null when it has not tripped; `liftedAt` when the team lifted it.
+   */
+  freePause: { pausedAt: string; estimatedUsd: number; liftedAt: string | null } | null;
 };
 
 /**
  * The month in progress (DECISIONS.md 2026-12-10): its estimated cost from
  * the tokens logged (ai_month_usage) and the alerts of the budget sent
- * (ai_budget_alerts, read by the team), with the session of the admin.
+ * (ai_budget_alerts, read by the team), and the breaker of the free
+ * assistant (ai_free_pauses, DECISIONS.md 2026-12-13), with the session of
+ * the admin.
  */
 export async function adminAiMonth(): Promise<QueryResult<AiMonth>> {
   const admin = await requireAdmin();
   const supabase = await createClient();
-  const [usage, alerts] = await Promise.all([
+  const month = parisMonth(new Date());
+  const [usage, alerts, pause] = await Promise.all([
     supabase.rpc("ai_month_usage", {}),
     supabase.from("ai_budget_alerts").select("month, threshold_usd, sent_at"),
+    supabase
+      .from("ai_free_pauses")
+      .select("paused_at, estimated_usd, lifted_at")
+      .eq("month", month)
+      .maybeSingle(),
   ]);
-  const failure = usage.error ?? alerts.error;
+  const failure = usage.error ?? alerts.error ?? pause.error;
   if (failure || !usage.data || !alerts.data) {
     logFailure("month", failure ?? {}, admin.id);
     return { ok: false, error: "unavailable" };
   }
-  const month = parisMonth(new Date());
   return {
     ok: true,
     data: {
@@ -158,6 +170,13 @@ export async function adminAiMonth(): Promise<QueryResult<AiMonth>> {
         .filter((row) => row.month === month && row.sent_at !== null)
         .map((row) => row.threshold_usd)
         .sort((a, b) => a - b),
+      freePause: pause.data
+        ? {
+            pausedAt: pause.data.paused_at,
+            estimatedUsd: Number(pause.data.estimated_usd),
+            liftedAt: pause.data.lifted_at,
+          }
+        : null,
     },
   };
 }

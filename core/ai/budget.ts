@@ -11,7 +11,36 @@ export const AI_MONTHLY_BUDGET = {
   capUsd: 100,
   /** The team is told once a month as each is passed (the cap included). */
   alertsUsd: [50, 80, 100],
+  /**
+   * The free assistant paused for the rest of the month once the estimate
+   * reaches it (DECISIONS.md 2026-12-13), before the cap stops the model for
+   * everyone: the team is told by email, and may lift it for the month.
+   */
+  freePauseUsd: 85,
 } as const;
+
+/** Whether the estimate of the month trips the breaker of the free assistant. */
+export function freePauseDue(
+  costUsd: number,
+  thresholdUsd: number = AI_MONTHLY_BUDGET.freePauseUsd,
+): boolean {
+  return costUsd >= thresholdUsd;
+}
+
+/**
+ * Who the breaker pauses (DECISIONS.md 2026-12-13): the free usage of the
+ * conversation assistant, an account without a property under a paid plan
+ * and a visitor of the site (no role). Never the team, never a seller with
+ * a paid property, whatever the context of the conversation (as the limit
+ * of the day, core/ai/quotas.ts). The analyses and quick reads of the
+ * documents are not conversations: never paused.
+ */
+export function pausedByBreaker(
+  roles: readonly string[],
+  { hasPaidProperty }: { hasPaidProperty: boolean },
+): boolean {
+  return !roles.includes("admin") && !hasPaidProperty;
+}
 
 export type ModelPrice = { input: number; output: number };
 

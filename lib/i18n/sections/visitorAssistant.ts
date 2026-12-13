@@ -37,6 +37,9 @@ export const frVisitorAssistant = {
       "Vous avez posé le nombre de questions possible pour aujourd'hui. Écrivez-nous\u00A0: nous vous répondons sous 48 h, 7 j/7.",
     busy: "L'assistant est très sollicité aujourd'hui. Écrivez-nous\u00A0: nous vous répondons sous 48 h, 7 j/7.",
     cut: "La réponse de l'assistant a été interrompue. Reformulez votre question si besoin.",
+    // The free assistant paused at 85 $ estimated in the month (DECISIONS.md 2026-12-13).
+    paused:
+      "L'assistant est momentanément indisponible. Il revient le 1er du mois prochain, ou plus tôt si nous le rétablissons.",
     contact: "Nous écrire",
   },
 } as const;

@@ -93,6 +93,7 @@ test("la page formule : trois formules, la formule actuelle, le récapitulatif e
     recap.getByRole("heading", { name: "Récapitulatif de votre commande" }),
   ).toBeFocused();
   await expect(recap).toContainText("Accompagné");
+  // The 12 months from the start of the accompaniment (DECISIONS.md 2026-12-13).
   await expect(recap).toContainText(
     "12 mois à partir du début de l'accompagnement de votre conseiller",
   );
@@ -100,6 +101,7 @@ test("la page formule : trois formules, la formule actuelle, le récapitulatif e
   await expect(recap).toContainText(
     "Les outils automatiques, dont l'assistant étendu, sont disponibles dès le paiement.",
   );
+  await expect(recap).toContainText("Renouvelable à l'échéance, jamais automatiquement");
   await expect(recap).toContainText("renoncer au contrat pendant 14 jours");
   // Never ticked beforehand (L1-40, decision of 2026-10-15).
   const terms = recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ });

@@ -314,7 +314,10 @@ async function count(
   const paid = await sellerHasPaidPlan(profile.id);
   if (paid === null) return { ok: false, error: "unavailable" };
   const quota = await consumeQuota(supabase, profile, paid);
-  if (!quota.ok) return { ok: false, error: quota.error === "quota" ? "quota" : "unavailable" };
+  if (!quota.ok) {
+    const error = quota.error === "quota" || quota.error === "paused" ? quota.error : "unavailable";
+    return { ok: false, error };
+  }
   return { ok: true };
 }
 

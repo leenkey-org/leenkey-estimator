@@ -16,7 +16,7 @@ Comment souscrire, à expliquer quand il le demande :
 
 1. Valoriser son bien gratuitement (bouton « Valoriser mon bien ») ou créer son compte vendeur, gratuit (bouton « Créer mon compte »).
 2. Ajouter son bien et préparer son annonce depuis son espace. Autonomie s'applique d'office, sans carte bancaire.
-3. Pour être accompagné, souscrire Accompagné ou Sérénité pour le bien concerné, comme l'indique la section « Commande des formules payantes » plus bas. Le paiement se fait à la souscription, en une fois. Le droit de rétractation de 14 jours s'applique. La formule couvre le bien pendant 12 mois, renouvelables à l'échéance, jamais automatiquement. Le passage d'Accompagné à Sérénité se paie à la différence.
+3. Pour être accompagné, souscrire Accompagné ou Sérénité pour le bien concerné, comme l'indique la section « Commande des formules payantes » plus bas. Le paiement se fait à la souscription, en une fois. Le droit de rétractation de 14 jours s'applique. La formule couvre le bien pendant 12 mois à partir du début de l'accompagnement du conseiller (le jour du paiement si le client demande à commencer tout de suite, sinon le lendemain de la fin du délai de rétractation), renouvelables à l'échéance, jamais automatiquement. Le passage d'Accompagné à Sérénité se paie à la différence.
 
 S'il cherche à acheter : les annonces se consultent sur la page « Acheter », et la FAQ répond aux questions des acquéreurs.
 

@@ -189,6 +189,49 @@ export type Database = {
           },
         ]
       }
+      ai_free_pauses: {
+        Row: {
+          created_at: string
+          estimated_usd: number
+          id: string
+          lifted_at: string | null
+          lifted_by: string | null
+          month: string
+          notified_at: string | null
+          paused_at: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          estimated_usd: number
+          id?: string
+          lifted_at?: string | null
+          lifted_by?: string | null
+          month: string
+          notified_at?: string | null
+          paused_at?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          estimated_usd?: number
+          id?: string
+          lifted_at?: string | null
+          lifted_by?: string | null
+          month?: string
+          notified_at?: string | null
+          paused_at?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_free_pauses_lifted_by_fkey"
+            columns: ["lifted_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_messages: {
         Row: {
           content: Json
@@ -3478,6 +3521,10 @@ export type Database = {
           output_tokens: number
         }[]
       }
+      admin_ai_free_pause_lift: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       admin_ai_usage: {
         Args: { p_days?: number }
         Returns: {
@@ -3983,6 +4030,10 @@ export type Database = {
           p_tool_use_id: string
         }
         Returns: string
+      }
+      ai_free_paused: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       ai_listing_update: {
         Args: {
@@ -5217,6 +5268,10 @@ export type Database = {
       plan_case_subject_follows: {
         Args: { p_subject: string }
         Returns: boolean
+      }
+      plan_term_start: {
+        Args: { p_immediate: boolean; p_ordered_at: string }
+        Returns: string
       }
       price_in_words_fr: {
         Args: { p_cents: number }

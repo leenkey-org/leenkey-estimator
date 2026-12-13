@@ -4,6 +4,7 @@ import { isAiMock, streamModel, type ModelCall } from "@/core/ai/client";
 import { buildHistory, type StoredToolResult } from "@/core/ai/conversation";
 import { knowledgeCards } from "@/core/ai/knowledge";
 import { findConversation, logResult, logUser, openConversation, readLog } from "@/core/ai/log";
+import { pausedByBreaker } from "@/core/ai/budget";
 import { MODELS } from "@/core/ai/models";
 import { systemPrompt } from "@/core/ai/prompts";
 import { dailyLimit } from "@/core/ai/quotas";
@@ -13,6 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { ChatRequest } from "@/lib/validations/assistant";
 import { buyerFile } from "./buyer-data";
 import { buyerContextText, sellerContextText } from "./context";
+import { freeAssistantPaused } from "./free-pause";
 import { mockModel } from "./mock";
 import { sellerFile, sellerHasPaidPlan } from "./seller-data";
 import { toolsFor } from "./tools";
@@ -45,7 +47,8 @@ export type PreparedTurn = {
 };
 
 export type PrepareError =
-  | { error: "not_found" | "pending" | "nothing" | "unavailable" | "invalid" }
+  /** paused: the free assistant, for the rest of the month (DECISIONS.md 2026-12-13). */
+  | { error: "not_found" | "pending" | "nothing" | "unavailable" | "invalid" | "paused" }
   | { error: "quota"; limit: number };
 
 type Prepared = { ok: true; data: PreparedTurn } | ({ ok: false } & PrepareError);
@@ -53,13 +56,21 @@ type Prepared = { ok: true; data: PreparedTurn } | ({ ok: false } & PrepareError
 /**
  * Every turn counts against the limit of the day, a message as the turn
  * going on after confirmations (`resume`): each one calls the model. Counted
- * once the turn is known to be valid, before anything is written.
+ * once the turn is known to be valid, before anything is written. The free
+ * usage is refused first while the breaker of the month holds (DECISIONS.md
+ * 2026-12-13): not counted then.
  */
 export async function consumeQuota(
   supabase: Supabase,
   profile: SessionProfile,
   hasPaidProperty: boolean,
 ): Promise<{ ok: true } | ({ ok: false } & PrepareError)> {
+  if (
+    pausedByBreaker(profile.roles, { hasPaidProperty }) &&
+    (await freeAssistantPaused(supabase))
+  ) {
+    return { ok: false, error: "paused" };
+  }
   const limit = dailyLimit(profile.roles, { hasPaidProperty });
   // No limit (an admin): the largest the function takes, the turn still counted.
   const quota = await supabase.rpc("ai_quota_consume", { p_limit: limit ?? 2_147_483_647 });

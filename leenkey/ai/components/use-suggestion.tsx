@@ -74,10 +74,12 @@ export function SuggestionErrorText({ error }: { error: SuggestionError }) {
       ? t.suggestion.nothing
       : error === "refused"
         ? t.errors.refused
-        : error === "auth"
-          ? t.errors.auth
-          : error === "conditions"
-            ? t.errors.conditions
-            : t.errors.unavailable;
+        : error === "paused"
+          ? t.errors.paused
+          : error === "auth"
+            ? t.errors.auth
+            : error === "conditions"
+              ? t.errors.conditions
+              : t.errors.unavailable;
   return <p>{text}</p>;
 }

@@ -21,6 +21,7 @@ import {
   EmbedButton,
   KnowledgeImport,
 } from "@/leenkey/admin/assistant/components/knowledge-import";
+import { FreePauseLift } from "@/leenkey/admin/assistant/components/free-pause-lift";
 import { KnowledgeList } from "@/leenkey/admin/assistant/components/knowledge-list";
 import { KnowledgeSearch } from "@/leenkey/admin/assistant/components/knowledge-search";
 import {
@@ -229,6 +230,8 @@ async function MonthBudget() {
     );
   }
   const dollars = (value: number) => `${formatInteger(value)}\u00A0$`;
+  const pause = month.data.freePause;
+  const now = new Date();
   const alerts = AI_MONTHLY_BUDGET.alertsUsd.filter(
     (threshold) => threshold < AI_MONTHLY_BUDGET.capUsd,
   );
@@ -249,6 +252,24 @@ async function MonthBudget() {
           {t.usage.month.alertsSent(month.data.alertsSent.map(dollars).join(", "))}
         </p>
       ) : null}
+      <p className="text-lk-caption text-pretty text-lk-ink-3">
+        {t.usage.month.pause.rule(dollars(AI_MONTHLY_BUDGET.freePauseUsd))}
+      </p>
+      {pause === null ? null : pause.liftedAt ? (
+        <InlineAlert tone="info">
+          {t.usage.month.pause.lifted(formatDateTime(pause.liftedAt, now))}
+        </InlineAlert>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <InlineAlert tone="warning">
+            {t.usage.month.pause.paused(
+              formatDateTime(pause.pausedAt, now),
+              t.usage.costValue(pause.estimatedUsd),
+            )}
+          </InlineAlert>
+          <FreePauseLift />
+        </div>
+      )}
     </section>
   );
 }
