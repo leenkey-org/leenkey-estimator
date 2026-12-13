@@ -291,7 +291,7 @@ test("sans vérification : le vendeur envoie deux pièces, le notaire les télé
     await expect(summary.getByText("Prix accepté")).toBeVisible();
     await expect(summary.getByText(/^250\s000\s€$/)).toBeVisible();
     await expect(summary.getByText("Informations déclarées", { exact: true })).toBeVisible();
-    await expect(summary.getByText("Moreau")).toBeVisible();
+    await expect(summary.getByText("Moreau", { exact: true })).toBeVisible();
     await expect(summary.getByText("david.moreau@exemple.test")).toBeVisible();
     await expect(summary.getByText("c.durand@notaires.test")).toBeVisible();
     await expect(summary.getByText("Vente préalable d'un autre bien")).toBeVisible();
