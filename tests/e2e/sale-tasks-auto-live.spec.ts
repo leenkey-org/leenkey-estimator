@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { devices, expect, test, type Browser, type Page } from "@playwright/test";
 
 // Tasks of the sale ticked from the data (Cédric, DECISIONS.md 2026-12-13):
-// on « Toutes les étapes » of LK-0001, « Notaire choisi » has no « Fait »
+// on « Toutes les étapes » of LK-0002, « Notaire choisi » has no « Fait »
 // but a button « Choisir », which leads to the form « Votre notaire » of the
 // tab « Documents »; the notary entered, the task is done (ticked by the
 // database, 20261214120000_sale_tasks_auto.sql) and its button is gone; the
@@ -27,8 +27,11 @@ test.skip(
   "pile locale de seed requise (E2E_SEED=1, SEED_PASSWORD, E2E_MUTATE=1) : la spec écrit un notaire",
 );
 
-/** LK-0001 of seller_a (supabase/seed/05_demo_data.sql). */
-const PROPERTY = "5eed1000-0000-4000-8000-000000000001";
+/**
+ * LK-0002 of seller_a (supabase/seed/05_demo_data.sql): not LK-0001, whose
+ * notary sale-file-notary-live.spec.ts writes at the same time.
+ */
+const PROPERTY = "5eed1000-0000-4000-8000-000000000002";
 const STEPS = `/vendeur/biens/${PROPERTY}/etapes`;
 
 function sql(statement: string): string {
@@ -40,6 +43,8 @@ function sql(statement: string): string {
 }
 
 const clear = () => sql(`delete from public.property_notaries where property_id = '${PROPERTY}';`);
+// The two widths write the same notary: one after the other.
+test.describe.configure({ mode: "serial" });
 test.beforeAll(clear);
 test.afterAll(clear);
 
