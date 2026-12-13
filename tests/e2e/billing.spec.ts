@@ -239,7 +239,7 @@ test("passer à Sérénité avec démarrage immédiat, puis un remboursement ram
     .click();
   const recap = page.getByRole("region", { name: "Récapitulatif de votre commande" });
   await recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ }).check();
-  await recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ }).check();
+  await recap.getByRole("checkbox", { name: /commence avant la fin du délai/ }).check();
   await recap.getByRole("button", { name: "Commander et payer 510 €" }).click();
   await page.waitForURL(/paiement=ok/);
   const session = sessionOf(page);

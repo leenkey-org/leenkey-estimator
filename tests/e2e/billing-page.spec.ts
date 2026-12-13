@@ -105,7 +105,7 @@ test("la page formule : trois formules, la formule actuelle, le récapitulatif e
   await expect(recap).toContainText("renoncer au contrat pendant 14 jours");
   // Never ticked beforehand (L1-40, decision of 2026-10-15).
   const terms = recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ });
-  const early = recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ });
+  const early = recap.getByRole("checkbox", { name: /commence avant la fin du délai/ });
   await expect(terms).not.toBeChecked();
   await expect(early).not.toBeChecked();
   await recap.getByRole("button", { name: "Commander et payer 990 €" }).click();
@@ -125,14 +125,14 @@ test("les cases cochées pour une formule ne passent jamais à une autre", async
   await plansList(page).getByRole("button", { name: "Choisir Accompagné" }).click();
   const recap = recapOf(page);
   await recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ }).check();
-  await recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ }).check();
+  await recap.getByRole("checkbox", { name: /commence avant la fin du délai/ }).check();
   await recap.getByRole("button", { name: "Changer de formule" }).click();
 
   await plansList(page).getByRole("button", { name: "Choisir Sérénité" }).click();
   await expect(recap.getByRole("button", { name: "Commander et payer 1 500 €" })).toBeVisible();
   await expect(recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ })).not.toBeChecked();
   await expect(
-    recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ }),
+    recap.getByRole("checkbox", { name: /commence avant la fin du délai/ }),
   ).not.toBeChecked();
 
   // Nor from one visit of the summary to the next, for the same plan.

@@ -376,7 +376,7 @@ test.describe("/tarifs (base de seed)", () => {
     const section = page.getByRole("region", { name: "Comparer les formules" });
     await expect(section).toBeInViewport();
     const table = section.getByRole("table", { name: "Ce que comprend chaque formule" });
-    await expect(table.getByRole("row")).toHaveCount(19);
+    await expect(table.getByRole("row")).toHaveCount(21);
     await expect(
       table.getByRole("row", { name: /^Préparation du dossier de vente/ }).getByRole("cell"),
     ).toHaveText(["Non inclus", "Non inclus", "Inclus"]);
