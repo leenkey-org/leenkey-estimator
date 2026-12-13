@@ -554,18 +554,10 @@ const salesSections: readonly LegalSection[] = [
         "Lorsque les règles applicables aux contenus et services numériques s'appliquent, le client consommateur bénéficie de la garantie légale de conformité\u00A0: mise en conformité, réduction du prix ou résolution du contrat, dans les conditions prévues par la loi, et mises à jour nécessaires au maintien de la conformité. Les présentes CGV ne limitent pas ces droits.",
       ),
       // The regulatory box of the Code de la consommation for digital
-      // contents and services. The official wording could not be fetched
-      // (Légifrance refused the request): never written from memory, to be
-      // pasted word for word before publication (DECISIONS.md 2026-12-13).
-      {
-        kind: "box",
-        lines: [
-          [{ strong: "Garantie légale de conformité des contenus et services numériques" }],
-          [
-            "TODO(client)\u00A0: texte de l'article D.\u00A0211-4 du Code de la consommation, à reproduire mot pour mot.",
-          ],
-        ],
-      },
+      // contents and services (annex D. 211-3 / D. 211-4) is added once its
+      // official wording is provided by Cédric or his lawyer (Légifrance
+      // refuses automated fetches; never written from memory): Q110 of
+      // DECISIONS.md.
     ],
   },
   {
