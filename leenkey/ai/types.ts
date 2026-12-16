@@ -24,7 +24,12 @@ export type ChatItem =
   /** The documents an answer was written from (summarize_shared_documents), under it. */
   | { id: string; kind: "documents"; data: ShownDocuments };
 
-export type AssistantConversation = { conversationId: string | null; items: ChatItem[] };
+export type AssistantConversation = {
+  conversationId: string | null;
+  items: ChatItem[];
+  /** Messages left today (DECISIONS.md 2026-12-13); null: no limit; undefined: not read. */
+  remaining?: number | null;
+};
 
 // The suggestions of the assistant (L1-29): a reply in the messaging, a
 // description at the price step (leenkey/ai/suggestions.ts).
@@ -35,6 +40,8 @@ export type SuggestionError =
   | "invalid"
   | "not_found"
   | "nothing"
+  /** The free assistant paused for the month (DECISIONS.md 2026-12-13). */
+  | "paused"
   | "quota"
   | "refused"
   | "unavailable";

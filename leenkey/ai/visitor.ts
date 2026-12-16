@@ -15,6 +15,7 @@ import { formatPrice } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import type { VisitorChatRequest } from "@/lib/validations/assistant";
 import { HISTORY_TURNS } from "./assistant";
+import { freeAssistantPaused } from "./free-pause";
 import { mockVisitorModel } from "./mock";
 
 // The assistant of the public site (DECISIONS.md 2026-11-07): a visitor
@@ -202,6 +203,8 @@ export type VisitorTurnError =
   | "quota"
   /** 300 a day for the site. */
   | "busy"
+  /** The free assistant paused for the month (DECISIONS.md 2026-12-13). */
+  | "paused"
   | "unavailable";
 
 /**
@@ -215,6 +218,8 @@ export async function prepareVisitorTurn(
   request: VisitorChatRequest,
 ): Promise<{ ok: true; data: VisitorTurn } | { ok: false; error: VisitorTurnError }> {
   const supabase = await createClient();
+  // A visitor is free usage: refused while the breaker holds, the question not counted.
+  if (await freeAssistantPaused(supabase)) return { ok: false, error: "paused" };
   const [plans, cards] = await Promise.all([readPlans(supabase), readCards(supabase, serverKey)]);
   if (!plans || !cards) return { ok: false, error: "unavailable" };
 

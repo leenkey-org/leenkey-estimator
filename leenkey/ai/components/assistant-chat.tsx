@@ -30,7 +30,7 @@ const fr = { assistant: frAssistant } as const;
 
 const t = fr.assistant;
 
-type ChatError = "unavailable" | "refused" | "quota" | "auth" | "conditions" | "cut";
+type ChatError = "unavailable" | "refused" | "quota" | "paused" | "auth" | "conditions" | "cut";
 
 const gapFormat = new Intl.NumberFormat("fr-FR", {
   maximumFractionDigits: 1,
@@ -183,6 +183,7 @@ function ActionContent({ preview, unknown }: { preview: ActionPreview | null; un
 
 const ERROR_OF: Record<string, ChatError> = {
   quota: "quota",
+  paused: "paused",
   auth: "auth",
   conditions: "conditions",
 };
@@ -205,6 +206,7 @@ export function AssistantChat({
   initial,
   layout,
   className,
+  onRemainingChange,
 }: {
   context: AssistantContext;
   /** The property the conversation is about, for a new conversation. */
@@ -221,6 +223,8 @@ export function AssistantChat({
    */
   layout: "panel" | "page";
   className?: string;
+  /** The messages left today, as they change: kept for a new conversation. */
+  onRemainingChange?: (remaining: number | null | undefined) => void;
 }) {
   const router = useRouter();
   const [items, setItems] = useState<ChatItem[]>(initial.items);
@@ -230,7 +234,13 @@ export function AssistantChat({
   const [reading, setReading] = useState(false);
   /** The tool being run, for what « reading » says (the documents shared, L3-07). */
   const [readingTool, setReadingTool] = useState<string | null>(null);
-  const [error, setError] = useState<ChatError | null>(null);
+  /**
+   * The messages left today (DECISIONS.md 2026-12-13): one less for each turn
+   * the server accepts (a message, a turn going on after a confirmation);
+   * none left, the message of the limit at once.
+   */
+  const [remaining, setRemaining] = useState(initial.remaining);
+  const [error, setError] = useState<ChatError | null>(initial.remaining === 0 ? "quota" : null);
   const [answering, setAnswering] = useState<string | null>(null);
   /** « Écrire à l'équipe Leenkey », at the daily limit: the request written by the person. */
   const [request, setRequest] = useState<"closed" | "open" | "sent">("closed");
@@ -266,6 +276,10 @@ export function AssistantChat({
   }, [items, reading, error]);
 
   useEffect(() => () => pending.current?.abort(), []);
+
+  useEffect(() => {
+    onRemainingChange?.(remaining);
+  }, [onRemainingChange, remaining]);
 
   const buyer = context === "buyer";
   const atLimit = error === "quota";
@@ -413,9 +427,13 @@ export function AssistantChat({
         const data: unknown = await response.json().catch(() => null);
         const code =
           typeof data === "object" && data !== null && "error" in data ? String(data.error) : "";
-        setError(response.status === 401 ? "auth" : (ERROR_OF[code] ?? "unavailable"));
+        const refused = response.status === 401 ? "auth" : (ERROR_OF[code] ?? "unavailable");
+        setError(refused);
+        if (refused === "quota") setRemaining((left) => (typeof left === "number" ? 0 : left));
         return "rejected";
       }
+      // Accepted: counted against the limit of the day.
+      setRemaining((left) => (typeof left === "number" ? Math.max(0, left - 1) : left));
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
       for (;;) {
@@ -675,7 +693,9 @@ export function AssistantChat({
         <div className="flex flex-col gap-2 border-t border-lk-line bg-lk-surface px-3 pt-2.5">
           {errorText ? (
             <InlineAlert
-              tone={error === "quota" || error === "cut" ? "warning" : "danger"}
+              tone={
+                error === "quota" || error === "paused" || error === "cut" ? "warning" : "danger"
+              }
               action={
                 // The adviser of the plan when it has one; the team otherwise (after-sales).
                 !atLimit || help === null || request !== "closed" ? null : advisor?.advisorHref ? (
@@ -725,6 +745,10 @@ export function AssistantChat({
             />
           ) : null}
           {request === "sent" ? <InlineAlert tone="success">{t.request.sent}</InlineAlert> : null}
+          {/* Discreet, near the field; none left: the message of the limit says it. */}
+          {typeof remaining === "number" && remaining > 0 ? (
+            <p className="text-lk-micro text-lk-ink-3 tabular">{t.remaining(remaining)}</p>
+          ) : null}
           <p className="text-lk-micro text-lk-ink-3">
             {t.disclaimer}{" "}
             <Link

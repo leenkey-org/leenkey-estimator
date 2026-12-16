@@ -93,7 +93,7 @@ export const frSiteAbout = {
       "Vous aider à comprendre votre rapport de valeur.",
       "Relire et améliorer la présentation de votre annonce.",
       "Vous conseiller sur la préparation de votre logement et de vos visites.",
-      "Vous expliquer les éléments à examiner lorsque vous recevez une offre.",
+      "Vous aider à comprendre les informations figurant dans les offres reçues.",
       "Vous accompagner dans la préparation et l'organisation de votre dossier documentaire.",
     ],
     after: [
@@ -101,7 +101,7 @@ export const frSiteAbout = {
       "Le conseiller vous guide, mais ne vend pas à votre place.",
       "Il ne sélectionne pas vos acquéreurs, ne négocie pas en votre nom et ne prend aucune décision concernant votre transaction.",
       "L'accompagnement humain est accessible du lundi au vendredi, de 9 h à 18 h, hors jours fériés, sur rendez-vous ou par messagerie selon votre formule.",
-      "L'assistant IA reste, quant à lui, disponible 24 h/24 et 7 j/7.",
+      "L'assistant IA est, quant à lui, accessible 24 h/24 et 7 j/7, dans la limite des quotas associés à votre formule.",
     ],
   },
   pricing: {

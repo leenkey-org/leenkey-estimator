@@ -342,21 +342,26 @@ const salesSections: readonly LegalSection[] = [
     id: "formules",
     title: "3. Les formules",
     blocks: [
+      // Section 3 as Cédric reviewed it on 2026-12-13 (DECISIONS.md 2026-12-13):
+      // AI by plan, daily limits, notary link, his wording of the adviser's
+      // services (loi Hoguet). The same as the plans (supabase/seed/01_plans.sql).
       sub("Autonomie, gratuite"),
       para(
-        "Tous les outils pour gérer sa vente soi-même\u00A0: rapport de valeur du bien\u00A0; création et publication de l'annonce sur Leenkey avec l'aide de l'assistant\u00A0; espace personnel et suivi de la vente\u00A0; messagerie et gestion des demandes de visite\u00A0; réception des offres d'achat\u00A0; accès aux informations communiquées par les acquéreurs\u00A0; assistant disponible à chaque étape\u00A0; checklist et liste des documents à préparer. Sans carte bancaire, sans durée limitée et sans obligation de passer à une formule payante. Elle ne comprend pas d'appel ni d'accompagnement par un conseiller.",
+        "Tous les outils pour gérer sa vente soi-même\u00A0: rapport de valeur du bien\u00A0; création et publication de l'annonce sur Leenkey avec l'aide de l'assistant\u00A0; espace personnel et suivi de la vente\u00A0; messagerie et gestion des demandes de visite\u00A0; réception des offres d'achat\u00A0; accès aux informations communiquées par les acquéreurs\u00A0; assistant disponible à chaque étape, dans la limite de 10 questions par jour\u00A0; checklist et liste des documents à préparer, avec la lecture automatique du type et de la date de validité des documents déposés\u00A0; envoi sécurisé du dossier au notaire. Sans carte bancaire, sans durée limitée et sans obligation de passer à une formule payante. Elle ne comprend pas d'appel ni d'accompagnement par un conseiller, ni l'analyse complète des documents par l'assistant.",
       ),
       sub(`Accompagné, 990${S}€ par bien, pour 12 mois`),
       para("Tout Autonomie, plus\u00A0:"),
       list(
         "un conseiller Leenkey dédié\u00A0;",
-        "un regard personnalisé sur le prix et la stratégie de vente\u00A0;",
+        "une aide à la compréhension du rapport de valeur et des données du marché immobilier\u00A0;",
         "la relecture et l'optimisation de l'annonce\u00A0;",
         "des recommandations pour valoriser le bien et préparer les visites\u00A0;",
         "le suivi des performances de l'annonce et des pistes d'amélioration\u00A0;",
-        "un accompagnement pour préparer les échanges avec les acquéreurs\u00A0;",
-        "des explications sur les offres reçues et les points à examiner\u00A0;",
+        "des outils et des conseils méthodologiques pour organiser les échanges avec les acquéreurs\u00A0;",
+        "une aide à la compréhension des informations figurant dans les offres reçues\u00A0;",
         "une aide à la préparation et à l'organisation des documents\u00A0;",
+        "l'assistant étendu\u00A0: l'analyse complète des documents déposés (synthèse, points d'attention, incohérences entre les pièces) et des réponses aux questions des acquéreurs à partir des documents que le client a choisi de leur partager\u00A0;",
+        "l'assistant, dans la limite de 100 questions par jour\u00A0;",
         "un rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes.",
       ),
       sub(`Sérénité, 1${S}500${S}€ par bien, pour 12 mois`),
@@ -365,18 +370,36 @@ const salesSections: readonly LegalSection[] = [
         "6 interventions personnalisées de 20 minutes au lieu de 4\u00A0;",
         "2 vérifications de complétude du dossier documentaire\u00A0: présence des pièces, lisibilité et documents manquants, sans validation juridique\u00A0;",
         "la préparation du dossier de vente\u00A0: organisation des documents, diagnostics et identification des pièces manquantes\u00A0;",
-        "l'analyse des documents\u00A0: lecture des pièces disponibles et signalement des éventuels points de vigilance\u00A0;",
-        "le suivi jusqu'à la signature\u00A0: accompagnement dans les démarches après l'acceptation de l'offre, rappel des échéances importantes et aide à la préparation des échanges avec le notaire.",
+        "la relecture des documents par l'équipe Leenkey\u00A0: lecture des pièces disponibles et signalement des éventuels points de vigilance, en plus de l'analyse automatique\u00A0;",
+        "la vérification du dossier par l'équipe avant son envoi au notaire, en plus des 2 vérifications de complétude, le client validant lui-même l'envoi\u00A0;",
+        "un accompagnement administratif et organisationnel après l'acceptation de l'offre, comprenant le rappel des échéances importantes et une aide à la préparation des échanges avec le notaire, jusqu'à la signature de l'acte authentique, dans la limite de la durée du forfait souscrit.",
       ),
       sub("Le conseiller\u00A0: rôle, disponibilité et interventions"),
       para(
-        "Le conseiller accompagne le client dans la préparation et la bonne conduite de sa vente\u00A0: compréhension du rapport de valeur et des étapes de la vente\u00A0; relecture et optimisation de l'annonce\u00A0; conseils de présentation du bien et de préparation des visites\u00A0; explications sur les offres reçues et les points à examiner\u00A0; aide à la préparation et à l'organisation des documents. Il ne contacte pas les acquéreurs, ne sélectionne pas les candidats, ne négocie pas et ne prend aucune décision commerciale à la place du client.",
+        "Le conseiller accompagne le client dans la préparation et la bonne conduite de sa vente\u00A0: aide à la compréhension du rapport de valeur, des données du marché immobilier et des étapes de la vente\u00A0; relecture et optimisation de l'annonce\u00A0; conseils de présentation du bien et de préparation des visites\u00A0; outils et conseils méthodologiques pour organiser les échanges avec les acquéreurs\u00A0; aide à la compréhension des informations figurant dans les offres reçues\u00A0; aide à la préparation et à l'organisation des documents\u00A0; en formule Sérénité, accompagnement administratif et organisationnel après l'acceptation de l'offre, jusqu'à la signature de l'acte authentique. Il ne contacte pas les acquéreurs, ne sélectionne pas les candidats, ne négocie pas et ne prend aucune décision commerciale à la place du client.",
       ),
       para(
-        `Il est disponible du lundi au vendredi, de 9${S}h à 18${S}h, hors jours fériés, par messagerie ou par téléphone sur rendez-vous. Il répond ou propose un rendez-vous sous 2 jours ouvrés. L'assistant reste disponible 24${S}h/24 et 7${S}j/7.`,
+        `Il est disponible du lundi au vendredi, de 9${S}h à 18${S}h, hors jours fériés, par messagerie ou par téléphone sur rendez-vous. Il répond ou propose un rendez-vous sous 2 jours ouvrés. L'assistant est accessible 24${S}h/24 et 7${S}j/7, dans la limite des quotas associés à la formule souscrite, sous réserve des opérations de maintenance et des éventuelles interruptions techniques. Leenkey s'engage à mettre en œuvre les moyens nécessaires au rétablissement du service dans les meilleurs délais.`,
       ),
       para(
         "Les interventions comprises dans la formule sont utilisables pendant ses 12 mois. L'assistance technique et les prestations déjà comprises dans la formule, comme la relecture de l'annonce, ne sont pas décomptées.",
+      ),
+      sub("L'assistant\u00A0: analyse des documents et limites d'utilisation"),
+      para(
+        "L'analyse automatique des documents est une aide à la lecture\u00A0: elle peut être incomplète ou inexacte, et ne remplace ni le diagnostiqueur, ni le notaire, ni un conseil juridique. En formule Autonomie, chaque document déposé fait l'objet d'une lecture rapide (type, date, fin de validité)\u00A0; l'analyse complète est comprise dans les formules Accompagné et Sérénité. Les analyses déjà réalisées restent consultables si la formule change. Aucune pièce d'identité n'est transmise à l'assistant.",
+      ),
+      para(
+        "À la date des présentes CGV, l'assistant répond à 10 questions par jour pour un compte vendeur dont aucun bien n'est sous formule payante (20 lorsque le compte est aussi acquéreur), et à 100 questions par jour dès qu'au moins un bien du compte est sous formule Accompagné ou Sérénité\u00A0: la limite s'apprécie par compte, pour l'ensemble de ses biens.",
+      ),
+      para(
+        "Les limites d'utilisation applicables aux formules payantes sont celles présentées au client lors de sa souscription. Elles sont maintenues pendant toute la durée de la formule souscrite. Toute modification des quotas s'applique aux nouvelles souscriptions et aux renouvellements, sous réserve des dispositions légales applicables.",
+      ),
+      sub("Envoi du dossier au notaire"),
+      para(
+        "Dans toutes les formules, le client choisit les documents qu'il transmet et le notaire destinataire. Leenkey envoie au notaire un email accompagné d'un lien personnel, valable 30 jours, qui lui permet de consulter et de télécharger les pièces, une à une ou ensemble. Lorsqu'une offre a été acceptée, cet email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées des parties. Le client peut compléter le dossier après l'envoi\u00A0; le notaire en est alors informé. En formule Sérénité, l'envoi suit la vérification du dossier par l'équipe Leenkey.",
+      ),
+      para(
+        "Le client peut couper l'accès à tout moment et voit quand le dossier a été consulté. La révocation du lien interrompt immédiatement les accès ultérieurs au dossier. Les documents déjà téléchargés par le destinataire restent en sa possession. Le client demeure responsable de la sélection des documents transmis et de l'exactitude des coordonnées du destinataire. Leenkey ne transmet pas de pièce sans l'accord du client et n'intervient pas dans le travail du notaire.",
       ),
       sub("Ce que les formules ne comprennent pas"),
       para(
@@ -407,10 +430,10 @@ const salesSections: readonly LegalSection[] = [
         "Avant de payer, le client voit un récapitulatif de sa commande\u00A0: la formule, le bien concerné, le contenu exact de la formule, le prix, la durée de 12 mois sans renouvellement automatique, le retour en formule Autonomie à l'échéance, le droit de rétractation de 14 jours et les coordonnées du médiateur de la consommation. Il peut revenir sur son choix avant de confirmer.",
       ),
       para(
-        "Il coche lui-même la case d'acceptation des CGU et des CGV, dont les versions sont affichées et enregistrées avec la date et l'heure, et, s'il le souhaite, la case de demande de démarrage immédiat des prestations. Aucune case n'est cochée d'avance. Le bouton «\u00A0Commander et payer\u00A0», suivi du prix, indique l'obligation de paiement.",
+        "Il coche lui-même la case d'acceptation des CGU et des CGV, dont les versions sont affichées et enregistrées avec la date et l'heure, et, s'il le souhaite, la case de demande de démarrage immédiat de l'accompagnement du conseiller. Aucune case n'est cochée d'avance. Le bouton «\u00A0Commander et payer\u00A0», suivi du prix, indique l'obligation de paiement.",
       ),
       para(
-        "Après le paiement, le client reçoit par email la confirmation de sa commande\u00A0: la formule, le prix, le bien, la date, la durée, le début des prestations, la fiche de la formule, les conditions acceptées, les informations sur la rétractation et le formulaire de rétractation.",
+        "Après le paiement, le client reçoit par email la confirmation de sa commande\u00A0: la formule, le prix, le bien, la date, la durée, le début de l'accompagnement du conseiller, la fiche de la formule, les conditions acceptées, les informations sur la rétractation et le formulaire de rétractation.",
       ),
     ],
   },
@@ -419,7 +442,12 @@ const salesSections: readonly LegalSection[] = [
     title: "6. Paiement",
     blocks: [
       para(
-        "Le prix est payé à la souscription, par carte bancaire, sur la page de paiement sécurisée de notre prestataire Stripe. La formule est activée dès la confirmation du paiement. Les données de carte sont traitées par Stripe\u00A0; Leenkey ne les reçoit pas et ne les conserve pas. Le reçu et la facture sont envoyés par email.",
+        "Le prix est payé à la souscription, par carte bancaire, sur la page de paiement sécurisée de notre prestataire Stripe. Les données de carte sont traitées par Stripe\u00A0; Leenkey ne les reçoit pas et ne les conserve pas. Le reçu et la facture sont envoyés par email.",
+      ),
+      // Younes, 2026-12-13 (DECISIONS.md): the automated tools at once, only
+      // the adviser waits for the end of the withdrawal period.
+      para(
+        "La souscription à la formule est confirmée dès la validation du paiement. Les outils automatiques de la formule, dont l'assistant étendu, sont disponibles dès cette validation. L'accompagnement du conseiller débute à l'expiration du délai légal de rétractation, sauf demande expresse du client de bénéficier d'un démarrage immédiat lors de sa commande.",
       ),
     ],
   },
@@ -428,7 +456,7 @@ const salesSections: readonly LegalSection[] = [
     title: "7. Durée, échéance et renouvellement",
     blocks: [
       para(
-        "Chaque formule Accompagné ou Sérénité est fournie pendant 12 mois à compter de sa souscription. La vente du bien ou l'arrêt du projet n'allongent ni ne réduisent cette durée.",
+        "Chaque formule Accompagné ou Sérénité est fournie pendant 12 mois à compter du début de l'accompagnement du conseiller\u00A0: le jour de la souscription lorsque le démarrage immédiat a été demandé, sinon le lendemain de l'expiration du délai légal de rétractation. Les outils automatiques de la formule sont disponibles dès la validation du paiement et jusqu'au terme de ces 12 mois. La vente du bien ou l'arrêt du projet n'allongent ni ne réduisent cette durée.",
       ),
       para(
         "Elle n'est jamais renouvelée automatiquement. Le client est prévenu 30 jours avant l'échéance\u00A0; il peut la renouveler pour 12 mois, au tarif en vigueur, ou choisir l'autre formule payante, par une nouvelle commande expresse. Sans renouvellement, le bien repasse en formule Autonomie\u00A0: l'annonce reste en ligne et les outils restent disponibles\u00A0; l'accompagnement du conseiller s'arrête.",
@@ -443,7 +471,7 @@ const salesSections: readonly LegalSection[] = [
         "Leenkey fournit avec diligence les services décrits dans la fiche de la formule. Le conseiller accompagne le client dans un rôle d'information et de conseil strictement délimité\u00A0: il n'agit pas au nom du vendeur et n'accomplit aucun acte réservé à une profession réglementée.",
       ),
       para(
-        `Le conseiller prend un premier contact avec le client sous 1 jour ouvré après la souscription lorsque le démarrage immédiat a été demandé, et à partir du 15e jour sinon, à l'issue du délai de rétractation.`,
+        "Le conseiller prend un premier contact avec le client dans un délai d'un jour ouvré suivant la souscription lorsque le démarrage immédiat a été demandé, ou dans un délai d'un jour ouvré suivant l'expiration du délai légal de rétractation dans le cas contraire.",
       ),
     ],
   },
@@ -478,6 +506,9 @@ const salesSections: readonly LegalSection[] = [
         "Un accusé de réception lui est envoyé aussitôt par email. Les prestations payantes auxquelles le client renonce cessent dès l'enregistrement de sa demande, sans attendre le remboursement. Leenkey rembourse les sommes correspondantes au plus tard 14 jours après la demande, par le moyen de paiement utilisé lors de la commande, sans frais.",
       ),
       para(
+        "Le client qui se rétracte sans avoir demandé le démarrage immédiat ne doit aucune somme au titre des outils automatiques de la formule, dont l'assistant étendu, qu'il a utilisés pendant le délai de rétractation\u00A0: le prix payé lui est intégralement remboursé.",
+      ),
+      para(
         "La rétractation ne met pas fin à la vente\u00A0: le compte du client, son annonce, ses documents, ses échanges et l'avancement de sa vente sont conservés, et son bien repasse en formule Autonomie, ou en formule Accompagné dans le cas prévu ci-dessous.",
       ),
       para(
@@ -490,7 +521,7 @@ const salesSections: readonly LegalSection[] = [
     title: "11. Démarrage immédiat",
     blocks: [
       para(
-        "Si le client souhaite que les prestations commencent avant la fin des 14 jours, il le demande expressément, par une case distincte de l'acceptation des CGV, au moment de la commande. Sans cette demande, le conseiller ne le contacte qu'à partir du 15e jour.",
+        "Si le client souhaite que l'accompagnement du conseiller commence avant la fin des 14 jours, il le demande expressément, par une case distincte de l'acceptation des CGV, au moment de la commande. En l'absence de cette demande, l'accompagnement du conseiller débute à l'expiration du délai légal de rétractation\u00A0; les outils automatiques de la formule restent disponibles dès le paiement.",
       ),
       para(
         "En cas de rétractation dans le délai de 14 jours, Leenkey rembourse l'intégralité du prix payé, même lorsque les prestations ont commencé à la demande du client.",
@@ -522,6 +553,11 @@ const salesSections: readonly LegalSection[] = [
       para(
         "Lorsque les règles applicables aux contenus et services numériques s'appliquent, le client consommateur bénéficie de la garantie légale de conformité\u00A0: mise en conformité, réduction du prix ou résolution du contrat, dans les conditions prévues par la loi, et mises à jour nécessaires au maintien de la conformité. Les présentes CGV ne limitent pas ces droits.",
       ),
+      // The regulatory box of the Code de la consommation for digital
+      // contents and services (annex D. 211-3 / D. 211-4) is added once its
+      // official wording is provided by Cédric or his lawyer (Légifrance
+      // refuses automated fetches; never written from memory): Q110 of
+      // DECISIONS.md.
     ],
   },
   {
@@ -585,7 +621,7 @@ const salesSections: readonly LegalSection[] = [
 ];
 
 export const salesTermsText = {
-  updated: "En vigueur depuis le 26 novembre 2026",
+  updated: "En vigueur depuis le 14 décembre 2026",
   toc: "Sommaire",
   sections: salesSections,
 } as const;
@@ -623,6 +659,8 @@ const privacySections: readonly LegalSection[] = [
         "Analyse de valeur\u00A0: les réponses au questionnaire sur le bien, le prénom, le nom, l'adresse email et, s'il est donné, le numéro de téléphone.",
         "Formulaire de contact\u00A0: le motif, le prénom, le nom, l'adresse email, le téléphone s'il est donné et le message.",
         "Bien et annonce\u00A0: adresse et caractéristiques du bien, photos, description, prix, documents du dossier de vente, état d'avancement de la vente.",
+        "Analyse des documents\u00A0: la lecture rapide ou l'analyse complète, par l'assistant, des documents déposés dans le dossier de vente, et les remarques de l'équipe Leenkey sur ces documents.",
+        "Envoi du dossier au notaire\u00A0: le notaire choisi par le vendeur (nom, étude, adresse email), les documents sélectionnés, le résumé de la vente transmis avec eux, les dates d'envoi, de consultation et de révocation du lien.",
         "Projet acquéreur\u00A0: critères de recherche, favoris, demandes de visite, offres, budget, apport et mode de financement déclarés, justificatif de financement s'il est déposé.",
         "Échanges\u00A0: messages entre utilisateurs et avec Leenkey, signalements, demandes d'aide.",
         "Formules et paiements\u00A0: formule choisie, historique des commandes, références et statut des paiements transmis par Stripe (jamais les numéros de carte).",
@@ -639,7 +677,9 @@ const privacySections: readonly LegalSection[] = [
         "Produire l'analyse de valeur demandée et y répondre\u00A0: mesures précontractuelles prises à votre demande.",
         "Créer et gérer votre compte, publier une annonce, faire fonctionner la messagerie, les visites, les offres et le suivi de la vente\u00A0: exécution des CGU.",
         "Vendre et fournir les formules payantes, facturer\u00A0: exécution du contrat et obligations comptables et fiscales.",
-        "Faire fonctionner l'assistant que vous utilisez\u00A0: exécution du service demandé.",
+        "Faire fonctionner l'assistant que vous utilisez et analyser automatiquement les documents que vous déposez, par une lecture rapide ou une analyse complète selon la formule du bien\u00A0: exécution du service demandé (CGU et CGV).",
+        "Relire les documents et leurs analyses, en formule Sérénité (relecture des documents, vérification du dossier avant son envoi au notaire), et répondre aux demandes d'assistance\u00A0: exécution du contrat de la formule, ou intérêt légitime de Leenkey à assister ses utilisateurs.",
+        "Transmettre au notaire choisi par le vendeur les documents qu'il a sélectionnés et un résumé de la vente\u00A0: exécution du service demandé par le vendeur\u00A0; pour les informations de l'acquéreur qui figurent dans ce résumé après l'acceptation de son offre, intérêt légitime du vendeur et de l'acquéreur à la bonne conduite de la vente.",
         "Relire les annonces, modérer les contenus, prévenir la fraude, limiter les abus et sécuriser le site\u00A0: intérêt légitime de Leenkey et de ses utilisateurs, ou obligation légale.",
         "Répondre à vos demandes sur vos données\u00A0: obligation légale.",
         "Mesurer l'audience du site sans cookie, avec Vercel Web Analytics (pages vues, données agrégées)\u00A0: intérêt légitime de Leenkey.",
@@ -668,7 +708,7 @@ const privacySections: readonly LegalSection[] = [
         "Le vendeur voit le prénom d'un acquéreur qui le contacte et le statut de son financement, jamais ses montants ni ses justificatifs.",
         "Lorsqu'une offre est faite, les coordonnées complètes de l'acquéreur ne sont transmises au vendeur qu'une fois l'offre acceptée.",
         "Les documents du dossier de vente ne sont visibles que par les acquéreurs à qui le vendeur les a partagés.",
-        "L'équipe Leenkey accède aux données nécessaires à la relecture des annonces, à l'accompagnement des formules, à la modération et à l'assistance.",
+        "L'équipe Leenkey accède aux données nécessaires à la relecture des annonces, à l'accompagnement des formules, à la modération et à l'assistance. Elle consulte les documents déposés et leurs analyses lorsque c'est nécessaire\u00A0: relecture des documents et vérification du dossier avant son envoi au notaire en formule Sérénité, assistance demandée par l'utilisateur, traitement d'un signalement.",
       ),
     ],
   },
@@ -683,12 +723,16 @@ const privacySections: readonly LegalSection[] = [
         "Vercel Inc. (États-Unis)\u00A0: hébergement du site, serveurs de calcul à Paris, et mesure d'audience sans cookie (Vercel Web Analytics).",
         "Supabase Inc. (États-Unis)\u00A0: base de données, comptes et fichiers\u00A0; données hébergées dans l'Union européenne.",
         "Stripe Payments Europe (Irlande)\u00A0: paiement des formules et factures.",
-        "Anthropic PBC (États-Unis)\u00A0: modèle d'intelligence artificielle de l'assistant et de l'analyse de valeur rédigée.",
+        "Anthropic PBC (États-Unis)\u00A0: modèle d'intelligence artificielle de l'assistant, de l'analyse des documents et de l'analyse de valeur rédigée.",
         "Resend (États-Unis)\u00A0: envoi des emails.",
         "Google (Gmail)\u00A0: boîte de réception de l'équipe Leenkey, qui reçoit les demandes d'analyse de valeur, les rapports demandés et les messages du formulaire de contact.",
         "Google (Google Maps Platform)\u00A0: affichage des cartes, qui reçoit l'adresse IP du visiteur et la zone affichée, jamais l'adresse exacte d'un bien.",
         "IGN, Géoplateforme (France)\u00A0: suggestion et localisation des adresses saisies par les vendeurs, sans nom, email ni adresse IP.",
         "Google (Google Analytics)\u00A0: mesure d'audience, seulement après votre accord.",
+      ),
+      sub("Le notaire choisi par le vendeur"),
+      para(
+        "Lorsque le vendeur envoie son dossier à son notaire, celui-ci reçoit par email un lien personnel, valable 30 jours, vers les seuls documents que le vendeur a sélectionnés. Lorsqu'une offre a été acceptée, l'email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées du vendeur et des acquéreurs. Chaque ouverture du lien est enregistrée avec sa date, sans adresse IP\u00A0; le vendeur la voit et peut couper l'accès à tout moment. Les documents déjà téléchargés par le notaire restent en sa possession\u00A0; il les traite sous sa propre responsabilité.",
       ),
       para(
         "Vos données ne sont jamais vendues. Elles peuvent être communiquées aux autorités dans les cas prévus par la loi.",
@@ -700,7 +744,7 @@ const privacySections: readonly LegalSection[] = [
     title: "8. Intelligence artificielle",
     blocks: [
       p(
-        "Les fonctionnalités qui utilisent l'intelligence artificielle sont signalées comme telles. Les questions posées à l'assistant et les textes nécessaires à sa réponse (par exemple la description d'une annonce) sont transmis à Anthropic pour produire la réponse. Aucun justificatif de financement ni aucune pièce d'identité ne lui est transmis. Les échanges avec l'assistant sont enregistrés\u00A0; la dernière conversation reste affichée dans votre espace, et l'équipe Leenkey peut les relire pour la qualité du service. Le détail figure sur la page ",
+        "Les fonctionnalités qui utilisent l'intelligence artificielle sont signalées comme telles. Les questions posées à l'assistant et les textes nécessaires à sa réponse (par exemple la description d'une annonce) sont transmis à Anthropic pour produire la réponse. Les documents déposés dans le dossier de vente lui sont aussi transmis pour leur lecture automatique\u00A0: en formule Autonomie, une lecture rapide du début du document, qui en reconnaît le type, la date et la fin de validité\u00A0; dans les formules Accompagné et Sérénité, une analyse complète du document (synthèse, points d'attention, incohérences entre les pièces). Aucun justificatif de financement ni aucune pièce d'identité ne lui est jamais transmis. Les échanges avec l'assistant sont enregistrés\u00A0; la dernière conversation reste affichée dans votre espace, et l'équipe Leenkey peut les relire pour la qualité du service. Le détail figure sur la page ",
         { link: "Intelligence artificielle", href: "/intelligence-artificielle" },
         ".",
       ),
@@ -719,6 +763,7 @@ const privacySections: readonly LegalSection[] = [
         "Biens, annonces, photos, messages, visites et conversations avec l'assistant IA dans l'espace personnel\u00A0: les données sont conservées pendant la gestion du dossier immobilier, puis pendant une durée maximale de 12 mois après sa clôture, sauf suppression anticipée demandée par l'utilisateur ou nécessité justifiée de conservation.",
         "Offres d'achat et réponses\u00A0: conservées pendant la gestion du dossier. Les éléments nécessaires à la preuve d'une opération ou à la défense des droits pourront ensuite faire l'objet d'un archivage à accès restreint, pendant une durée maximale de 5 ans, sous réserve des délais légaux applicables.",
         "Documents immobiliers\u00A0: conservés pendant la gestion du dossier, puis supprimés dans un délai maximal de 6 mois après sa clôture, sauf obligation légale ou nécessité particulière dûment justifiée.",
+        "Envois du dossier au notaire (destinataire, documents sélectionnés, résumé de la vente transmis, dates d'envoi, de consultation et de révocation)\u00A0: conservés avec le bien, comme trace de ce qui a été transmis au notaire, et supprimés avec lui ou avec le compte du vendeur. Les coordonnées de l'acquéreur figurant dans ce résumé y restent jusqu'à cette suppression, même si l'acquéreur ferme son compte entre-temps. Le lien lui-même cesse de fonctionner 30 jours après son envoi, ou après le dernier ajout de pièces, ou dès sa révocation.",
         "Pièces d'identité et justificatifs financiers éventuellement collectés\u00A0: conservés uniquement pendant la durée nécessaire à la finalité annoncée. Ils sont supprimés dès qu'ils ne sont plus nécessaires, selon une procédure spécifique de suppression.",
         "Analyses de valeur réalisées sans compte\u00A0: 12 mois après leur création.",
         "Conversations avec l'assistant du site sans compte\u00A0: 30 jours. L'empreinte d'adresse IP utilisée pour limiter le nombre de questions est effacée le lendemain.",
@@ -804,7 +849,9 @@ const privacySections: readonly LegalSection[] = [
 ];
 
 export const privacyText = {
-  updated: "En vigueur depuis le 20 novembre 2026",
+  // 2026-12-14: the analysis of the documents, the team's access to them, the
+  // sending to the notary (DECISIONS.md 2026-12-13).
+  updated: "En vigueur depuis le 14 décembre 2026",
   toc: "Sommaire",
   sections: privacySections,
 } as const;
@@ -927,7 +974,13 @@ const aiSections: readonly LegalSection[] = [
         "Dans votre espace acquéreur et depuis une annonce, il cherche des annonces à partir de votre demande, répond à vos questions à partir de ce que l'annonce publie et de notre base de questions fréquentes, et peut préparer le brouillon de votre offre d'achat avec le prix que vous lui indiquez\u00A0: vous complétez, relisez et envoyez votre offre vous-même.",
       ),
       para(
+        "Chaque document déposé dans le dossier de vente d'un bien est lu automatiquement. En formule Autonomie, une lecture rapide en reconnaît le type, la date et la fin de validité, pour la liste des pièces et les documents à actualiser. Dans les formules Accompagné et Sérénité, l'assistant étendu en fait une analyse complète\u00A0: synthèse, points d'attention, incohérences entre les pièces\u00A0; il répond aussi aux questions des acquéreurs à partir des documents que le vendeur a choisi de leur partager. Cette analyse est une aide à la lecture\u00A0: elle peut être incomplète ou inexacte et ne remplace ni le diagnostiqueur, ni le notaire, ni un conseil juridique. Pour cela, les documents sont transmis à Anthropic (article 4)\u00A0; l'équipe Leenkey peut consulter ces documents et leurs analyses lorsque c'est nécessaire (relecture en formule Sérénité, vérification du dossier avant son envoi au notaire, assistance).",
+      ),
+      para(
         "Sur la page d'une annonce, le «\u00A0Résumé par l'assistant\u00A0» reprend en deux phrases ce que le vendeur a publié.",
+      ),
+      para(
+        "L'assistant répond, par compte et par jour, à 10 questions d'un vendeur dont aucun bien n'est sous formule payante, à 100 questions dès qu'un bien du compte est sous formule Accompagné ou Sérénité, et à 20 questions d'un acquéreur\u00A0; un compte vendeur et acquéreur reçoit la limite la plus élevée. Sans compte, 10 questions par jour.",
       ),
       para(
         "Sur le site, sans compte, il répond à vos questions sur nos formules et vous aide à souscrire, à partir de nos formules et de notre FAQ seulement.",
@@ -1001,6 +1054,7 @@ const aiSections: readonly LegalSection[] = [
 ];
 
 export const aiText = {
-  updated: "En vigueur depuis le 20 novembre 2026",
+  // 2026-12-14: the analysis of the documents by plan, the daily limits (DECISIONS.md 2026-12-13).
+  updated: "En vigueur depuis le 14 décembre 2026",
   sections: aiSections,
 } as const;

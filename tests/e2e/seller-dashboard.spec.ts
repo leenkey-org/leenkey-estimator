@@ -171,11 +171,15 @@ test("une vente en ligne : en-tête, prochaine action, chiffres, à faire, conve
   } else {
     await expect(page.getByRole("button", { name: "Voir l'étape suivante" })).toBeHidden();
   }
-  // The later steps wait for this one: their tasks by hand, nothing to tick yet.
+  // The later steps wait for this one: nothing to tick by hand; the tasks the
+  // data ticks lead where they are done (DECISIONS.md 2026-12-13).
   const notary = steps.nth(4);
   await expect(notary).toHaveAccessibleName(/^Étape 5 sur 6 · /);
-  await expect(notary.getByRole("listitem").filter({ hasText: "Notaire choisi" })).toContainText(
-    "À cocher quand c'est fait",
+  const chosen = notary.getByRole("listitem").filter({ hasText: "Notaire choisi" });
+  await expect(chosen).not.toContainText("À cocher quand c'est fait");
+  await expect(chosen.getByRole("link", { name: /^Choisir/ })).toHaveAttribute(
+    "href",
+    /\/vendeur\/biens\/[^/]+\/documents#notaire$/,
   );
   await expect(notary.getByRole("button")).toHaveCount(0);
   expect(await seriousViolations(page)).toEqual([]);

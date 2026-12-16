@@ -14,7 +14,7 @@ import { SALES_TERMS } from "@/lib/config/sales";
 import { frLegal } from "@/lib/i18n/sections/legal";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { paymentsUrl } from "./documents";
-import { firstContactFrom } from "./orders";
+import { firstContactFrom, planTermEnds } from "./orders";
 import { legalDate, legalDateTime, withdrawalLastDay } from "./withdrawal";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -41,7 +41,7 @@ export type PaidOrder = {
   amountCents: number;
   earlyStart: boolean;
   activatedAt: Date;
-  /** The end of the plan (12 months), null when not known. */
+  /** The end of the plan (12 months from the start of the accompaniment), null when not known. */
   endsAt: Date | null;
   /** What the plan includes, as it was sold (plan_snapshot). */
   features: string[];
@@ -70,9 +70,8 @@ export async function emailPlanActivated(
   if (!order.sellerEmail) return "failed";
   try {
     const contact = firstContactFrom(order.activatedAt, order.earlyStart);
-    const endsAt =
-      order.endsAt ??
-      new Date(new Date(order.activatedAt).setFullYear(order.activatedAt.getFullYear() + 1));
+    // 12 months from the start of the accompaniment (DECISIONS.md 2026-12-13).
+    const endsAt = order.endsAt ?? planTermEnds(order.activatedAt, order.earlyStart);
     const [html, text] = await rendered(
       PlanActivatedEmail({
         firstName: order.sellerFirstName,

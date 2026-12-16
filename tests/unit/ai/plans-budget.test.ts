@@ -464,7 +464,12 @@ describe("the price of the models and the monthly budget", () => {
   });
 
   it("the alerts: 50 $ and 80 $, and the cap of 100 $, each once", () => {
-    expect(AI_MONTHLY_BUDGET).toEqual({ capUsd: 100, alertsUsd: [50, 80, 100] });
+    expect(AI_MONTHLY_BUDGET).toEqual({
+      capUsd: 100,
+      alertsUsd: [50, 80, 100],
+      // The breaker of the free assistant (DECISIONS.md 2026-12-13).
+      freePauseUsd: 85,
+    });
     expect(alertsDue(49.99, [])).toEqual([]);
     expect(alertsDue(50, [])).toEqual([50]);
     expect(alertsDue(85, [])).toEqual([50, 80]);
@@ -538,7 +543,14 @@ describe("the daily task of the budget", () => {
   it("below 50 $: nothing is sent", async () => {
     const admin = budgetAdmin([month(1_000_000, 100_000)]);
     const run = await checkAiBudget(admin.client, new Date("2026-12-10T06:47:00Z"));
-    expect(run).toEqual({ month: "2026-12-01", estimateUsd: 6, sent: [], failed: [] });
+    expect(run).toEqual({
+      month: "2026-12-01",
+      estimateUsd: 6,
+      sent: [],
+      failed: [],
+      paused: false,
+      pauseEmailed: false,
+    });
     expect(mocks.emails).toEqual([]);
   });
 

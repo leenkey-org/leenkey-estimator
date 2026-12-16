@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { requireAdmin } from "@/core/auth/session";
+import { TEAM_MARKED_EVENTS } from "@/leenkey/properties/task-buttons";
 import { createClient } from "@/lib/supabase/server";
 import type { AdminCasesQuery } from "@/lib/validations/admin";
 import type { Database } from "@/types/database";
@@ -280,7 +281,8 @@ export const adminCase = cache(async (id: string): Promise<QueryResult<AdminCase
         tasks: (current?.tasks ?? [])
           .filter(
             (task) =>
-              task.auto_trigger === null &&
+              // Without event, or one the team may still mark (DECISIONS.md 2026-12-13).
+              (task.auto_trigger === null || TEAM_MARKED_EVENTS.includes(task.auto_trigger)) &&
               ["leenkey", "both"].includes(task.owner ?? current?.owner ?? ""),
           )
           .sort((a, b) => a.position - b.position)

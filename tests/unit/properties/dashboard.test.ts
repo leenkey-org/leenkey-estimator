@@ -17,6 +17,7 @@ import {
 } from "@/leenkey/properties/dashboard";
 import type { NextAction, SaleSituation } from "@/leenkey/properties/next-action";
 import type { SellerProperty } from "@/leenkey/properties/queries";
+import { TEAM_MARKED_EVENTS, taskButton } from "@/leenkey/properties/task-buttons";
 
 // L1-24: « Ma vente », what it shows of a sale (SPEC-V2 8.7, DESIGN.md 12.3).
 
@@ -292,7 +293,7 @@ describe("the step and the next action in words", () => {
     const sale = progress("notary", []);
     const step = sale.steps[1];
     const task = step.tasks[0];
-    const byHand: NextAction = { rule: "task", step, task, href: null };
+    const byHand: NextAction = { rule: "task", step, task, href: null, label: null };
     expect(nextActionView(byHand, links, NOW)).toMatchObject({
       title: "Choisissez votre notaire",
       detail: "Étape «\u00A0Préparer ma vente avec le notaire\u00A0».",
@@ -371,6 +372,162 @@ describe("the tasks of the current step", () => {
     expect(taskTickable(atNotary, "t-notary", "sold")).toBe(false);
     expect(taskTickable(atNotary, "unknown", "published")).toBe(false);
     expect(saleEditable("rejected")).toBe(true);
+  });
+});
+
+describe("the button of a task (DECISIONS.md 2026-12-13)", () => {
+  const online = property("published");
+  const draft = property("draft");
+  const documents = "/vendeur/biens/p1/documents";
+
+  it("leads where the seller does what ticks the task", () => {
+    expect(taskButton("notary_chosen", online)).toEqual({
+      label: "Choisir",
+      href: `${documents}#notaire`,
+    });
+    expect(taskButton("notary_file_sent", online)).toEqual({
+      label: "Transmettre",
+      href: `${documents}#dossier-notaire`,
+    });
+    expect(taskButton("precontract_signed", online)).toEqual({
+      label: "Déposer",
+      href: `${documents}?piece=avant_contrat#deposer`,
+    });
+    expect(taskButton("notary_file_complete", online)).toEqual({
+      label: "Compléter",
+      href: `${documents}?etape=manquantes#pieces`,
+    });
+    expect(taskButton("checklist_viewed", online)).toEqual({
+      label: "Voir la liste",
+      href: documents,
+    });
+    expect(taskButton("visit_slots_opened", online)).toEqual({
+      label: "Ouvrir des créneaux",
+      href: "/vendeur/biens/p1/visites",
+    });
+    expect(taskButton("photos_min6", online)).toEqual({
+      label: "Ajouter des photos",
+      href: "/vendeur/biens/p1/photos",
+    });
+    expect(taskButton("deed_signed", online)).toEqual({
+      label: "Indiquer la vente",
+      href: "/vendeur/biens/p1/annonce",
+    });
+  });
+
+  it("the price: its field in the creation, then in the change of the listing", () => {
+    expect(taskButton("price_strategy", draft)).toEqual({
+      label: "Définir mon prix",
+      href: "/vendeur/biens/p1/prix#prix",
+    });
+    expect(taskButton("price_strategy", online)).toEqual({
+      label: "Définir mon prix",
+      href: "/vendeur/biens/p1/modifier/annonce#prix",
+    });
+    // Suspended by Leenkey or sold: the listing no longer changes.
+    expect(taskButton("price_strategy", property("suspended"))).toBeNull();
+    expect(taskButton("photos_min6", property("sold"))).toBeNull();
+  });
+
+  it("none for what the seller does not do on a screen, nor for a task by hand", () => {
+    for (const code of [
+      "estimation_linked",
+      "first_contact",
+      "first_visit_done",
+      "offer_received",
+      "offer_accepted",
+      "listing_published",
+      "conditions_lifted",
+      "unknown",
+    ]) {
+      expect(taskButton(code, online)).toBeNull();
+    }
+    expect(taskButton("listing_submitted", online)).toBeNull();
+    expect(taskButton("deed_signed", property("pending"))).toBeNull();
+  });
+
+  it("the team marks only the two it may do", () => {
+    expect(TEAM_MARKED_EVENTS).toEqual(["notary.file_sent", "precontract.signed"]);
+  });
+
+  it("« À faire »: the button of the task, never « Fait », never once done", () => {
+    const step = toProgress(
+      { template: "accompagne", currentStepCode: "notary" },
+      [
+        {
+          code: "notary",
+          position: 5,
+          title: "Préparer ma vente avec le notaire",
+          description: "",
+          owner: "both",
+          tasks: [
+            {
+              id: "n1",
+              code: "notary_chosen",
+              title: "Notaire choisi",
+              required: true,
+              auto_trigger: "notary.chosen",
+              owner: "seller",
+              position: 1,
+            },
+            {
+              id: "n2",
+              code: "notary_file_sent",
+              title: "Dossier transmis au notaire",
+              required: false,
+              auto_trigger: "notary.file_sent",
+              owner: "leenkey",
+              position: 2,
+            },
+            {
+              id: "n3",
+              code: "precontract_signed",
+              title: "Avant-contrat signé",
+              required: true,
+              auto_trigger: "precontract.signed",
+              owner: "both",
+              position: 3,
+            },
+          ],
+        },
+      ],
+      [{ task_id: "n1", done_at: "2026-12-13T09:00:00Z" }],
+    ).steps[0];
+    expect(
+      taskLines(step, online, true).map((line) => [
+        line.state,
+        line.manual,
+        line.action,
+        line.detail,
+      ]),
+    ).toEqual([
+      ["done", false, null, null],
+      // Leenkey's in Sérénité: who does it, no button.
+      ["todo", false, null, "Par votre conseiller Leenkey"],
+      [
+        "current",
+        false,
+        { label: "Déposer", href: `${documents}?piece=avant_contrat#deposer` },
+        null,
+      ],
+    ]);
+  });
+
+  it("« Prochaine action »: the button of the task as its action", () => {
+    const step = progress("notary", []).steps[1];
+    const task = { ...step.tasks[0], autoTrigger: "notary.chosen" };
+    expect(
+      nextActionView(
+        { rule: "task", step, task, href: `${documents}#notaire`, label: "Choisir" },
+        {
+          sheet: "/vendeur/biens/p1",
+          steps: "/vendeur/biens/p1/etapes",
+          messages: "/messages",
+          listing: null,
+        },
+        NOW,
+      ).primary,
+    ).toEqual({ label: "Choisir", href: `${documents}#notaire` });
   });
 });
 

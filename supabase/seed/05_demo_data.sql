@@ -291,7 +291,10 @@ join public.sale_steps s on s.plan = sp.plan
 join public.sale_step_tasks t on t.step_id = s.id
 where sp.property_id in (select property_id from seed_new)
   and s.position < cur.position
-  and (t.auto_trigger is null or t.auto_trigger like 'documents.%')
+  -- The notary and the avant-contrat of a sale passed that step: data the
+  -- seed does not hold (DECISIONS.md 2026-12-13), ticked as by a person.
+  and (t.auto_trigger is null or t.auto_trigger like 'documents.%'
+       or t.auto_trigger in ('notary.chosen', 'notary.file_sent', 'precontract.signed'))
 on conflict do nothing;
 
 -- Favorites

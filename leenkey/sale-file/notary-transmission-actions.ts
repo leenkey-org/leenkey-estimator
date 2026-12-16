@@ -7,17 +7,25 @@ import { getProfile } from "@/core/auth/session";
 import { sendEmail } from "@/core/notifications/email";
 import { emailSafeText } from "@/core/notifications/user-text";
 import { EMAIL_PLAIN_TEXT } from "@/emails/components/email-layout";
-import { NotaryFileEmail, notaryFileSubject } from "@/emails/notary-file";
+import {
+  NotaryFileEmail,
+  notaryFileCompletedSubject,
+  notaryFileSubject,
+} from "@/emails/notary-file";
 import { legalDate } from "@/leenkey/billing/withdrawal";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import {
+  notaryCompletionSchema,
   notaryDecisionSchema,
   notarySelectionSchema,
   notaryTransmissionSchema,
 } from "@/lib/validations/notary-transmission";
 import { notaryPagePath } from "./notary-link";
+import { orderForNotary } from "./notary-pieces";
+import { emailSafeSections, summarySections } from "./notary-summary";
+import { readNotaryDetails } from "./notary-transmission-queries";
 
 // The sale file sent to the notary (DECISIONS.md 2026-12-10), with the
 // session of the user: the database decides (functions of
@@ -25,9 +33,21 @@ import { notaryPagePath } from "./notary-link";
 // active account; the check of the team on the plan that has it; the team
 // alone decides on a check, in audit_log). Every plan sends: it is part of
 // « finaliser » (SPEC-V2 11 bis). The token of a link is known once, from
-// notary_transmission_send or _resend, and goes only into the email.
+// notary_transmission_send or _resend, and goes only into the email. Since
+// 2026-12-13 (DECISIONS.md): the pieces in the order of the file, the
+// accepted offer and the summary of the sale (taken by the database), the
+// file completed after its sending (« Ajouter des pièces », the same link).
 
-type SellerError = "auth" | "invalid" | "not_found" | "no_notary" | "review_needed" | "unavailable";
+type SellerError =
+  | "auth"
+  | "invalid"
+  | "not_found"
+  | "no_notary"
+  | "review_needed"
+  | "closed"
+  | "unavailable";
+
+type Client = Awaited<ReturnType<typeof createClient>>;
 
 export type NotarySendResult =
   | { ok: true; data: { email: string; emailed: boolean } }
@@ -43,6 +63,7 @@ function sellerError(error: PostgrestError, context: { userId: string; entityId:
   if (error.code === "42501") return "not_found" as const;
   if (error.code === "LKN01") return "no_notary" as const;
   if (error.code === "LKN02") return "review_needed" as const;
+  if (error.code === "LKN03") return "closed" as const;
   if (error.code === "22023") return "invalid" as const;
   console.error("[sale-file] notary transmission refused", {
     user_id: context.userId,
@@ -53,33 +74,55 @@ function sellerError(error: PostgrestError, context: { userId: string; entityId:
 }
 
 /**
- * The email to the notary of a transmission just sent, with its token. The
- * notary, the property and the seller are read with the session of the
- * seller; the names typed by people go in only when a mail client cannot
- * make a link of them. False when it could not leave (logged).
+ * Documents in the order of the file (the order of the checklist), read with
+ * the session of the seller: the database keeps the order it is given, and
+ * the pieces are numbered from it. Unknown ids stay last: the database
+ * refuses them.
+ */
+async function inFileOrder(supabase: Client, propertyId: string, ids: readonly string[]) {
+  const { data, error } = await supabase
+    .from("documents")
+    .select("id, type, title")
+    .eq("property_id", propertyId)
+    .in("id", [...ids]);
+  if (error || !data) return [...ids];
+  const ordered = orderForNotary(data).map((document) => document.id);
+  return [...ordered, ...ids.filter((id) => !ordered.includes(id))];
+}
+
+/**
+ * The email to the notary of a transmission sent (with its token) or
+ * completed (without: the token is never stored, the email sends back to
+ * the link of the first one). The notary, the property, the summary and the
+ * pieces are read with the session of the seller (notary_transmission_details);
+ * the words typed by people go in only when a mail client cannot make a link
+ * of them. False when it could not leave (logged).
  */
 async function emailNotary(
-  supabase: Awaited<ReturnType<typeof createClient>>,
+  supabase: Client,
   transmissionId: string,
   propertyId: string,
-  token: string,
+  link:
+    | { token: string }
+    | { completed: { addedIds: readonly string[]; replacing: readonly string[] } },
   seller: { firstName: string | null; lastName?: string | null },
 ): Promise<{ email: string; emailed: boolean } | null> {
   const t = frNotaryTransmission.email;
-  const [transmission, property] = await Promise.all([
-    supabase
-      .from("notary_transmissions")
-      .select("notary_name, notary_email, document_ids, expires_at")
-      .eq("id", transmissionId)
-      .maybeSingle(),
+  const [details, property, transmission] = await Promise.all([
+    supabase.rpc("notary_transmission_details", { p_id: transmissionId }),
     supabase
       .from("properties")
       .select("address_line, postal_code, city")
       .eq("id", propertyId)
       .maybeSingle(),
+    supabase
+      .from("notary_transmissions")
+      .select("sent_at, completed_at")
+      .eq("id", transmissionId)
+      .maybeSingle(),
   ]);
-  const row = transmission.data;
-  if (transmission.error || property.error || !row?.notary_email || !row.expires_at) {
+  const read = details.error ? null : readNotaryDetails(details.data);
+  if (property.error || transmission.error || !read?.notaryEmail || !read.expiresAt) {
     console.error("[sale-file] notary email not prepared", { entity_id: transmissionId });
     return null;
   }
@@ -90,25 +133,44 @@ async function emailNotary(
   const shortAddress = [street, city].filter(Boolean).join(", ") || address;
   const sellerName =
     emailSafeText([seller.firstName, seller.lastName].filter(Boolean).join(" ")) ?? t.someSeller;
+  const pieces = [...(read.offer ? [read.offer.name] : []), ...read.documents.map((d) => d.name)];
+  const completed =
+    "completed" in link
+      ? {
+          added: read.documents
+            .filter((document) => link.completed.addedIds.includes(document.id))
+            .map((document) =>
+              link.completed.replacing.includes(document.id)
+                ? t.completed.replaces(document.name)
+                : document.name,
+            ),
+          sentOn: transmission.data?.sent_at ? legalDate(transmission.data.sent_at) : "",
+        }
+      : null;
   const element = NotaryFileEmail({
-    notaryName: emailSafeText(row.notary_name),
+    notaryName: emailSafeText(read.notaryName),
     sellerName,
     address,
-    count: row.document_ids.length,
-    validUntil: legalDate(row.expires_at),
-    url: absoluteUrl(notaryPagePath(token)),
+    count: pieces.length,
+    validUntil: legalDate(read.expiresAt),
+    url: "token" in link ? absoluteUrl(notaryPagePath(link.token)) : null,
     siteUrl: siteUrl(),
+    summary: read.summary ? emailSafeSections(summarySections(read.summary)) : [],
+    pieces,
+    completed,
   });
   const [html, text] = await Promise.all([render(element), render(element, EMAIL_PLAIN_TEXT)]);
   const delivery = await sendEmail({
-    to: row.notary_email,
-    subject: notaryFileSubject(shortAddress),
+    to: read.notaryEmail,
+    subject: completed ? notaryFileCompletedSubject(shortAddress) : notaryFileSubject(shortAddress),
     html,
     text,
     replyTo: frNotaryTransmission.contactEmail,
-    idempotencyKey: `notary-file-${transmissionId}`,
+    idempotencyKey: completed
+      ? `notary-file-${transmissionId}-completed-${transmission.data?.completed_at ?? ""}`
+      : `notary-file-${transmissionId}`,
   });
-  return { email: row.notary_email, emailed: delivery !== "failed" };
+  return { email: read.notaryEmail, emailed: delivery !== "failed" };
 }
 
 /**
@@ -126,12 +188,18 @@ export async function sendNotaryFile(input: unknown): Promise<NotarySendResult> 
   const supabase = await createClient();
   const prepared = await supabase.rpc("notary_transmission_prepare", {
     p_property: propertyId,
-    p_document_ids: documentIds,
+    p_document_ids: await inFileOrder(supabase, propertyId, documentIds),
   });
   if (prepared.error) return { ok: false, error: sellerError(prepared.error, context) };
   const sent = await supabase.rpc("notary_transmission_send", { p_id: prepared.data });
   if (sent.error) return { ok: false, error: sellerError(sent.error, context) };
-  const emailed = await emailNotary(supabase, prepared.data, propertyId, sent.data, profile);
+  const emailed = await emailNotary(
+    supabase,
+    prepared.data,
+    propertyId,
+    { token: sent.data },
+    profile,
+  );
   revalidateFile(propertyId);
   return {
     ok: true,
@@ -150,7 +218,7 @@ export async function requestNotaryReview(input: unknown): Promise<NotaryStepRes
   const supabase = await createClient();
   const prepared = await supabase.rpc("notary_transmission_prepare", {
     p_property: propertyId,
-    p_document_ids: documentIds,
+    p_document_ids: await inFileOrder(supabase, propertyId, documentIds),
   });
   if (prepared.error) return { ok: false, error: sellerError(prepared.error, context) };
   const asked = await supabase.rpc("notary_transmission_request_review", { p_id: prepared.data });
@@ -199,13 +267,80 @@ export async function resendNotaryFile(input: unknown): Promise<NotarySendResult
     .limit(1)
     .maybeSingle();
   const emailed = latest.data
-    ? await emailNotary(supabase, latest.data.id, propertyId, sent.data, profile)
+    ? await emailNotary(supabase, latest.data.id, propertyId, { token: sent.data }, profile)
     : null;
   revalidateFile(propertyId);
   return {
     ok: true,
     data: { email: emailed?.email ?? "", emailed: emailed?.emailed ?? false },
   };
+}
+
+/**
+ * « Ajouter des pièces » to a file sent (DECISIONS.md 2026-12-13): documents
+ * not yet in it, some replacing a piece of their type; the same link, 30
+ * days again; the email « Votre dossier a été complété ». No new check of
+ * the team (the team is told by the database). `closed`: the link is cut or
+ * expired (« Renvoyer » makes a new one).
+ */
+export async function completeNotaryFile(input: unknown): Promise<NotarySendResult> {
+  const profile = await getProfile();
+  if (!profile) return { ok: false, error: "auth" };
+  const parsed = notaryCompletionSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { propertyId, transmissionId, documentIds, replacedIds } = parsed.data;
+  const context = { userId: profile.id, entityId: transmissionId };
+  const supabase = await createClient();
+  const ordered = await inFileOrder(supabase, propertyId, documentIds);
+  const added = await supabase.rpc("notary_transmission_add_documents", {
+    p_id: transmissionId,
+    p_document_ids: ordered,
+    p_replaced_ids: replacedIds,
+  });
+  if (added.error) return { ok: false, error: sellerError(added.error, context) };
+  const emailed = await emailNotary(
+    supabase,
+    transmissionId,
+    propertyId,
+    {
+      completed: {
+        addedIds: ordered,
+        replacing: await replacingIds(supabase, replacedIds, ordered),
+      },
+    },
+    profile,
+  );
+  revalidateFile(propertyId);
+  return {
+    ok: true,
+    data: { email: emailed?.email ?? "", emailed: emailed?.emailed ?? false },
+  };
+}
+
+/**
+ * Among the documents added (in their order), those that take the place of
+ * a piece replaced: the first of its type, as notary_transmission_add_documents
+ * picks them.
+ */
+async function replacingIds(
+  supabase: Client,
+  replacedIds: readonly string[],
+  addedIds: readonly string[],
+): Promise<string[]> {
+  if (replacedIds.length === 0 || addedIds.length === 0) return [];
+  const { data, error } = await supabase
+    .from("documents")
+    .select("id, type")
+    .in("id", [...replacedIds, ...addedIds]);
+  if (error || !data) return [];
+  const typeOf = new Map(data.map((row) => [row.id, row.type]));
+  const left = replacedIds.map((id) => typeOf.get(id));
+  return addedIds.filter((id) => {
+    const at = left.indexOf(typeOf.get(id));
+    if (at < 0) return false;
+    left.splice(at, 1);
+    return true;
+  });
 }
 
 export type NotaryDecisionResult =

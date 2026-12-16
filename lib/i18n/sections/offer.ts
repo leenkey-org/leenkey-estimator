@@ -596,6 +596,7 @@ export const frOffer = {
       "L'adresse exacte du bien figure dans l'offre reçue par le vendeur. Elle est communiquée à l'acquéreur dès qu'une visite du bien est confirmée.",
     validUntil: (date: string) => `La présente offre est valable jusqu'au\u00A0: ${date}`,
     acceptedAt: (date: string) => `Déclarations acceptées le ${date}.`,
+    sellerAcceptedAt: (date: string) => `Offre acceptée par le vendeur sur Leenkey le ${date}.`,
     at: "à",
     footer: (reference: string, version: number) => `${reference} · version ${version}`,
     page: (page: number, total: number) => `Page ${page} sur ${total}`,

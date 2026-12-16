@@ -69,6 +69,8 @@ describe("the documents of the sale file", () => {
       "certificat_urbanisme",
       "taxe_fonciere",
       "facture_travaux",
+      // DECISIONS.md 2026-12-13.
+      "entretien_chaudiere",
     ]);
     expect(of("coownership")).toEqual([
       "reglement_copro",
@@ -80,7 +82,7 @@ describe("the documents of the sale file", () => {
       "pre_etat_date",
     ]);
     expect(of("location")).toEqual(["bail", "quittances_loyer", "etat_des_lieux"]);
-    expect(of("notary")).toEqual(["etat_date", "autre"]);
+    expect(of("notary")).toEqual(["avant_contrat", "etat_date", "autre"]);
   });
 
   it("every type has a stage: the listing, the agreement or the deed", () => {
@@ -101,12 +103,14 @@ describe("the documents of the sale file", () => {
     expect(at("agreement")).toEqual([
       "taxe_fonciere",
       "facture_travaux",
+      "entretien_chaudiere",
       ...DOCUMENT_ORDER.filter((type) => DOCUMENT_CATEGORY[type] === "coownership"),
       "quittances_loyer",
       "etat_des_lieux",
     ]);
     // The « état daté » and what the notary asks besides before the deed.
-    expect(at("deed")).toEqual(["etat_date", "autre"]);
+    // The avant-contrat once signed (DECISIONS.md 2026-12-13): never in the notary file.
+    expect(at("deed")).toEqual(["avant_contrat", "etat_date", "autre"]);
     // The notary file: what is asked for up to the agreement.
     expect(NOTARY_FILE_STAGES).toEqual(["listing", "agreement"]);
   });
@@ -325,6 +329,11 @@ describe("guessDocumentType", () => {
     // The works.
     ["Facture toiture 2021.pdf", "facture_travaux"],
     ["devis_chaudiere.pdf", "facture_travaux"],
+    // DECISIONS.md 2026-12-13.
+    ["Attestation entretien chaudière 2026.pdf", "entretien_chaudiere"],
+    ["chaudiere_entretien.pdf", "entretien_chaudiere"],
+    ["Compromis de vente signé.pdf", "avant_contrat"],
+    ["promesse_de_vente.pdf", "avant_contrat"],
     // Nothing to tell.
     ["photo.jpg", null],
     ["IMG_4521.png", null],

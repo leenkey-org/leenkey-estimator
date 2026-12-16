@@ -103,6 +103,18 @@ export const frEmails = {
       "Le budget du mois est atteint\u00A0: au plafond fixé dans la console d'Anthropic, l'assistant cesse de répondre jusqu'au mois suivant.",
     action: "Voir la consommation",
   },
+  // The free assistant paused before the cap (DECISIONS.md 2026-12-13), to the team.
+  aiFreePause: {
+    subject: (threshold: string) => `Assistant gratuit en pause\u00A0: ${threshold} atteints`,
+    title: (threshold: string) =>
+      `L'assistant gratuit est en pause\u00A0: ${threshold} atteints ce mois-ci`,
+    text: (estimate: string, month: string) =>
+      `Estimation de la consommation de ${month}\u00A0: ${estimate}, à partir des tokens enregistrés.`,
+    paused: (cap: string) =>
+      `Pour ne pas atteindre le plafond de ${cap} fixé dans la console d'Anthropic, qui arrêterait l'assistant pour tout le monde, l'assistant est en pause pour les visiteurs du site et les comptes sans formule payante jusqu'au 1er du mois prochain. Les vendeurs qui ont une formule payante, l'équipe et les analyses de documents continuent.`,
+    lift: "Vous pouvez le rétablir pour ce mois depuis la page Consommation de l'assistant («\u00A0Rétablir pour ce mois\u00A0»).",
+    action: "Voir la consommation",
+  },
   listingsToReview: {
     subject: (count: number) => `${count} annonces à valider`,
     title: (count: number) => `${count} annonces attendent votre relecture`,
@@ -198,8 +210,9 @@ export const frEmails = {
     mediatorPending: "Médiateur de la consommation\u00A0: en cours de désignation.",
     paid: (amount: string) => `Montant payé\u00A0: ${amount}, une seule fois, pour ce bien.`,
     contactNow: "Votre conseiller Leenkey vous contacte sous 1\u00A0jour ouvré.",
+    // Younes, 2026-12-13 (CGV articles 6 and 8): the automated tools at once.
     contactLater: (date: string) =>
-      `Votre conseiller Leenkey vous contacte à partir du ${date}, après le délai de rétractation de 14\u00A0jours.`,
+      `Les outils automatiques de votre formule, dont l'assistant étendu, sont disponibles dès maintenant. L'accompagnement de votre conseiller Leenkey débute à partir du ${date}, après le délai de rétractation de 14\u00A0jours\u00A0: il vous contacte dans un délai d'un jour ouvré.`,
     // The invoice of the order (Cédric, 2026-11-26): attached, or to download.
     invoiceAttached:
       "Votre facture acquittée est jointe à cet email. Vous la retrouvez à tout moment dans votre espace, rubrique «\u00A0Mes factures et paiements\u00A0».",
@@ -578,7 +591,7 @@ export const frEmails = {
         : `Le vendeur de ${property} a souscrit la formule ${plan}.`,
     earlyStart: "Démarrage immédiat demandé\u00A0: premier contact sous 1\u00A0jour ouvré.",
     lateStart:
-      "Pas de démarrage immédiat\u00A0: premier contact à partir du 15e\u00A0jour, après le délai de rétractation.",
+      "Pas de démarrage immédiat\u00A0: premier contact dans un délai d'un jour ouvré après la fin du délai de rétractation (outils automatiques déjà actifs).",
     heldSubject: (plan: string, property: string) =>
       `Paiement de la formule ${plan} à vérifier · ${property}`,
     heldTitle: "Paiement à vérifier",

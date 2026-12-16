@@ -168,6 +168,8 @@ test("synthèse avant appel d'un dossier, puis le journal et la consommation", a
   await expect(budget).toContainText("Estimation du mois en cours");
   await expect(budget).toContainText(/Budget\s:\s100\s\$ par mois/);
   await expect(budget).toContainText(/50\s\$ et 80\s\$/);
+  // The breaker of the free assistant (DECISIONS.md 2026-12-13).
+  await expect(budget).toContainText(/85\s\$ estimés/);
   await expect(
     page.getByRole("table", { name: "Consommation de l'assistant par contexte" }),
   ).toContainText("Équipe");

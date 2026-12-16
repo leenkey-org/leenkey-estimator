@@ -33,6 +33,22 @@ export function dailyLimit(
 }
 
 /**
+ * The messages left today (Cédric, DECISIONS.md 2026-12-13): the limit of the
+ * day less what was counted on `today` (YYYY-MM-DD in Europe/Paris; a count
+ * of another day is 0, as ai_quota_consume restarts it); null without a
+ * limit (the admin).
+ */
+export function remainingToday(
+  limit: number | null,
+  counted: { used: number; date: string | null },
+  today: string,
+): number | null {
+  if (limit === null) return null;
+  const used = counted.date === today ? counted.used : 0;
+  return Math.max(0, limit - used);
+}
+
+/**
  * The assistant of the public site (DECISIONS.md 2026-11-07), without an
  * account: questions per day per visitor (a cookie), per address (several
  * people behind one), and for the whole site, which caps what it costs.

@@ -161,9 +161,9 @@ export const frSiteHome = {
       },
       {
         // The plans of 2026-11-06: Accompagné up to the offer accepted,
-        // Sérénité up to the signature.
+        // Sérénité up to the signature (Cédric's wording of 2026-12-13).
         title: "Signez",
-        text: "Des explications sur les offres reçues et les points à examiner, puis un suivi jusqu'à la signature. Vous décidez, un conseiller vous éclaire au moindre doute.",
+        text: "Une aide à la compréhension des offres reçues, puis un accompagnement administratif jusqu'à la signature de l'acte authentique. Vous décidez, un conseiller vous éclaire au moindre doute.",
         tag: "Accompagné ou Sérénité",
       },
     ],

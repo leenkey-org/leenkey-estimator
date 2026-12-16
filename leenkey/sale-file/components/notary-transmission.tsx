@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/shared/button";
+import { Checkbox } from "@/components/shared/checkbox";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { pillClassName } from "@/components/shared/status-badge";
@@ -10,6 +11,7 @@ import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import { cn } from "@/lib/utils";
 import {
+  completeNotaryFile,
   requestNotaryReview,
   resendNotaryFile,
   revokeNotaryFile,
@@ -41,9 +43,13 @@ export type NotarySentItem = {
   notaryOffice: string;
   notaryEmail: string;
   count: number;
+  /** The documents in its link (« Ajouter des pièces »: the others). */
+  documentIds: string[];
   sentOn: string;
   validUntil: string | null;
   openedOn: string | null;
+  /** « 13 déc. », when pieces were added to it. */
+  completedOn: string | null;
 };
 
 type Notary = { name: string; office: string; email: string };
@@ -52,7 +58,9 @@ type Step =
   | { kind: "select" }
   | { kind: "confirm"; documentIds: string[] }
   | { kind: "revoke"; item: NotarySentItem }
-  | { kind: "resend"; item: NotarySentItem };
+  | { kind: "resend"; item: NotarySentItem }
+  | { kind: "add"; item: NotarySentItem }
+  | { kind: "addConfirm"; item: NotarySentItem; documentIds: string[] };
 
 const statusTone = {
   sent: "bg-lk-success-bg text-lk-success-fg",
@@ -68,7 +76,9 @@ const statusTone = {
  * with the check of the team (`reviewRequired`), the selection is checked
  * first: « Faire vérifier par l'équipe », then « Envoyer au notaire » once
  * checked; a selection changed goes back to the team. Below, the files
- * sent: opened by the office or not, « Couper l'accès », « Renvoyer ».
+ * sent: opened by the office or not, « Couper l'accès », « Renvoyer »,
+ * « Ajouter des pièces » (DECISIONS.md 2026-12-13: the same link, 30 days
+ * again, a piece optionally replaced by a newer one of its type).
  */
 export function NotaryTransmissionCard({
   propertyId,
@@ -93,6 +103,7 @@ export function NotaryTransmissionCard({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ tone: "success" | "warning"; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [replaced, setReplaced] = useState<string[]>([]);
   const kept = open?.documentIds.filter((id) => documents.some((d) => d.id === id)) ?? [];
 
   const close = () => {
@@ -127,6 +138,32 @@ export function NotaryTransmissionCard({
       documents.filter((document) => ids.includes(document.id)),
       [],
     ).flatMap((group) => group.documents);
+
+  const complete = (item: NotarySentItem, documentIds: string[]) =>
+    start(async () => {
+      const result = await completeNotaryFile({
+        propertyId,
+        transmissionId: item.id,
+        documentIds,
+        replacedIds: replaced,
+      }).catch(() => null);
+      if (!result) return setError(t.errors.unavailable);
+      if (!result.ok)
+        return setError(result.error === "auth" ? t.errors.not_found : t.errors[result.error]);
+      setStep(null);
+      setNotice(
+        result.data.emailed
+          ? { tone: "success", text: t.done.completed(result.data.email) }
+          : { tone: "warning", text: t.done.completedNotEmailed },
+      );
+      router.refresh();
+    });
+
+  // The pieces of a file sent that a document added may replace: of its type.
+  const replaceable = (item: NotarySentItem, added: readonly string[]) => {
+    const types = new Set(documents.filter((d) => added.includes(d.id)).map((d) => d.type));
+    return piecesOf(item.documentIds).filter((document) => types.has(document.type));
+  };
 
   const canAct = !readOnly && documents.length > 0 && notary !== null;
   const reviewing = reviewRequired && open !== null && open.status !== "draft";
@@ -229,7 +266,13 @@ export function NotaryTransmissionCard({
                     </p>
                     <p className="text-lk-caption break-all text-lk-ink-3">{item.notaryEmail}</p>
                     <p className="text-lk-caption text-lk-ink-3">
-                      {[t.history.sentOn(item.sentOn), t.history.count(item.count)].join(" · ")}
+                      {[
+                        t.history.sentOn(item.sentOn),
+                        item.completedOn ? t.history.completedOn(item.completedOn) : null,
+                        t.history.count(item.count),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </p>
                   </div>
                   <span
@@ -250,6 +293,24 @@ export function NotaryTransmissionCard({
                   {item.openedOn ? t.history.opened(item.openedOn) : t.history.notOpened}
                 </p>
                 <div className="-ml-3 flex flex-wrap gap-1">
+                  {item.status === "sent" && !readOnly ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setReplaced([]);
+                        if (documents.every((document) => item.documentIds.includes(document.id))) {
+                          setError(null);
+                          setNotice({ tone: "warning", text: t.complete.nothingLeft });
+                          return;
+                        }
+                        begin({ kind: "add", item });
+                      }}
+                    >
+                      {t.history.complete}
+                    </Button>
+                  ) : null}
                   {item.status === "sent" ? (
                     <Button
                       type="button"
@@ -303,6 +364,77 @@ export function NotaryTransmissionCard({
             return null;
           }}
         />
+      ) : null}
+
+      {step?.kind === "add" ? (
+        <ShareDialog
+          title={t.complete.title}
+          description={t.complete.description}
+          documents={documents.filter((document) => !step.item.documentIds.includes(document.id))}
+          sharedIds={[]}
+          noneChosen={t.complete.none}
+          confirmLabel={t.complete.next}
+          onClose={close}
+          onConfirm={async (documentIds) => {
+            setReplaced([]);
+            setStep({ kind: "addConfirm", item: step.item, documentIds });
+            return null;
+          }}
+        />
+      ) : null}
+
+      {step?.kind === "addConfirm" ? (
+        <ConfirmDialog
+          open
+          title={t.complete.confirmTitle}
+          description={t.complete.confirmDescription}
+          confirmLabel={t.complete.action}
+          labels={t.labels}
+          working={pending}
+          error={error}
+          onConfirm={() => complete(step.item, step.documentIds)}
+          onClose={close}
+        >
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <p className="text-lk-caption text-lk-ink-3">
+                {t.complete.added(step.documentIds.length)}
+              </p>
+              <ul className="flex list-disc flex-col gap-1 pl-5 text-lk-secondary text-lk-ink">
+                {piecesOf(step.documentIds).map((document) => (
+                  <li key={document.id}>
+                    {document.title}{" "}
+                    <span className="text-lk-caption text-lk-ink-3">
+                      {fr.saleFile.types[document.type]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {replaceable(step.item, step.documentIds).length > 0 ? (
+              <fieldset className="flex flex-col gap-2">
+                <legend className="text-lk-caption text-lk-ink-3">{t.complete.replaceTitle}</legend>
+                <p className="text-lk-caption text-pretty text-lk-ink-2">
+                  {t.complete.replaceHelp}
+                </p>
+                {replaceable(step.item, step.documentIds).map((document) => (
+                  <Checkbox
+                    key={document.id}
+                    label={`${t.complete.replace(document.title)} · ${fr.saleFile.types[document.type]}`}
+                    checked={replaced.includes(document.id)}
+                    onChange={(event) => {
+                      const on = event.currentTarget.checked;
+                      setError(null);
+                      setReplaced((before) =>
+                        on ? [...before, document.id] : before.filter((id) => id !== document.id),
+                      );
+                    }}
+                  />
+                ))}
+              </fieldset>
+            ) : null}
+          </div>
+        </ConfirmDialog>
       ) : null}
 
       {step?.kind === "confirm" && notary ? (

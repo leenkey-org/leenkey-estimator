@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
@@ -52,6 +52,8 @@ export function AssistantPanel({ roles }: { roles: readonly string[] }) {
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState<Loaded>({ status: "idle" });
   const [chat, setChat] = useState(0);
+  // The messages left today, kept for a new conversation (DECISIONS.md 2026-12-13).
+  const remaining = useRef<number | null | undefined>(undefined);
 
   // The assistant of the space, for an account that has its role.
   const context = space === "seller" || space === "buyer" ? space : null;
@@ -74,7 +76,10 @@ export function AssistantPanel({ roles }: { roles: readonly string[] }) {
   };
 
   const startOver = () => {
-    setLoaded({ status: "ready", conversation: { conversationId: null, items: [] } });
+    setLoaded({
+      status: "ready",
+      conversation: { conversationId: null, items: [], remaining: remaining.current },
+    });
     setChat((current) => current + 1);
   };
 
@@ -129,6 +134,9 @@ export function AssistantPanel({ roles }: { roles: readonly string[] }) {
                 context === "seller" ? pageProperty(pathname, searchParams.get("bien")) : null
               }
               initial={loaded.conversation}
+              onRemainingChange={(left) => {
+                remaining.current = left;
+              }}
             />
           ) : loaded.status === "error" ? (
             <div className="px-4 py-6">

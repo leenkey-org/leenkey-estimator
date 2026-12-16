@@ -34,10 +34,13 @@ select is((select coalesce(string_agg(distinct p.proname, ', ' order by p.pronam
              from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where n.nspname = 'public' and p.prosecdef
               and has_function_privilege('anon', p.oid, 'execute')),
-          'ai_visitor_answer, ai_visitor_ask, ai_visitor_history, estimation_record, '
+          -- Whether the free assistant is paused (a boolean, DECISIONS.md 2026-12-13).
+          'ai_free_paused, ai_visitor_answer, ai_visitor_ask, ai_visitor_history, estimation_record, '
           || 'knowledge_cards_visitor, listing_view_increment, '
-          -- The link of a sale file sent to a notary (DECISIONS.md 2026-12-10): the token is the key.
-          || 'notary_transmission_by_token, notary_transmission_files, photo_file_readable, '
+          -- The link of a sale file sent to a notary (DECISIONS.md 2026-12-10 and 2026-12-13,
+          -- its accepted offer): the token is the key.
+          || 'notary_transmission_by_token, notary_transmission_files, notary_transmission_offer, '
+          || 'photo_file_readable, '
           || 'public_document_facts, public_listing_dpe, public_listing_energy, public_listing_occupancy, '
           || 'public_listing_photos, public_listing_summary, public_listings_details, public_listings_rows, '
           || 'rate_limit_hit, search_listings',

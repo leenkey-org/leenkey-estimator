@@ -19,6 +19,11 @@ export const frAssistant = {
   disclaimer: "L'assistant peut se tromper\u00A0: vérifiez les informations importantes.",
   howItWorks: "Comment fonctionne l'assistant",
   field: "Votre question",
+  // Near the field (Cédric, DECISIONS.md 2026-12-13); at 0, errors.quota.
+  remaining: (count: number) =>
+    count > 1
+      ? `${count}\u00A0messages restants aujourd'hui`
+      : `${count}\u00A0message restant aujourd'hui`,
   send: "Envoyer",
   writing: "L'assistant écrit…",
   reading: "L'assistant consulte votre dossier…",
@@ -165,6 +170,9 @@ export const frAssistant = {
     conditions:
       "Acceptez les conditions d'utilisation mises à jour pour continuer\u00A0: rechargez la page.",
     cut: "La réponse de l'assistant a été interrompue. Reformulez votre question si besoin.",
+    // The free assistant paused at 85 $ estimated in the month (DECISIONS.md 2026-12-13).
+    paused:
+      "L'assistant est momentanément indisponible. Il revient le 1er du mois prochain, ou plus tôt si nous le rétablissons.",
     retry: "Réessayer",
   },
   // The suggestions (L1-29, AssistantSuggestion): a reply in the messaging,

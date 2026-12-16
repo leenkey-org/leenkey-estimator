@@ -1,11 +1,13 @@
 import "server-only";
 import { displayItems } from "@/core/ai/conversation";
 import { lastConversation, readLog } from "@/core/ai/log";
+import { dailyLimit, remainingToday } from "@/core/ai/quotas";
 import type { AiContext } from "@/core/ai/tools/types";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { offerFormPath } from "@/leenkey/offers/paths";
 import { createClient } from "@/lib/supabase/server";
 import { actionPreview } from "./previews";
+import { sellerHasPaidPlan } from "./seller-data";
 import { shownDocuments, shownListings, sourcesAfterAnswer } from "./shown";
 import { toolsFor } from "./tools";
 import type { ActionState, AssistantConversation, ChatItem } from "./types";
@@ -32,7 +34,46 @@ export function actionHref(name: string, input: Record<string, unknown>): string
     : undefined;
 }
 
+/**
+ * The messages left today to the person (DECISIONS.md 2026-12-13), shown
+ * near the field: their limit (core/ai/quotas.ts) less their count of the
+ * day (profiles.ai_messages_today); null without a limit (the admin);
+ * undefined when it could not be read (nothing shown).
+ */
+export async function remainingMessages(
+  profile: { id: string; roles: readonly string[] },
+  now = new Date(),
+): Promise<number | null | undefined> {
+  const supabase = await createClient();
+  const [counted, paid] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("ai_messages_today, ai_messages_date")
+      .eq("id", profile.id)
+      .maybeSingle(),
+    profile.roles.includes("seller") ? sellerHasPaidPlan(profile.id) : false,
+  ]);
+  if (counted.error || !counted.data || paid === null) return undefined;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(now);
+  return remainingToday(
+    dailyLimit(profile.roles, { hasPaidProperty: paid }),
+    { used: counted.data.ai_messages_today, date: counted.data.ai_messages_date },
+    today,
+  );
+}
+
 export async function assistantConversation(
+  profile: { id: string; roles: readonly string[] },
+  context: AiContext,
+): Promise<{ ok: true; data: AssistantConversation } | { ok: false }> {
+  const [read, remaining] = await Promise.all([
+    readConversation(profile, context),
+    remainingMessages(profile),
+  ]);
+  return read.ok ? { ok: true, data: { ...read.data, remaining } } : read;
+}
+
+async function readConversation(
   profile: { id: string; roles: readonly string[] },
   context: AiContext,
 ): Promise<{ ok: true; data: AssistantConversation } | { ok: false }> {

@@ -102,7 +102,15 @@ function names(people: OfferIdentity[]): string {
   return `${list.slice(0, -1).join(", ")} ${t.and} ${list[list.length - 1]}`;
 }
 
-export function buildOfferDocument(offer: OfferContent, property: OfferProperty): OfferDocument {
+export function buildOfferDocument(
+  offer: OfferContent,
+  property: OfferProperty,
+  /**
+   * When its seller accepted it on Leenkey: said under the declarations of
+   * the buyer (the file sent to the notary, DECISIONS.md 2026-12-13).
+   */
+  options: { sellerAcceptedAt?: string | null } = {},
+): OfferDocument {
   const buyer: DocumentBlock[] = [...identityRows(offer.buyer)];
   offer.coBuyers.forEach((coBuyer, index) => {
     buyer.push({ kind: "subtitle", text: t.coBuyer(index + 1) }, ...identityRows(coBuyer));
@@ -239,6 +247,14 @@ export function buildOfferDocument(offer: OfferContent, property: OfferProperty)
           {
             kind: "text" as const,
             text: t.acceptedAt(formatNumericDateTime(offer.declarations.acceptedAt)),
+          },
+        ]
+      : []),
+    ...(options.sellerAcceptedAt
+      ? [
+          {
+            kind: "text" as const,
+            text: t.sellerAcceptedAt(formatNumericDateTime(options.sellerAcceptedAt)),
           },
         ]
       : []),

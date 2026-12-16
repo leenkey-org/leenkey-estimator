@@ -93,13 +93,19 @@ test("la page formule : trois formules, la formule actuelle, le récapitulatif e
     recap.getByRole("heading", { name: "Récapitulatif de votre commande" }),
   ).toBeFocused();
   await expect(recap).toContainText("Accompagné");
+  // The 12 months from the start of the accompaniment (DECISIONS.md 2026-12-13).
   await expect(recap).toContainText(
-    "12 mois à partir du paiement, renouvelables à l'échéance, jamais automatiquement",
+    "12 mois à partir du début de l'accompagnement de votre conseiller",
   );
+  // The automated tools at the payment, the adviser later (Younes, 2026-12-13).
+  await expect(recap).toContainText(
+    "Les outils automatiques, dont l'assistant étendu, sont disponibles dès le paiement.",
+  );
+  await expect(recap).toContainText("Renouvelable à l'échéance, jamais automatiquement");
   await expect(recap).toContainText("renoncer au contrat pendant 14 jours");
   // Never ticked beforehand (L1-40, decision of 2026-10-15).
   const terms = recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ });
-  const early = recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ });
+  const early = recap.getByRole("checkbox", { name: /commence avant la fin du délai/ });
   await expect(terms).not.toBeChecked();
   await expect(early).not.toBeChecked();
   await recap.getByRole("button", { name: "Commander et payer 990 €" }).click();
@@ -119,14 +125,14 @@ test("les cases cochées pour une formule ne passent jamais à une autre", async
   await plansList(page).getByRole("button", { name: "Choisir Accompagné" }).click();
   const recap = recapOf(page);
   await recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ }).check();
-  await recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ }).check();
+  await recap.getByRole("checkbox", { name: /commence avant la fin du délai/ }).check();
   await recap.getByRole("button", { name: "Changer de formule" }).click();
 
   await plansList(page).getByRole("button", { name: "Choisir Sérénité" }).click();
   await expect(recap.getByRole("button", { name: "Commander et payer 1 500 €" })).toBeVisible();
   await expect(recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ })).not.toBeChecked();
   await expect(
-    recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ }),
+    recap.getByRole("checkbox", { name: /commence avant la fin du délai/ }),
   ).not.toBeChecked();
 
   // Nor from one visit of the summary to the next, for the same plan.
@@ -175,7 +181,7 @@ test("le tableau comparatif sous les formules, replié sur téléphone (L1-33)",
     "Accompagné",
     "Sérénité",
   ]);
-  await expect(table.getByRole("row")).toHaveCount(19);
+  await expect(table.getByRole("row")).toHaveCount(21);
   const row = (label: string) => table.getByRole("row", { name: new RegExp(`^${label}`) });
   await expect(row("Publication sur Leenkey").getByRole("cell")).toHaveText([
     "Inclus",
@@ -187,7 +193,17 @@ test("le tableau comparatif sous les formules, replié sur téléphone (L1-33)",
     "Inclus",
     "Inclus",
   ]);
-  await expect(row("Suivi jusqu'à la signature").getByRole("cell")).toHaveText([
+  await expect(row("Envoi sécurisé du dossier au notaire").getByRole("cell")).toHaveText([
+    "Inclus",
+    "Inclus",
+    "Inclus",
+  ]);
+  await expect(row("Assistant IA étendu").getByRole("cell")).toHaveText([
+    "Non inclus",
+    "Inclus",
+    "Inclus",
+  ]);
+  await expect(row("Accompagnement administratif").getByRole("cell")).toHaveText([
     "Non inclus",
     "Non inclus",
     "Inclus",

@@ -14,7 +14,7 @@ Leenkey analyse les caractéristiques renseignées sur votre bien et les donnée
 
 Cette analyse constitue une aide pour déterminer votre prix de vente. Elle ne constitue pas une expertise immobilière.
 
-Accompagné / Sérénité : votre conseiller peut ensuite étudier avec vous le positionnement du bien et vous aider à réfléchir à votre stratégie de prix. Vous fixez votre prix.
+Accompagné / Sérénité : votre conseiller peut ensuite vous aider à comprendre le rapport de valeur et les données du marché immobilier. Vous fixez votre prix.
 
 ## Puis-je fixer moi-même mon prix ?
 <!-- audience: seller | category: preparer | step_code: prepare -->
@@ -23,7 +23,7 @@ Oui. Vous restez décisionnaire du prix de votre bien.
 
 En Autonomie, Leenkey vous fournit les données et outils pour vous aider à le déterminer.
 
-Avec Accompagné et Sérénité, votre conseiller peut vous aider à réfléchir à votre stratégie de prix en fonction du bien, du marché et de vos objectifs. Vous fixez votre prix.
+Avec Accompagné et Sérénité, votre conseiller peut vous aider à comprendre le rapport de valeur et les données du marché immobilier. Vous fixez votre prix.
 
 ## Pourquoi Leenkey me déconseille-t-il éventuellement mon prix ?
 <!-- audience: seller | category: preparer | step_code: prepare -->
@@ -188,7 +188,7 @@ Plusieurs raisons peuvent l'expliquer : prix, présentation, caractéristiques d
 
 L'assistant peut vous aider à analyser les informations disponibles.
 
-Avec Accompagné ou Sérénité, votre conseiller peut faire le point avec vous et éventuellement ajuster votre stratégie.
+Avec Accompagné ou Sérénité, votre conseiller peut faire le point avec vous sur les informations disponibles : retours des visites, performances de l'annonce, données du marché. Vous décidez des suites à donner.
 
 ## Comment un acquéreur fait-il une offre ?
 <!-- audience: both | category: offres | step_code: offers -->
@@ -230,7 +230,7 @@ Leenkey peut expliquer les informations disponibles mais la décision appartient
 
 En Autonomie, vous disposez de la synthèse et des explications de l'assistant IA.
 
-Avec Accompagné et Sérénité, votre conseiller peut vous expliquer l'offre et les points à examiner, et vous aider à préparer vos échanges avec l'acquéreur. Il ne négocie pas à votre place : vous échangez directement avec l'acquéreur et vous décidez.
+Avec Accompagné et Sérénité, votre conseiller vous aide à comprendre les informations figurant dans l'offre, et vous apporte des outils et des conseils méthodologiques pour organiser vos échanges avec l'acquéreur. Il ne négocie pas à votre place : vous échangez directement avec l'acquéreur et vous décidez.
 
 ## Leenkey valide-t-il le financement ?
 <!-- audience: both | category: offres | step_code: offers -->
@@ -300,7 +300,7 @@ Ils peuvent avoir le même notaire ou chacun leur propre notaire.
 
 Non. Vous restez libre de choisir votre notaire.
 
-Leenkey pourra éventuellement faciliter la mise en relation ou la transmission des informations lorsque cette fonctionnalité sera disponible.
+Une fois votre notaire indiqué, vous pouvez lui envoyer votre dossier depuis votre espace, par un lien sécurisé valable 30 jours, quelle que soit votre formule.
 
 ## Que fait Autonomie à cette étape ?
 <!-- audience: seller | category: notaire | step_code: notary -->
@@ -311,7 +311,10 @@ Leenkey met à votre disposition :
 - espace documentaire ;
 - suivi de l'avancement ;
 - identification des éléments manquants lorsque cela est possible ;
-- explications de l'assistant IA.
+- explications de l'assistant IA ;
+- envoi sécurisé de votre dossier à votre notaire.
+
+Vous choisissez les documents envoyés. Votre notaire reçoit un lien valable 30 jours ; vous voyez quand il l'a ouvert et pouvez couper l'accès à tout moment. Les documents qu'il a déjà téléchargés restent en sa possession.
 
 Vous gérez vous-même votre dossier et vos échanges avec le notaire.
 
@@ -328,12 +331,12 @@ La constitution et la coordination complète du dossier ne sont cependant pas in
 Leenkey vous accompagne davantage dans cette phase :
 
 - constitution du dossier ;
-- contrôle des pièces ;
+- 2 vérifications de complétude du dossier, sans validation juridique ;
 - suivi des documents manquants ;
-- analyse des documents ;
+- relecture des documents par l'équipe Leenkey, en plus de l'analyse automatique ;
 - préparation du dossier pour le notaire ;
-- coordination avec le notaire ;
-- suivi de l'avancement jusqu'aux étapes suivantes.
+- vérification du dossier par l'équipe avant son envoi au notaire, en plus des 2 vérifications de complétude : vous validez ensuite l'envoi ;
+- aide à la préparation des échanges avec le notaire.
 
 ## Leenkey rédige-t-il le compromis ?
 <!-- audience: seller | category: notaire | step_code: notary -->
@@ -371,14 +374,12 @@ Votre conseiller reste disponible dans le périmètre de votre accompagnement po
 ## Que fait Leenkey avec Sérénité ?
 <!-- audience: seller | category: finaliser | step_code: closing -->
 
-Leenkey accompagne le suivi du dossier jusqu'à la signature :
+Leenkey vous apporte un accompagnement administratif et organisationnel après l'acceptation de l'offre, jusqu'à la signature de l'acte authentique, dans la limite de la durée de votre formule :
 
-- suivi des principales échéances ;
+- rappel des échéances importantes ;
 - suivi des éléments restant à fournir ;
-- suivi des conditions suspensives ;
-- coordination dans le périmètre prévu avec le notaire ;
-- alertes sur les prochaines actions ;
-- accompagnement jusqu'à la signature définitive.
+- aide à la préparation des échanges avec le notaire ;
+- alertes sur les prochaines actions.
 
 ## Quand ma vente est-elle terminée dans Leenkey ?
 <!-- audience: seller | category: finaliser | step_code: closing -->
@@ -401,14 +402,14 @@ Les formules payantes ajoutent principalement l'expertise humaine et la prise en
 
 Autonomie : vous faites vous-même avec les outils et l'IA Leenkey.
 
-Accompagné : vous restez acteur de votre vente, mais un conseiller vous accompagne dans les décisions importantes : stratégie de prix, annonce, visites, compréhension des offres et documents. Il ne négocie pas et ne choisit pas d'acquéreur à votre place.
+Accompagné : vous restez acteur de votre vente, mais un conseiller vous accompagne aux étapes importantes : compréhension du rapport de valeur et des données du marché, annonce, visites, compréhension des offres reçues et des documents. Il ne négocie pas et ne choisit pas d'acquéreur à votre place.
 
 ## Quelle différence entre Accompagné et Sérénité ?
 <!-- audience: both | category: formules -->
 
 Sérénité va plus loin dans la prise en charge du dossier.
 
-Leenkey vous accompagne notamment dans sa constitution, le suivi des documents, sa préparation pour le notaire et le suivi jusqu'à la signature.
+Leenkey vous accompagne notamment dans sa constitution, la relecture de vos documents par l'équipe, la vérification du dossier avant son envoi au notaire, puis par un accompagnement administratif et organisationnel jusqu'à la signature de l'acte authentique.
 
 ## Combien coûtent les formules ?
 <!-- audience: both | category: formules -->
@@ -452,6 +453,19 @@ Vous pouvez commencer seul et demander davantage d'accompagnement uniquement lor
 <!-- audience: both | category: formules -->
 
 Le modèle est différent : le propriétaire reste directement impliqué dans sa vente et les formules payantes reposent sur un forfait fixe par bien, plutôt que sur une commission proportionnelle au prix.
+
+## Combien de questions puis-je poser à l'assistant ?
+<!-- audience: both | category: formules -->
+
+L'assistant répond, par compte et par jour :
+
+- 10 questions pour un vendeur dont aucun bien n'est sous formule payante (Autonomie) ;
+- 100 questions dès qu'au moins un de vos biens est sous formule Accompagné ou Sérénité ;
+- 20 questions pour un acquéreur.
+
+Un compte vendeur et acquéreur reçoit la limite la plus élevée. Le compteur repart à zéro chaque nuit.
+
+En Autonomie, chaque document déposé reçoit une lecture rapide (type, date, fin de validité). Avec Accompagné et Sérénité, l'assistant étendu en fait une analyse complète (synthèse, points d'attention, incohérences entre les pièces) et répond aux questions des acquéreurs à partir des documents que vous leur partagez. Ces outils automatiques sont disponibles dès le paiement de la formule.
 
 ## L'IA remplace-t-elle le conseiller ?
 <!-- audience: both | category: formules -->

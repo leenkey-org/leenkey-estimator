@@ -22,7 +22,7 @@ Quand `quality` n'est pas `ok`, une phrase courte et factuelle dans `quality_not
 Rends uniquement cet objet JSON, sans texte avant ni après, sans bloc de code, sans aucune autre clé :
 
 {
-  "type_detected": "le type que tu reconnais, parmi : dpe, amiante, plomb, electricite, gaz, termites, erp, carrez, assainissement, audit_energetique, ddt (un dossier de diagnostics techniques : plusieurs diagnostics dans un même fichier), titre_propriete, taxe_fonciere, certificat_urbanisme, pv_ag, reglement_copro, appel_charges, carnet_entretien, fiche_synthetique, plan_pluriannuel_travaux, pre_etat_date, etat_date, facture_travaux, bail, quittances_loyer, etat_des_lieux, autre",
+  "type_detected": "le type que tu reconnais, parmi : dpe, amiante, plomb, electricite, gaz, termites, erp, carrez, assainissement, audit_energetique, ddt (un dossier de diagnostics techniques : plusieurs diagnostics dans un même fichier), titre_propriete, taxe_fonciere, certificat_urbanisme, pv_ag, reglement_copro, appel_charges, carnet_entretien, fiche_synthetique, plan_pluriannuel_travaux, pre_etat_date, etat_date, facture_travaux, bail, quittances_loyer, etat_des_lieux, entretien_chaudiere (une attestation d'entretien de chaudière), avant_contrat (un compromis ou une promesse de vente), autre",
   "date": "la date du document (réalisation du diagnostic, assemblée, acte, avis, facture) au format AAAA-MM-JJ, ou null",
   "valid_until": "la date de fin de validité écrite dans le document, au format AAAA-MM-JJ, ou null s'il ne l'écrit pas",
   "quality": "ok, illegible, incomplete ou wrong_type",

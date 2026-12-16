@@ -19,7 +19,7 @@ export const frBilling = {
   otherPropertiesLabel: "Vos autres biens",
   free: "Gratuit",
   // The comparison table of the plans (SPEC-V2 11 bis, wording of the plans
-  // of 2026-11-06): a row without a feature is in every plan (the steps of
+  // of 2026-11-06, Cédric's wording of 2026-12-13): a row without a feature is in every plan (the steps of
   // a sale never depend on a plan); a row with one is ticked for the plans
   // that have it in plan_entitlements (L1-33), so that the table never
   // says other than the rights.
@@ -39,28 +39,37 @@ export const frBilling = {
       { label: "Messagerie acquéreurs" },
       { label: "Agenda / visites" },
       { label: "Réception d'offres structurées" },
-      { label: "Checklist des documents" },
+      { label: "Checklist des documents et lecture rapide de chaque document" },
+      { label: "Envoi sécurisé du dossier au notaire" },
       { label: "Conseiller dédié", feature: "advisor" },
       {
-        label: "Regard personnalisé sur le prix et la stratégie",
+        label: "Aide à la compréhension du rapport de valeur et des données du marché",
         feature: "human_price_strategy",
       },
       { label: "Relecture et optimisation de l'annonce", feature: "human_listing_review" },
       {
-        label: "Explications sur les offres reçues et les points à examiner",
+        label: "Aide à la compréhension des informations figurant dans les offres reçues",
         feature: "human_offer_analysis",
       },
       {
         label: "Aide à la préparation et à l'organisation des documents",
         feature: "negotiation_support",
       },
-      { label: "Préparation du dossier de vente", feature: "sale_file_building" },
-      { label: "Analyse des documents", feature: "deep_document_review" },
       {
-        label: "Aide à la préparation des échanges avec le notaire",
+        label:
+          "Assistant IA étendu\u00A0: analyse complète des documents, 100\u00A0questions par jour",
+        feature: "ai_extended",
+      },
+      { label: "Préparation du dossier de vente", feature: "sale_file_building" },
+      { label: "Relecture des documents par l'équipe Leenkey", feature: "deep_document_review" },
+      {
+        label: "Vérification du dossier par l'équipe avant son envoi au notaire",
         feature: "notary_coordination",
       },
-      { label: "Suivi jusqu'à la signature", feature: "closing_follow_up" },
+      {
+        label: "Accompagnement administratif jusqu'à la signature de l'acte authentique",
+        feature: "closing_follow_up",
+      },
     ] as const satisfies readonly {
       label: string;
       feature?: Database["public"]["Enums"]["plan_feature"];
@@ -105,8 +114,10 @@ export const frBilling = {
     upgradeValue: (price: string, from: string) =>
       `${price}\u00A0: la différence avec ${from}, déjà payée`,
     duration: "Durée",
+    // Younes, 2026-12-13 (CGV articles 6, 7 and 11): the automated tools at
+    // the payment, the 12 months from the start of the adviser.
     durationValue:
-      "12 mois à partir du paiement, renouvelables à l'échéance, jamais automatiquement. Sans renouvellement, votre bien repasse en Autonomie.",
+      "12 mois à partir du début de l'accompagnement de votre conseiller\u00A0: le jour du paiement si vous demandez à commencer tout de suite, sinon le lendemain de la fin du délai de rétractation. Les outils automatiques, dont l'assistant étendu, sont disponibles dès le paiement. Renouvelable à l'échéance, jamais automatiquement\u00A0; sans renouvellement, votre bien repasse en Autonomie.",
     withdrawal: "Rétractation",
     withdrawalValue:
       "Vous pouvez renoncer au contrat pendant 14 jours après la commande. Les prestations payantes s'arrêtent dès votre demande\u00A0; nous vous remboursons sous 14 jours.",
@@ -121,9 +132,9 @@ export const frBilling = {
       after: (cgu: string, cgv: string) => ` (versions du ${cgu} et du ${cgv}).`,
     },
     earlyStart:
-      "Je demande que les prestations commencent avant la fin du délai de rétractation de 14 jours.",
+      "Je demande que l'accompagnement de mon conseiller commence avant la fin du délai de rétractation de 14 jours.",
     earlyStartHelp:
-      "Sans cette demande, votre conseiller vous contacte à partir du 15e jour. Vous pouvez renoncer au contrat pendant 14 jours dans tous les cas.",
+      "Sans cette demande, l'accompagnement de votre conseiller débute à la fin du délai de rétractation, et il vous contacte dans un délai d'un jour ouvré. Les outils automatiques de la formule sont disponibles dès le paiement dans tous les cas, et vous pouvez renoncer au contrat pendant 14 jours.",
     pay: (price: string) => `Commander et payer ${price}`,
     change: "Changer de formule",
     termsRequired: "Cochez la case pour accepter les conditions générales.",
@@ -250,7 +261,7 @@ export const frBilling = {
     doneNow: (plan: string) =>
       `Votre formule ${plan} est active. Votre conseiller Leenkey vous contacte sous 1\u00A0jour ouvré.`,
     doneLater: (plan: string, date: string) =>
-      `Votre formule ${plan} est active. Votre conseiller Leenkey vous contacte à partir du ${date}, après le délai de rétractation.`,
+      `Votre formule ${plan} est active\u00A0: l'assistant étendu et les outils automatiques sont disponibles dès maintenant. L'accompagnement de votre conseiller débute le ${date}, à la fin du délai de rétractation\u00A0; il vous contacte dans un délai d'un jour ouvré.`,
     back: "Retour à ma vente",
   },
 } as const;

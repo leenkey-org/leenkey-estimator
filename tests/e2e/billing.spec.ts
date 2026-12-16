@@ -164,7 +164,7 @@ test("payer Accompagné : retour de Stripe, confirmation par le webhook, une seu
   });
   await expect(
     page.getByText(
-      /Votre formule Accompagné est active\. Votre conseiller Leenkey vous contacte à partir du /,
+      /Votre formule Accompagné est active\s: l'assistant étendu et les outils automatiques sont disponibles dès maintenant\. L'accompagnement de votre conseiller débute le /,
     ),
   ).toBeVisible();
   await expectNoSeriousViolation(page);
@@ -239,7 +239,7 @@ test("passer à Sérénité avec démarrage immédiat, puis un remboursement ram
     .click();
   const recap = page.getByRole("region", { name: "Récapitulatif de votre commande" });
   await recap.getByRole("checkbox", { name: /J'ai lu et j'accepte/ }).check();
-  await recap.getByRole("checkbox", { name: /commencent avant la fin du délai/ }).check();
+  await recap.getByRole("checkbox", { name: /commence avant la fin du délai/ }).check();
   await recap.getByRole("button", { name: "Commander et payer 510 €" }).click();
   await page.waitForURL(/paiement=ok/);
   const session = sessionOf(page);

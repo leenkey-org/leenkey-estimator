@@ -173,6 +173,15 @@ const CATALOG: Record<string, Entry> = {
     detail: (data) =>
       notary.sent.detail(accountLabel(data), text(data.reference), count(data.count)),
   },
+  // DECISIONS.md 2026-12-13: pieces added to a file sent (no new check).
+  "notary.completed": {
+    icon: FileSignature,
+    tone: "stone",
+    filters: [],
+    title: () => notary.completed.title,
+    detail: (data) =>
+      notary.completed.detail(accountLabel(data), text(data.reference), count(data.count)),
+  },
   "notary.checked": {
     icon: CircleCheck,
     tone: "success",

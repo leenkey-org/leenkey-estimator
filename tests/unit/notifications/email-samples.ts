@@ -61,7 +61,7 @@ export const planActivatedSample = {
   earlyStart: false,
   features: [
     "Un conseiller Leenkey dédié",
-    "Un regard personnalisé sur votre prix et votre stratégie de vente",
+    "Aide à la compréhension de votre rapport de valeur et des données du marché immobilier",
     "Relecture et optimisation de votre annonce",
   ],
   cguVersion: "28 juin 2026",
@@ -138,7 +138,10 @@ export const withdrawalReceivedSample = {
   earlyStart: false,
   replaced: null,
   keptPlanName: null,
-  stops: ["Conseiller dédié", "Suivi jusqu'à la signature"],
+  stops: [
+    "Conseiller dédié",
+    "Accompagnement administratif jusqu'à la signature de l'acte authentique",
+  ],
   planUrl: `${SITE}/vendeur/formule`,
   siteUrl: SITE,
 };

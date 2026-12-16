@@ -20,13 +20,24 @@ export const uploadStartSchema = z.object({
   sizeBytes: z.number().int().positive(),
 });
 
-export const fileDocumentSchema = z.object({
-  propertyId: z.string().uuid(),
-  path: z.string().regex(SALE_FILE_PATH),
-  // A DDT is filed with the diagnostics it covers (fileDdtSchema).
-  type: documentType.exclude(["ddt"]),
-  title: z.string().trim().min(1).max(DOCUMENT_TITLE_MAX),
-});
+/** Filed once signed by every party, which its seller confirms (DECISIONS.md 2026-12-13). */
+export const PRECONTRACT_TYPE = "avant_contrat";
+
+export const fileDocumentSchema = z
+  .object({
+    propertyId: z.string().uuid(),
+    path: z.string().regex(SALE_FILE_PATH),
+    // A DDT is filed with the diagnostics it covers (fileDdtSchema).
+    type: documentType.exclude(["ddt"]),
+    title: z.string().trim().min(1).max(DOCUMENT_TITLE_MAX),
+    // « Je confirme que cet avant-contrat est signé par toutes les parties »:
+    // the avant-contrat ticks « Avant-contrat signé » (the database, from the
+    // document), so it is filed only signed.
+    signedConfirmed: z.boolean().optional(),
+  })
+  .refine((value) => value.type !== PRECONTRACT_TYPE || value.signedConfirmed === true, {
+    path: ["signedConfirmed"],
+  });
 
 /** The diagnostics a DDT covers: one at least, each once, among the diagnostics. */
 const ddtCovers = z

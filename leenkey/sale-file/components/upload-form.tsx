@@ -3,12 +3,13 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/shared/button";
+import { Checkbox } from "@/components/shared/checkbox";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { Input } from "@/components/shared/input";
 import { Select } from "@/components/shared/select";
 import { guessDocumentType, type DocumentType } from "@/lib/config/documents";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
-import { DOCUMENT_TITLE_MAX } from "@/lib/validations/sale-file";
+import { DOCUMENT_TITLE_MAX, PRECONTRACT_TYPE } from "@/lib/validations/sale-file";
 import { fileDocument } from "../actions";
 import { sendSaleFile } from "./send-file";
 
@@ -23,7 +24,9 @@ type UploadError = keyof typeof t.errors;
  * most, its type chosen at the sending (preselected from the name of the
  * file when it says it). The file goes from the browser to the private
  * bucket through a signed URL made by the server for this one file (a
- * server action carries 4 MB), then the server checks and files it.
+ * server action carries 4 MB), then the server checks and files it. The
+ * avant-contrat is filed once signed, which its seller confirms (it ticks
+ * « Avant-contrat signé », DECISIONS.md 2026-12-13).
  */
 export function UploadForm({
   propertyId,
@@ -50,6 +53,9 @@ export function UploadForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<UploadError | null>(null);
   const [added, setAdded] = useState(false);
+  const [signed, setSigned] = useState(false);
+  const [unsigned, setUnsigned] = useState(false);
+  const precontract = type === PRECONTRACT_TYPE;
 
   function choose(chosen: File | null) {
     setFile(chosen);
@@ -68,16 +74,24 @@ export function UploadForm({
     if (busy) return;
     setAdded(false);
     if (!file || !type || !title.trim()) return setError("invalid");
+    if (precontract && !signed) return setUnsigned(true);
     setBusy(true);
     setError(null);
     try {
       const sent = await sendSaleFile(propertyId, file);
       if (!sent.ok) return setError(sent.error);
-      const filed = await fileDocument({ propertyId, path: sent.path, type, title });
+      const filed = await fileDocument({
+        propertyId,
+        path: sent.path,
+        type,
+        title,
+        ...(precontract ? { signedConfirmed: signed } : {}),
+      });
       if (!filed.ok) return setError(filed.error);
       setFile(null);
       setType(only ?? "");
       setTitle(only ? fr.saleFile.types[only] : "");
+      setSigned(false);
       if (fileRef.current) fileRef.current.value = "";
       setAdded(true);
       router.refresh();
@@ -130,6 +144,20 @@ export function UploadForm({
           onChange={(event) => setTitle(event.target.value)}
         />
       </div>
+      {precontract ? (
+        <div className="flex flex-col gap-1">
+          <Checkbox
+            label={t.signed}
+            checked={signed}
+            error={unsigned && !signed ? t.unsigned : undefined}
+            onChange={(event) => {
+              setSigned(event.target.checked);
+              setUnsigned(false);
+            }}
+          />
+          <p className="pl-8 text-lk-caption text-pretty text-lk-ink-3">{t.signedHelp}</p>
+        </div>
+      ) : null}
       {error ? <InlineAlert tone="danger">{t.errors[error]}</InlineAlert> : null}
       {added ? <InlineAlert tone="success">{t.added}</InlineAlert> : null}
       {busy ? (
