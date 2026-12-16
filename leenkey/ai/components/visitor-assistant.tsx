@@ -71,7 +71,7 @@ function save(saved: Saved) {
   }
 }
 
-const ERROR_OF: Record<string, ChatError> = { quota: "quota", busy: "busy" };
+const ERROR_OF: Record<string, ChatError> = { quota: "quota", busy: "busy", paused: "paused" };
 
 const EMPTY: ChatState = {
   conversationId: null,
@@ -255,7 +255,8 @@ function VisitorChat({ field }: { field: RefObject<HTMLTextAreaElement | null> }
   }, [items, error]);
 
   const errorText = error ? t.errors[error] : null;
-  const contactAction = error === "quota" || error === "busy" || error === "refused";
+  const contactAction =
+    error === "quota" || error === "busy" || error === "paused" || error === "refused";
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">

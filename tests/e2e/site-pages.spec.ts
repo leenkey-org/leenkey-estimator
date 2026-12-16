@@ -376,7 +376,7 @@ test.describe("/tarifs (base de seed)", () => {
     const section = page.getByRole("region", { name: "Comparer les formules" });
     await expect(section).toBeInViewport();
     const table = section.getByRole("table", { name: "Ce que comprend chaque formule" });
-    await expect(table.getByRole("row")).toHaveCount(19);
+    await expect(table.getByRole("row")).toHaveCount(21);
     await expect(
       table.getByRole("row", { name: /^Préparation du dossier de vente/ }).getByRole("cell"),
     ).toHaveText(["Non inclus", "Non inclus", "Inclus"]);
@@ -413,7 +413,15 @@ test.describe("/tarifs (base de seed)", () => {
     await expect(plans.nth(1)).toContainText("Payé à la souscription, en une fois");
     await expect(plans.nth(1)).toContainText("Forfait fixe par bien · 12 mois d'accompagnement");
     await expect(plans.nth(2)).toContainText("Tout Accompagné, plus :");
-    await expect(plans.nth(2)).toContainText("Suivi jusqu'à la signature");
+    // The daily limits of the assistant and Cédric's wording (DECISIONS.md 2026-12-13).
+    await expect(plans.nth(0)).toContainText("10 questions par jour");
+    await expect(plans.nth(0)).toContainText("Envoi sécurisé de votre dossier à votre notaire");
+    await expect(plans.nth(1)).toContainText("Assistant IA : 100 questions par jour");
+    await expect(plans.nth(1)).toContainText(
+      "Aide à la compréhension des informations figurant dans les offres reçues",
+    );
+    await expect(plans.nth(2)).toContainText("en plus des 2 vérifications de complétude");
+    await expect(plans.nth(2)).toContainText("jusqu'à la signature de l'acte authentique");
     await expect(plans.nth(2)).toContainText("1 500 €");
     // Only the free plan is the primary action: the two ways to start a
     // sale; a paid plan, its order on the page of the plans (2026-11-09).

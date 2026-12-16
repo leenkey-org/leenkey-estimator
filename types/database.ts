@@ -189,6 +189,49 @@ export type Database = {
           },
         ]
       }
+      ai_free_pauses: {
+        Row: {
+          created_at: string
+          estimated_usd: number
+          id: string
+          lifted_at: string | null
+          lifted_by: string | null
+          month: string
+          notified_at: string | null
+          paused_at: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          estimated_usd: number
+          id?: string
+          lifted_at?: string | null
+          lifted_by?: string | null
+          month: string
+          notified_at?: string | null
+          paused_at?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          estimated_usd?: number
+          id?: string
+          lifted_at?: string | null
+          lifted_by?: string | null
+          month?: string
+          notified_at?: string | null
+          paused_at?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_free_pauses_lifted_by_fkey"
+            columns: ["lifted_by"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_messages: {
         Row: {
           content: Json
@@ -1681,6 +1724,7 @@ export type Database = {
         Row: {
           checked_at: string | null
           checked_by: string | null
+          completed_at: string | null
           created_at: string
           created_by: string
           document_ids: string[]
@@ -1689,11 +1733,13 @@ export type Database = {
           notary_email: string | null
           notary_name: string | null
           notary_office: string | null
+          offer_id: string | null
           property_id: string
           review_requested_at: string | null
           revoked_at: string | null
           sent_at: string | null
           status: string
+          summary: Json | null
           team_note: string | null
           token_hash: string | null
           updated_at: string | null
@@ -1701,6 +1747,7 @@ export type Database = {
         Insert: {
           checked_at?: string | null
           checked_by?: string | null
+          completed_at?: string | null
           created_at?: string
           created_by: string
           document_ids: string[]
@@ -1709,11 +1756,13 @@ export type Database = {
           notary_email?: string | null
           notary_name?: string | null
           notary_office?: string | null
+          offer_id?: string | null
           property_id: string
           review_requested_at?: string | null
           revoked_at?: string | null
           sent_at?: string | null
           status?: string
+          summary?: Json | null
           team_note?: string | null
           token_hash?: string | null
           updated_at?: string | null
@@ -1721,6 +1770,7 @@ export type Database = {
         Update: {
           checked_at?: string | null
           checked_by?: string | null
+          completed_at?: string | null
           created_at?: string
           created_by?: string
           document_ids?: string[]
@@ -1729,11 +1779,13 @@ export type Database = {
           notary_email?: string | null
           notary_name?: string | null
           notary_office?: string | null
+          offer_id?: string | null
           property_id?: string
           review_requested_at?: string | null
           revoked_at?: string | null
           sent_at?: string | null
           status?: string
+          summary?: Json | null
           team_note?: string | null
           token_hash?: string | null
           updated_at?: string | null
@@ -1749,6 +1801,18 @@ export type Database = {
             foreignKeyName: "notary_transmissions_created_by_fkey"
             columns: ["created_by"]
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notary_transmissions_offer_id_fkey"
+            columns: ["offer_id"]
+            referencedRelation: "offer_for_seller"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notary_transmissions_offer_id_fkey"
+            columns: ["offer_id"]
+            referencedRelation: "offers"
             referencedColumns: ["id"]
           },
           {
@@ -3478,6 +3542,10 @@ export type Database = {
           output_tokens: number
         }[]
       }
+      admin_ai_free_pause_lift: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       admin_ai_usage: {
         Args: { p_days?: number }
         Returns: {
@@ -3983,6 +4051,10 @@ export type Database = {
           p_tool_use_id: string
         }
         Returns: string
+      }
+      ai_free_paused: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       ai_listing_update: {
         Args: {
@@ -4601,6 +4673,86 @@ export type Database = {
         Args: { b: string; p: string }
         Returns: boolean
       }
+      notary_offer_current: {
+        Args: { p_property: string }
+        Returns: string
+      }
+      notary_offer_of: {
+        Args: { p_transmission: string }
+        Returns: string
+      }
+      notary_pieces: {
+        Args: { p_transmission: string }
+        Returns: {
+          document_id: string
+          piece_number: number
+          type: Database["public"]["Enums"]["document_type"]
+          title: string
+          mime_type: string
+          size_bytes: number
+          storage_path: string
+          document_date: string
+          created_at: string
+        }[]
+      }
+      notary_pieces_json: {
+        Args: { p_transmission: string }
+        Returns: Json
+      }
+      notary_summary_build: {
+        Args: { p_offer: string; p_property: string }
+        Returns: Json
+      }
+      notary_transmission_add_documents: {
+        Args: {
+          p_id: string
+          p_document_ids: string[]
+          p_replaced_ids?: string[]
+        }
+        Returns: Json
+      }
+      notary_transmission_details: {
+        Args: { p_id: string }
+        Returns: Json
+      }
+      notary_transmission_offer: {
+        Args: { p_token: string; p_record?: boolean }
+        Returns: {
+          acquisition_mode_other: string
+          visited: boolean
+          financing_mode: Database["public"]["Enums"]["financing_mode"]
+          validity_until: string
+          declarations: Json
+          superseded_by: string
+          expired_at: string
+          conditions_details: string
+          condition_other: boolean
+          condition_authorization: boolean
+          condition_prior_sale: boolean
+          financing_progress_other: string
+          financing_progress: Database["public"]["Enums"]["financing_progress"]
+          lender_name: string
+          loan_rate_max_pct: number
+          loan_duration_years: number
+          loan_amount_cents: number
+          down_payment_cents: number
+          sci_details: Json
+          property_snapshot: Json
+          property_address_line: string
+          price_cents: number
+          price_in_words: string
+          id: string
+          reference: string
+          version: number
+          status: Database["public"]["Enums"]["offer_status"]
+          listing_id: string
+          submitted_at: string
+          answered_at: string
+          buyer_identity: Json
+          co_buyers: Json
+          acquisition_mode: Database["public"]["Enums"]["acquisition_mode"]
+        }[]
+      }
       property_has_feature: {
         Args: {
           p_feature: Database["public"]["Enums"]["plan_feature"]
@@ -4958,12 +5110,13 @@ export type Database = {
       notary_transmission_files: {
         Args: { p_token: string; p_document_id?: string }
         Returns: {
+          type: Database["public"]["Enums"]["document_type"]
           mime_type: string
-          document_id: string
           size_bytes: number
           storage_path: string
-          type: Database["public"]["Enums"]["document_type"]
-          title: string
+          document_date: string
+          document_id: string
+          piece_number: number
         }[]
       }
       notary_transmission_missing: {
@@ -4975,6 +5128,7 @@ export type Database = {
         Returns: {
           checked_at: string | null
           checked_by: string | null
+          completed_at: string | null
           created_at: string
           created_by: string
           document_ids: string[]
@@ -4983,11 +5137,13 @@ export type Database = {
           notary_email: string | null
           notary_name: string | null
           notary_office: string | null
+          offer_id: string | null
           property_id: string
           review_requested_at: string | null
           revoked_at: string | null
           sent_at: string | null
           status: string
+          summary: Json | null
           team_note: string | null
           token_hash: string | null
           updated_at: string | null
@@ -5217,6 +5373,10 @@ export type Database = {
       plan_case_subject_follows: {
         Args: { p_subject: string }
         Returns: boolean
+      }
+      plan_term_start: {
+        Args: { p_immediate: boolean; p_ordered_at: string }
+        Returns: string
       }
       price_in_words_fr: {
         Args: { p_cents: number }
@@ -5454,9 +5614,17 @@ export type Database = {
         Args: { p_property_id: string }
         Returns: undefined
       }
+      sale_sync_tasks: {
+        Args: { p_property_id: string }
+        Returns: undefined
+      }
       sale_task_is_seller_manual: {
         Args: { p_property_id: string; p_task_id: string }
         Returns: boolean
+      }
+      sale_task_set: {
+        Args: { p_done: boolean; p_event: string; p_property_id: string }
+        Returns: undefined
       }
       search_knowledge: {
         Args: {
@@ -5843,6 +6011,8 @@ export type Database = {
         | "bail"
         | "quittances_loyer"
         | "etat_des_lieux"
+        | "avant_contrat"
+        | "entretien_chaudiere"
       financing_document_type:
         | "accord_principe"
         | "attestation_courtier"
@@ -6083,6 +6253,8 @@ export const Constants = {
         "bail",
         "quittances_loyer",
         "etat_des_lieux",
+        "avant_contrat",
+        "entretien_chaudiere",
       ],
       financing_document_type: [
         "accord_principe",

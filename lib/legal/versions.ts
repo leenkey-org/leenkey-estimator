@@ -5,7 +5,12 @@ export const LEGAL_VERSIONS = {
   // 2.0: the texts written for the launch (DECISIONS.md 2026-11-09).
   cgu: "2026-11-09",
   // 2026-11-20: retention periods as Cédric worded them (DECISIONS.md 2026-11-20).
-  privacy: "2026-11-20",
+  // The analysis of the documents, the team's access to them and the sending
+  // to the notary (DECISIONS.md 2026-12-13). The version is the day of the
+  // decision: a version is never dated in the future (legal_accept, the test
+  // of tests/unit/auth/signup.test.ts); the page says « En vigueur depuis le
+  // 14 décembre 2026 », the day of its publication.
+  privacy: "2026-12-13",
 } as const;
 
 export type LegalDocument = keyof typeof LEGAL_VERSIONS;

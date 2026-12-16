@@ -3,19 +3,30 @@ import { readFileSync } from "node:fs";
 import { render } from "@react-email/components";
 import { describe, expect, it, vi } from "vitest";
 import type { PlannedEmail, QueuedNotification } from "@/core/notifications/batch";
-import { NotaryFileEmail, notaryFileSubject } from "@/emails/notary-file";
+import {
+  NotaryFileEmail,
+  notaryFileCompletedSubject,
+  notaryFileSubject,
+} from "@/emails/notary-file";
 import {
   attachmentHeader,
   effectiveStatus,
   hashNotaryToken,
   isNotaryToken,
   NOTARY_ZIP_MAX_BYTES,
-  notaryFileName,
+  notaryOfferPath,
   notaryPagePath,
   zipAllowed,
 } from "@/leenkey/sale-file/notary-link";
+import { notaryPieceName, orderForNotary, parisDay } from "@/leenkey/sale-file/notary-pieces";
+import {
+  emailSafeSections,
+  readNotarySummary,
+  summarySections,
+} from "@/leenkey/sale-file/notary-summary";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import {
+  notaryCompletionSchema,
   notaryDecisionSchema,
   notarySelectionSchema,
   notaryTransmissionSchema,
@@ -131,26 +142,177 @@ describe("the downloads", () => {
     expect(zipAllowed([])).toBe(false);
   });
 
-  it("a piece is named from its title, never from its storage name", () => {
+  it("a piece is named from its number, its type and its date, never from a title", () => {
     expect(
-      notaryFileName({ title: "Diagnostic DPE", typeLabel: "DPE", mimeType: "application/pdf" }),
-    ).toBe("diagnostic-dpe.pdf");
+      notaryPieceName({ number: 1, label: "Titre de propriété", mimeType: "application/pdf" }),
+    ).toBe("01-Titre-de-propriete.pdf");
     expect(
-      notaryFileName({ title: "Règlement de copropriété", typeLabel: "x", mimeType: "image/png" }),
-    ).toBe("reglement-de-copropriete.png");
+      notaryPieceName({ number: 5, label: "DPE", date: "2025-03-14", mimeType: "application/pdf" }),
+    ).toBe("05-DPE-2025-03-14.pdf");
     expect(
-      notaryFileName({ title: "***", typeLabel: "Titre de propriété", mimeType: "image/jpeg" }),
-    ).toBe("titre-de-propriete.jpg");
-    // In a ZIP, two pieces of the same title stay apart.
-    const taken = new Set<string>();
-    const piece = { title: "Plan", typeLabel: "Autre", mimeType: "application/pdf" };
-    expect([notaryFileName(piece, taken), notaryFileName(piece, taken)]).toEqual([
-      "plan.pdf",
-      "plan-2.pdf",
-    ]);
+      notaryPieceName({
+        number: 12,
+        label: "État des risques (ERP)",
+        date: "pas une date",
+        mimeType: "image/jpeg",
+      }),
+    ).toBe("12-Etat-des-risques-ERP.jpg");
+    expect(
+      notaryPieceName({
+        number: 1,
+        label: frNotaryTransmission.offerPiece,
+        date: parisDay("2026-12-12T23:30:00Z"),
+        mimeType: "application/pdf",
+      }),
+    ).toBe("01-Offre-d-achat-acceptee-2026-12-13.pdf");
+    expect(notaryPieceName({ number: 101, label: "***", mimeType: "image/png" })).toBe(
+      "101-Piece.png",
+    );
+    expect(notaryOfferPath("abc")).toBe("/notaire/abc/offre");
     expect(attachmentHeader("plan.pdf")).toBe(
       "attachment; filename=\"plan.pdf\"; filename*=UTF-8''plan.pdf",
     );
+  });
+
+  it("the pieces in the order of the file: by type, then title", () => {
+    const pieces = orderForNotary([
+      { id: "c", type: "erp", title: "ERP" },
+      { id: "b", type: "dpe", title: "B" },
+      { id: "a", type: "titre_propriete", title: "Acte" },
+      { id: "d", type: "dpe", title: "A" },
+      { id: "e", type: "ddt", title: "DDT" },
+    ] as const);
+    expect(pieces.map((piece) => piece.id)).toEqual(["a", "e", "d", "b", "c"]);
+  });
+
+  it("the documents added after the sending, each once, the replaced ones among them", () => {
+    const base = { propertyId, transmissionId: a, documentIds: [b] };
+    expect(notaryCompletionSchema.parse(base).replacedIds).toEqual([]);
+    expect(notaryCompletionSchema.safeParse({ ...base, replacedIds: [a] }).success).toBe(true);
+    expect(notaryCompletionSchema.safeParse({ ...base, documentIds: [] }).success).toBe(false);
+    expect(notaryCompletionSchema.safeParse({ ...base, replacedIds: [a, b] }).success).toBe(false);
+  });
+});
+
+describe("the summary of the sale", () => {
+  const stored = {
+    built_at: "2026-12-13T10:00:00Z",
+    property: {
+      type: "appartement",
+      address_line: "5 rue du Notaire",
+      postal_code: "91600",
+      city: "Savigny-sur-Orge",
+      surface_m2: 62,
+      carrez_m2: 60.5,
+      rooms: 3,
+      is_coownership: true,
+      copro_lots: 24,
+      reference: "LK-0008",
+    },
+    sellers: [
+      { first_name: "Alice", last_name: "Lenoir", phone: "0611223344", email: "alice@exemple.fr" },
+    ],
+    notary: {
+      name: "Maître Claire Durand",
+      office: "Étude Durand",
+      email: "c.durand@notaires.test",
+      phone: "0123456789",
+    },
+    offer: {
+      reference: "LK-2026-00012",
+      price_cents: 33800000,
+      submitted_at: "2026-12-10T09:00:00Z",
+      signed_at: "2026-12-10T09:00:00Z",
+      accepted_at: "2026-12-11T15:30:00Z",
+      financing_mode: "loan",
+      loan_amount_cents: 24800000,
+      down_payment_cents: 9000000,
+      financing_status: "document_checked",
+      condition_prior_sale: true,
+      condition_authorization: false,
+      condition_other: false,
+      conditions_details: "",
+      acquisition_mode: "joint",
+      acquisition_mode_other: "",
+      buyers: [
+        { first_name: "Chloé", last_name: "Martin", phone: "0600000000", email: "chloe@ex.fr" },
+        { first_name: "Paul", last_name: "Martin", phone: "0611111111", email: "paul@ex.fr" },
+      ],
+      sci: null,
+    },
+  };
+  const all = (sections: ReturnType<typeof summarySections>) =>
+    sections.flatMap((section) => [
+      section.title,
+      ...section.blocks.flatMap((block) =>
+        block.kind === "rows"
+          ? block.rows.flatMap((row) => [row.label, row.value])
+          : block.kind === "list"
+            ? block.items
+            : [block.text],
+      ),
+    ]);
+
+  it("the property, the price, the financing, the conditions, the parties, the notary", () => {
+    const summary = readNotarySummary(stored);
+    expect(summary).not.toBeNull();
+    const sections = summarySections(summary!);
+    expect(sections.map((section) => section.id)).toEqual([
+      "property",
+      "price",
+      "financing",
+      "conditions",
+      "offer",
+      "parties",
+      "notary",
+    ]);
+    const words = all(sections);
+    expect(words).toContain("5 rue du Notaire, 91600 Savigny-sur-Orge");
+    expect(words).toContain("Oui, 24 lots");
+    expect(words).toContain("338\u202F000\u202F€");
+    expect(words).toContain("248\u202F000\u202F€");
+    expect(words).toContain("Justificatif vérifié");
+    expect(words).toContain("Condition suspensive de financement (prêt immobilier)");
+    expect(words).toContain("Vente préalable d'un autre bien");
+    expect(words).toContain("Co-acquéreur 1");
+    expect(words).toContain("paul@ex.fr");
+    expect(words).toContain("Maître Claire Durand");
+    expect(words.join(" ")).not.toMatch(/validé/i);
+    expect(words.join(" ")).toMatch(/pas une signature électronique qualifiée/);
+  });
+
+  it("without an accepted offer: the property and the seller, « Aucune offre acceptée à ce jour »", () => {
+    const sections = summarySections(readNotarySummary({ ...stored, offer: null })!);
+    expect(sections.map((section) => section.id)).toEqual([
+      "property",
+      "price",
+      "parties",
+      "notary",
+    ]);
+    const words = all(sections);
+    expect(words).toContain("Aucune offre acceptée à ce jour.");
+    expect(words.join(" ")).not.toMatch(/Chloé|Acquéreur/);
+  });
+
+  it("a field of another kind reads as absent; none before 2026-12-13", () => {
+    expect(readNotarySummary(null)).toBeNull();
+    expect(readNotarySummary([])).toBeNull();
+    const odd = readNotarySummary({ property: { rooms: "trois" }, sellers: "x", offer: 3 });
+    expect(odd?.offer).toBeNull();
+    expect(odd?.sellers).toEqual([]);
+  });
+
+  it("in an email: no words a mail client would make a link of, the email addresses kept", () => {
+    const sections = summarySections(
+      readNotarySummary({
+        ...stored,
+        sellers: [{ first_name: "www.piege.fr", last_name: "Lenoir", phone: "", email: "a@b.fr" }],
+      })!,
+    );
+    const words = all(emailSafeSections(sections));
+    expect(words).not.toContain("www.piege.fr");
+    expect(words).toContain("a@b.fr");
+    expect(words).toContain("Lenoir");
   });
 });
 
@@ -180,6 +342,40 @@ describe("the email to the notary", () => {
     expect(text).toContain("Une pièce manque\u00A0? Écrivez à contact@leenkey.fr.");
     // No account: no link to notification settings.
     expect(html).not.toContain("/compte/notifications");
+  });
+
+  it("the summary and the names of the pieces; completed: the pieces added, the same link", async () => {
+    const pieces = ["01-Offre-d-achat-acceptee-2026-12-11.pdf", "02-DPE-2025-03-14.pdf"];
+    const summary = [
+      {
+        id: "price",
+        title: "Le prix",
+        blocks: [{ kind: "rows" as const, rows: [{ label: "Prix accepté", value: "338 000 €" }] }],
+      },
+    ];
+    const text = await render(NotaryFileEmail({ ...props, pieces, summary }), {
+      plainText: true,
+    });
+    expect(text).toMatch(/Récapitulatif de la vente/i);
+    expect(text).toContain("Prix accepté");
+    for (const piece of pieces) expect(text).toContain(piece);
+    expect(notaryFileCompletedSubject("18 rue de la Gare, Savigny-sur-Orge")).toBe(
+      "Votre dossier a été complété — 18 rue de la Gare, Savigny-sur-Orge",
+    );
+    const completed = NotaryFileEmail({
+      ...props,
+      url: null,
+      pieces,
+      completed: { added: ["03-ERP.pdf"], sentOn: "12 décembre 2026" },
+    });
+    const html = await render(completed);
+    const plain = await render(completed, { plainText: true });
+    expect(plain).toMatch(/Votre dossier a été complété/i);
+    expect(plain).toContain("1 pièce ajoutée");
+    expect(plain).toContain("03-ERP.pdf");
+    expect(plain).toContain("le lien de notre email du 12 décembre 2026");
+    // The token is never stored: no new link.
+    expect(html).not.toContain("/notaire/");
   });
 });
 
@@ -242,6 +438,15 @@ describe("the notifications", () => {
     );
     expect(sent?.subject).toBe("Dossier envoyé au notaire");
     expect(sent?.html).not.toContain("/notaire/");
+    expect(emailPolicy("notary.completed")).toEqual({ audience: "team", throttleMinutes: 20 });
+    const completed = await renderNotificationEmail(
+      planned(queued({ type: "notary.completed", groupKey: "notary:notary.completed" }), "team"),
+    );
+    expect(completed?.subject).toBe("Dossier notaire complété");
+    expect(completed?.text).toContain(
+      "Bruno M. a ajouté des pièces au dossier envoyé à son notaire (LK-0008)\u00A0: 2 pièces en tout.",
+    );
+    expect(completed?.html).not.toContain("/notaire/");
   });
 
   it("the seller: checked, or a piece missing with the note of the team", async () => {

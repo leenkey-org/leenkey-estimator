@@ -12,7 +12,7 @@ import { chatRequestSchema } from "@/lib/validations/assistant";
 // of the conversation, the text as it is written, the tools that read, the
 // actions to confirm, the end. Before the stream, an error is JSON with its
 // status (401 session, 403 role or conditions, 404 conversation, 409 nothing
-// to go on with, 429 limit of the day, 503 unavailable).
+// to go on with, 429 limit of the day, 503 unavailable or paused).
 
 export const dynamic = "force-dynamic";
 // A turn calls the model up to six times (core/ai/models.ts).
@@ -29,6 +29,8 @@ const STATUS = {
   pending: 409,
   nothing: 409,
   quota: 429,
+  // The free assistant paused for the month (DECISIONS.md 2026-12-13).
+  paused: 503,
   unavailable: 503,
 };
 

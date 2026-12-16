@@ -19,7 +19,7 @@ import { visitorChatSchema } from "@/lib/validations/assistant";
 // the accounts (app/api/ai/chat): the id of the conversation, the text as it
 // is written, the end. Before the stream, an error is JSON with its status
 // (400 invalid, 403 sent by another site, 415 not JSON, 429 the limit of
-// the visitor or of the site, 503 unavailable). The visitor is known by a
+// the visitor or of the site, 503 unavailable or paused for the month). The visitor is known by a
 // cookie set at its first question (lk_visitor, needed for the service it
 // asks: no consent asked), sent back to this route only.
 
@@ -79,7 +79,7 @@ export async function POST(request: Request): Promise<Response> {
   const keys = visitorKeys(secrets.hashKey, cookie.value, clientAddress(request.headers));
   const prepared = await prepareVisitorTurn(secrets.serverKey, keys, parsed.data);
   if (!prepared.ok) {
-    const status = prepared.error === "unavailable" ? 503 : 429;
+    const status = prepared.error === "unavailable" || prepared.error === "paused" ? 503 : 429;
     return json({ error: prepared.error }, status);
   }
   const turn = prepared.data;

@@ -145,6 +145,20 @@ describe("the call of charges", () => {
   });
 });
 
+describe("the certificate of maintenance of the boiler (DECISIONS.md 2026-12-13)", () => {
+  it("yearly: older than 12 months, « à actualiser »", () => {
+    const boiler = line("entretien_chaudiere", [doc("2025-10-02")]);
+    expect(lineFreshness(boiler, "2026-08-31")).toBeNull();
+    expect(lineFreshness(boiler, "2026-09-02")).toMatchObject({
+      state: "soon",
+      reason: "months",
+      validUntil: "2026-10-01",
+      months: 12,
+    });
+    expect(lineFreshness(boiler, "2026-12-13")?.state).toBe("expired");
+  });
+});
+
 describe("the minutes of the general meetings", () => {
   it("fewer than 3 filed: incomplete, dated or not", () => {
     expect(lineFreshness(line("pv_ag", [doc(null)]), "2026-12-07")).toMatchObject({

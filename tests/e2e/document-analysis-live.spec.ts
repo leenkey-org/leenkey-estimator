@@ -119,8 +119,12 @@ async function fileAndAnalyse(
   await expect(async () => {
     await runTask(request);
     await seller.reload();
-    await expect(seller.getByText(document.shown).first()).toBeVisible({ timeout: 3_000 });
-  }).toPass({ timeout: 60_000 });
+    // In the line of this document: another one of the property may show the same words.
+    const line = seller
+      .getByRole("listitem")
+      .filter({ has: seller.getByRole("link", { name: document.title, exact: true }) });
+    await expect(line.getByText(document.shown).first()).toBeVisible({ timeout: 3_000 });
+  }).toPass({ timeout: 90_000 });
 }
 
 const bell = (page: Page) =>

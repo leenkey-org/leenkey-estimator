@@ -227,7 +227,7 @@ function previews(): Preview[] {
         earlyStart: false,
         features: [
           "Un conseiller Leenkey dédié",
-          "Un regard personnalisé sur votre prix et votre stratégie de vente",
+          "Aide à la compréhension de votre rapport de valeur et des données du marché immobilier",
           "Relecture et optimisation de votre annonce",
         ],
         cguVersion: "28 juin 2026",
@@ -273,7 +273,7 @@ function previews(): Preview[] {
         keptPlanName: null,
         stops: [
           "Conseiller dédié",
-          "Regard personnalisé sur le prix et la stratégie",
+          "Aide à la compréhension du rapport de valeur et des données du marché",
           "Relecture et optimisation de l'annonce",
         ],
         planUrl: `${site}/vendeur/formule`,

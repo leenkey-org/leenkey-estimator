@@ -161,6 +161,7 @@ describe("wording of the notifications (from type and data)", () => {
         "listing.team_edited",
         "message.new",
         "notary.checked",
+        "notary.completed",
         "notary.missing_piece",
         "notary.review_requested",
         "notary.sent",

@@ -185,7 +185,9 @@ describe("the prompt of the assistant of the site", () => {
     expect(prompt).toContain("Ne jamais donner une valeur ou un prix pour un bien");
     expect(prompt).toContain("Pas d'avis juridique");
     expect(prompt).toContain("Ne jamais pousser une formule payante");
-    expect(prompt).toContain("12 mois, renouvelables à l'échéance, jamais automatiquement");
+    // The 12 months from the start of the accompaniment (DECISIONS.md 2026-12-13).
+    expect(prompt).toContain("12 mois à partir du début de l'accompagnement du conseiller");
+    expect(prompt).toContain("renouvelables à l'échéance, jamais automatiquement");
     expect(prompt).toContain("120 mots au plus");
     // The rules of every prompt of Leenkey (SPEC-V2 section 12, CLAUDE.md section 8).
     expect(prompt).toContain("Ne jamais présenter l'analyse de valeur comme une garantie");

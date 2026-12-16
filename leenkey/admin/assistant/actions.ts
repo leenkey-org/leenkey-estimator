@@ -16,7 +16,9 @@ import { knowledgeFileName, parseKnowledgeFile } from "./knowledge-file";
 // security definer: is_admin(), audit_log) and the embeddings of the cards
 // that have none (Edge Function `embed`, with the admin's session, as
 // scripts/kb-embed.mjs does it), and the deletion of a card (SQL
-// admin_knowledge_delete, DECISIONS.md 2026-12-04). No service role.
+// admin_knowledge_delete, DECISIONS.md 2026-12-04), and the lift of the
+// pause of the free assistant (SQL admin_ai_free_pause_lift, DECISIONS.md
+// 2026-12-13). No service role.
 
 type ActionError = "auth" | "invalid" | "unavailable";
 
@@ -166,4 +168,28 @@ export async function deleteKnowledgeCard(input: unknown): Promise<KnowledgeDele
   }
   revalidatePath("/admin/assistant");
   return { ok: true, data: { id: parsed.data.id } };
+}
+
+export type FreePauseLiftResult =
+  | { ok: true; data: { lifted: boolean } }
+  | { ok: false; error: ActionError };
+
+/**
+ * « Rétablir pour ce mois » (DECISIONS.md 2026-12-13): the free assistant
+ * answers again until the end of the month, the breaker not tripped again
+ * before the next one. SQL admin_ai_free_pause_lift (security definer:
+ * is_admin(), audit_log). `lifted` false: nothing was paused (lifted
+ * meanwhile by someone else).
+ */
+export async function liftFreePause(): Promise<FreePauseLiftResult> {
+  const profile = await getProfile();
+  if (!profile?.roles.includes("admin")) return { ok: false, error: "auth" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("admin_ai_free_pause_lift");
+  if (error) {
+    console.error("[admin] free pause lift failed", { user_id: profile.id, code: error.code });
+    return { ok: false, error: error.code === "42501" ? "auth" : "unavailable" };
+  }
+  revalidatePath("/admin/assistant");
+  return { ok: true, data: { lifted: data === true } };
 }

@@ -231,6 +231,8 @@ export function PriceStep({
       {error ? <InlineAlert tone="danger">{error}</InlineAlert> : null}
 
       <UnitInput
+        // The button « Définir mon prix » of the sale leads here (#prix, DECISIONS.md 2026-12-13).
+        id="prix"
         label={t.price}
         help={t.priceHelp}
         unit="€"

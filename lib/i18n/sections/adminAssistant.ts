@@ -175,6 +175,20 @@ export const frAdminAssistant = {
         `Budget\u00A0: ${cap} par mois, plafond réglé dans la console d'Anthropic. L'équipe reçoit un e-mail à ${alerts}.`,
       alertsSent: (thresholds: string) => `Alertes déjà envoyées ce mois-ci\u00A0: ${thresholds}.`,
       error: "L'estimation du mois n'a pas pu être chargée.",
+      // The free assistant paused before the cap (DECISIONS.md 2026-12-13).
+      pause: {
+        rule: (threshold: string) =>
+          `À ${threshold} estimés, l'assistant est mis en pause pour les visiteurs du site et les comptes sans formule payante, jusqu'au 1er du mois suivant\u00A0: les vendeurs qui ont une formule payante, l'équipe et les analyses de documents continuent.`,
+        paused: (date: string, estimate: string) =>
+          `Assistant gratuit en pause depuis le ${date} (${estimate} estimés).`,
+        lifted: (date: string) =>
+          `Assistant gratuit rétabli pour ce mois le ${date}. Il ne sera plus mis en pause avant le mois prochain.`,
+        lift: "Rétablir pour ce mois",
+        errors: {
+          auth: "Votre session a expiré. Reconnectez-vous pour continuer.",
+          unavailable: "L'assistant n'a pas pu être rétabli. Réessayez dans quelques instants.",
+        },
+      },
     },
   },
 } as const;

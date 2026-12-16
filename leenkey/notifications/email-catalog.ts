@@ -158,6 +158,8 @@ const POLICIES: Record<string, EmailPolicy> = {
   // team: at once, always sent (it is about their own sale).
   "notary.review_requested": { audience: "team", throttleMinutes: 20 },
   "notary.sent": { audience: "team", throttleMinutes: 20 },
+  // DECISIONS.md 2026-12-13: pieces added to a file sent, to the team, as a file sent.
+  "notary.completed": { audience: "team", throttleMinutes: 20 },
   "notary.checked": { audience: "recipient", throttleMinutes: 0 },
   "notary.missing_piece": { audience: "recipient", throttleMinutes: 0 },
 };
@@ -623,8 +625,8 @@ function pieceCount(value: unknown): number {
 
 /**
  * The sale file sent to the notary (DECISIONS.md 2026-12-10), to the team: a
- * check asked, or a file sent (never a copy of the email to the notary nor
- * its link). Who, which property, how many pieces; several together.
+ * check asked, a file sent or completed (2026-12-13; never a copy of the
+ * email to the notary nor its link). Who, which property, how many pieces; several together.
  */
 async function notaryTeam(email: PlannedEmail): Promise<RenderedEmail | null> {
   const [first] = email.items;
@@ -632,7 +634,9 @@ async function notaryTeam(email: PlannedEmail): Promise<RenderedEmail | null> {
   const t =
     email.type === "notary.sent"
       ? frNotaryTransmission.emails.sent
-      : frNotaryTransmission.emails.reviewRequested;
+      : email.type === "notary.completed"
+        ? frNotaryTransmission.emails.completed
+        : frNotaryTransmission.emails.reviewRequested;
   const count = email.items.length;
   const more = t.more(count);
   return rendered(
@@ -1428,6 +1432,7 @@ export function renderNotificationEmail(
       return listingTeamEdited(email, properties);
     case "notary.review_requested":
     case "notary.sent":
+    case "notary.completed":
       return notaryTeam(email);
     case "notary.checked":
     case "notary.missing_piece":

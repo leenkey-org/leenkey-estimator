@@ -7,6 +7,8 @@ import {
   checkoutMetadata,
   firstContactFrom,
   planChoice,
+  planTermEnds,
+  planTermStartDay,
   withdrawalEnds,
 } from "@/leenkey/billing/orders";
 import { priceIdFor, priceMatches } from "@/leenkey/billing/prices";
@@ -145,6 +147,38 @@ describe("the order and its metadata", () => {
     expect(sessionIdSchema.safeParse("cs_mock_abc").success).toBe(true);
     expect(sessionIdSchema.safeParse("pi_123").success).toBe(false);
     expect(sessionIdSchema.safeParse("cs_x'; drop").success).toBe(false);
+  });
+});
+
+// DECISIONS.md 2026-12-13: the 12 months run from the start of the
+// accompaniment; the same rule as plan_term_start in SQL
+// (supabase/tests/rls_plan_term_from_start.sql), which sets ends_at.
+describe("the term of a paid plan", () => {
+  it("starts at the payment with an immediate start, else the day after the withdrawal period", () => {
+    // Sunday 13 December 2026, 14:00 in Paris: the 14 days end on Sunday 27, carried to Monday 28.
+    const paid = new Date("2026-12-13T13:00:00Z");
+    expect(planTermStartDay(paid, true)).toBe("2026-12-13");
+    expect(planTermStartDay(paid, false)).toBe("2026-12-29");
+    expect(planTermStartDay(paid, false)).toBe(
+      firstContactFrom(paid, false)?.toISOString().slice(0, 10),
+    );
+  });
+
+  it("ends 12 months after its start", () => {
+    const paid = new Date("2026-12-13T13:00:00Z");
+    expect(planTermEnds(paid, true).toISOString().slice(0, 10)).toBe("2027-12-13");
+    expect(planTermEnds(paid, false).toISOString().slice(0, 10)).toBe("2027-12-29");
+    // An upgrade is an order of its own: the 12 months start again from it.
+    const upgrade = new Date("2027-04-22T08:30:00Z");
+    expect(planTermStartDay(upgrade, false)).toBe("2027-05-08");
+    expect(planTermEnds(upgrade, false).toISOString().slice(0, 10)).toBe("2028-05-08");
+  });
+
+  it("a start on 29 February ends on 28 February, as in Postgres", () => {
+    // 14 February 2028, a Monday: the 14 days end on Monday 28, the start is the 29th.
+    const paid = new Date("2028-02-14T10:00:00Z");
+    expect(planTermStartDay(paid, false)).toBe("2028-02-29");
+    expect(planTermEnds(paid, false).toISOString().slice(0, 10)).toBe("2029-02-28");
   });
 });
 
@@ -292,6 +326,8 @@ describe("emails of a plan", () => {
     expect(later).toContain("Bonjour Bruno,");
     expect(later).toContain("990 €");
     expect(later).toContain("à partir du mardi 17 novembre");
+    // The automated tools at once, only the adviser waits (Younes, 2026-12-13).
+    expect(later).toContain("dont l'assistant étendu, sont disponibles dès maintenant");
     const now = await render(
       PlanActivatedEmail({ ...seller, contactFrom: null }),
       EMAIL_PLAIN_TEXT,
@@ -323,7 +359,7 @@ describe("emails of a plan", () => {
     );
     expect(text).toContain("Vendeur\u00A0: Bruno Lefèvre");
     expect(text).toMatch(/Montant payé\s: 990\s€/);
-    expect(text).toContain("15e\u00A0jour");
+    expect(text).toContain("un jour ouvré après la fin du délai de rétractation");
     expect(text).not.toContain("À vérifier");
   });
 

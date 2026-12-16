@@ -30,7 +30,7 @@ export const frSiteFaqPage = {
     {
       question: "Suis-je vraiment accompagné, ou seul face à la plateforme ?",
       answer: [
-        "Accompagné. Selon votre forfait, un conseiller Leenkey reste joignable à chaque étape : pour valider votre prix, relire une offre, ou répondre à un doute avant la signature. Vous gardez la main, sans jamais rester seul.",
+        "Accompagné. Selon votre forfait, un conseiller Leenkey reste joignable à chaque étape : pour vous aider à comprendre votre rapport de valeur et les informations d'une offre reçue, ou répondre à un doute avant la signature. Vous gardez la main, sans jamais rester seul.",
       ],
     },
     {

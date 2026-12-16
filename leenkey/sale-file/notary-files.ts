@@ -4,13 +4,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createPublicClient } from "@/lib/supabase/public";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
 import type { Database } from "@/types/database";
-import {
-  attachmentHeader,
-  isNotaryToken,
-  notaryFileName,
-  tokenReference,
-  zipAllowed,
-} from "./notary-link";
+import { attachmentHeader, isNotaryToken, tokenReference, zipAllowed } from "./notary-link";
+import type { NotaryOfferPdf } from "./notary-offer";
+import { notaryPieceName } from "./notary-pieces";
 
 // The files of a sale file sent to a notary (DECISIONS.md 2026-12-10). The
 // notary has no account: the storage policies of the bucket `documents` let
@@ -21,7 +17,10 @@ import {
 // with the anonymous client (notary_transmission_files: a link sent, neither
 // cut nor expired, the documents of that transmission only, each opening
 // recorded), and for exactly the paths it returned. Nothing else of the
-// bucket is ever read here, nothing is written.
+// bucket is ever read here, nothing is written. Each piece is named from its
+// number, its type and its date (DECISIONS.md 2026-12-13); the accepted
+// offer, drawn by leenkey/sale-file/notary-offer.ts without the service
+// role, opens the ZIP.
 
 type NotaryFile = Database["public"]["Functions"]["notary_transmission_files"]["Returns"][number];
 
@@ -81,13 +80,15 @@ async function openFile(file: NotaryFile): Promise<Response | null> {
   return response;
 }
 
-const nameOf = (file: NotaryFile, taken?: Set<string>) =>
-  notaryFileName(
-    { title: file.title, typeLabel: frSaleFile.types[file.type], mimeType: file.mime_type },
-    taken,
-  );
+const nameOf = (file: NotaryFile) =>
+  notaryPieceName({
+    number: file.piece_number,
+    label: frSaleFile.types[file.type],
+    date: file.document_date,
+    mimeType: file.mime_type,
+  });
 
-/** One piece, downloaded under a name made from its title (never its storage name). */
+/** One piece, downloaded under its name (number, type, date; never its storage name). */
 export async function notaryPieceResponse(file: NotaryFile): Promise<Response | null> {
   const upstream = await openFile(file);
   if (!upstream?.body) return null;
@@ -104,12 +105,18 @@ export async function notaryPieceResponse(file: NotaryFile): Promise<Response | 
 }
 
 /**
- * Every piece in one ZIP, built while the files are read (stored without
- * compression: PDFs and images are compressed already), so that the server
- * never holds the whole file. Null when the total is over the limit.
+ * Every piece in one ZIP, the accepted offer first, built while the files
+ * are read (stored without compression: PDFs and images are compressed
+ * already), so that the server never holds the whole file. Null when the
+ * total is over the limit, or when there is nothing to put in it.
  */
-export function notaryZipResponse(files: NotaryFile[], fileName: string): Response | null {
-  if (!zipAllowed(files.map((file) => file.size_bytes))) return null;
+export function notaryZipResponse(
+  files: NotaryFile[],
+  offer: NotaryOfferPdf | null,
+  fileName: string,
+): Response | null {
+  const sizes = [...files.map((file) => file.size_bytes), ...(offer ? [offer.bytes.length] : [])];
+  if (!zipAllowed(sizes)) return null;
   let failed = false;
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
@@ -123,12 +130,16 @@ export function notaryZipResponse(files: NotaryFile[], fileName: string): Respon
         controller.enqueue(chunk);
         if (final) controller.close();
       });
-      const taken = new Set<string>();
       void (async () => {
+        if (offer) {
+          const entry = new ZipPassThrough(offer.name);
+          zip.add(entry);
+          entry.push(offer.bytes, true);
+        }
         for (const file of files) {
           const upstream = await openFile(file);
           if (!upstream?.body) throw new Error("file not read");
-          const entry = new ZipPassThrough(nameOf(file, taken));
+          const entry = new ZipPassThrough(nameOf(file));
           zip.add(entry);
           const reader = upstream.body.getReader();
           for (;;) {

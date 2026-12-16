@@ -2,7 +2,10 @@
 -- validated by the client). Kept as SQL (no YAML parser dependency).
 -- A = autonomie, C = accompagne, S = serenite. Task owner: who ticks it
 -- ("seller", "leenkey" or "both"); Leenkey tasks never block a step.
--- auto_trigger: event that ticks the task (core/steps, L1-23).
+-- auto_trigger: event that ticks the task (core/steps, L1-23); the price sent,
+-- the notary known, the file sent to the notary and the avant-contrat filed
+-- tick theirs from the data (DECISIONS.md 2026-12-13,
+-- 20261214120000_sale_tasks_auto.sql: sale_sync_tasks).
 
 create temporary table seed_steps (code text, position int, title text, description text) on commit drop;
 insert into seed_steps values
@@ -21,7 +24,7 @@ insert into seed_tasks values
   ('A,C,S', 'prepare', 'photos_min6', 'Photos ajoutées, 6 minimum', 'photos.min6', 'seller', 3),
   ('A,C,S', 'prepare', 'checklist_viewed', 'Documents à préparer identifiés', 'documents.checklist_viewed', 'seller', 4),
   ('A,C,S', 'prepare', 'diagnostics_listed', 'Diagnostics nécessaires identifiés', 'documents.diagnostics_listed', 'seller', 5),
-  ('C,S', 'prepare', 'price_strategy', 'Définir mon prix de mise en vente', null, 'leenkey', 6),
+  ('C,S', 'prepare', 'price_strategy', 'Définir mon prix de mise en vente', 'listing.price_confirmed', 'seller', 6),
   ('S', 'prepare', 'sale_file_opened', 'Dossier de vente ouvert', null, 'leenkey', 7),
   ('S', 'prepare', 'documents_checked', 'Pièces disponibles contrôlées', null, 'leenkey', 8),
   ('S', 'prepare', 'missing_documents_listed', 'Pièces manquantes listées', null, 'leenkey', 9),
@@ -42,11 +45,11 @@ insert into seed_tasks values
   ('C,S', 'offers', 'offer_analysed', 'Offre analysée avec le conseiller', null, 'leenkey', 3),
   ('S', 'offers', 'notary_handover_prepared', 'Transmission du dossier vers le notaire préparée', null, 'leenkey', 4),
   -- 05 Préparer ma vente avec le notaire
-  ('A,C,S', 'notary', 'notary_chosen', 'Notaire choisi', null, 'seller', 1),
+  ('A,C,S', 'notary', 'notary_chosen', 'Notaire choisi', 'notary.chosen', 'seller', 1),
   ('A,C,S', 'notary', 'notary_file_complete', 'Dossier notaire complet', 'documents.notary_ready', 'seller', 2),
-  ('A,C', 'notary', 'notary_file_sent', 'Dossier transmis au notaire', null, 'seller', 3),
-  ('S', 'notary', 'notary_file_sent', 'Dossier transmis au notaire', null, 'leenkey', 3),
-  ('A,C,S', 'notary', 'precontract_signed', 'Avant-contrat signé', null, 'both', 4),
+  ('A,C', 'notary', 'notary_file_sent', 'Dossier transmis au notaire', 'notary.file_sent', 'seller', 3),
+  ('S', 'notary', 'notary_file_sent', 'Dossier transmis au notaire', 'notary.file_sent', 'leenkey', 3),
+  ('A,C,S', 'notary', 'precontract_signed', 'Avant-contrat signé', 'precontract.signed', 'both', 4),
   ('S', 'notary', 'documents_reviewed', 'Pièces contrôlées et points de vigilance signalés', null, 'leenkey', 5),
   ('S', 'notary', 'notary_coordination', 'Coordination avec le notaire en cours', null, 'leenkey', 6),
   -- 06 Finaliser ma vente

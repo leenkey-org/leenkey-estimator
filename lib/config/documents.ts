@@ -50,6 +50,7 @@ export const DOCUMENT_CATEGORY: Record<DocumentType, DocumentCategory> = {
   certificat_urbanisme: "property",
   taxe_fonciere: "property",
   facture_travaux: "property",
+  entretien_chaudiere: "property",
   reglement_copro: "coownership",
   pv_ag: "coownership",
   fiche_synthetique: "coownership",
@@ -60,6 +61,7 @@ export const DOCUMENT_CATEGORY: Record<DocumentType, DocumentCategory> = {
   bail: "location",
   quittances_loyer: "location",
   etat_des_lieux: "location",
+  avant_contrat: "notary",
   etat_date: "notary",
   autre: "notary",
 };
@@ -115,6 +117,9 @@ export const DOCUMENT_STAGE: Record<DocumentType, DocumentStage> = {
   bail: "listing",
   quittances_loyer: "agreement",
   etat_des_lieux: "agreement",
+  // Filed once signed (DECISIONS.md 2026-12-13): after the agreement, never in the notary file.
+  avant_contrat: "deed",
+  entretien_chaudiere: "agreement",
   etat_date: "deed",
   autre: "deed",
 };
@@ -261,6 +266,8 @@ export type FreshnessRule =
 export const FRESHNESS_RULES: Partial<Record<DocumentType, FreshnessRule>> = {
   taxe_fonciere: { kind: "tax_notice", month: 10, day: 1 },
   appel_charges: { kind: "months", months: 12 },
+  // A yearly maintenance (DECISIONS.md 2026-12-13).
+  entretien_chaudiere: { kind: "months", months: 12 },
   pv_ag: { kind: "minutes", count: 3, months: 15 },
 };
 
@@ -288,6 +295,9 @@ export function guessDocumentType(fileName: string): DocumentType | null {
     // A property sold rented (DECISIONS.md 2026-12-05), before « état
     // daté » and « charges », which their names may hold.
     [/etat.des.lieux|\bedl\b/, "etat_des_lieux"],
+    // DECISIONS.md 2026-12-13, before « entretien » (carnet) and « promesse ».
+    [/(entretien|attestation).{0,20}chaudiere|chaudiere.{0,20}entretien/, "entretien_chaudiere"],
+    [/compromis|promesse.de.vente|avant.contrat/, "avant_contrat"],
     [/quittance/, "quittances_loyer"],
     [/\bbail\b|\bbaux\b|contrat.de.location|avenant.au.bail/, "bail"],
     [/audit.energ/, "audit_energetique"],

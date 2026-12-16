@@ -295,7 +295,12 @@ create type document_type    as enum ('dpe','amiante','plomb','electricite','gaz
                                       'audit_energetique',
                                       -- documents locatifs d'un bien vendu loué (DECISIONS.md 2026-12-05) : demandés par la
                                       -- liste du dossier pour un bien « Loué » seulement (code, jamais une règle des diagnostics)
-                                      'bail','quittances_loyer','etat_des_lieux');
+                                      'bail','quittances_loyer','etat_des_lieux',
+                                      -- DECISIONS.md 2026-12-13 : l'avant-contrat signé (compromis ou promesse), déposé une
+                                      -- fois signé par toutes les parties, coche « Avant-contrat signé » ; l'attestation
+                                      -- d'entretien de la chaudière (annuelle, « À actualiser » après 12 mois). Jamais demandés
+                                      -- par la liste du dossier ; l'avant-contrat hors du dossier notaire (« Avant la signature »)
+                                      'avant_contrat','entretien_chaudiere');
 -- Règles des diagnostics (DECISIONS.md 2026-11-27) : exigence d'une version, étape de la vente
 -- qu'un diagnostic obligatoire manquant bloque (dans cet ordre ; offer et agreement : aucun contrôle en phase 1)
 create type diagnostic_requirement as enum ('required','optional','not_applicable');
@@ -617,7 +622,7 @@ create table subscriptions (             -- formule active d'un bien
   stripe_payment_intent_id text,
   stripe_promotion_code text,                     -- réservé : codes promo Stripe
   activated_at timestamptz not null default now(),
-  ends_at timestamptz,                            -- activated_at + 12 mois (trigger) ; à l'échéance, retour en Autonomie ; = activated_at : paiement gardé sans activer la formule, à vérifier par l'équipe (L1-26)
+  ends_at timestamptz,                            -- 12 mois à partir du début de l'accompagnement (DECISIONS 2026-12-13) : posé par stripe_checkout_complete (plan_term_start : le paiement avec démarrage immédiat, sinon le lendemain de la fin du délai de rétractation, même heure à Paris) ; à défaut activated_at + 12 mois (trigger, abonnements antérieurs) ; à l'échéance, retour en Autonomie ; = activated_at : paiement gardé sans activer la formule, à vérifier par l'équipe (L1-26)
   replaced_by uuid references subscriptions(id),  -- upgrade : nouvel abonnement, les 12 mois repartent ; remis à null quand le vendeur renonce au passage seul (2026-11-26)
   refunded_at timestamptz,
   -- Vente conforme (L1-40, décision du 2026-10-15)
@@ -1010,16 +1015,26 @@ create table notary_transmissions (
   checked_by uuid references profiles(id) on delete set null,
   checked_at timestamptz,
   sent_at timestamptz,
-  expires_at timestamptz,               -- sent_at + 30 jours
+  expires_at timestamptz,               -- sent_at + 30 jours (ou ajout de pièces + 30 jours)
   revoked_at timestamptz,
+  -- DECISIONS.md 2026-12-13 : l'offre acceptée jointe (pièce 1, servie tant qu'elle reste acceptée), le
+  -- récapitulatif de la vente (instantané pris à l'envoi, au renvoi et à l'ajout de pièces : bien, prix accepté,
+  -- financement déclaré, conditions, parties et coordonnées, notaire ; les acquéreurs seulement par une offre
+  -- acceptée), la date du dernier ajout de pièces. Lisibles par colonne par le propriétaire et l'équipe.
+  offer_id uuid references offers(id) on delete set null,
+  summary jsonb,
+  completed_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz
 );
--- Chaque ouverture du lien par le notaire (la page, une pièce, le ZIP), avec sa date seulement.
+-- document_ids est dans l'ordre du dossier (celui de la checklist) : les pièces sont numérotées dans cet ordre,
+-- après l'offre acceptée (pièce 1) ; notary_transmission_add_documents (propriétaire, lien ni coupé ni expiré,
+-- SQLSTATE LKN03 sinon) ajoute des pièces ou en remplace une par un document du même type, même jeton.
+-- Chaque ouverture du lien par le notaire (la page, une pièce, l'offre, le ZIP), avec sa date seulement.
 create table notary_transmission_openings (
   id uuid primary key default gen_random_uuid(),
   transmission_id uuid not null references notary_transmissions(id) on delete cascade,
-  kind text not null check (kind in ('page','document','zip')),
+  kind text not null check (kind in ('page','document','zip','offer')),
   document_id uuid references documents(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz
@@ -1189,6 +1204,21 @@ create table ai_budget_alerts (
   created_at timestamptz not null default now(),
   updated_at timestamptz,
   unique (month, threshold_usd)
+);
+
+-- Pause de l'assistant gratuit (DECISIONS.md 2026-12-13) : une ligne par mois quand l'estimation atteint 85 $,
+-- écrite par la tâche /api/cron/ai-budget (rôle de service), lue par l'équipe seulement (RLS) ;
+-- ai_free_paused() (security definer, tout appelant : un booléen) ; levée par admin_ai_free_pause_lift() (audit_log)
+create table ai_free_pauses (
+  id uuid primary key default gen_random_uuid(),
+  month date not null unique check (extract(day from month) = 1),
+  estimated_usd numeric(10,2) not null,
+  paused_at timestamptz not null default now(),
+  notified_at timestamptz,              -- e-mail à l'équipe parti
+  lifted_at timestamptz,                -- « Rétablir pour ce mois » : plus de pause avant le mois suivant
+  lifted_by uuid references profiles(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz
 );
 
 create table notifications (
@@ -1732,7 +1762,7 @@ Tâches par étape et par formule (A = Autonomie, C = Accompagné, S = Sérénit
 
 **01 Préparer ma vente**
 - A, C, S : Analyse de valeur faite (`estimation.linked`) · Fiche du bien complète (`property.complete`) · Photos ajoutées, 6 minimum (`photos.min6`) · Documents à préparer identifiés (`documents.checklist_viewed`) · Diagnostics nécessaires identifiés (`documents.diagnostics_listed`).
-- C, S en plus : Définir mon prix de mise en vente (Leenkey ; une fois cochée : « Prix de mise en vente fixé par le vendeur », colonne `sale_step_tasks.done_title` ; libellé de Cédric du 2026-12-10, audit UX P-04, `DECISIONS.md`).
+- C, S en plus : Définir mon prix de mise en vente (vendeur depuis le 2026-12-13, `listing.price_confirmed` : l'annonce envoyée avec son prix ; une fois cochée : « Prix de mise en vente fixé par le vendeur », colonne `sale_step_tasks.done_title` ; libellé de Cédric du 2026-12-10, audit UX P-04, `DECISIONS.md`).
 - S en plus : Dossier de vente ouvert (Leenkey) · Pièces disponibles contrôlées (Leenkey) · Pièces manquantes listées (Leenkey).
 
 **02 Créer et publier mon annonce**
@@ -1749,7 +1779,7 @@ Tâches par étape et par formule (A = Autonomie, C = Accompagné, S = Sérénit
 - S en plus : Transmission du dossier vers le notaire préparée (Leenkey).
 
 **05 Préparer ma vente avec le notaire**
-- A, C, S : Notaire choisi (vendeur) · Dossier notaire complet (`documents.notary_ready`, L3) · Dossier transmis au notaire (vendeur en A et C, Leenkey en S) · Avant-contrat signé (vendeur ou Leenkey, saisie de la date).
+- A, C, S : Notaire choisi (`notary.chosen` : le notaire indiqué dans « Votre notaire », à faire de nouveau s'il est retiré) · Dossier notaire complet (`documents.notary_ready`, L3) · Dossier transmis au notaire (`notary.file_sent` : un envoi au notaire, même coupé ensuite ; vendeur en A et C, Leenkey en S) · Avant-contrat signé (`precontract.signed` : l'avant-contrat déposé par le vendeur, sa signature confirmée, ou la date de l'avant-contrat saisie sur l'offre acceptée ; vendeur ou Leenkey).
 - S en plus : Pièces contrôlées et points de vigilance signalés (Leenkey) · Coordination avec le notaire en cours (Leenkey).
 
 **06 Finaliser ma vente**
@@ -1764,6 +1794,8 @@ Fin de parcours : statut « Vendu », `SaleRecap` (prix de vente, durée de comm
 - `core/steps/next-action.ts` : `getNextAction` (règles de la section 8.7).
 - Passage à une formule payante : bascule du modèle d'étapes en conservant les tâches déjà faites (correspondance par `code`).
 - Toute progression d'étape crée une notification in-app.
+
+> **Tâches cochées par les données et boutons d'action (`DECISIONS.md` 2026-12-13, retour de Cédric).** Le prix, le notaire, l'envoi au notaire et l'avant-contrat se cochent depuis ce que Leenkey tient déjà (`sale_sync_tasks`, déclencheurs sur `listings`, `property_notaries`, `notary_transmissions.status`, `documents` et le changement de formule, `supabase/migrations/20261214120000_sale_tasks_auto.sql`) ; seule « Notaire choisi » se décoche, et seulement si la donnée l'avait cochée (jamais une tâche cochée par une personne). Le vendeur ne les coche plus à la main ; l'équipe marque encore « Dossier transmis au notaire » (Sérénité) et « Avant-contrat signé » depuis un dossier. Le notaire, l'envoi et le prix ne font jamais avancer la vente jusqu'à leur étape (un notaire est souvent connu tôt). Dans « À faire », « Toutes les étapes » et « Prochaine action », une tâche de ce type montre un bouton qui mène là où elle se fait, à la place de « Fait » ou « C'est fait » (`leenkey/properties/task-buttons.ts`) : « Choisir » (formulaire « Votre notaire », `#notaire`), « Transmettre » (`#dossier-notaire`), « Déposer » (dépôt, type avant-contrat choisi, case « Je confirme que cet avant-contrat est signé par toutes les parties »), « Définir mon prix » (champ du prix de l'annonce, `#prix`), « Compléter » (pièces du dossier notaire à fournir, `?etape=manquantes`), et pour les autres tâches à événement : photos, fiche, annonce, documents, créneaux, vente.
 
 > **Mise en œuvre (L1-23, `DECISIONS.md` 2026-10-26).** La base coche les tâches elle-même, depuis les événements qu'elle tient (déclencheurs sur `properties`, `photos`, `listings`, `messages`, `supabase/migrations/20261026100000_sale_engine.sql`), et tient l'étape en cours : la plus avancée de la première étape qui a une tâche obligatoire à faire et de l'étape qu'un événement a atteinte ; les tâches sautées restent à faire, une tâche cochée par un événement ne se décoche plus. `declareSaleEvent` (`leenkey/properties/sale-events.ts`, à la place de `core/steps/engine.ts` : un événement de vente est du métier) déclare les événements qu'un écran seul connaît (documents, L3-04). La formule de la vente suit l'abonnement actif du bien ; elle reprend les tâches faites par leur code. Une étape atteinte crée la notification `step.advanced` (dans l'application). `getNextAction` : règles 6 et 7 dans `core/steps/next-action.ts`, les autres dans `leenkey/properties/next-action.ts` ; les règles 2 à 4 arrivent avec les offres, la conversation conseiller et les visites.
 
@@ -1831,7 +1863,7 @@ Créés par Younes dans Stripe (test puis live), identifiants reportés dans `pl
 3. Webhook `checkout.session.completed` sur `/api/webhooks/stripe` :
    - vérification de la signature ;
    - insertion dans `stripe_events` (si déjà présent → 200 sans rien faire) ;
-   - création de `subscriptions` avec `plan_snapshot` (fiche formule acceptée) et `early_start_requested_at` ; `ends_at` = activation + 12 mois ; en cas d'upgrade, `replaced_by` sur l'ancienne et les 12 mois repartent ;
+   - création de `subscriptions` avec `plan_snapshot` (fiche formule acceptée) et `early_start_requested_at` ; `ends_at` = début de l'accompagnement + 12 mois (`plan_term_start`, décision du 2026-12-13 : le jour du paiement avec démarrage immédiat, sinon le lendemain de la fin du délai de rétractation ; les outils de la formule, eux, sont actifs dès le paiement) ; en cas d'upgrade, `replaced_by` sur l'ancienne et les 12 mois repartent, du début de l'accompagnement de ce passage (son propre délai de rétractation, son propre choix de démarrage immédiat) ;
    - lignes `legal_acceptances` (CGU et CGV, contexte `checkout`, version acceptée) ;
    - mise à jour de `sale_progress.plan`, bascule du modèle d'étapes ;
    - création d'un `case` source `plan_purchase`, avec la date de premier contact : immédiate si démarrage immédiat demandé, sinon à partir du 15e jour ;
@@ -1860,27 +1892,30 @@ Tests : Stripe CLI (`npm run stripe:listen`) en local, cartes de test documenté
 
 ### Contenu des formules (texte client, à charger dans `plans`)
 
-Textes de Younes du 2026-11-06 (`DECISIONS.md`), qui remplacent ceux du cahier des charges. Titre de la section des formules de l'accueil : « Les formules Leenkey », sous-titre « Vendez à votre rythme, avec l'accompagnement qui vous convient. »
+Textes de Younes du 2026-11-06 (`DECISIONS.md`), qui remplacent ceux du cahier des charges, relus par Cédric le 2026-12-13 (`DECISIONS.md` 2026-12-13 : IA par formule, limites de l'assistant, envoi au notaire, formulation des services du conseiller) et publiés le 14 décembre 2026 (`supabase/seed/01_plans.sql`, migration `20261214100000_plans_texts_2026_12.sql`, section 3 des CGV). Titre de la section des formules de l'accueil : « Les formules Leenkey », sous-titre « Vendez à votre rythme, avec l'accompagnement qui vous convient. »
 
 **Autonomie, gratuit.** « Tous les outils pour gérer votre vente vous-même. »
-Rapport de valeur de votre bien · Création et publication de votre annonce sur Leenkey avec l'aide de l'IA · Espace personnel et suivi de votre vente · Messagerie et gestion des demandes de visite · Réception des offres d'achat · Accès aux informations communiquées par les acquéreurs · Assistant IA disponible pour vous guider à chaque étape · Checklist et liste des documents à préparer.
+Rapport de valeur de votre bien · Création et publication de votre annonce sur Leenkey avec l'aide de l'IA · Espace personnel et suivi de votre vente · Messagerie et gestion des demandes de visite · Réception des offres d'achat · Accès aux informations communiquées par les acquéreurs · Assistant IA pour vous guider à chaque étape : 10 questions par jour · Checklist et liste des documents à préparer, avec la lecture automatique du type et de la date de validité de chaque document déposé · Envoi sécurisé de votre dossier à votre notaire.
 Gratuit, sans carte bancaire et sans obligation de passer à une formule payante. Pas d'appel avec un conseiller (le « call stratégique de 30 minutes » de la V1 n'est plus proposé).
 
-**Accompagné, 990 € TTC.** « Vous gérez votre vente, un conseiller vous accompagne à chaque étape. » Tout Autonomie, plus :
-Un conseiller Leenkey dédié · Un regard personnalisé sur votre prix et votre stratégie de vente · Relecture et optimisation de votre annonce · Recommandations pour valoriser votre bien et préparer les visites · Suivi des performances de votre annonce et pistes d'amélioration · Accompagnement pour préparer vos échanges avec les acquéreurs · Analyse des offres reçues et des informations de financement communiquées · Aide à la décision jusqu'à l'acceptation d'une offre.
+**Accompagné, 990 €.** « Vous gérez votre vente, un conseiller vous accompagne à chaque étape. » Tout Autonomie, plus :
+Un conseiller Leenkey dédié · Aide à la compréhension de votre rapport de valeur et des données du marché immobilier · Relecture et optimisation de votre annonce · Recommandations pour valoriser votre bien et préparer les visites · Suivi des performances de votre annonce et pistes d'amélioration · Outils et conseils méthodologiques pour organiser vos échanges avec les acquéreurs · Aide à la compréhension des informations figurant dans les offres reçues · Aide à la préparation et à l'organisation de vos documents · Assistant IA étendu : analyse complète de vos documents (synthèse, points d'attention, incohérences entre les pièces) et réponses aux questions des acquéreurs à partir des documents que vous partagez · Assistant IA : 100 questions par jour · 1 rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes.
 Forfait fixe par bien · 12 mois d'accompagnement.
 
-**Sérénité, 1 500 € TTC.** « Votre vente avance, nous vous accompagnons jusqu'à la signature. » Tout Accompagné, plus :
-Préparation de votre dossier de vente : organisation des documents, diagnostics et identification des pièces manquantes · Analyse des documents : lecture des pièces disponibles et signalement des éventuels points de vigilance · Suivi jusqu'à la signature : accompagnement dans les démarches après l'acceptation de l'offre, rappels des échéances importantes et aide à la préparation des échanges avec le notaire.
+**Sérénité, 1 500 €.** « Votre vente avance, nous vous accompagnons jusqu'à la signature. » Tout Accompagné, plus :
+6 interventions personnalisées de 20 minutes au lieu de 4 · 2 vérifications de complétude de votre dossier documentaire, sans validation juridique · Préparation de votre dossier de vente : organisation des documents, diagnostics et identification des pièces manquantes · Relecture de vos documents par l'équipe Leenkey, en plus de l'analyse automatique · Vérification de votre dossier par l'équipe avant son envoi au notaire, en plus des 2 vérifications de complétude : vous validez ensuite l'envoi · Accompagnement administratif et organisationnel après l'acceptation de l'offre, comprenant le rappel des échéances importantes et une aide à la préparation des échanges avec le notaire, jusqu'à la signature de l'acte authentique, dans la limite de la durée du forfait souscrit.
 Forfait fixe par bien · 12 mois d'accompagnement.
+
+Formulation des services du conseiller (Cédric, 2026-12-13, loi Hoguet) : jamais « regard personnalisé sur le prix », « stratégie de vente », « préparer les échanges avec les acquéreurs », « explications sur les offres » ni « suivi jusqu'à la signature » pour décrire ce que fait le conseiller.
 
 Ne jamais mentionner de « garantie juridique » ni de « relecture des actes » (exclu par le client), ni de photos professionnelles ou de visites réalisées par Leenkey (non proposées).
 
-**Durée et fin de formule** (décision du 2026-10-15 ; valeurs provisoires en attendant la fiche contractuelle de Cédric, Q30) : une formule payante couvre un bien pendant 12 mois à compter de la souscription, renouvelables à l'échéance, jamais automatiquement : au tarif en vigueur, pour 12 nouveaux mois, proposé par le rappel 30 jours avant l'échéance, avec le choix de l'autre formule payante à son prix (2026-11-06, Q75). Sans renouvellement, le bien repasse en Autonomie : l'annonce reste en ligne, les prestations humaines s'arrêtent. Un passage d'Accompagné à Sérénité fait repartir les 12 mois ; le vendeur qui renonce au passage seul retrouve la durée initiale de sa formule Accompagné (2026-11-26). Sans demande de démarrage immédiat à la commande, le conseiller ne contacte le client qu'à partir du 15e jour (délai de rétractation, section 11).
+**Durée et fin de formule** (décision du 2026-10-15 ; valeurs provisoires en attendant la fiche contractuelle de Cédric, Q30) : une formule payante couvre un bien pendant 12 mois à compter du début de l'accompagnement du conseiller (le jour de la souscription avec démarrage immédiat, sinon le lendemain de la fin du délai de rétractation ; CGV article 7, `DECISIONS.md` 2026-12-13), renouvelables à l'échéance, jamais automatiquement : au tarif en vigueur, pour 12 nouveaux mois, proposé par le rappel 30 jours avant l'échéance, avec le choix de l'autre formule payante à son prix (2026-11-06, Q75). Sans renouvellement, le bien repasse en Autonomie : l'annonce reste en ligne, les prestations humaines s'arrêtent. Un passage d'Accompagné à Sérénité fait repartir les 12 mois ; le vendeur qui renonce au passage seul retrouve la durée initiale de sa formule Accompagné (2026-11-26). Les outils automatiques de la formule (assistant étendu, 100 questions par jour) sont disponibles dès la validation du paiement ; sans demande de démarrage immédiat à la commande, l'accompagnement du conseiller débute à la fin du délai de rétractation, avec un premier contact dans un délai d'un jour ouvré (section 11, CGV articles 6, 8 et 11, décision de Younes du 2026-12-13). Le client qui se rétracte sans démarrage immédiat ne doit rien pour les outils automatiques utilisés.
+**Durée et fin de formule** (décision du 2026-10-15 ; valeurs provisoires en attendant la fiche contractuelle de Cédric, Q30) : une formule payante couvre un bien pendant 12 mois à compter du début de l'accompagnement du conseiller (décision de Younes du 2026-12-13, CGV article 4) : le jour du paiement quand le client a demandé un démarrage immédiat, sinon le lendemain de la fin du délai légal de rétractation ; les outils automatisés de la formule sont disponibles dès le paiement ; s'applique aux commandes passées à partir de la mise en ligne de cette règle, les formules déjà souscrites gardent leur échéance ; renouvelables à l'échéance, jamais automatiquement : au tarif en vigueur, pour 12 nouveaux mois, proposé par le rappel 30 jours avant l'échéance, avec le choix de l'autre formule payante à son prix (2026-11-06, Q75). Sans renouvellement, le bien repasse en Autonomie : l'annonce reste en ligne, les prestations humaines s'arrêtent. Un passage d'Accompagné à Sérénité fait repartir les 12 mois, à compter du début de l'accompagnement de ce passage (même règle) ; le vendeur qui renonce au passage seul retrouve la durée initiale de sa formule Accompagné (2026-11-26). Sans demande de démarrage immédiat à la commande, le conseiller ne contacte le client qu'à partir du 15e jour (délai de rétractation, section 11).
 
 ### Tableau comparatif (page formules)
 
-Libellés alignés sur les fiches du 2026-11-06.
+Libellés alignés sur les fiches du 2026-11-06 et la formulation de Cédric du 2026-12-13 (`lib/i18n/sections/billing.ts`).
 
 | Fonctionnalité | Autonomie | Accompagné | Sérénité |
 |---|---|---|---|
@@ -1892,23 +1927,25 @@ Libellés alignés sur les fiches du 2026-11-06.
 | Messagerie acquéreurs | ✓ | ✓ | ✓ |
 | Agenda / visites | ✓ | ✓ | ✓ |
 | Réception d'offres structurées | ✓ | ✓ | ✓ |
-| Checklist des documents | ✓ | ✓ | ✓ |
+| Checklist des documents et lecture rapide de chaque document | ✓ | ✓ | ✓ |
+| Envoi sécurisé du dossier au notaire | ✓ | ✓ | ✓ |
 | Conseiller dédié | — | ✓ | ✓ |
-| Regard personnalisé sur le prix et la stratégie | — | ✓ | ✓ |
+| Aide à la compréhension du rapport de valeur et des données du marché | — | ✓ | ✓ |
 | Relecture et optimisation de l'annonce | — | ✓ | ✓ |
-| Analyse des offres et des informations de financement | — | ✓ | ✓ |
-| Aide à la décision jusqu'à l'acceptation d'une offre | — | ✓ | ✓ |
+| Aide à la compréhension des informations figurant dans les offres reçues | — | ✓ | ✓ |
+| Aide à la préparation et à l'organisation des documents | — | ✓ | ✓ |
+| Assistant IA étendu : analyse complète des documents, 100 questions par jour | — | ✓ | ✓ |
 | Préparation du dossier de vente | — | — | ✓ |
-| Analyse des documents | — | — | ✓ |
-| Aide à la préparation des échanges avec le notaire | — | — | ✓ |
-| Suivi jusqu'à la signature | — | — | ✓ |
+| Relecture des documents par l'équipe Leenkey | — | — | ✓ |
+| Vérification du dossier par l'équipe avant son envoi au notaire | — | — | ✓ |
+| Accompagnement administratif jusqu'à la signature de l'acte authentique | — | — | ✓ |
 
 ### Droits (`plan_entitlements`)
 
 | Feature | Autonomie | Accompagné | Sérénité | Effet dans l'application |
 |---|---|---|---|---|
 | `advisor` | | ✓ | ✓ | Conversation conseiller, bouton « Écrire à mon conseiller », outil IA `contact_advisor` |
-| `human_price_strategy` | | ✓ | ✓ | Tâche Leenkey « Définir mon prix de mise en vente » à l'étape 01 |
+| `human_price_strategy` | | ✓ | ✓ | Tâche « Définir mon prix de mise en vente » à l'étape 01 (du vendeur, cochée par l'envoi de l'annonce avec son prix depuis le 2026-12-13) |
 | `human_listing_review` | | ✓ | ✓ | Tâches Leenkey de relecture à l'étape 02 ; badge admin « relecture humaine due sous 24 h » |
 | `human_offer_analysis` | | ✓ | ✓ | Tâche Leenkey « offre analysée » ; bouton admin « Marquer comme analysée » |
 | `negotiation_support` | | ✓ | ✓ | Affichage dans le dossier admin |
@@ -2038,7 +2075,7 @@ Règles métier impératives, fournies par le client (à reprendre dans `base.md
 - Route `/api/ai/chat` (route handler, streaming SSE). Entrée : `conversationId?`, `context`, `propertyId?`, `message`. Vérifie la session, le quota, charge l'historique (20 derniers messages), appelle l'API Anthropic avec les outils du contexte, exécute les outils non confirmables, renvoie au client les appels d'outils confirmables sous forme d'événement `confirm_required`.
 - Confirmation : le client appelle une server action `confirmToolCall(conversationId, toolCallId)` qui exécute l'outil et relance la génération avec le résultat.
 - Prompt caching : `cache_control` sur le prompt système et les définitions d'outils.
-- Quota : plafonds définis dans `core/ai/quotas.ts`, par rôle, sans colonne en base : acquéreur 20 messages / jour ; vendeur 10 (30 jusqu'au 2026-12-10, `DECISIONS.md`) ; vendeur ayant au moins un bien sous formule payante (Accompagné ou Sérénité) 100 ; admin illimité. Un compte à plusieurs rôles reçoit le plafond le plus élevé. Le compteur reste `profiles.ai_messages_today`. Valeurs provisoires, à ajuster après la recette selon la consommation réelle. L'assistant fait partie d'Autonomie : le quota gratuit doit permettre de vendre réellement. Message à la limite : « Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant ? Écrivez à l'équipe Leenkey. » avec bouton `create_case` (« Écrire à l'équipe Leenkey » ; décision du 2026-11-11 : Autonomie ne comprend pas de conseiller, la demande à l'équipe est un service après-vente). Le conseiller est montré avec le message : actif (« Écrire à mon conseiller », vers la conversation) quand la formule du bien en comprend un, grisé avec « Accessible avec la formule Accompagné » (vers les formules) sinon. Mise en œuvre (L1-31) : le bouton ouvre un champ où la personne écrit sa demande elle-même (le modèle ne peut plus la résumer) ; elle devient un dossier de source `manual`, sur le bien de la conversation, lu par l'équipe, qui répond par email (Q79) ; si la formule de ce bien comprend un conseiller, le vendeur est renvoyé vers sa conversation avec lui.
+- Quota : plafonds définis dans `core/ai/quotas.ts`, par rôle, sans colonne en base : acquéreur 20 messages / jour ; vendeur 10 (30 jusqu'au 2026-12-10, `DECISIONS.md`) ; vendeur ayant au moins un bien sous formule payante (Accompagné ou Sérénité) 100 ; admin illimité. Un compte à plusieurs rôles reçoit le plafond le plus élevé. Le compteur reste `profiles.ai_messages_today`. Valeurs provisoires, à ajuster après la recette selon la consommation réelle. L'assistant fait partie d'Autonomie : le quota gratuit doit permettre de vendre réellement. **Pause de l'assistant gratuit** (`DECISIONS.md` 2026-12-13) : quand l'estimation du mois atteint 85 $ (`AI_MONTHLY_BUDGET.freePauseUsd`, `core/ai/budget.ts`), la conversation avec l'assistant (et les suggestions) est mise en pause jusqu'au 1er du mois suivant pour les visiteurs du site et les comptes sans bien sous formule payante (`pausedByBreaker`) ; vendeurs avec un bien payant, équipe, analyses et lectures rapides des documents continuent. Message : « L'assistant est momentanément indisponible. Il revient le 1er du mois prochain, ou plus tôt si nous le rétablissons. » (réponse 503 `paused`, le message n'est pas décompté). L'équipe peut la lever pour le mois (« Rétablir pour ce mois », Consommation de `/admin/assistant`). Message à la limite : « Vous avez atteint la limite de messages de l'assistant pour aujourd'hui. Elle se renouvelle à minuit. Besoin d'aide maintenant ? Écrivez à l'équipe Leenkey. » avec bouton `create_case` (« Écrire à l'équipe Leenkey » ; décision du 2026-11-11 : Autonomie ne comprend pas de conseiller, la demande à l'équipe est un service après-vente). Le conseiller est montré avec le message : actif (« Écrire à mon conseiller », vers la conversation) quand la formule du bien en comprend un, grisé avec « Accessible avec la formule Accompagné » (vers les formules) sinon. Mise en œuvre (L1-31) : le bouton ouvre un champ où la personne écrit sa demande elle-même (le modèle ne peut plus la résumer) ; elle devient un dossier de source `manual`, sur le bien de la conversation, lu par l'équipe, qui répond par email (Q79) ; si la formule de ce bien comprend un conseiller, le vendeur est renvoyé vers sa conversation avec lui. Messages restants (`DECISIONS.md` 2026-12-13, Cédric) : sous le champ de l'assistant (panneau et page), en petit, « 7 messages restants aujourd'hui » (plafond du rôle moins `ai_messages_today` du jour, `remainingToday` de `core/ai/quotas.ts`), un de moins à chaque tour accepté ; à 0, le message de la limite ci-dessus d'emblée ; rien pour l'admin (illimité).
 - Journalisation : chaque message et appel d'outil dans `ai_messages`, avec modèle et tokens.
 - Assistant acquéreur (L2-06) : le dossier donné au modèle avec chaque message contient le prénom, le projet d'achat (type, villes, budget maximum déclaré), le libellé du statut du dossier de financement, les offres de l'acquéreur avec leurs dates et l'annonce consultée ; jamais l'apport, le montant du prêt ni le justificatif. Un outil qui lit peut montrer son résultat à la personne (événement `shown` du flux) : les biens d'une recherche en cartes. Critère « filtres corrects sur 10 requêtes » : `tests/fixtures/search-requests.ts`, vérifié en code par les tests unitaires et contre le vrai modèle par `npm run ai:eval-search`.
 - Suggestions de réponse en messagerie : appel non-streamé `MODELS.fast` avec `reply-suggestion.md`, contexte = 10 derniers messages + connaissance du bien + fiches KB pertinentes. Max 80 mots. « Bonjour » au premier message du jour seulement (`DECISIONS.md` 2026-11-26) : le code calcule, sur le calendrier de Paris, si le vendeur a déjà écrit à cet acquéreur aujourd'hui et le dit au modèle en une ligne (`leenkey/ai/reply-greeting.ts`).
@@ -2273,6 +2310,7 @@ Onglet « Documents » de la fiche du bien :
   - Depuis le 2026-12-09 (Cédric, `DECISIONS.md`) : partage sélectif explicite, le vendeur coche les documents (par catégorie, « Tout le dossier » et « Les diagnostics » comme sélections rapides) et confirme, aussi pour accorder une demande d'accès ; il voit pour chaque acquéreur la liste de ce qui est partagé et retire un partage document par document.
 
 - Envoi au notaire (`DECISIONS.md` 2026-12-10, toutes les formules) : bloc « Envoyer le dossier à votre notaire » ; le vendeur coche les pièces (même boîte de dialogue que le partage sélectif), voit le destinataire (nom, étude, email du notaire enregistré, obligatoire) et les pièces, puis envoie : le notaire reçoit un email (« Dossier de vente — {adresse} », réponse vers contact@leenkey.fr) avec un lien sécurisé de 30 jours vers `/notaire/[jeton]` (sans compte : pièces une par une, ZIP jusqu'à 100 Mo, « Une pièce manque ? Écrivez-nous à contact@leenkey.fr. » ; non indexée, sans mesure d'audience, limitée par adresse). Le vendeur voit « Ouvert par l'étude le … », « Couper l'accès », « Renvoyer » (nouveau lien, l'ancien coupé). Avec le droit `notary_coordination` (Sérénité) : « Faire vérifier par l'équipe », l'équipe marque « Dossier vérifié » ou « Pièce manquante » (note) depuis la page de l'annonce du back office ou « À traiter », puis le vendeur envoie ; une sélection modifiée repart en vérification. L'équipe est notifiée de chaque envoi, sans copie de l'email.
+- Dossier notaire, version 2 (`DECISIONS.md` 2026-12-13) : **pièces nommées** par leur numéro dans l'ordre du dossier, le libellé du type et la date lue par l'analyse quand elle est connue (« 01-Titre-de-propriete.pdf », « 05-DPE-2025-03-14.pdf », ASCII), les mêmes sur la page, les téléchargements, le ZIP et les emails, jamais le nom de stockage ni le titre saisi par le vendeur ; **offre acceptée** du bien en pièce 1 « Offre d'achat acceptée » avec sa date d'acceptation (PDF dessiné à la demande depuis l'offre figée, comme `/offres/[id]/pdf`, route `/notaire/[jeton]/offre` et en tête du ZIP ; il dit l'envoi par l'acquéreur et l'acceptation par le vendeur sur Leenkey, sans parler de signature électronique qualifiée) ; **récapitulatif de la vente** sur la page et dans les emails au notaire (bien, prix accepté, financement déclaré, conditions suspensives, parties avec nom, prénom, téléphone et email — vendeur, acquéreurs, co-acquéreurs, SCI —, notaire du vendeur ; sans offre acceptée : le bien, le vendeur et « Aucune offre acceptée à ce jour. ») ; **« Ajouter des pièces »** sur un envoi en cours : documents pas encore envoyés, remplacement facultatif d'une pièce par un document du même type (l'ancienne quitte le lien, la nouvelle prend son numéro), même lien prolongé de 30 jours, email « Votre dossier a été complété » (il renvoie au lien du premier email), sans nouvelle vérification en Sérénité, l'équipe notifiée (`notary.completed`).
 
 > **Mise en œuvre (L3-04, `DECISIONS.md` 2026-11-18).** Onglet `/vendeur/biens/[id]/documents` ; appartement 16 pièces (électricité et gaz comptés séparément) ; « Non concerné » avec motif (`document_exemptions`) ; dépôt par adresse d'envoi signée, contrôle du contenu par le serveur ; partage par acquéreur (tout le dossier, les diagnostics, plus rien) ; demandes d'accès avec délai de 7 jours après un refus ; page `/acquereur/documents` ; fichier ouvert par `/documents/vente/[id]` (URL signée 10 minutes). Diagnostics personnalisés (Q77) : non faits, en attente d'arbitrage.
 
@@ -2421,7 +2459,7 @@ Règles des diagnostics (Cédric, `DECISIONS.md` 2026-11-27, phase 1). Liste : c
 
 Base de connaissances (liste, recherche test, import), journal des conversations de l'assistant (filtres par contexte, recherche), consommation de tokens par jour et par environnement.
 
-Mise en œuvre (L1-30d, `DECISIONS.md` 2026-11-12) : trois onglets (base de connaissances, journal, consommation) ; import d'un fichier Markdown au format de la FAQ par l'admin (`admin_knowledge_import`, tracé), embeddings calculés ensuite ; suppression d'une fiche après confirmation (`admin_knowledge_delete`, tracé ; elle revient si son fichier est réimporté, `DECISIONS.md` 2026-12-04) ; consommation sur 30 jours avec un coût indicatif, celle de l'environnement de l'écran. Depuis le 2026-12-10 (`DECISIONS.md`) : « Budget du mois » en tête de l'onglet, estimation du mois en cours (tokens de `ai_month_usage` aux prix de `core/ai/models.ts`, un modèle inconnu au prix le plus élevé), budget de 100 $ par mois (plafond réglé dans la console d'Anthropic) et alertes déjà envoyées. « Synthèse avant appel » d'un dossier : affichée à l'équipe, non enregistrée, journalisée sous le genre `case_summary`.
+Mise en œuvre (L1-30d, `DECISIONS.md` 2026-11-12) : trois onglets (base de connaissances, journal, consommation) ; import d'un fichier Markdown au format de la FAQ par l'admin (`admin_knowledge_import`, tracé), embeddings calculés ensuite ; suppression d'une fiche après confirmation (`admin_knowledge_delete`, tracé ; elle revient si son fichier est réimporté, `DECISIONS.md` 2026-12-04) ; consommation sur 30 jours avec un coût indicatif, celle de l'environnement de l'écran. Depuis le 2026-12-10 (`DECISIONS.md`) : « Budget du mois » en tête de l'onglet, estimation du mois en cours (tokens de `ai_month_usage` aux prix de `core/ai/models.ts`, un modèle inconnu au prix le plus élevé), budget de 100 $ par mois (plafond réglé dans la console d'Anthropic) et alertes déjà envoyées. Depuis le 2026-12-13 : la règle de la pause de l'assistant gratuit à 85 $ et, quand elle est en cours ce mois-ci, depuis quand et à quelle estimation, avec « Rétablir pour ce mois » (`admin_ai_free_pause_lift`, tracé `ai.free_pause_lifted`) ; une fois levée, la date de la levée. « Synthèse avant appel » d'un dossier : affichée à l'équipe, non enregistrée, journalisée sous le genre `case_summary`.
 
 ---
 
@@ -2481,7 +2519,7 @@ Voir `CLAUDE.md` section 13. Détail :
 | `/api/cron/listing-summaries` | `*/5 * * * *` | Résumés d'annonce demandés (L2-05) : 6 annonces au plus par passage, un appel du modèle rapide chacune |
 | `/api/cron/analyze-documents` | `*/5 * * * *` | Analyse des documents du dossier de vente en attente (L3-05) : 3 documents par passage, un appel de `MODELS.smart` chacun ; bornes sur 24 h glissantes (40 par bien, 60 par propriétaire, 500 pour le site) |
 | `/api/cron/document-freshness` | `20 5,6 * * *` | Documents périmés ou incomplets (avenant n° 2, `DECISIONS.md` 2026-12-08) : à 7 h 20 à Paris été comme hiver (la route ne fait rien à une autre heure de Paris) ; pour chaque bien non supprimé, non vendu, d'un compte actif, la liste « Documents à actualiser ou à compléter » ; notification `document.to_refresh` pour ce qui n'a jamais été dit (`document_freshness_notify`, clé unique par document et événement, par bien et type pour un dossier incomplet), oubli d'un dossier qui n'est plus incomplet |
-| `/api/cron/ai-budget` | `47 6 * * *` | Budget mensuel du modèle (`DECISIONS.md` 2026-12-10) : estimation du mois (Europe/Paris) à partir des tokens de `ai_messages` (conversations, suggestions, analyses et lectures rapides des documents, assistant du site) aux prix de `core/ai/models.ts` ; e-mail à toute l'équipe une fois par mois et par seuil franchi (50 $, 80 $, 100 $), gardé dans `ai_budget_alerts` ; le plafond lui-même est réglé dans la console d'Anthropic |
+| `/api/cron/ai-budget` | `47 * * * *` (toutes les heures depuis le 2026-12-13, une fois par jour avant) | Budget mensuel du modèle (`DECISIONS.md` 2026-12-10 et 2026-12-13) : estimation du mois (Europe/Paris) à partir des tokens de `ai_messages` (conversations, suggestions, analyses et lectures rapides des documents, assistant du site) aux prix de `core/ai/models.ts` ; e-mail à toute l'équipe une fois par mois et par seuil franchi (50 $, 80 $, 100 $), gardé dans `ai_budget_alerts` ; à 85 $, pause de l'assistant gratuit pour le reste du mois (`ai_free_pauses`, une fois par mois, e-mail « Assistant gratuit en pause : 85 $ atteints » à l'équipe) ; le plafond lui-même est réglé dans la console d'Anthropic |
 | `/api/cron/anonymize-deleted` | `0 2 * * 0` | Anonymisation des comptes supprimés depuis plus de 30 jours ; au même passage, suppression des fichiers de pièces d'identité restés après la fin de leur pièce ou jamais déclarés depuis plus d'une heure (`DECISIONS.md` 2026-11-23) |
 | *(en base, sans route)* `subscriptions-daily` | `23 7 * * *` | Formules (L1-40) : `subscriptions_daily()` remet la vente d'un bien dont la formule est échue sur la formule en vigueur (Autonomie) et prévient une fois le propriétaire d'une formule qui se termine dans 30 jours (`plan.ending`, email par le job des notifications) |
 | *(en base, sans route)* `purge-estimations` | `53 3 * * *` | Analyses de valeur faites sans compte : `estimations_purge()` supprime celles qui ont plus de 12 mois et ne sont rattachées ni à un compte ni à un bien (politique de confidentialité, `DECISIONS.md` 2026-11-09) |
