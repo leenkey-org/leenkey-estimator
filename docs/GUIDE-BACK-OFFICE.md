@@ -410,7 +410,7 @@ Aucune version n'est jamais modifiée ni effacée : chaque changement crée une 
 
 « Synthèse avant appel » se trouve sur la fiche d'un dossier. L'assistant résume le dossier, ses notes et les derniers messages. Elle n'est pas enregistrée. Vérifiez-la avant l'appel.
 
-Les limites par jour : 20 messages pour un acquéreur, 30 pour un vendeur, 100 pour un vendeur avec une formule payante. L'équipe n'a pas de limite. Sur le site public, un visiteur sans compte pose 10 questions par jour, et le site entier en accepte 100.
+Les limites par jour : 100 messages pour chaque bien sous formule Accompagné ou Sérénité, chaque bien ayant la sienne ; 10 pour un vendeur, pour l'ensemble de ses biens en Autonomie ; 20 pour un acquéreur (ou un vendeur qui est aussi acquéreur). L'équipe n'a pas de limite. Sur le site public, un visiteur sans compte pose 10 questions par jour, et le site entier en accepte 100.
 
 ## 12. Les exports
 

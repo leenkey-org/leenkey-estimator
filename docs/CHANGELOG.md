@@ -12,6 +12,13 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-17 · Quota de l'assistant par bien sous formule payante (décision de Cédric, validée par Younes, DECISIONS.md 2026-12-17)
+- Modifié : chaque bien sous formule payante (droit `ai_extended`) a son propre compteur de 100 questions par jour, indépendant des autres biens, ni transférable ni reporté ; le compteur du compte reste pour le reste (vendeur 10 pour ses biens en Autonomie, 20 avec un espace acquéreur, acquéreur 20, équipe sans limite). Compteur d'un message : `leenkey/ai/quota-counter.ts` (bien payant de la conversation ; sans bien, le seul bien payant ou celui choisi par le vendeur) ; suggestions comptées sur leur bien ; la pause de l'assistant gratuit ne touche plus que le compteur du compte.
+- Ajouté : « Questions comptées sur le bien » dans l'assistant (panneau et page) quand la conversation ne porte sur aucun bien et que le vendeur a plusieurs biens payants ; « Messages restants » du compteur utilisé, avec le nom du bien s'il y en a plusieurs.
+- Modifié : CGV (texte de Cédric sur les limites, ligne de l'Accompagné), page « Intelligence artificielle », tableau des formules, formule Accompagné (« Assistant IA : 100 questions par jour pour ce bien »), FAQ de l'assistant, guide du back office.
+- Migration : `20261217100000_ai_quota_per_property.sql` (table `ai_property_quotas` et ses RLS, `ai_quota_consume(p_limit, p_property)` remplace `ai_quota_consume(p_limit)`, `ai_paid_property_quotas()`, texte de la formule Accompagné).
+- Tests : `supabase/tests/rls_ai_quota_per_property.sql` (34), `rls_assistant.sql` (signature) ; unitaires `tests/unit/ai/quota-counter.test.ts`, `free-pause.test.ts`, `remaining-messages.test.ts`, `assistant.test.ts`.
+
 ### 2026-12-17 · Email au notaire en colonnes (demande de Cédric du 17 décembre)
 - Modifié : l'email du dossier de vente au notaire s'adapte à l'écran, sur la maquette mobile de Cédric : référence du bien dans le bandeau, « Dossier de vente », carte du bien (adresse, bouton « Consulter le dossier → », type, surface habitable, pièces, nombre de documents, les faits inconnus omis), validité du lien et « Merci de ne pas le transférer. » dessous ; sur ordinateur, 680 px, la carte et le récapitulatif de la vente en deux colonnes ; sur téléphone, une colonne. Colonnes hybrides (blocs en ligne de largeur maximale, sans dépendre des media queries), tables conditionnelles pour Outlook sous Windows (`withOutlookTables`), petites icônes PNG décoratives (`public/emails`, `npm run email:icons`, exemptées du mot de passe de la préprod). Même mise en page pour « Votre dossier a été complété », sans bouton. Les autres emails sont inchangés à l'octet près.
 
