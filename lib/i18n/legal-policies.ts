@@ -704,7 +704,7 @@ const salesSections: readonly LegalSection[] = [
 ];
 
 export const salesTermsText = {
-  updated: "En vigueur depuis le 14 décembre 2026",
+  updated: "En vigueur depuis le 17 décembre 2026",
   toc: "Sommaire",
   sections: salesSections,
 } as const;
@@ -933,9 +933,11 @@ const privacySections: readonly LegalSection[] = [
 ];
 
 export const privacyText = {
+  // 2026-12-17: hosting in France (Paris), the backups (GitHub), the accepted
+  // offer joined to the notary file (DECISIONS.md 2026-12-17).
   // 2026-12-14: the analysis of the documents, the team's access to them, the
   // sending to the notary (DECISIONS.md 2026-12-13).
-  updated: "En vigueur depuis le 14 décembre 2026",
+  updated: "En vigueur depuis le 17 décembre 2026",
   toc: "Sommaire",
   sections: privacySections,
 } as const;
@@ -1138,7 +1140,8 @@ const aiSections: readonly LegalSection[] = [
 ];
 
 export const aiText = {
+  // 2026-12-17: the daily limits per paid property (DECISIONS.md 2026-12-17).
   // 2026-12-14: the analysis of the documents by plan, the daily limits (DECISIONS.md 2026-12-13).
-  updated: "En vigueur depuis le 14 décembre 2026",
+  updated: "En vigueur depuis le 17 décembre 2026",
   sections: aiSections,
 } as const;
