@@ -33,6 +33,9 @@ describe("basic auth helpers", () => {
     expect(isExemptPath("/brand/logo-email.png")).toBe(true);
     expect(isExemptPath("/brand/logo.svg")).toBe(false);
     expect(isExemptPath("/brand/logo-email.png/x")).toBe(false);
+    // And the icons of the email to the notary, nothing else of public/emails.
+    expect(isExemptPath("/emails/icon-lock.png")).toBe(true);
+    expect(isExemptPath("/emails/other.png")).toBe(false);
     expect(isExemptPath("/api/webhooks/stripe")).toBe(true);
     expect(isExemptPath("/api/cron/ping-db")).toBe(true);
     expect(isExemptPath("/.well-known/apple-app-site-association")).toBe(true);
