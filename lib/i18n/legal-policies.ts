@@ -396,7 +396,7 @@ const salesSections: readonly LegalSection[] = [
       ),
       sub("Envoi du dossier au notaire"),
       para(
-        "Dans toutes les formules, le client choisit les documents qu'il transmet et le notaire destinataire. Leenkey envoie au notaire un email accompagné d'un lien personnel, valable 30 jours, qui lui permet de consulter et de télécharger les pièces, une à une ou ensemble. Lorsqu'une offre a été acceptée, cet email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées des parties. Le client peut compléter le dossier après l'envoi\u00A0; le notaire en est alors informé. En formule Sérénité, l'envoi suit la vérification du dossier par l'équipe Leenkey.",
+        "Dans toutes les formules, le client choisit les documents qu'il transmet et le notaire destinataire. Leenkey envoie au notaire un email accompagné d'un lien personnel, valable 30 jours, qui lui permet de consulter et de télécharger les pièces, une à une ou ensemble. Lorsqu'une offre a été acceptée, elle est jointe automatiquement au dossier et cet email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées des parties. Le client peut compléter le dossier après l'envoi\u00A0; le notaire en est alors informé, et le même lien reste valable 30 jours à compter de chaque ajout. En formule Sérénité, l'envoi suit la vérification du dossier par l'équipe Leenkey.",
       ),
       para(
         "Le client peut couper l'accès à tout moment et voit quand le dossier a été consulté. La révocation du lien interrompt immédiatement les accès ultérieurs au dossier. Les documents déjà téléchargés par le destinataire restent en sa possession. Le client demeure responsable de la sélection des documents transmis et de l'exactitude des coordonnées du destinataire. Leenkey ne transmet pas de pièce sans l'accord du client et n'intervient pas dans le travail du notaire.",
@@ -721,7 +721,8 @@ const privacySections: readonly LegalSection[] = [
       ),
       list(
         "Vercel Inc. (États-Unis)\u00A0: hébergement du site, serveurs de calcul à Paris, et mesure d'audience sans cookie (Vercel Web Analytics).",
-        "Supabase Inc. (États-Unis)\u00A0: base de données, comptes et fichiers\u00A0; données hébergées dans l'Union européenne.",
+        "Supabase Inc. (États-Unis)\u00A0: base de données, comptes et fichiers\u00A0; données hébergées en France (région de Paris), au sein de l'Union européenne.",
+        "GitHub Inc. (États-Unis)\u00A0: sauvegardes quotidiennes de la base de données, chiffrées avant leur dépôt et conservées 14 jours.",
         "Stripe Payments Europe (Irlande)\u00A0: paiement des formules et factures.",
         "Anthropic PBC (États-Unis)\u00A0: modèle d'intelligence artificielle de l'assistant, de l'analyse des documents et de l'analyse de valeur rédigée.",
         "Resend (États-Unis)\u00A0: envoi des emails.",
@@ -732,7 +733,7 @@ const privacySections: readonly LegalSection[] = [
       ),
       sub("Le notaire choisi par le vendeur"),
       para(
-        "Lorsque le vendeur envoie son dossier à son notaire, celui-ci reçoit par email un lien personnel, valable 30 jours, vers les seuls documents que le vendeur a sélectionnés. Lorsqu'une offre a été acceptée, l'email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées du vendeur et des acquéreurs. Chaque ouverture du lien est enregistrée avec sa date, sans adresse IP\u00A0; le vendeur la voit et peut couper l'accès à tout moment. Les documents déjà téléchargés par le notaire restent en sa possession\u00A0; il les traite sous sa propre responsabilité.",
+        "Lorsque le vendeur envoie son dossier à son notaire, celui-ci reçoit par email un lien personnel, valable 30 jours, vers les seuls documents que le vendeur a sélectionnés. Lorsqu'une offre a été acceptée, elle est jointe automatiquement au dossier et l'email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées du vendeur et des acquéreurs. Lorsque le vendeur ajoute des documents après l'envoi, le même lien reste valable 30 jours à compter de chaque ajout. Chaque ouverture du lien est enregistrée avec sa date, sans adresse IP\u00A0; le vendeur la voit et peut couper l'accès à tout moment. Les documents déjà téléchargés par le notaire restent en sa possession\u00A0; il les traite sous sa propre responsabilité.",
       ),
       para(
         "Vos données ne sont jamais vendues. Elles peuvent être communiquées aux autorités dans les cas prévus par la loi.",
