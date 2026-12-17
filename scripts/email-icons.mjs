@@ -35,5 +35,7 @@ for (const [name, paths] of Object.entries(ICONS)) {
     .ensureAlpha()
     .png({ compressionLevel: 9 })
     .toFile(`${root}public/emails/icon-${name}.png`);
-  console.log(`public/emails/icon-${name}.png: ${info.width} × ${info.height}, ${info.size} octets`);
+  console.log(
+    `public/emails/icon-${name}.png: ${info.width} × ${info.height}, ${info.size} octets`,
+  );
 }

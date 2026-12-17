@@ -6,7 +6,7 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import { getProfile } from "@/core/auth/session";
 import { sendEmail } from "@/core/notifications/email";
 import { emailSafeText } from "@/core/notifications/user-text";
-import { EMAIL_PLAIN_TEXT } from "@/emails/components/email-layout";
+import { EMAIL_PLAIN_TEXT, withOutlookTables } from "@/emails/components/email-layout";
 import {
   NotaryFileEmail,
   notaryFileCompletedSubject,
@@ -14,6 +14,7 @@ import {
 } from "@/emails/notary-file";
 import { legalDate } from "@/leenkey/billing/withdrawal";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
+import { frPropertyType } from "@/lib/i18n/sections/propertyType";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -131,6 +132,11 @@ async function emailNotary(
   const postal = property.data?.postal_code ?? "";
   const address = [street, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const shortAddress = [street, city].filter(Boolean).join(", ") || address;
+  // The facts of the card (Cédric, 2026-12-17): the snapshot of the summary
+  // (notary_summary_build), taken when the file left, was sent again or was
+  // completed; « autre » says nothing of the type. Nothing when unknown.
+  const facts = read.summary?.property;
+  const type = facts?.type && facts.type !== "autre" ? frPropertyType[facts.type] : null;
   const sellerName =
     emailSafeText([seller.firstName, seller.lastName].filter(Boolean).join(" ")) ?? t.someSeller;
   const pieces = [...(read.offer ? [read.offer.name] : []), ...read.documents.map((d) => d.name)];
@@ -151,6 +157,14 @@ async function emailNotary(
     notaryName: emailSafeText(read.notaryName),
     sellerName,
     address,
+    property: {
+      street,
+      place: [postal, city].filter(Boolean).join(" ") || null,
+      type,
+      surfaceM2: facts?.surface_m2 ?? null,
+      rooms: facts?.rooms ?? null,
+      reference: emailSafeText(facts?.reference),
+    },
     count: pieces.length,
     validUntil: legalDate(read.expiresAt),
     url: "token" in link ? absoluteUrl(notaryPagePath(link.token)) : null,
@@ -159,7 +173,9 @@ async function emailNotary(
     pieces,
     completed,
   });
-  const [html, text] = await Promise.all([render(element), render(element, EMAIL_PLAIN_TEXT)]);
+  const [rendered, text] = await Promise.all([render(element), render(element, EMAIL_PLAIN_TEXT)]);
+  // The columns of the email held in place in Outlook on Windows.
+  const html = withOutlookTables(rendered);
   const delivery = await sendEmail({
     to: read.notaryEmail,
     subject: completed ? notaryFileCompletedSubject(shortAddress) : notaryFileSubject(shortAddress),
