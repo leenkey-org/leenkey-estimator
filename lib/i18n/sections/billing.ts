@@ -57,7 +57,7 @@ export const frBilling = {
       },
       {
         label:
-          "Assistant IA étendu\u00A0: analyse complète des documents, 100\u00A0questions par jour",
+          "Assistant IA étendu\u00A0: analyse complète des documents, 100\u00A0questions par jour par bien",
         feature: "ai_extended",
       },
       { label: "Préparation du dossier de vente", feature: "sale_file_building" },

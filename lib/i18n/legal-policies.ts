@@ -361,7 +361,7 @@ const salesSections: readonly LegalSection[] = [
         "une aide à la compréhension des informations figurant dans les offres reçues\u00A0;",
         "une aide à la préparation et à l'organisation des documents\u00A0;",
         "l'assistant étendu\u00A0: l'analyse complète des documents déposés (synthèse, points d'attention, incohérences entre les pièces) et des réponses aux questions des acquéreurs à partir des documents que le client a choisi de leur partager\u00A0;",
-        "l'assistant, dans la limite de 100 questions par jour\u00A0;",
+        "l'assistant, dans la limite de 100 questions par jour pour ce bien\u00A0;",
         "un rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes.",
       ),
       sub(`Sérénité, 1${S}500${S}€ par bien, pour 12 mois`),
@@ -388,8 +388,23 @@ const salesSections: readonly LegalSection[] = [
       para(
         "L'analyse automatique des documents est une aide à la lecture\u00A0: elle peut être incomplète ou inexacte, et ne remplace ni le diagnostiqueur, ni le notaire, ni un conseil juridique. En formule Autonomie, chaque document déposé fait l'objet d'une lecture rapide (type, date, fin de validité)\u00A0; l'analyse complète est comprise dans les formules Accompagné et Sérénité. Les analyses déjà réalisées restent consultables si la formule change. Aucune pièce d'identité n'est transmise à l'assistant.",
       ),
+      // The daily limits per property, as written by Cédric (DECISIONS.md 2026-12-17), word for word.
       para(
-        "À la date des présentes CGV, l'assistant répond à 10 questions par jour pour un compte vendeur dont aucun bien n'est sous formule payante (20 lorsque le compte est aussi acquéreur), et à 100 questions par jour dès qu'au moins un bien du compte est sous formule Accompagné ou Sérénité\u00A0: la limite s'apprécie par compte, pour l'ensemble de ses biens.",
+        "À la date des présentes CGV, les limites quotidiennes d'utilisation de l'assistant sont définies selon la formule associée à chaque bien immobilier.",
+      ),
+      sub("Formule Autonomie"),
+      para(
+        "Le client bénéficie de 10 questions par jour pour l'ensemble de ses biens relevant de la formule Autonomie. Cette limite est portée à 20 questions par jour lorsque le client dispose également d'un espace acquéreur.",
+      ),
+      sub("Formules Accompagné et Sérénité"),
+      para(
+        "Chaque bien bénéficiant d'une formule payante dispose d'un quota individuel de 100 questions par jour, pendant toute la durée de la formule souscrite.",
+      ),
+      para(
+        "Lorsqu'un client souscrit plusieurs formules payantes pour des biens distincts, chaque bien conserve son propre quota, indépendamment des autres biens rattachés au même compte.",
+      ),
+      para(
+        "Les quotas ne sont ni transférables entre les biens ni reportables d'un jour sur l'autre. Les fonctionnalités d'analyse approfondie des documents restent exclusivement accessibles pour les biens bénéficiant d'une formule payante.",
       ),
       para(
         "Les limites d'utilisation applicables aux formules payantes sont celles présentées au client lors de sa souscription. Elles sont maintenues pendant toute la durée de la formule souscrite. Toute modification des quotas s'applique aux nouvelles souscriptions et aux renouvellements, sous réserve des dispositions légales applicables.",
@@ -1049,7 +1064,7 @@ const aiSections: readonly LegalSection[] = [
         "Sur la page d'une annonce, le «\u00A0Résumé par l'assistant\u00A0» reprend en deux phrases ce que le vendeur a publié.",
       ),
       para(
-        "L'assistant répond, par compte et par jour, à 10 questions d'un vendeur dont aucun bien n'est sous formule payante, à 100 questions dès qu'un bien du compte est sous formule Accompagné ou Sérénité, et à 20 questions d'un acquéreur\u00A0; un compte vendeur et acquéreur reçoit la limite la plus élevée. Sans compte, 10 questions par jour.",
+        "L'assistant répond, par jour, à 100 questions pour chaque bien sous formule Accompagné ou Sérénité, chaque bien ayant sa propre limite\u00A0; à 10 questions d'un vendeur pour l'ensemble de ses biens en formule Autonomie (20 lorsque le compte est aussi acquéreur)\u00A0; à 20 questions d'un acquéreur. Sans compte, 10 questions par jour.",
       ),
       para(
         "Sur le site, sans compte, il répond à vos questions sur nos formules et vous aide à souscrire, à partir de nos formules et de notre FAQ seulement.",
