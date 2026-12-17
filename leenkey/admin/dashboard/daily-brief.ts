@@ -110,7 +110,7 @@ export async function dailyBrief(
   }
 
   const supabase = await createClient();
-  const quota = await consumeQuota(supabase, profile, false);
+  const quota = await consumeQuota(supabase, profile);
   if (!quota.ok) return { ok: false, error: quota.error === "quota" ? "quota" : "unavailable" };
 
   const prompt = briefPrompt(facts.data, now);

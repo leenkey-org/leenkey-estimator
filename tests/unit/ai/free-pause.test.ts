@@ -13,6 +13,8 @@ import type { Database } from "@/types/database";
 
 const mocks = vi.hoisted(() => ({
   rpc: [] as string[],
+  args: [] as unknown[],
+  paid: [] as { property_id: string; used: number }[],
   paused: false,
   pausedError: false,
   emails: [] as { to: unknown; subject: string; idempotencyKey?: string }[],
@@ -42,14 +44,18 @@ vi.mock("@/core/notifications/email", () => ({
 /** The client of a person or of a visitor: the breaker, the limit of the day, the rest unavailable. */
 function fakeSession() {
   return {
-    rpc: async (name: string) => {
+    rpc: async (name: string, args?: unknown) => {
       mocks.rpc.push(name);
       if (name === "ai_free_paused") {
         return mocks.pausedError
           ? { data: null, error: { code: "PGRST000" } }
           : { data: mocks.paused, error: null };
       }
-      if (name === "ai_quota_consume") return { data: [{ allowed: true }], error: null };
+      if (name === "ai_quota_consume") {
+        mocks.args.push(args);
+        return { data: [{ allowed: true }], error: null };
+      }
+      if (name === "ai_paid_property_quotas") return { data: mocks.paid, error: null };
       return { data: null, error: { code: "42883" } };
     },
     from: () => {
@@ -60,7 +66,7 @@ function fakeSession() {
 
 const { AI_MONTHLY_BUDGET, freePauseDue, pausedByBreaker } = await import("@/core/ai/budget");
 const { checkAiBudget } = await import("@/leenkey/admin/assistant/budget-alerts");
-const { consumeQuota } = await import("@/leenkey/ai/assistant");
+const { consumeQuota, counterFor } = await import("@/leenkey/ai/assistant");
 const { prepareVisitorTurn } = await import("@/leenkey/ai/visitor");
 const { frAssistant } = await import("@/lib/i18n/sections/assistant");
 const { frVisitorAssistant } = await import("@/lib/i18n/sections/visitorAssistant");
@@ -69,6 +75,8 @@ const { frAdminAssistant } = await import("@/lib/i18n/sections/adminAssistant");
 
 beforeEach(() => {
   mocks.rpc = [];
+  mocks.args = [];
+  mocks.paid = [];
   mocks.paused = false;
   mocks.pausedError = false;
   mocks.emails = [];
@@ -88,27 +96,31 @@ describe("the breaker: when, and whom", () => {
     expect(freePauseDue(120)).toBe(true);
   });
 
-  it("pauses the free usage only: visitors and accounts without a paid property", () => {
+  it("pauses the free usage only: visitors and messages on the count of the account", () => {
     // A visitor of the site has no role.
-    expect(pausedByBreaker([], { hasPaidProperty: false })).toBe(true);
-    expect(pausedByBreaker(["buyer"], { hasPaidProperty: false })).toBe(true);
-    expect(pausedByBreaker(["seller"], { hasPaidProperty: false })).toBe(true);
-    expect(pausedByBreaker(["seller", "buyer"], { hasPaidProperty: false })).toBe(true);
-    // A paid seller keeps everything, in their buyer conversations too.
-    expect(pausedByBreaker(["seller"], { hasPaidProperty: true })).toBe(false);
-    expect(pausedByBreaker(["seller", "buyer"], { hasPaidProperty: true })).toBe(false);
+    expect(pausedByBreaker([], { onPaidProperty: false })).toBe(true);
+    expect(pausedByBreaker(["buyer"], { onPaidProperty: false })).toBe(true);
+    expect(pausedByBreaker(["seller"], { onPaidProperty: false })).toBe(true);
+    expect(pausedByBreaker(["seller", "buyer"], { onPaidProperty: false })).toBe(true);
+    // A message on a property under a paid plan: never paused (DECISIONS.md 2026-12-17).
+    expect(pausedByBreaker(["seller"], { onPaidProperty: true })).toBe(false);
+    expect(pausedByBreaker(["seller", "buyer"], { onPaidProperty: true })).toBe(false);
     // The team, never.
-    expect(pausedByBreaker(["admin"], { hasPaidProperty: false })).toBe(false);
+    expect(pausedByBreaker(["admin"], { onPaidProperty: false })).toBe(false);
   });
 });
 
 describe("the request path", () => {
   const profile = (roles: string[]) => ({ id: "p1", firstName: "Anne", roles });
   const session = () => fakeSession() as unknown as Parameters<typeof consumeQuota>[0];
+  const paidProperty = {
+    kind: "property",
+    propertyId: "0f0e0d0c-0000-4000-a000-000000000001",
+  } as const;
 
   it("a free account is refused while paused, its message not counted", async () => {
     mocks.paused = true;
-    expect(await consumeQuota(session(), profile(["seller"]), false)).toEqual({
+    expect(await consumeQuota(session(), profile(["seller"]))).toEqual({
       ok: false,
       error: "paused",
     });
@@ -116,20 +128,61 @@ describe("the request path", () => {
   });
 
   it("a free account answers when nothing is paused", async () => {
-    expect(await consumeQuota(session(), profile(["buyer"]), false)).toEqual({ ok: true });
+    expect(await consumeQuota(session(), profile(["buyer"]))).toEqual({ ok: true });
     expect(mocks.rpc).toEqual(["ai_free_paused", "ai_quota_consume"]);
   });
 
-  it("a paid seller and the team are never asked about the breaker", async () => {
+  it("a message on a paid property and the team are never asked about the breaker", async () => {
     mocks.paused = true;
-    expect(await consumeQuota(session(), profile(["seller", "buyer"]), true)).toEqual({ ok: true });
-    expect(await consumeQuota(session(), profile(["admin"]), false)).toEqual({ ok: true });
+    expect(await consumeQuota(session(), profile(["seller", "buyer"]), paidProperty)).toEqual({
+      ok: true,
+    });
+    expect(await consumeQuota(session(), profile(["admin"]))).toEqual({ ok: true });
     expect(mocks.rpc).toEqual(["ai_quota_consume", "ai_quota_consume"]);
+  });
+
+  it("a message on a paid property: its own count of 100, given to the database", async () => {
+    await consumeQuota(session(), profile(["seller"]), paidProperty);
+    await consumeQuota(session(), profile(["seller", "buyer"]));
+    expect(mocks.args).toEqual([
+      { p_limit: 100, p_property: paidProperty.propertyId },
+      { p_limit: 20 },
+    ]);
+  });
+
+  it("the count of a message: the paid properties read with the session of the person", async () => {
+    const [p1, p2] = [
+      "0f0e0d0c-0000-4000-a000-000000000001",
+      "0f0e0d0c-0000-4000-a000-000000000002",
+    ];
+    const seller = profile(["seller"]);
+    expect(await counterFor(session(), seller, { context: "seller", about: null })).toEqual({
+      kind: "account",
+    });
+    mocks.paid = [{ property_id: p1, used: 3 }];
+    expect(await counterFor(session(), seller, { context: "seller", about: null })).toEqual({
+      kind: "property",
+      propertyId: p1,
+    });
+    mocks.paid.push({ property_id: p2, used: 0 });
+    expect(await counterFor(session(), seller, { context: "seller", about: null })).toBe("choose");
+    expect(
+      await counterFor(session(), seller, { context: "seller", about: null, chosen: p2 }),
+    ).toEqual({ kind: "property", propertyId: p2 });
+    // A buyer and the team: the account, nothing read.
+    mocks.rpc = [];
+    expect(
+      await counterFor(session(), profile(["seller", "buyer"]), { context: "buyer", about: null }),
+    ).toEqual({ kind: "account" });
+    expect(
+      await counterFor(session(), profile(["admin"]), { context: "seller", about: p1 }),
+    ).toEqual({ kind: "account" });
+    expect(mocks.rpc).toEqual([]);
   });
 
   it("a base that does not answer pauses nothing (the cap of Anthropic stays the last limit)", async () => {
     mocks.pausedError = true;
-    expect(await consumeQuota(session(), profile(["seller"]), false)).toEqual({ ok: true });
+    expect(await consumeQuota(session(), profile(["seller"]))).toEqual({ ok: true });
   });
 
   it("a visitor of the site is refused while paused, the question not counted", async () => {

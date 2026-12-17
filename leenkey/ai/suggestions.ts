@@ -16,7 +16,7 @@ import { frPropertyType } from "@/lib/i18n/sections/propertyType";
 import { LISTING_DESCRIPTION_MAX, textLength } from "@/lib/validations/listing";
 import { asksCoOwnership } from "@/lib/validations/property";
 import { createClient } from "@/lib/supabase/server";
-import { consumeQuota } from "./assistant";
+import { consumeQuota, counterFor } from "./assistant";
 import { mockText } from "./mock";
 import {
   buildPropertyKnowledge,
@@ -28,7 +28,7 @@ import { sellerKnowledgeDocuments } from "./property-knowledge-data";
 import { greetingLine, sellerWroteToday } from "./reply-greeting";
 import { parseReplyOutput } from "./reply-output";
 import { EMAIL, PHONE } from "./sensitive";
-import { sellerHasPaidPlan, sellerPropertyById } from "./seller-data";
+import { sellerPropertyById } from "./seller-data";
 import type { SuggestionError, SuggestionResult } from "./types";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -303,17 +303,20 @@ function systemOf(kind: SuggestionKind, userId: string): string | null {
 }
 
 /**
- * One suggestion counted against the limit of the day of the person (each
- * calls the model), once its access is checked and before any costly read.
+ * One suggestion counted against a limit of the day of the person (each
+ * calls the model), once its access is checked and before any costly read:
+ * the count of its property when it is under a paid plan, the count of the
+ * account otherwise (DECISIONS.md 2026-12-17).
  */
 async function count(
   supabase: Supabase,
   profile: SessionProfile,
+  propertyId: string,
 ): Promise<{ ok: true } | { ok: false; error: SuggestionError }> {
   if (!isAiConfigured()) return { ok: false, error: "unavailable" };
-  const paid = await sellerHasPaidPlan(profile.id);
-  if (paid === null) return { ok: false, error: "unavailable" };
-  const quota = await consumeQuota(supabase, profile, paid);
+  const counter = await counterFor(supabase, profile, { context: "seller", about: propertyId });
+  if (!counter || counter === "choose") return { ok: false, error: "unavailable" };
+  const quota = await consumeQuota(supabase, profile, counter);
   if (!quota.ok) {
     const error = quota.error === "quota" || quota.error === "paused" ? quota.error : "unavailable";
     return { ok: false, error };
@@ -431,7 +434,7 @@ export async function suggestReply(
   if (!system) return { ok: false, error: "unavailable" };
 
   const supabase = await createClient();
-  const counted = await count(supabase, profile);
+  const counted = await count(supabase, profile, conversation.propertyId);
   if (!counted.ok) return counted;
 
   const [rows, lastOwn, property, documents, parties] = await Promise.all([
@@ -542,7 +545,7 @@ export async function draftListingDescription({
   if (!property.ok) return { ok: false, error: "unavailable" };
   if (!property.data) return { ok: false, error: "not_found" };
   const supabase = await createClient();
-  const counted = await count(supabase, profile);
+  const counted = await count(supabase, profile, property.data.id);
   if (!counted.ok) return counted;
   return write({
     supabase,

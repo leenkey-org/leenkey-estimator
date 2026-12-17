@@ -24,6 +24,13 @@ export const frAssistant = {
     count > 1
       ? `${count}\u00A0messages restants aujourd'hui`
       : `${count}\u00A0message restant aujourd'hui`,
+  // A property under a paid plan has its own count (DECISIONS.md 2026-12-17),
+  // named when the account has several.
+  remainingFor: (count: number, property: string) =>
+    count > 1
+      ? `${count}\u00A0messages restants aujourd'hui pour ${property}`
+      : `${count}\u00A0message restant aujourd'hui pour ${property}`,
+  quotaProperty: "Questions comptées sur le bien",
   send: "Envoyer",
   writing: "L'assistant écrit…",
   reading: "L'assistant consulte votre dossier…",

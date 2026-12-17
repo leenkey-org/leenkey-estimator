@@ -545,18 +545,17 @@ describe("chatRequest", () => {
 });
 
 describe("dailyLimit", () => {
-  it("per role, the highest of several, the admin without limit (SPEC-V2 12, DECISIONS.md 2026-12-10)", () => {
-    expect(dailyLimit(["buyer"], { hasPaidProperty: false })).toBe(20);
-    // 10 a day for a seller without a paid property (was 30).
-    expect(dailyLimit(["seller"], { hasPaidProperty: false })).toBe(10);
+  it("the count of the account, per role, the highest of several, the admin without limit (DECISIONS.md 2026-12-10 and 2026-12-17)", () => {
+    expect(dailyLimit(["buyer"])).toBe(20);
+    // 10 a day for a seller, all their properties without a paid plan together (was 30).
+    expect(dailyLimit(["seller"])).toBe(10);
     expect(AI_DAILY_LIMITS.seller).toBe(10);
-    expect(dailyLimit(["seller"], { hasPaidProperty: true })).toBe(100);
     // A seller who buys too: the limit of the buyer, the highest.
-    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: false })).toBe(20);
-    expect(dailyLimit(["buyer", "seller"], { hasPaidProperty: true })).toBe(100);
-    expect(dailyLimit(["admin", "seller"], { hasPaidProperty: false })).toBeNull();
-    expect(dailyLimit([], { hasPaidProperty: false })).toBe(0);
-    expect(AI_DAILY_LIMITS.sellerPaid).toBe(100);
+    expect(dailyLimit(["buyer", "seller"])).toBe(20);
+    expect(dailyLimit(["admin", "seller"])).toBeNull();
+    expect(dailyLimit([])).toBe(0);
+    // A property under a paid plan has its own count (leenkey/ai/quota-counter.ts).
+    expect(AI_DAILY_LIMITS.paidProperty).toBe(100);
   });
 });
 

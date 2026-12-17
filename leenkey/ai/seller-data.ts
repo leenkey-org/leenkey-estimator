@@ -6,7 +6,6 @@ import { sellerProperties, type SellerProperty } from "@/leenkey/properties/quer
 import { saleProgress } from "@/leenkey/properties/sale";
 import { propertyName } from "@/leenkey/properties/sheet";
 import { frListingStatus } from "@/lib/i18n/sections/listingStatus";
-import { createClient } from "@/lib/supabase/server";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { listingStatus: frListingStatus } as const;
@@ -75,8 +74,6 @@ export type SellerFile = {
   properties: SellerProperty[];
   overview: PropertyOverview[];
   plans: ActivePlan[] | null;
-  /** At least one property under a paid plan, among all of them (the daily limit). */
-  hasPaidPlan: boolean;
 };
 
 /** The properties of the seller (the most recent first) with their sale; null: unreadable. */
@@ -84,22 +81,9 @@ export async function sellerFile(profileId: string): Promise<SellerFile | null> 
   const [properties, plans] = await Promise.all([sellerProperties(profileId), activePlans()]);
   if (!properties.ok) return null;
   const shown = properties.data.slice(0, OVERVIEW_MAX);
-  const supabase = await createClient();
-  const [progresses, sales] = await Promise.all([
-    Promise.all(shown.map((property) => saleProgress(property.id))),
-    properties.data.length > 0
-      ? supabase
-          .from("sale_progress")
-          .select("plan")
-          .in(
-            "property_id",
-            properties.data.map((property) => property.id),
-          )
-      : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (progresses.some((progress) => !progress.ok) || sales.error) return null;
+  const progresses = await Promise.all(shown.map((property) => saleProgress(property.id)));
+  if (progresses.some((progress) => !progress.ok)) return null;
   return {
-    hasPaidPlan: sales.data.some((sale) => planSummary(sale.plan, plans)?.paid === true),
     properties: properties.data,
     overview: shown.map((property, index) => {
       const progress = progresses[index];
@@ -107,28 +91,6 @@ export async function sellerFile(profileId: string): Promise<SellerFile | null> 
     }),
     plans,
   };
-}
-
-/**
- * At least one property of the seller under a paid plan (the daily limit of
- * the assistant, core/ai/quotas.ts): a plan whose price is above zero, never
- * a name compared. Null: unreadable.
- */
-export async function sellerHasPaidPlan(profileId: string): Promise<boolean | null> {
-  const supabase = await createClient();
-  const [sales, plans] = await Promise.all([
-    supabase
-      .from("sale_progress")
-      .select("plan, properties!inner(owner_id)")
-      .eq("properties.owner_id", profileId)
-      .is("properties.deleted_at", null),
-    activePlans(),
-  ]);
-  if (sales.error) {
-    console.error("[ai] plans read failed", { user_id: profileId, code: sales.error.code });
-    return null;
-  }
-  return sales.data.some((sale) => planSummary(sale.plan, plans)?.paid === true);
 }
 
 /** One property of the seller, or null (unknown, someone else's, deleted). */
