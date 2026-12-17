@@ -17,7 +17,7 @@ insert into knowledge_base (audience, category, step_code, question, answer, sou
   ('both', 'notaire', null, 'Q both', 'Réponse commune.', 'rls-test');
 update profiles set ai_messages_today = 0, ai_messages_date = null;
 
-select ok(not has_function_privilege('anon', 'public.ai_quota_consume(integer)', 'execute'),
+select ok(not has_function_privilege('anon', 'public.ai_quota_consume(integer, uuid)', 'execute'),
           'anon: may not count an assistant message');
 select ok(not has_function_privilege('anon', 'public.knowledge_cards(text)', 'execute'),
           'anon: may not read the FAQ');

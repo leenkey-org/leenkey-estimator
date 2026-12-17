@@ -272,6 +272,37 @@ export type Database = {
           },
         ]
       }
+      ai_property_quotas: {
+        Row: {
+          created_at: string
+          day: string
+          property_id: string
+          updated_at: string | null
+          used: number
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          property_id: string
+          updated_at?: string | null
+          used: number
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          property_id?: string
+          updated_at?: string | null
+          used?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_property_quotas_property_id_fkey"
+            columns: ["property_id"]
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       alert_similar_sent: {
         Row: {
           buyer_id: string
@@ -4067,6 +4098,13 @@ export type Database = {
         }
         Returns: undefined
       }
+      ai_paid_property_quotas: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          property_id: string
+          used: number
+        }[]
+      }
       ai_prefill_offer: {
         Args: {
           p_conversation_id: string
@@ -4078,7 +4116,7 @@ export type Database = {
         Returns: string
       }
       ai_quota_consume: {
-        Args: { p_limit: number }
+        Args: { p_limit: number; p_property?: string }
         Returns: {
           used: number
           allowed: boolean
