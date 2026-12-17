@@ -550,14 +550,60 @@ const salesSections: readonly LegalSection[] = [
     id: "conformite",
     title: "14. Garantie légale de conformité",
     blocks: [
+      sub("14.1. Champ d'application"),
       para(
-        "Lorsque les règles applicables aux contenus et services numériques s'appliquent, le client consommateur bénéficie de la garantie légale de conformité\u00A0: mise en conformité, réduction du prix ou résolution du contrat, dans les conditions prévues par la loi, et mises à jour nécessaires au maintien de la conformité. Les présentes CGV ne limitent pas ces droits.",
+        "Conformément aux articles L. 224-25-1 à L. 224-25-31 du Code de la consommation, le client consommateur bénéficie de la garantie légale de conformité applicable aux contenus et services numériques fournis par LEENKEY dans le cadre des formules Accompagné et Sérénité.",
       ),
-      // The regulatory box of the Code de la consommation for digital
-      // contents and services (annex D. 211-3 / D. 211-4) is added once its
-      // official wording is provided by Cédric or his lawyer (Légifrance
-      // refuses automated fetches; never written from memory): Q110 of
-      // DECISIONS.md.
+      para(
+        "Cette garantie couvre notamment les fonctionnalités numériques comprises dans la formule souscrite, les outils de gestion de la vente, l'assistant d'intelligence artificielle, l'analyse automatisée des documents et les services de transmission sécurisée du dossier au notaire.",
+      ),
+      para(
+        "Elle s'applique sans préjudice des autres droits reconnus au consommateur par les dispositions légales en vigueur.",
+      ),
+      sub("14.2. Garantie légale de conformité des contenus et services numériques"),
+      // The box as written by Cédric (2026-12-17, DECISIONS.md Q110): his text, word for word.
+      {
+        kind: "box",
+        lines: [
+          [{ strong: "GARANTIE LÉGALE DE CONFORMITÉ" }],
+          ["Le consommateur bénéficie de la garantie légale de conformité en cas de défaut apparaissant pendant une durée de 12 mois, augmentée, le cas échéant, de la période comprise entre la validation du paiement et le début de l'accompagnement du conseiller, conformément à l'article 7 des présentes conditions générales de vente."],
+          ["Cette garantie prend effet dès la mise à disposition des services numériques. Pendant cette période, le consommateur doit uniquement établir l'existence du défaut de conformité, sans avoir à démontrer sa date d'apparition."],
+          ["LEENKEY est tenue de fournir les mises à jour nécessaires au maintien de la conformité des contenus et services numériques pendant toute la période contractuelle de fourniture des services numériques définie au premier alinéa du présent encadré."],
+          ["Le consommateur est en droit d'obtenir gratuitement la mise en conformité du contenu ou du service numérique, sans retard injustifié ni inconvénient majeur."],
+          ["Il peut obtenir une réduction du prix tout en conservant le contenu ou le service numérique, ou demander la résolution du contrat et le remboursement des sommes auxquelles il a droit, dans les situations suivantes."],
+          ["1. LEENKEY refuse de procéder à la mise en conformité."],
+          ["2. La mise en conformité intervient avec un retard injustifié."],
+          ["3. La mise en conformité occasionne des frais pour le consommateur."],
+          ["4. La mise en conformité entraîne un inconvénient majeur pour le consommateur."],
+          ["5. Le défaut persiste malgré une tentative de mise en conformité de LEENKEY."],
+          ["Lorsque le défaut présente une gravité suffisante, le consommateur peut immédiatement demander une réduction du prix ou la résolution du contrat, sans solliciter préalablement une mise en conformité."],
+          ["Lorsque le contrat prévoit le paiement d'un prix, un défaut de conformité mineur ne permet pas d'obtenir sa résolution."],
+          ["Toute indisponibilité du contenu ou du service numérique liée à sa remise en conformité suspend la durée de garantie restant à courir jusqu'au rétablissement de sa conformité."],
+          ["Ces droits résultent des articles L. 224-25-1 à L. 224-25-31 du Code de la consommation."],
+          ["Le professionnel qui entrave de mauvaise foi l'exercice de la garantie légale de conformité s'expose à une amende civile pouvant atteindre 300\u00A0000 euros, dont le montant peut être porté à 10\u00A0% du chiffre d'affaires annuel moyen, conformément à l'article L. 242-18-1 du Code de la consommation."],
+          ["Le consommateur bénéficie également de la garantie légale des vices cachés prévue aux articles 1641 à 1649 du Code civil. Il dispose d'un délai de deux ans à compter de la découverte du vice pour exercer ses droits. Il peut obtenir une réduction du prix en conservant le contenu ou le service numérique, ou un remboursement intégral en renonçant à celui-ci."],
+        ],
+      },
+      sub("14.3. Modalités de mise en œuvre des garanties légales"),
+      para(
+        "Pour toute demande relative à la mise en œuvre des garanties légales, le consommateur peut contacter LEENKEY aux coordonnées suivantes.",
+      ),
+      {
+        kind: "box",
+        lines: [
+          [{ strong: "LEENKEY – SASU" }],
+          ["36 rue Pierre Brossolette"],
+          ["91360 Épinay-sur-Orge – France"],
+          ["Téléphone\u00A0: 06\u00A013\u00A084\u00A054\u00A051"],
+          ["Courriel\u00A0: ", email],
+        ],
+      },
+      para(
+        "Afin de faciliter le traitement de sa demande, le consommateur est invité à préciser la formule souscrite, le bien immobilier concerné et la nature du dysfonctionnement rencontré.",
+      ),
+      para(
+        "Aucune disposition des présentes conditions générales de vente ne peut avoir pour effet de supprimer, de restreindre ou d'écarter les garanties légales dont bénéficie le consommateur.",
+      ),
     ],
   },
   {
