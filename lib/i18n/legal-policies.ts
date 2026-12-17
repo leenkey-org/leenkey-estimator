@@ -566,22 +566,44 @@ const salesSections: readonly LegalSection[] = [
         kind: "box",
         lines: [
           [{ strong: "GARANTIE LÉGALE DE CONFORMITÉ" }],
-          ["Le consommateur bénéficie de la garantie légale de conformité en cas de défaut apparaissant pendant une durée de 12 mois, augmentée, le cas échéant, de la période comprise entre la validation du paiement et le début de l'accompagnement du conseiller, conformément à l'article 7 des présentes conditions générales de vente."],
-          ["Cette garantie prend effet dès la mise à disposition des services numériques. Pendant cette période, le consommateur doit uniquement établir l'existence du défaut de conformité, sans avoir à démontrer sa date d'apparition."],
-          ["LEENKEY est tenue de fournir les mises à jour nécessaires au maintien de la conformité des contenus et services numériques pendant toute la période contractuelle de fourniture des services numériques définie au premier alinéa du présent encadré."],
-          ["Le consommateur est en droit d'obtenir gratuitement la mise en conformité du contenu ou du service numérique, sans retard injustifié ni inconvénient majeur."],
-          ["Il peut obtenir une réduction du prix tout en conservant le contenu ou le service numérique, ou demander la résolution du contrat et le remboursement des sommes auxquelles il a droit, dans les situations suivantes."],
+          [
+            "Le consommateur bénéficie de la garantie légale de conformité en cas de défaut apparaissant pendant une durée de 12 mois, augmentée, le cas échéant, de la période comprise entre la validation du paiement et le début de l'accompagnement du conseiller, conformément à l'article 7 des présentes conditions générales de vente.",
+          ],
+          [
+            "Cette garantie prend effet dès la mise à disposition des services numériques. Pendant cette période, le consommateur doit uniquement établir l'existence du défaut de conformité, sans avoir à démontrer sa date d'apparition.",
+          ],
+          [
+            "LEENKEY est tenue de fournir les mises à jour nécessaires au maintien de la conformité des contenus et services numériques pendant toute la période contractuelle de fourniture des services numériques définie au premier alinéa du présent encadré.",
+          ],
+          [
+            "Le consommateur est en droit d'obtenir gratuitement la mise en conformité du contenu ou du service numérique, sans retard injustifié ni inconvénient majeur.",
+          ],
+          [
+            "Il peut obtenir une réduction du prix tout en conservant le contenu ou le service numérique, ou demander la résolution du contrat et le remboursement des sommes auxquelles il a droit, dans les situations suivantes.",
+          ],
           ["1. LEENKEY refuse de procéder à la mise en conformité."],
           ["2. La mise en conformité intervient avec un retard injustifié."],
           ["3. La mise en conformité occasionne des frais pour le consommateur."],
           ["4. La mise en conformité entraîne un inconvénient majeur pour le consommateur."],
           ["5. Le défaut persiste malgré une tentative de mise en conformité de LEENKEY."],
-          ["Lorsque le défaut présente une gravité suffisante, le consommateur peut immédiatement demander une réduction du prix ou la résolution du contrat, sans solliciter préalablement une mise en conformité."],
-          ["Lorsque le contrat prévoit le paiement d'un prix, un défaut de conformité mineur ne permet pas d'obtenir sa résolution."],
-          ["Toute indisponibilité du contenu ou du service numérique liée à sa remise en conformité suspend la durée de garantie restant à courir jusqu'au rétablissement de sa conformité."],
-          ["Ces droits résultent des articles L. 224-25-1 à L. 224-25-31 du Code de la consommation."],
-          ["Le professionnel qui entrave de mauvaise foi l'exercice de la garantie légale de conformité s'expose à une amende civile pouvant atteindre 300\u00A0000 euros, dont le montant peut être porté à 10\u00A0% du chiffre d'affaires annuel moyen, conformément à l'article L. 242-18-1 du Code de la consommation."],
-          ["Le consommateur bénéficie également de la garantie légale des vices cachés prévue aux articles 1641 à 1649 du Code civil. Il dispose d'un délai de deux ans à compter de la découverte du vice pour exercer ses droits. Il peut obtenir une réduction du prix en conservant le contenu ou le service numérique, ou un remboursement intégral en renonçant à celui-ci."],
+          [
+            "Lorsque le défaut présente une gravité suffisante, le consommateur peut immédiatement demander une réduction du prix ou la résolution du contrat, sans solliciter préalablement une mise en conformité.",
+          ],
+          [
+            "Lorsque le contrat prévoit le paiement d'un prix, un défaut de conformité mineur ne permet pas d'obtenir sa résolution.",
+          ],
+          [
+            "Toute indisponibilité du contenu ou du service numérique liée à sa remise en conformité suspend la durée de garantie restant à courir jusqu'au rétablissement de sa conformité.",
+          ],
+          [
+            "Ces droits résultent des articles L. 224-25-1 à L. 224-25-31 du Code de la consommation.",
+          ],
+          [
+            "Le professionnel qui entrave de mauvaise foi l'exercice de la garantie légale de conformité s'expose à une amende civile pouvant atteindre 300\u00A0000 euros, dont le montant peut être porté à 10\u00A0% du chiffre d'affaires annuel moyen, conformément à l'article L. 242-18-1 du Code de la consommation.",
+          ],
+          [
+            "Le consommateur bénéficie également de la garantie légale des vices cachés prévue aux articles 1641 à 1649 du Code civil. Il dispose d'un délai de deux ans à compter de la découverte du vice pour exercer ses droits. Il peut obtenir une réduction du prix en conservant le contenu ou le service numérique, ou un remboursement intégral en renonçant à celui-ci.",
+          ],
         ],
       },
       sub("14.3. Modalités de mise en œuvre des garanties légales"),
