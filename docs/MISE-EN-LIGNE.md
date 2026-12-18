@@ -64,7 +64,7 @@ Depuis le dépôt, avec un fichier `.env.prod.local` jamais commité (`PROD_DATA
 | `EMAIL_FROM` | `Leenkey <contact@leenkey.fr>` (choix de Younes du 2026-11-22 ; sans elle, l'expéditeur est `bonjour@leenkey.fr`) |
 | `ADMIN_NOTIFICATION_EMAIL` | facultatif |
 
-**À ne pas définir en production** : `PREPROD_USER`, `PREPROD_PASSWORD` (sinon le site demande un mot de passe), `EMAIL_TEST_INBOX` (sinon aucun client ne reçoit d'email), `AI_MOCK`, `STRIPE_MOCK`, `GEOCODER`, `DPE_REGISTRY`, `E2E_SEED`, `E2E_MUTATE`, `SEED_PASSWORD`.
+**À ne pas définir en production** : `PREPROD_USER`, `PREPROD_PASSWORD` (sinon le site demande un mot de passe), `EMAIL_TEST_INBOX` (sinon aucun client ne reçoit d'email), `AI_MOCK`, `STRIPE_MOCK`, `ADMIN_2FA_OPTIONAL`, `GEOCODER`, `DPE_REGISTRY`, `E2E_SEED`, `E2E_MUTATE`, `SEED_PASSWORD`.
 
 Les variables de la V1 encore présentes sur ce projet (clés de l'estimateur V1) restent en place jusqu'à la bascule : elles servent au retour arrière.
 
