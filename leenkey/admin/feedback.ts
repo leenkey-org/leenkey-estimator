@@ -4,12 +4,14 @@ import { frAdminListings } from "@/lib/i18n/sections/adminListings";
 import { frAdminReports } from "@/lib/i18n/sections/adminReports";
 import { frAdminUsers } from "@/lib/i18n/sections/adminUsers";
 import { frAdvisorInterventions } from "@/lib/i18n/sections/advisorInterventions";
+import { frTwoFactor } from "@/lib/i18n/sections/twoFactor";
 import type { AccountDecisionInput, CaseCommand, ReportCommand } from "@/lib/validations/admin";
 import type { InterventionCommand } from "@/lib/validations/advisor-intervention";
 import type { Database } from "@/types/database";
 import type { CaseCommandResult } from "./cases/actions";
 import type { InterventionCommandResult } from "./interventions/actions";
 import type { ReportCommandResult } from "./reports/actions";
+import type { TwoFactorRemovalResult } from "./actions";
 import type { AccountDecisionResult } from "./users/actions";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -19,6 +21,7 @@ const fr = {
   adminReports: frAdminReports,
   adminUsers: frAdminUsers,
   advisorInterventions: frAdvisorInterventions,
+  twoFactor: frTwoFactor,
 } as const;
 
 // What the back office says after a decision (listings L1-19, accounts
@@ -78,6 +81,14 @@ export function accountFeedback(
     sent: u.result.emailSent,
     failed: u.result.emailFailed,
   });
+}
+
+/** The outcome of « Retirer la double authentification »; null: no answer from the server. */
+export function twoFactorRemovalFeedback(result: TwoFactorRemovalResult | null): Feedback {
+  const a = fr.twoFactor.admin;
+  if (!result) return { tone: "danger", text: a.errors.noAnswer, reload: true };
+  if (!result.ok) return { tone: "danger", text: a.errors[result.error] };
+  return withEmailNote(a.done, result.data.email, { sent: a.emailSent, failed: a.emailFailed });
 }
 
 const c = fr.adminCases;
