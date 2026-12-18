@@ -28,18 +28,18 @@ export function freePauseDue(
 }
 
 /**
- * Who the breaker pauses (DECISIONS.md 2026-12-13): the free usage of the
- * conversation assistant, an account without a property under a paid plan
- * and a visitor of the site (no role). Never the team, never a seller with
- * a paid property, whatever the context of the conversation (as the limit
- * of the day, core/ai/quotas.ts). The analyses and quick reads of the
- * documents are not conversations: never paused.
+ * Who the breaker pauses (DECISIONS.md 2026-12-13, 2026-12-17): the free
+ * usage of the conversation assistant, a message counted on the count of the
+ * account (core/ai/quotas.ts) and a visitor of the site (no role). Never the
+ * team, never a message counted on a property under a paid plan (its own
+ * count of the day). The analyses and quick reads of the documents are not
+ * conversations: never paused.
  */
 export function pausedByBreaker(
   roles: readonly string[],
-  { hasPaidProperty }: { hasPaidProperty: boolean },
+  { onPaidProperty }: { onPaidProperty: boolean },
 ): boolean {
-  return !roles.includes("admin") && !hasPaidProperty;
+  return !roles.includes("admin") && !onPaidProperty;
 }
 
 export type ModelPrice = { input: number; output: number };

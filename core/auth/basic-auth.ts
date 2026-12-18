@@ -33,12 +33,16 @@ export function isAuthorized(header: string | null, user: string, password: stri
  * The two files Apple and Android read to tie the site to its mobile
  * application (APP-01), and the logo of the emails, which a mail client
  * fetches without the password of the preprod (« Refonte des e-mails »,
- * DECISIONS.md 2026-12-08).
+ * DECISIONS.md 2026-12-08), with the small icons of the email to the notary
+ * (public/emails, 2026-12-17).
  */
 const PUBLIC_FILES = new Set([
   "/.well-known/apple-app-site-association",
   "/.well-known/assetlinks.json",
   "/brand/logo-email.png",
+  ...["pin", "home", "surface", "rooms", "documents", "lock"].map(
+    (name) => `/emails/icon-${name}.png`,
+  ),
 ]);
 
 // Paths that carry their own authentication (Stripe signature, CRON_SECRET),

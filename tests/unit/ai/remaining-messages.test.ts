@@ -25,20 +25,14 @@ describe("remainingToday", () => {
   });
 
   it("no limit, nothing shown: the admin", () => {
-    expect(
-      remainingToday(
-        dailyLimit(["admin"], { hasPaidProperty: false }),
-        { used: 50, date: TODAY },
-        TODAY,
-      ),
-    ).toBeNull();
+    expect(remainingToday(dailyLimit(["admin"]), { used: 50, date: TODAY }, TODAY)).toBeNull();
   });
 
-  it("per role: a seller, a seller with a paid plan, a buyer", () => {
+  it("the count of the account per role: a seller, a buyer, both", () => {
     const used = { used: 3, date: TODAY };
-    expect(remainingToday(dailyLimit(["seller"], { hasPaidProperty: false }), used, TODAY)).toBe(7);
-    expect(remainingToday(dailyLimit(["seller"], { hasPaidProperty: true }), used, TODAY)).toBe(97);
-    expect(remainingToday(dailyLimit(["buyer"], { hasPaidProperty: false }), used, TODAY)).toBe(17);
+    expect(remainingToday(dailyLimit(["seller"]), used, TODAY)).toBe(7);
+    expect(remainingToday(dailyLimit(["buyer"]), used, TODAY)).toBe(17);
+    expect(remainingToday(dailyLimit(["seller", "buyer"]), used, TODAY)).toBe(17);
   });
 });
 

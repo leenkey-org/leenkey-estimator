@@ -164,7 +164,7 @@ describe("the comparison table follows the rights of the plans", () => {
     expect(ticks("Envoi sécurisé du dossier au notaire")).toEqual([true, true, true]);
     expect(
       ticks(
-        "Assistant IA étendu\u00A0: analyse complète des documents, 100\u00A0questions par jour",
+        "Assistant IA étendu\u00A0: analyse complète des documents, 100\u00A0questions par jour par bien",
       ),
     ).toEqual([false, true, true]);
     expect(ticks("Vérification du dossier par l'équipe avant son envoi au notaire")).toEqual([

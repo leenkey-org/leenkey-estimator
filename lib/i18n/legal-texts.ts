@@ -71,7 +71,7 @@ export const legalNotice = {
         {
           kind: "p",
           text: [
-            "Les données des comptes, des annonces et des fichiers sont hébergées par Supabase Inc. (États-Unis), sur des serveurs situés dans l'Union européenne. La liste de nos prestataires figure dans la ",
+            "Les données des comptes, des annonces et des fichiers sont hébergées par Supabase Inc. (États-Unis), sur des serveurs situés en France (région de Paris), au sein de l'Union européenne. La liste de nos prestataires figure dans la ",
             { link: "politique de confidentialité", href: "/confidentialite" },
             ".",
           ],

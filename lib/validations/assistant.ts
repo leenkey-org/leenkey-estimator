@@ -17,6 +17,12 @@ const common = {
   propertyId: z.string().uuid().nullish(),
   /** The listing the buyer is reading when they write (the page the assistant is opened from). */
   listingId: z.string().uuid().nullish(),
+  /**
+   * The paid property whose count of the day the message uses, chosen by
+   * the seller for a conversation about no property when they have several
+   * (DECISIONS.md 2026-12-17); checked by the server.
+   */
+  quotaPropertyId: z.string().uuid().nullish(),
 };
 
 /** A message of the person, or the turn going on after their confirmations. */

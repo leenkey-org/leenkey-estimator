@@ -94,6 +94,8 @@ export const EMAIL_PLAIN_TEXT = {
       { selector: "[data-fact=label]", format: "lkFactLabel" },
       { selector: "[data-fact=value]", format: "inline" },
       { selector: "[data-fact=note]", format: "block" },
+      // A fact on a row of cells (the card of the email to the notary): one line.
+      { selector: "[data-fact=line]", format: "block" },
     ],
   },
 } as const;
@@ -128,6 +130,17 @@ export type EmailLayoutProps = {
   more?: ReactNode;
   /** The details and the contractual mentions, last, on their own block. */
   details?: { title: string; content: ReactNode };
+  /**
+   * The width of the card on a computer, 600 px by default. Wider (the email
+   * to the notary, 680 px), the card is also held at that width in Outlook on
+   * Windows, which ignores max-width, by a table only it reads (MsoTable,
+   * written by withOutlookTables).
+   */
+  width?: number;
+  /** A short text on the right of the band of the header (« Réf. LK-0015 »). */
+  headerAside?: string;
+  /** Styles for the clients that read them (media queries); none by default. */
+  headStyle?: string;
 };
 
 export function EmailLayout({
@@ -141,21 +154,27 @@ export function EmailLayout({
   children,
   more,
   details,
+  width = 600,
+  headerAside,
+  headStyle,
 }: EmailLayoutProps) {
+  const outlookWidth = width !== 600;
   return (
     <Html lang="fr">
       <Head>
         {/* Light only: the colours are chosen for it (dark mode keeps them). */}
         <meta name="color-scheme" content="light" />
         <meta name="supported-color-schemes" content="light" />
+        {headStyle ? <style>{headStyle}</style> : null}
       </Head>
       <Preview>{preview}</Preview>
       <Body
         style={{ margin: 0, padding: "24px 8px", backgroundColor: BACKGROUND, fontFamily: FONT }}
       >
+        {outlookWidth ? <MsoTable width={width} align="center" /> : null}
         <Container
           style={{
-            maxWidth: "600px",
+            maxWidth: `${width}px`,
             backgroundColor: WHITE,
             borderRadius: "16px",
             overflow: "hidden",
@@ -181,11 +200,16 @@ export function EmailLayout({
             <tbody>
               <tr>
                 <td
-                  style={{
-                    padding: `20px ${GUTTER}`,
-                    backgroundColor: HEADER_BLUE,
-                    backgroundImage: HEADER_GRADIENT,
-                  }}
+                  style={
+                    headerAside
+                      ? // Two cells: the gradient of the table runs under both, without a seam.
+                        { padding: `20px 0 20px ${GUTTER}` }
+                      : {
+                          padding: `20px ${GUTTER}`,
+                          backgroundColor: HEADER_BLUE,
+                          backgroundImage: HEADER_GRADIENT,
+                        }
+                  }
                 >
                   <Img
                     src={`${siteUrl}${EMAIL_LOGO.path}`}
@@ -202,6 +226,23 @@ export function EmailLayout({
                     }}
                   />
                 </td>
+                {headerAside ? (
+                  <td
+                    align="right"
+                    style={{
+                      padding: `20px ${GUTTER} 20px 12px`,
+                      color: WHITE,
+                      fontFamily: FONT,
+                      fontSize: "14px",
+                      lineHeight: "20px",
+                      fontWeight: 700,
+                      textAlign: "right",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {headerAside}
+                  </td>
+                ) : null}
               </tr>
             </tbody>
           </table>
@@ -260,7 +301,7 @@ export function EmailLayout({
             </Section>
           ) : null}
         </Container>
-        <Container style={{ maxWidth: "600px", padding: `16px ${GUTTER} 0` }}>
+        <Container style={{ maxWidth: `${width}px`, padding: `16px ${GUTTER} 0` }}>
           <Text style={{ margin: "0 0 8px", fontSize: "12px", lineHeight: "1.5", color: MUTED }}>
             {internal ? (
               t.footer.internal
@@ -294,6 +335,7 @@ export function EmailLayout({
             {fr.legal.company} · {fr.legal.address}
           </Text>
         </Container>
+        {outlookWidth ? <MsoEnd /> : null}
       </Body>
     </Html>
   );
@@ -543,5 +585,53 @@ export function EmailQuote({ label, text }: { label: string; text: string }) {
         ))}
       </Text>
     </Section>
+  );
+}
+
+// Outlook on Windows (the Word engine) ignores max-width and inline-block:
+// the hybrid layouts give it tables of fixed widths in conditional comments
+// that only it reads (« ghost tables »). React writes no comment, so a
+// component marks their place with an empty <i data-mso> and
+// withOutlookTables() writes them into the HTML once rendered. Without that
+// step the marks are empty elements that show nothing: the email reads as on
+// every other client.
+
+const MSO_MARK = /<i data-mso="(table|cell|end)(?:-(\d+))?(?:-(\d+))?(?:-(center))?"><\/i>/g;
+
+/** Opens an Outlook table `width` wide, with a first cell `first` wide (all of it by default). */
+export function MsoTable({
+  width,
+  first = width,
+  align,
+}: {
+  width: number;
+  first?: number;
+  align?: "center";
+}) {
+  return <i data-mso={`table-${width}-${first}${align ? `-${align}` : ""}`} />;
+}
+
+/** The next cell of an Outlook table, `width` wide. */
+export function MsoCell({ width }: { width: number }) {
+  return <i data-mso={`cell-${width}`} />;
+}
+
+/** Closes an Outlook table. */
+export function MsoEnd() {
+  return <i data-mso="end" />;
+}
+
+/** The HTML of an email with the tables for Outlook written where MsoTable, MsoCell and MsoEnd stand. */
+export function withOutlookTables(html: string): string {
+  return html.replace(
+    MSO_MARK,
+    (_mark, kind: string, width?: string, first?: string, align?: string) => {
+      if (kind === "table") {
+        return `<!--[if mso]><table role="presentation" width="${width}"${align ? ` align="${align}"` : ""} cellpadding="0" cellspacing="0" border="0"><tr><td width="${first ?? width}" valign="top"><![endif]-->`;
+      }
+      if (kind === "cell")
+        return `<!--[if mso]></td><td width="${width}" valign="top"><![endif]-->`;
+      return "<!--[if mso]></td></tr></table><![endif]-->";
+    },
   );
 }

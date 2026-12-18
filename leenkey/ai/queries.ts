@@ -1,13 +1,16 @@
 import "server-only";
 import { displayItems } from "@/core/ai/conversation";
 import { lastConversation, readLog } from "@/core/ai/log";
-import { dailyLimit, remainingToday } from "@/core/ai/quotas";
+import { AI_DAILY_LIMITS, dailyLimit, remainingToday } from "@/core/ai/quotas";
 import type { AiContext } from "@/core/ai/tools/types";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { offerFormPath } from "@/leenkey/offers/paths";
+import { sellerProperties } from "@/leenkey/properties/queries";
+import { propertyName } from "@/leenkey/properties/sheet";
 import { createClient } from "@/lib/supabase/server";
 import { actionPreview } from "./previews";
-import { sellerHasPaidPlan } from "./seller-data";
+import { paidPropertyQuotas } from "./quota";
+import type { AssistantQuota } from "./quota-counter";
 import { shownDocuments, shownListings, sourcesAfterAnswer } from "./shown";
 import { toolsFor } from "./tools";
 import type { ActionState, AssistantConversation, ChatItem } from "./types";
@@ -35,15 +38,17 @@ export function actionHref(name: string, input: Record<string, unknown>): string
 }
 
 /**
- * The messages left today to the person (DECISIONS.md 2026-12-13), shown
- * near the field: their limit (core/ai/quotas.ts) less their count of the
- * day (profiles.ai_messages_today); null without a limit (the admin);
- * undefined when it could not be read (nothing shown).
+ * The messages left today to the person (DECISIONS.md 2026-12-13 and
+ * 2026-12-17), shown near the field: on the count of the account, its limit
+ * (core/ai/quotas.ts) less its count of the day (profiles.ai_messages_today),
+ * null without a limit (the admin); on each property under a paid plan, 100
+ * less its own count of the day, with its name. Undefined when it could not
+ * be read (nothing shown).
  */
 export async function remainingMessages(
   profile: { id: string; roles: readonly string[] },
   now = new Date(),
-): Promise<number | null | undefined> {
+): Promise<AssistantQuota | undefined> {
   const supabase = await createClient();
   const [counted, paid] = await Promise.all([
     supabase
@@ -51,26 +56,40 @@ export async function remainingMessages(
       .select("ai_messages_today, ai_messages_date")
       .eq("id", profile.id)
       .maybeSingle(),
-    profile.roles.includes("seller") ? sellerHasPaidPlan(profile.id) : false,
+    paidPropertyQuotas(supabase, profile),
   ]);
-  if (counted.error || !counted.data || paid === null) return undefined;
+  if (counted.error || !counted.data || !paid) return undefined;
+  let names = new Map<string, string>();
+  if (paid.length > 0) {
+    const properties = await sellerProperties(profile.id);
+    if (!properties.ok) return undefined;
+    names = new Map(properties.data.map((property) => [property.id, propertyName(property)]));
+  }
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(now);
-  return remainingToday(
-    dailyLimit(profile.roles, { hasPaidProperty: paid }),
-    { used: counted.data.ai_messages_today, date: counted.data.ai_messages_date },
-    today,
-  );
+  return {
+    account: remainingToday(
+      dailyLimit(profile.roles),
+      { used: counted.data.ai_messages_today, date: counted.data.ai_messages_date },
+      today,
+    ),
+    properties: paid.map((property) => ({
+      id: property.propertyId,
+      name: names.get(property.propertyId) ?? "",
+      // Counted today by ai_paid_property_quotas (0 on another day).
+      remaining: Math.max(0, AI_DAILY_LIMITS.paidProperty - property.used),
+    })),
+  };
 }
 
 export async function assistantConversation(
   profile: { id: string; roles: readonly string[] },
   context: AiContext,
 ): Promise<{ ok: true; data: AssistantConversation } | { ok: false }> {
-  const [read, remaining] = await Promise.all([
+  const [read, quota] = await Promise.all([
     readConversation(profile, context),
     remainingMessages(profile),
   ]);
-  return read.ok ? { ok: true, data: { ...read.data, remaining } } : read;
+  return read.ok ? { ok: true, data: { ...read.data, quota } } : read;
 }
 
 async function readConversation(
@@ -81,7 +100,9 @@ async function readConversation(
   const supabase = await createClient();
   const conversation = await lastConversation(supabase, profileId, context);
   if (!conversation.ok) return { ok: false };
-  if (!conversation.data) return { ok: true, data: { conversationId: null, items: [] } };
+  if (!conversation.data) {
+    return { ok: true, data: { conversationId: null, items: [], propertyId: null } };
+  }
   const log = await readLog(supabase, conversation.data.id);
   if (!log.ok) return { ok: false };
 
@@ -145,7 +166,10 @@ async function readConversation(
   );
   // The documents read for an answer show under it, as when it streamed.
   const items = sourcesAfterAnswer(read.filter((item): item is ChatItem => item !== null));
-  return { ok: true, data: { conversationId: conversation.data.id, items } };
+  return {
+    ok: true,
+    data: { conversationId: conversation.data.id, items, propertyId: conversation.data.entityId },
+  };
 }
 
 /**

@@ -53,7 +53,6 @@ vi.mock("@/leenkey/messaging/queries", () => ({
   },
 }));
 vi.mock("@/leenkey/ai/seller-data", () => ({
-  sellerHasPaidPlan: async () => false,
   sellerPropertyById: async () => {
     mocks.steps.push("property");
     return { ok: true, data: mocks.property };
@@ -61,6 +60,8 @@ vi.mock("@/leenkey/ai/seller-data", () => ({
   PROPERTY_NOT_FOUND: "No property of this seller has this id. Call get_my_properties.",
 }));
 vi.mock("@/leenkey/ai/assistant", () => ({
+  // The count of the account (no paid property).
+  counterFor: async () => ({ kind: "account" }),
   consumeQuota: async () => {
     mocks.steps.push("quota");
     return mocks.quota;

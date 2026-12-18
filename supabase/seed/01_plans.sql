@@ -37,7 +37,7 @@ insert into public.plans (code, name, tagline, price_cents, scope, description, 
      'Aide à la compréhension des informations figurant dans les offres reçues',
      'Aide à la préparation et à l''organisation de vos documents',
      'Assistant IA étendu : analyse complète de vos documents (synthèse, points d''attention, incohérences entre les pièces) et réponses aux questions des acquéreurs à partir des documents que vous partagez',
-     'Assistant IA : 100 questions par jour',
+     'Assistant IA : 100 questions par jour pour ce bien',
      '1 rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes'
    ], 2, true, 4),
   ('serenite', 'Sérénité', 'Votre vente avance, nous vous accompagnons jusqu''à la signature.', 150000, 'property',

@@ -1,9 +1,14 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { render } from "@react-email/components";
+import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
+import { EMAIL_PLAIN_TEXT, withOutlookTables } from "@/emails/components/email-layout";
 import type { PlannedEmail, QueuedNotification } from "@/core/notifications/batch";
 import {
+  EMAIL_ICON_SIZE,
+  EMAIL_ICONS,
   NotaryFileEmail,
   notaryFileCompletedSubject,
   notaryFileSubject,
@@ -321,30 +326,82 @@ describe("the email to the notary", () => {
     notaryName: "Maître Claire Durand",
     sellerName: "Alice Martin",
     address: "18 rue de la Gare, 91600 Savigny-sur-Orge",
-    count: 2,
+    property: {
+      street: "18 rue de la Gare",
+      place: "91600 Savigny-sur-Orge",
+      type: "Maison",
+      surfaceM2: 71,
+      rooms: 4,
+      reference: "LK-0015",
+    },
+    count: 11,
     validUntil: "9 janvier 2027",
     url: "https://leenkey-v2.vercel.app/notaire/abc",
     siteUrl: "https://leenkey-v2.vercel.app",
   };
+  const plain = (element: Parameters<typeof render>[0]) => render(element, EMAIL_PLAIN_TEXT);
+  /** The plain text with plain spaces (« 71 m² » carries a narrow non-breaking one). */
+  const spaced = (value: string) => value.replace(/[\u00A0\u202F]/g, " ");
 
-  it("who sends, the property, the pieces, the button, 30 days, where to write", async () => {
+  it("who sends, the card of the property, the button, 30 days, where to write", async () => {
     expect(notaryFileSubject("18 rue de la Gare, Savigny-sur-Orge")).toBe(
       "Dossier de vente — 18 rue de la Gare, Savigny-sur-Orge",
     );
     const html = await render(NotaryFileEmail(props));
-    const text = await render(NotaryFileEmail(props), { plainText: true });
+    const text = spaced(await plain(NotaryFileEmail(props)));
     expect(html).toContain("Bonjour Maître Claire Durand,");
-    expect(text).toContain("Alice Martin vous transmet, par Leenkey, le dossier de vente");
-    expect(text).toContain("2 pièces");
-    expect(html).toContain('href="https://leenkey-v2.vercel.app/notaire/abc"');
-    expect(text).toContain("Consulter le dossier");
-    expect(text).toContain("jusqu'au 9 janvier 2027");
-    expect(text).toContain("Une pièce manque\u00A0? Écrivez à contact@leenkey.fr.");
+    expect(text).toContain("Dossier de vente");
+    expect(text).toContain(
+      "Alice Martin vous transmet le dossier de vente de son bien par l'intermédiaire de Leenkey.",
+    );
+    // The reference in the header, the address on two lines, the four facts.
+    expect(text).toContain("Réf. LK-0015");
+    expect(text).toMatch(/18 rue de la Gare\s+91600 Savigny-sur-Orge/);
+    for (const line of [
+      "Type de bien : Maison",
+      "Surface habitable : 71 m²",
+      "Pièces : 4",
+      "Documents : 11",
+    ]) {
+      expect(text).toContain(line);
+    }
+    // The button, once, in the card.
+    expect(html.match(/href="https:\/\/leenkey-v2\.vercel\.app\/notaire\/abc"/g)).toHaveLength(1);
+    expect(text).toContain("Consulter le dossier →");
+    expect(text).toContain("Lien personnel valable 30 jours, jusqu'au 9 janvier 2027.");
+    expect(text).toContain("Merci de ne pas le transférer.");
+    expect(text).toContain("Une pièce manque ? Écrivez à contact@leenkey.fr.");
     // No account: no link to notification settings.
     expect(html).not.toContain("/compte/notifications");
+    // The preview line still names the property and the pieces.
+    expect(html).toContain("le dossier de vente de son bien situé 18 rue de la Gare");
   });
 
-  it("the summary and the names of the pieces; completed: the pieces added, the same link", async () => {
+  it("leaves out the facts it does not know (a plot of land), the reference without one", async () => {
+    const land = {
+      ...props,
+      property: {
+        ...props.property,
+        type: "Terrain",
+        surfaceM2: null,
+        rooms: null,
+        reference: null,
+      },
+    };
+    const text = spaced(await plain(NotaryFileEmail(land)));
+    expect(text).toContain("Type de bien : Terrain");
+    expect(text).toContain("Documents : 11");
+    expect(text).not.toContain("Surface habitable");
+    expect(text).not.toMatch(/^Pièces :/m);
+    expect(text).not.toContain("Réf.");
+    // Without the property at all: the address alone, and the number of pieces.
+    const bare = spaced(await plain(NotaryFileEmail({ ...props, property: null })));
+    expect(bare).toContain("18 rue de la Gare, 91600 Savigny-sur-Orge");
+    expect(bare).toContain("Documents : 11");
+    expect(bare).not.toContain("Type de bien");
+  });
+
+  it("the summary in two columns and the names of the pieces; completed: no button", async () => {
     const pieces = ["01-Offre-d-achat-acceptee-2026-12-11.pdf", "02-DPE-2025-03-14.pdf"];
     const summary = [
       {
@@ -352,13 +409,22 @@ describe("the email to the notary", () => {
         title: "Le prix",
         blocks: [{ kind: "rows" as const, rows: [{ label: "Prix accepté", value: "338 000 €" }] }],
       },
+      {
+        id: "parties",
+        title: "Les parties",
+        blocks: [{ kind: "rows" as const, rows: [{ label: "Nom", value: "Martin" }] }],
+      },
     ];
-    const text = await render(NotaryFileEmail({ ...props, pieces, summary }), {
-      plainText: true,
-    });
+    const sent = await render(NotaryFileEmail({ ...props, pieces, summary }));
+    const text = await plain(NotaryFileEmail({ ...props, pieces, summary }));
     expect(text).toMatch(/Récapitulatif de la vente/i);
     expect(text).toContain("Prix accepté");
     for (const piece of pieces) expect(text).toContain(piece);
+    // The price on the left, the parties on the right, in columns.
+    expect(sent).toContain('data-block="summary"');
+    expect(sent.indexOf('data-section="price"')).toBeLessThan(
+      sent.indexOf('data-section="parties"'),
+    );
     expect(notaryFileCompletedSubject("18 rue de la Gare, Savigny-sur-Orge")).toBe(
       "Votre dossier a été complété — 18 rue de la Gare, Savigny-sur-Orge",
     );
@@ -369,13 +435,54 @@ describe("the email to the notary", () => {
       completed: { added: ["03-ERP.pdf"], sentOn: "12 décembre 2026" },
     });
     const html = await render(completed);
-    const plain = await render(completed, { plainText: true });
-    expect(plain).toMatch(/Votre dossier a été complété/i);
-    expect(plain).toContain("1 pièce ajoutée");
-    expect(plain).toContain("03-ERP.pdf");
-    expect(plain).toContain("le lien de notre email du 12 décembre 2026");
-    // The token is never stored: no new link.
+    const completedText = spaced(await plain(completed));
+    expect(completedText).toMatch(/Votre dossier a été complété/i);
+    expect(completedText).toContain("1 pièce ajoutée");
+    expect(completedText).toContain("03-ERP.pdf");
+    expect(completedText).toContain("le lien personnel de notre email du 12 décembre 2026");
+    expect(completedText).toContain("Merci de ne pas le transférer.");
+    // The same card, its facts, but no button: the token is never stored.
+    expect(completedText).toContain("Surface habitable : 71 m²");
+    expect(html).toContain('data-block="card"');
     expect(html).not.toContain("/notaire/");
+    expect(completedText).not.toContain("Consulter le dossier");
+  });
+
+  it("is 680 px wide in columns that stack on a phone, held in tables for Outlook", async () => {
+    const html = await render(NotaryFileEmail(props));
+    expect(html).toContain("max-width:680px");
+    expect(html).toContain("display:inline-block");
+    expect(html).toContain("@media only screen and (max-width:695px)");
+    // Layout tables say so; the icons are decorative and of a fixed size.
+    expect(html).not.toMatch(/<table(?![^>]*role="presentation")/);
+    const icons = html.match(/<img[^>]*\/emails\/icon-[^>]*>/g) ?? [];
+    expect(icons.length).toBeGreaterThan(0);
+    for (const icon of icons) {
+      expect(icon).toContain('alt=""');
+      expect(icon).toContain(`width="${EMAIL_ICON_SIZE}"`);
+    }
+    // Outlook on Windows: the marks become conditional tables, balanced.
+    expect(html).toContain('data-mso="table-680-680-center"');
+    const outlook = withOutlookTables(html);
+    expect(outlook).not.toContain("data-mso");
+    expect(outlook).toContain(
+      '<!--[if mso]><table role="presentation" width="680" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td width="680" valign="top"><![endif]-->',
+    );
+    expect(outlook).toContain('<!--[if mso]></td><td width="291" valign="top"><![endif]-->');
+    const opened = outlook.match(/<!--\[if mso\]><table /g)?.length ?? 0;
+    const closed = outlook.match(/<!--\[if mso\]><\/td><\/tr><\/table><!\[endif\]-->/g)?.length;
+    expect(opened).toBeGreaterThan(1);
+    expect(closed).toBe(opened);
+  });
+
+  it("its icons are PNG twice the size they are shown at (npm run email:icons)", async () => {
+    for (const path of Object.values(EMAIL_ICONS)) {
+      const meta = await sharp(readFileSync(join(process.cwd(), "public", path))).metadata();
+      expect(meta.format).toBe("png");
+      expect(meta.width).toBe(EMAIL_ICON_SIZE * 2);
+      expect(meta.height).toBe(EMAIL_ICON_SIZE * 2);
+      expect(meta.hasAlpha).toBe(true);
+    }
   });
 });
 

@@ -416,7 +416,7 @@ test.describe("/tarifs (base de seed)", () => {
     // The daily limits of the assistant and Cédric's wording (DECISIONS.md 2026-12-13).
     await expect(plans.nth(0)).toContainText("10 questions par jour");
     await expect(plans.nth(0)).toContainText("Envoi sécurisé de votre dossier à votre notaire");
-    await expect(plans.nth(1)).toContainText("Assistant IA : 100 questions par jour");
+    await expect(plans.nth(1)).toContainText("Assistant IA : 100 questions par jour pour ce bien");
     await expect(plans.nth(1)).toContainText(
       "Aide à la compréhension des informations figurant dans les offres reçues",
     );

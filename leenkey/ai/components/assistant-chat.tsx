@@ -9,6 +9,7 @@ import { Composer } from "@/components/shared/composer";
 import { ChangeBlock, ConfirmActionCard } from "@/components/shared/confirm-action-card";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { MessageBubble } from "@/components/shared/message-bubble";
+import { Select } from "@/components/shared/select";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { offerFormPath } from "@/leenkey/offers/paths";
 import { visitDateTime } from "@/leenkey/visits/dates";
@@ -18,6 +19,14 @@ import { cn } from "@/lib/utils";
 import { ASSISTANT_MESSAGE_MAX, type AssistantContext } from "@/lib/validations/assistant";
 import { assistantHelp, confirmToolCall, declineToolCall, type AssistantHelp } from "../actions";
 import { actionPreview, type ActionPreview } from "../previews";
+import {
+  afterTurn,
+  choosesProperty,
+  quotaCounter,
+  remainingOn,
+  type AssistantQuota,
+  type CounterInput,
+} from "../quota-counter";
 import { SHOWN_DOCUMENTS_MAX, shownDocuments, shownListings, type ShownDocuments } from "../shown";
 import { readEvents, type StreamEvent } from "../stream-events";
 import { AssistantListings } from "./assistant-listings";
@@ -206,7 +215,7 @@ export function AssistantChat({
   initial,
   layout,
   className,
-  onRemainingChange,
+  onQuotaChange,
 }: {
   context: AssistantContext;
   /** The property the conversation is about, for a new conversation. */
@@ -224,7 +233,7 @@ export function AssistantChat({
   layout: "panel" | "page";
   className?: string;
   /** The messages left today, as they change: kept for a new conversation. */
-  onRemainingChange?: (remaining: number | null | undefined) => void;
+  onQuotaChange?: (quota: AssistantQuota | undefined) => void;
 }) {
   const router = useRouter();
   const [items, setItems] = useState<ChatItem[]>(initial.items);
@@ -235,12 +244,41 @@ export function AssistantChat({
   /** The tool being run, for what « reading » says (the documents shared, L3-07). */
   const [readingTool, setReadingTool] = useState<string | null>(null);
   /**
-   * The messages left today (DECISIONS.md 2026-12-13): one less for each turn
-   * the server accepts (a message, a turn going on after a confirmation);
-   * none left, the message of the limit at once.
+   * The messages left today (DECISIONS.md 2026-12-13): one less on its count
+   * for each turn the server accepts (a message, a turn going on after a
+   * confirmation); none left, the message of the limit at once. The count of
+   * the account, or of a property under a paid plan (2026-12-17): the
+   * property of the conversation, or the one the seller chooses here when it
+   * is about none and they have several (../quota-counter.ts, as the server).
    */
-  const [remaining, setRemaining] = useState(initial.remaining);
-  const [error, setError] = useState<ChatError | null>(initial.remaining === 0 ? "quota" : null);
+  const [quota, setQuota] = useState(initial.quota);
+  /** The property of the conversation: read with it, or the one of the page it started on. */
+  const [about, setAbout] = useState<string | null>(
+    context === "buyer" ? null : initial.conversationId ? (initial.propertyId ?? null) : propertyId,
+  );
+  const [chosen, setChosen] = useState<string | null>(null);
+  const counterInput = (choice: string | null): CounterInput => {
+    const paid = quota?.properties.map((property) => property.id) ?? [];
+    return {
+      context,
+      // Before the conversation exists, the property of the page it will be about.
+      about: context === "buyer" ? null : conversationId ? about : propertyId,
+      chosen: choice ?? paid[0] ?? null,
+      paid,
+    };
+  };
+  const [error, setError] = useState<ChatError | null>(() =>
+    remainingOn(initial.quota, quotaCounter(counterInput(null))) === 0 ? "quota" : null,
+  );
+  const input = counterInput(chosen);
+  /** The seller chooses the property whose count the next message uses. */
+  const choosing = choosesProperty(input);
+  const counter = quotaCounter(input);
+  const remaining = remainingOn(quota, counter);
+  const counted =
+    counter?.kind === "property" && (quota?.properties.length ?? 0) > 1
+      ? quota?.properties.find((property) => property.id === counter.propertyId)
+      : undefined;
   const [answering, setAnswering] = useState<string | null>(null);
   /** « Écrire à l'équipe Leenkey », at the daily limit: the request written by the person. */
   const [request, setRequest] = useState<"closed" | "open" | "sent">("closed");
@@ -278,8 +316,16 @@ export function AssistantChat({
   useEffect(() => () => pending.current?.abort(), []);
 
   useEffect(() => {
-    onRemainingChange?.(remaining);
-  }, [onRemainingChange, remaining]);
+    onQuotaChange?.(quota);
+  }, [onQuotaChange, quota]);
+
+  /** Another property chosen: the message of the limit follows what is left on its count. */
+  function choose(propertyId: string) {
+    setChosen(propertyId);
+    const left = remainingOn(quota, quotaCounter(counterInput(propertyId)));
+    if (left === 0) setError("quota");
+    else if (error === "quota") setError(null);
+  }
 
   const buyer = context === "buyer";
   const atLimit = error === "quota";
@@ -420,7 +466,12 @@ export function AssistantChat({
       const response = await fetch("/api/ai/chat", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        // The property chosen for the count, checked by the server.
+        body: JSON.stringify(
+          choosing && counter?.kind === "property"
+            ? { ...body, quotaPropertyId: counter.propertyId }
+            : body,
+        ),
         signal: controller.signal,
       });
       if (!response.ok || !response.body) {
@@ -429,11 +480,13 @@ export function AssistantChat({
           typeof data === "object" && data !== null && "error" in data ? String(data.error) : "";
         const refused = response.status === 401 ? "auth" : (ERROR_OF[code] ?? "unavailable");
         setError(refused);
-        if (refused === "quota") setRemaining((left) => (typeof left === "number" ? 0 : left));
+        if (refused === "quota" && counter) {
+          setQuota((current) => current && afterTurn(current, counter, "limit"));
+        }
         return "rejected";
       }
-      // Accepted: counted against the limit of the day.
-      setRemaining((left) => (typeof left === "number" ? Math.max(0, left - 1) : left));
+      // Accepted: counted against the limit of the day of its count.
+      if (counter) setQuota((current) => current && afterTurn(current, counter, "accepted"));
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       let buffer = "";
       for (;;) {
@@ -475,6 +528,8 @@ export function AssistantChat({
       { id: newId(), kind: "user", text: message },
     ]);
     field.current?.focus();
+    // The conversation opens about the property of the page.
+    if (!conversationId && !buyer) setAbout(propertyId);
     const outcome = await stream({
       context,
       conversationId,
@@ -745,9 +800,28 @@ export function AssistantChat({
             />
           ) : null}
           {request === "sent" ? <InlineAlert tone="success">{t.request.sent}</InlineAlert> : null}
+          {/* Several paid properties, the conversation about none: the seller chooses its count. */}
+          {choosing && quota ? (
+            <Select
+              label={t.quotaProperty}
+              compact
+              value={counter?.kind === "property" ? counter.propertyId : ""}
+              onChange={(event) => choose(event.target.value)}
+              disabled={streaming}
+              containerClassName="max-w-sm"
+            >
+              {quota.properties.map((property) => (
+                <option key={property.id} value={property.id}>
+                  {property.name}
+                </option>
+              ))}
+            </Select>
+          ) : null}
           {/* Discreet, near the field; none left: the message of the limit says it. */}
           {typeof remaining === "number" && remaining > 0 ? (
-            <p className="text-lk-micro text-lk-ink-3 tabular">{t.remaining(remaining)}</p>
+            <p className="text-lk-micro text-lk-ink-3 tabular">
+              {counted ? t.remainingFor(remaining, counted.name) : t.remaining(remaining)}
+            </p>
           ) : null}
           <p className="text-lk-micro text-lk-ink-3">
             {t.disclaimer}{" "}

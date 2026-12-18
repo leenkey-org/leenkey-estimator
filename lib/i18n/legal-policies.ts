@@ -361,7 +361,7 @@ const salesSections: readonly LegalSection[] = [
         "une aide à la compréhension des informations figurant dans les offres reçues\u00A0;",
         "une aide à la préparation et à l'organisation des documents\u00A0;",
         "l'assistant étendu\u00A0: l'analyse complète des documents déposés (synthèse, points d'attention, incohérences entre les pièces) et des réponses aux questions des acquéreurs à partir des documents que le client a choisi de leur partager\u00A0;",
-        "l'assistant, dans la limite de 100 questions par jour\u00A0;",
+        "l'assistant, dans la limite de 100 questions par jour pour ce bien\u00A0;",
         "un rendez-vous initial de 30 minutes et 4 interventions personnalisées de 20 minutes.",
       ),
       sub(`Sérénité, 1${S}500${S}€ par bien, pour 12 mois`),
@@ -388,15 +388,30 @@ const salesSections: readonly LegalSection[] = [
       para(
         "L'analyse automatique des documents est une aide à la lecture\u00A0: elle peut être incomplète ou inexacte, et ne remplace ni le diagnostiqueur, ni le notaire, ni un conseil juridique. En formule Autonomie, chaque document déposé fait l'objet d'une lecture rapide (type, date, fin de validité)\u00A0; l'analyse complète est comprise dans les formules Accompagné et Sérénité. Les analyses déjà réalisées restent consultables si la formule change. Aucune pièce d'identité n'est transmise à l'assistant.",
       ),
+      // The daily limits per property, as written by Cédric (DECISIONS.md 2026-12-17), word for word.
       para(
-        "À la date des présentes CGV, l'assistant répond à 10 questions par jour pour un compte vendeur dont aucun bien n'est sous formule payante (20 lorsque le compte est aussi acquéreur), et à 100 questions par jour dès qu'au moins un bien du compte est sous formule Accompagné ou Sérénité\u00A0: la limite s'apprécie par compte, pour l'ensemble de ses biens.",
+        "À la date des présentes CGV, les limites quotidiennes d'utilisation de l'assistant sont définies selon la formule associée à chaque bien immobilier.",
+      ),
+      sub("Formule Autonomie"),
+      para(
+        "Le client bénéficie de 10 questions par jour pour l'ensemble de ses biens relevant de la formule Autonomie. Cette limite est portée à 20 questions par jour lorsque le client dispose également d'un espace acquéreur.",
+      ),
+      sub("Formules Accompagné et Sérénité"),
+      para(
+        "Chaque bien bénéficiant d'une formule payante dispose d'un quota individuel de 100 questions par jour, pendant toute la durée de la formule souscrite.",
+      ),
+      para(
+        "Lorsqu'un client souscrit plusieurs formules payantes pour des biens distincts, chaque bien conserve son propre quota, indépendamment des autres biens rattachés au même compte.",
+      ),
+      para(
+        "Les quotas ne sont ni transférables entre les biens ni reportables d'un jour sur l'autre. Les fonctionnalités d'analyse approfondie des documents restent exclusivement accessibles pour les biens bénéficiant d'une formule payante.",
       ),
       para(
         "Les limites d'utilisation applicables aux formules payantes sont celles présentées au client lors de sa souscription. Elles sont maintenues pendant toute la durée de la formule souscrite. Toute modification des quotas s'applique aux nouvelles souscriptions et aux renouvellements, sous réserve des dispositions légales applicables.",
       ),
       sub("Envoi du dossier au notaire"),
       para(
-        "Dans toutes les formules, le client choisit les documents qu'il transmet et le notaire destinataire. Leenkey envoie au notaire un email accompagné d'un lien personnel, valable 30 jours, qui lui permet de consulter et de télécharger les pièces, une à une ou ensemble. Lorsqu'une offre a été acceptée, cet email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées des parties. Le client peut compléter le dossier après l'envoi\u00A0; le notaire en est alors informé. En formule Sérénité, l'envoi suit la vérification du dossier par l'équipe Leenkey.",
+        "Dans toutes les formules, le client choisit les documents qu'il transmet et le notaire destinataire. Leenkey envoie au notaire un email accompagné d'un lien personnel, valable 30 jours, qui lui permet de consulter et de télécharger les pièces, une à une ou ensemble. Lorsqu'une offre a été acceptée, elle est jointe automatiquement au dossier et cet email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées des parties. Le client peut compléter le dossier après l'envoi\u00A0; le notaire en est alors informé, et le même lien reste valable 30 jours à compter de chaque ajout. En formule Sérénité, l'envoi suit la vérification du dossier par l'équipe Leenkey.",
       ),
       para(
         "Le client peut couper l'accès à tout moment et voit quand le dossier a été consulté. La révocation du lien interrompt immédiatement les accès ultérieurs au dossier. Les documents déjà téléchargés par le destinataire restent en sa possession. Le client demeure responsable de la sélection des documents transmis et de l'exactitude des coordonnées du destinataire. Leenkey ne transmet pas de pièce sans l'accord du client et n'intervient pas dans le travail du notaire.",
@@ -550,14 +565,82 @@ const salesSections: readonly LegalSection[] = [
     id: "conformite",
     title: "14. Garantie légale de conformité",
     blocks: [
+      sub("14.1. Champ d'application"),
       para(
-        "Lorsque les règles applicables aux contenus et services numériques s'appliquent, le client consommateur bénéficie de la garantie légale de conformité\u00A0: mise en conformité, réduction du prix ou résolution du contrat, dans les conditions prévues par la loi, et mises à jour nécessaires au maintien de la conformité. Les présentes CGV ne limitent pas ces droits.",
+        "Conformément aux articles L. 224-25-1 à L. 224-25-31 du Code de la consommation, le client consommateur bénéficie de la garantie légale de conformité applicable aux contenus et services numériques fournis par LEENKEY dans le cadre des formules Accompagné et Sérénité.",
       ),
-      // The regulatory box of the Code de la consommation for digital
-      // contents and services (annex D. 211-3 / D. 211-4) is added once its
-      // official wording is provided by Cédric or his lawyer (Légifrance
-      // refuses automated fetches; never written from memory): Q110 of
-      // DECISIONS.md.
+      para(
+        "Cette garantie couvre notamment les fonctionnalités numériques comprises dans la formule souscrite, les outils de gestion de la vente, l'assistant d'intelligence artificielle, l'analyse automatisée des documents et les services de transmission sécurisée du dossier au notaire.",
+      ),
+      para(
+        "Elle s'applique sans préjudice des autres droits reconnus au consommateur par les dispositions légales en vigueur.",
+      ),
+      sub("14.2. Garantie légale de conformité des contenus et services numériques"),
+      // The box as written by Cédric (2026-12-17, DECISIONS.md Q110): his text, word for word.
+      {
+        kind: "box",
+        lines: [
+          [{ strong: "GARANTIE LÉGALE DE CONFORMITÉ" }],
+          [
+            "Le consommateur bénéficie de la garantie légale de conformité en cas de défaut apparaissant pendant une durée de 12 mois, augmentée, le cas échéant, de la période comprise entre la validation du paiement et le début de l'accompagnement du conseiller, conformément à l'article 7 des présentes conditions générales de vente.",
+          ],
+          [
+            "Cette garantie prend effet dès la mise à disposition des services numériques. Pendant cette période, le consommateur doit uniquement établir l'existence du défaut de conformité, sans avoir à démontrer sa date d'apparition.",
+          ],
+          [
+            "LEENKEY est tenue de fournir les mises à jour nécessaires au maintien de la conformité des contenus et services numériques pendant toute la période contractuelle de fourniture des services numériques définie au premier alinéa du présent encadré.",
+          ],
+          [
+            "Le consommateur est en droit d'obtenir gratuitement la mise en conformité du contenu ou du service numérique, sans retard injustifié ni inconvénient majeur.",
+          ],
+          [
+            "Il peut obtenir une réduction du prix tout en conservant le contenu ou le service numérique, ou demander la résolution du contrat et le remboursement des sommes auxquelles il a droit, dans les situations suivantes.",
+          ],
+          ["1. LEENKEY refuse de procéder à la mise en conformité."],
+          ["2. La mise en conformité intervient avec un retard injustifié."],
+          ["3. La mise en conformité occasionne des frais pour le consommateur."],
+          ["4. La mise en conformité entraîne un inconvénient majeur pour le consommateur."],
+          ["5. Le défaut persiste malgré une tentative de mise en conformité de LEENKEY."],
+          [
+            "Lorsque le défaut présente une gravité suffisante, le consommateur peut immédiatement demander une réduction du prix ou la résolution du contrat, sans solliciter préalablement une mise en conformité.",
+          ],
+          [
+            "Lorsque le contrat prévoit le paiement d'un prix, un défaut de conformité mineur ne permet pas d'obtenir sa résolution.",
+          ],
+          [
+            "Toute indisponibilité du contenu ou du service numérique liée à sa remise en conformité suspend la durée de garantie restant à courir jusqu'au rétablissement de sa conformité.",
+          ],
+          [
+            "Ces droits résultent des articles L. 224-25-1 à L. 224-25-31 du Code de la consommation.",
+          ],
+          [
+            "Le professionnel qui entrave de mauvaise foi l'exercice de la garantie légale de conformité s'expose à une amende civile pouvant atteindre 300\u00A0000 euros, dont le montant peut être porté à 10\u00A0% du chiffre d'affaires annuel moyen, conformément à l'article L. 242-18-1 du Code de la consommation.",
+          ],
+          [
+            "Le consommateur bénéficie également de la garantie légale des vices cachés prévue aux articles 1641 à 1649 du Code civil. Il dispose d'un délai de deux ans à compter de la découverte du vice pour exercer ses droits. Il peut obtenir une réduction du prix en conservant le contenu ou le service numérique, ou un remboursement intégral en renonçant à celui-ci.",
+          ],
+        ],
+      },
+      sub("14.3. Modalités de mise en œuvre des garanties légales"),
+      para(
+        "Pour toute demande relative à la mise en œuvre des garanties légales, le consommateur peut contacter LEENKEY aux coordonnées suivantes.",
+      ),
+      {
+        kind: "box",
+        lines: [
+          [{ strong: "LEENKEY – SASU" }],
+          ["36 rue Pierre Brossolette"],
+          ["91360 Épinay-sur-Orge – France"],
+          ["Téléphone\u00A0: 06\u00A013\u00A084\u00A054\u00A051"],
+          ["Courriel\u00A0: ", email],
+        ],
+      },
+      para(
+        "Afin de faciliter le traitement de sa demande, le consommateur est invité à préciser la formule souscrite, le bien immobilier concerné et la nature du dysfonctionnement rencontré.",
+      ),
+      para(
+        "Aucune disposition des présentes conditions générales de vente ne peut avoir pour effet de supprimer, de restreindre ou d'écarter les garanties légales dont bénéficie le consommateur.",
+      ),
     ],
   },
   {
@@ -621,7 +704,7 @@ const salesSections: readonly LegalSection[] = [
 ];
 
 export const salesTermsText = {
-  updated: "En vigueur depuis le 14 décembre 2026",
+  updated: "En vigueur depuis le 17 décembre 2026",
   toc: "Sommaire",
   sections: salesSections,
 } as const;
@@ -721,7 +804,8 @@ const privacySections: readonly LegalSection[] = [
       ),
       list(
         "Vercel Inc. (États-Unis)\u00A0: hébergement du site, serveurs de calcul à Paris, et mesure d'audience sans cookie (Vercel Web Analytics).",
-        "Supabase Inc. (États-Unis)\u00A0: base de données, comptes et fichiers\u00A0; données hébergées dans l'Union européenne.",
+        "Supabase Inc. (États-Unis)\u00A0: base de données, comptes et fichiers\u00A0; données hébergées en France (région de Paris), au sein de l'Union européenne.",
+        "GitHub Inc. (États-Unis)\u00A0: sauvegardes quotidiennes de la base de données, chiffrées avant leur dépôt et conservées 14 jours.",
         "Stripe Payments Europe (Irlande)\u00A0: paiement des formules et factures.",
         "Anthropic PBC (États-Unis)\u00A0: modèle d'intelligence artificielle de l'assistant, de l'analyse des documents et de l'analyse de valeur rédigée.",
         "Resend (États-Unis)\u00A0: envoi des emails.",
@@ -732,7 +816,7 @@ const privacySections: readonly LegalSection[] = [
       ),
       sub("Le notaire choisi par le vendeur"),
       para(
-        "Lorsque le vendeur envoie son dossier à son notaire, celui-ci reçoit par email un lien personnel, valable 30 jours, vers les seuls documents que le vendeur a sélectionnés. Lorsqu'une offre a été acceptée, l'email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées du vendeur et des acquéreurs. Chaque ouverture du lien est enregistrée avec sa date, sans adresse IP\u00A0; le vendeur la voit et peut couper l'accès à tout moment. Les documents déjà téléchargés par le notaire restent en sa possession\u00A0; il les traite sous sa propre responsabilité.",
+        "Lorsque le vendeur envoie son dossier à son notaire, celui-ci reçoit par email un lien personnel, valable 30 jours, vers les seuls documents que le vendeur a sélectionnés. Lorsqu'une offre a été acceptée, elle est jointe automatiquement au dossier et l'email résume la vente\u00A0: le bien, le prix accepté, le financement, les conditions suspensives et les coordonnées du vendeur et des acquéreurs. Lorsque le vendeur ajoute des documents après l'envoi, le même lien reste valable 30 jours à compter de chaque ajout. Chaque ouverture du lien est enregistrée avec sa date, sans adresse IP\u00A0; le vendeur la voit et peut couper l'accès à tout moment. Les documents déjà téléchargés par le notaire restent en sa possession\u00A0; il les traite sous sa propre responsabilité.",
       ),
       para(
         "Vos données ne sont jamais vendues. Elles peuvent être communiquées aux autorités dans les cas prévus par la loi.",
@@ -849,9 +933,11 @@ const privacySections: readonly LegalSection[] = [
 ];
 
 export const privacyText = {
+  // 2026-12-17: hosting in France (Paris), the backups (GitHub), the accepted
+  // offer joined to the notary file (DECISIONS.md 2026-12-17).
   // 2026-12-14: the analysis of the documents, the team's access to them, the
   // sending to the notary (DECISIONS.md 2026-12-13).
-  updated: "En vigueur depuis le 14 décembre 2026",
+  updated: "En vigueur depuis le 17 décembre 2026",
   toc: "Sommaire",
   sections: privacySections,
 } as const;
@@ -980,7 +1066,7 @@ const aiSections: readonly LegalSection[] = [
         "Sur la page d'une annonce, le «\u00A0Résumé par l'assistant\u00A0» reprend en deux phrases ce que le vendeur a publié.",
       ),
       para(
-        "L'assistant répond, par compte et par jour, à 10 questions d'un vendeur dont aucun bien n'est sous formule payante, à 100 questions dès qu'un bien du compte est sous formule Accompagné ou Sérénité, et à 20 questions d'un acquéreur\u00A0; un compte vendeur et acquéreur reçoit la limite la plus élevée. Sans compte, 10 questions par jour.",
+        "L'assistant répond, par jour, à 100 questions pour chaque bien sous formule Accompagné ou Sérénité, chaque bien ayant sa propre limite\u00A0; à 10 questions d'un vendeur pour l'ensemble de ses biens en formule Autonomie (20 lorsque le compte est aussi acquéreur)\u00A0; à 20 questions d'un acquéreur. Sans compte, 10 questions par jour.",
       ),
       para(
         "Sur le site, sans compte, il répond à vos questions sur nos formules et vous aide à souscrire, à partir de nos formules et de notre FAQ seulement.",
@@ -1054,7 +1140,8 @@ const aiSections: readonly LegalSection[] = [
 ];
 
 export const aiText = {
+  // 2026-12-17: the daily limits per paid property (DECISIONS.md 2026-12-17).
   // 2026-12-14: the analysis of the documents by plan, the daily limits (DECISIONS.md 2026-12-13).
-  updated: "En vigueur depuis le 14 décembre 2026",
+  updated: "En vigueur depuis le 17 décembre 2026",
   sections: aiSections,
 } as const;

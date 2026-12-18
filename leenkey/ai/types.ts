@@ -1,4 +1,5 @@
 import type { ActionPreview } from "./previews";
+import type { AssistantQuota } from "./quota-counter";
 import type { ShownDocuments, ShownListings } from "./shown";
 
 // The conversation with the assistant as the browser shows it (L1-28).
@@ -27,8 +28,13 @@ export type ChatItem =
 export type AssistantConversation = {
   conversationId: string | null;
   items: ChatItem[];
-  /** Messages left today (DECISIONS.md 2026-12-13); null: no limit; undefined: not read. */
-  remaining?: number | null;
+  /** The property the conversation is about (its count of the day, when it is paid). */
+  propertyId?: string | null;
+  /**
+   * Messages left today (DECISIONS.md 2026-12-13), on the count of the
+   * account and of each paid property (2026-12-17); undefined: not read.
+   */
+  quota?: AssistantQuota;
 };
 
 // The suggestions of the assistant (L1-29): a reply in the messaging, a
