@@ -324,7 +324,7 @@ describe("the summary of the sale", () => {
       ).toEqual([
         ["Prêt immobilier", "248 000 €", "plain"],
         ["Apport personnel", "90 000 €", "plain"],
-        ["Justificatif de financement", "Justificatif vérifié", "success"],
+        ["Justificatif de financement", "Vérifié", "success"],
       ]);
       expect(said.offer?.conditionsLabel).toBe("Conditions suspensives");
       expect(said.offer?.conditions).toBe(
@@ -378,7 +378,7 @@ describe("the summary of the sale", () => {
       });
       expect(said.offer?.columns).toEqual([
         { label: "Financement", value: "Sans prêt", tone: "plain" },
-        { label: "Justificatif de financement", value: "Justificatif fourni", tone: "plain" },
+        { label: "Justificatif de financement", value: "Fourni, non vérifié", tone: "plain" },
       ]);
       expect(said.offer?.conditionsLabel).toBe("Condition suspensive");
       expect(said.offer?.conditions).toBe("Aucune");
@@ -560,7 +560,7 @@ describe("the email to the notary", () => {
     for (const line of [
       "Prêt immobilier : 200 000 €",
       "Apport personnel : 25 000 €",
-      "Justificatif de financement : Justificatif vérifié",
+      "Justificatif de financement : Vérifié",
       "Obtention du prêt immobilier.",
       "L'acquéreur a déclaré ces montants dans son offre. Les déclarations de l'acquéreur et l'acceptation du vendeur ont été horodatées en ligne. Il ne s'agit pas d'une signature électronique qualifiée.",
       "Acquéreur en nom propre",
@@ -571,7 +571,7 @@ describe("the email to the notary", () => {
       expect(text).toContain(line);
     }
     // The status checked in green, the email addresses as links.
-    expect(html).toMatch(/color:#047857[^>]*>Justificatif vérifié/);
+    expect(html).toMatch(/color:#047857[^>]*>Vérifié/);
     expect(html).toContain('href="mailto:vendeur@exemple.fr"');
     expect(html).toContain('href="mailto:acquereur@exemple.fr"');
     expect(text).toContain("Une pièce manque ? Écrivez-nous à contact@leenkey.fr.");

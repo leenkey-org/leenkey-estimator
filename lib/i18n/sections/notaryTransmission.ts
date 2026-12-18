@@ -312,6 +312,14 @@ export const frNotaryTransmission = {
       downPayment: "Apport personnel",
       financing: "Financement",
       proof: "Justificatif de financement",
+      // Under « Justificatif de financement »: the short words of the model
+      // of Cédric (2026-12-18), never « validé » (SPEC-V2 4).
+      proofStatus: {
+        not_provided: "Non renseigné",
+        declared: "Non fourni",
+        document_provided: "Fourni, non vérifié",
+        document_checked: "Vérifié",
+      },
       condition: (count: number) => (count > 1 ? "Conditions suspensives" : "Condition suspensive"),
       conditionLoan: "Obtention du prêt immobilier",
       noCondition: "Aucune",

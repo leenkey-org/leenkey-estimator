@@ -3,7 +3,6 @@ import { legalDate } from "@/leenkey/billing/withdrawal";
 import { acceptanceConditions } from "@/leenkey/offers/document";
 import type { DocumentType } from "@/lib/config/documents";
 import { formatDay, formatHour, formatPrice, formatRooms, formatSurface } from "@/lib/format";
-import { frFinancingStatus } from "@/lib/i18n/sections/financingStatus";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import { frOffer } from "@/lib/i18n/sections/offer";
 import { frPropertyType } from "@/lib/i18n/sections/propertyType";
@@ -12,7 +11,6 @@ import type { NotarySummary } from "./notary-summary";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = {
-  financingStatus: frFinancingStatus,
   notaryTransmission: frNotaryTransmission,
   offer: frOffer,
   propertyType: frPropertyType,
@@ -128,7 +126,7 @@ function offerOf(offer: NonNullable<NotarySummary["offer"]>): NotaryEmailOffer {
     status
       ? {
           label: t.offer.proof,
-          value: fr.financingStatus[status],
+          value: t.offer.proofStatus[status],
           tone: status === "document_checked" ? "success" : "plain",
         }
       : null,
