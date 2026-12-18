@@ -262,17 +262,26 @@ export const frNotaryTransmission = {
     subject: (address: string) => `Dossier de vente — ${address}`,
     // A name that cannot go in an email (it looks like a link).
     someSeller: "Le vendeur",
-    title: "Un dossier de vente vous est transmis",
+    // The layout of Cédric (2026-12-17): the reference in the header, the
+    // card of the property (its address, the button, its key facts), the
+    // validity of the link under it.
+    title: "Dossier de vente",
+    reference: (reference: string) => `Réf.\u00A0${reference}`,
     greeting: (notary: string | null) => (notary ? `Bonjour ${notary},` : "Bonjour,"),
+    // The line the inbox shows after the subject.
     text: (seller: string, address: string, count: number) =>
       `${seller} vous transmet, par Leenkey, le dossier de vente de son bien situé ${address}\u00A0: ${pieces(count)} à consulter et à télécharger.`,
+    intro: (seller: string) =>
+      `${seller} vous transmet le dossier de vente de son bien par l'intermédiaire de Leenkey.`,
     facts: {
-      property: "Bien",
-      seller: "Vendeur",
-      documents: "Pièces",
-      validUntil: "Lien valable jusqu'au",
+      type: "Type de bien",
+      surface: "Surface habitable",
+      rooms: "Pièces",
+      documents: "Documents",
     },
-    action: "Consulter le dossier",
+    action: "Consulter le dossier\u00A0→",
+    validity: (date: string) => `Lien personnel valable 30 jours, jusqu'au ${date}.`,
+    personal: "Merci de ne pas le transférer.",
     summary: "Récapitulatif de la vente",
     piecesTitle: "Les pièces du dossier",
     // « Ajouter des pièces » (DECISIONS.md 2026-12-13): the same link.
@@ -281,14 +290,16 @@ export const frNotaryTransmission = {
       title: "Votre dossier a été complété",
       text: (seller: string, address: string, count: number) =>
         `${seller} a complété, par Leenkey, le dossier de vente de son bien situé ${address}\u00A0: ${pieces(count)} ${count > 1 ? "ajoutées" : "ajoutée"}.`,
+      intro: (seller: string, count: number) =>
+        `${seller} a complété le dossier de vente de son bien par l'intermédiaire de Leenkey\u00A0: ${pieces(count)} ${count > 1 ? "ajoutées" : "ajoutée"}.`,
       added: "Pièces ajoutées",
       replaces: (name: string) => `${name} (remplace la version précédente)`,
       // The token is never stored (DECISIONS.md 2026-12-10): the link of the first email.
       sameLink: (sentOn: string, date: string) =>
-        `Retrouvez-les avec le lien de notre email du ${sentOn}\u00A0: il est désormais valable jusqu'au ${date}. Il est personnel\u00A0: merci de ne pas le transférer.`,
+        sentOn
+          ? `Retrouvez-les avec le lien personnel de notre email du ${sentOn}, désormais valable jusqu'au ${date}.`
+          : `Retrouvez-les avec le lien personnel de notre premier email, désormais valable jusqu'au ${date}.`,
     },
-    validity: (date: string) =>
-      `Le lien est valable 30 jours, jusqu'au ${date}. Il est personnel\u00A0: merci de ne pas le transférer.`,
     missing: `Une pièce manque\u00A0? Écrivez à ${CONTACT}.`,
     why: (seller: string) =>
       `Vous recevez cet email parce que ${seller} vous a indiqué comme notaire pour la vente de son bien sur Leenkey.`,

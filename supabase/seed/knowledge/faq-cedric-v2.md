@@ -457,13 +457,13 @@ Le modèle est différent : le propriétaire reste directement impliqué dans sa
 ## Combien de questions puis-je poser à l'assistant ?
 <!-- audience: both | category: formules -->
 
-L'assistant répond, par compte et par jour :
+L'assistant répond, par jour :
 
-- 10 questions pour un vendeur dont aucun bien n'est sous formule payante (Autonomie) ;
-- 100 questions dès qu'au moins un de vos biens est sous formule Accompagné ou Sérénité ;
+- 100 questions pour chaque bien sous formule Accompagné ou Sérénité : chaque bien a sa propre limite, indépendante de vos autres biens ;
+- 10 questions pour l'ensemble de vos biens en formule Autonomie, 20 si vous avez aussi un espace acquéreur ;
 - 20 questions pour un acquéreur.
 
-Un compte vendeur et acquéreur reçoit la limite la plus élevée. Le compteur repart à zéro chaque nuit.
+Les questions sur un bien sous formule payante sont comptées sur ce bien. Si une question ne porte sur aucun bien et que plusieurs de vos biens sont sous formule payante, vous choisissez dans l'assistant le bien sur lequel elle est comptée. Les limites ne sont ni transférables d'un bien à l'autre ni reportables au lendemain : elles repartent à zéro chaque nuit, à minuit.
 
 En Autonomie, chaque document déposé reçoit une lecture rapide (type, date, fin de validité). Avec Accompagné et Sérénité, l'assistant étendu en fait une analyse complète (synthèse, points d'attention, incohérences entre les pièces) et répond aux questions des acquéreurs à partir des documents que vous leur partagez. Ces outils automatiques sont disponibles dès le paiement de la formule.
 

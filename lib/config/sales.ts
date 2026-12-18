@@ -28,7 +28,10 @@ export const SALES_TERMS = {
   // 'checkout', with its subscription; leenkey/billing/actions.ts refuses a
   // stale one): the orders made before keep theirs, a new order must accept
   // this one.
-  cgvVersion: "2026-12-14",
+  // 2026-12-17: article 14 as written by Cédric, the daily limits of the
+  // assistant per paid property, the accepted offer joined to the notary file
+  // and the link valid 30 days after each addition (DECISIONS.md 2026-12-17).
+  cgvVersion: "2026-12-17",
   /** The CGV for the launch are published (DECISIONS.md 2026-11-09, Q34). */
   cgvFinal: true,
   /** The consumer mediator Leenkey joined (Q32). */

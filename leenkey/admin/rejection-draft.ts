@@ -106,7 +106,7 @@ export async function draftRejectionReason(
 
   const supabase = await createClient();
   // The team has no limit, but each call is counted like the others.
-  const quota = await consumeQuota(supabase, profile, false);
+  const quota = await consumeQuota(supabase, profile);
   if (!quota.ok) return { ok: false, error: quota.error === "quota" ? "quota" : "unavailable" };
 
   const prompt = rejectionPrompt({

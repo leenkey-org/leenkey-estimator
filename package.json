@@ -33,6 +33,7 @@
     "restore": "scripts/restore.sh",
     "guide:pdf": "node scripts/guide-pdf.mjs",
     "email:logo": "node scripts/email-logo.mjs",
+    "email:icons": "node scripts/email-icons.mjs",
     "pdf:logo": "node scripts/pdf-logo.mjs"
   },
   "dependencies": {

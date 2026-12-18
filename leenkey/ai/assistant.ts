@@ -7,7 +7,7 @@ import { findConversation, logResult, logUser, openConversation, readLog } from 
 import { pausedByBreaker } from "@/core/ai/budget";
 import { MODELS } from "@/core/ai/models";
 import { systemPrompt } from "@/core/ai/prompts";
-import { dailyLimit } from "@/core/ai/quotas";
+import { AI_DAILY_LIMITS, dailyLimit } from "@/core/ai/quotas";
 import type { AnyAiTool, ToolContext } from "@/core/ai/tools/types";
 import type { SessionProfile } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -16,7 +16,9 @@ import { buyerFile } from "./buyer-data";
 import { buyerContextText, sellerContextText } from "./context";
 import { freeAssistantPaused } from "./free-pause";
 import { mockModel } from "./mock";
-import { sellerFile, sellerHasPaidPlan } from "./seller-data";
+import { paidPropertyQuotas } from "./quota";
+import { ACCOUNT_COUNTER, quotaCounter, type QuotaCounter } from "./quota-counter";
+import { sellerFile } from "./seller-data";
 import { toolsFor } from "./tools";
 
 // A turn of the assistant of a seller (L1-28) or of a buyer (L2-06), prepared
@@ -54,32 +56,59 @@ export type PrepareError =
 type Prepared = { ok: true; data: PreparedTurn } | ({ ok: false } & PrepareError);
 
 /**
- * Every turn counts against the limit of the day, a message as the turn
- * going on after confirmations (`resume`): each one calls the model. Counted
- * once the turn is known to be valid, before anything is written. The free
- * usage is refused first while the breaker of the month holds (DECISIONS.md
- * 2026-12-13): not counted then.
+ * Every turn counts against a limit of the day, a message as the turn going
+ * on after confirmations (`resume`): each one calls the model. Counted once
+ * the turn is known to be valid, before anything is written, on the count
+ * the message uses (leenkey/ai/quota-counter.ts, DECISIONS.md 2026-12-17):
+ * a property under a paid plan has its own, everything else the account's.
+ * A message on the count of the account is refused first while the breaker
+ * of the month holds (DECISIONS.md 2026-12-13): not counted then; one on a
+ * paid property is never paused.
  */
 export async function consumeQuota(
   supabase: Supabase,
   profile: SessionProfile,
-  hasPaidProperty: boolean,
+  counter: QuotaCounter = ACCOUNT_COUNTER,
 ): Promise<{ ok: true } | ({ ok: false } & PrepareError)> {
-  if (
-    pausedByBreaker(profile.roles, { hasPaidProperty }) &&
-    (await freeAssistantPaused(supabase))
-  ) {
+  const onPaidProperty = counter.kind === "property";
+  if (pausedByBreaker(profile.roles, { onPaidProperty }) && (await freeAssistantPaused(supabase))) {
     return { ok: false, error: "paused" };
   }
-  const limit = dailyLimit(profile.roles, { hasPaidProperty });
+  const limit = onPaidProperty ? AI_DAILY_LIMITS.paidProperty : dailyLimit(profile.roles);
   // No limit (an admin): the largest the function takes, the turn still counted.
-  const quota = await supabase.rpc("ai_quota_consume", { p_limit: limit ?? 2_147_483_647 });
+  const quota = await supabase.rpc("ai_quota_consume", {
+    p_limit: limit ?? 2_147_483_647,
+    ...(onPaidProperty ? { p_property: counter.propertyId } : {}),
+  });
   if (quota.error) {
-    console.error("[ai] quota failed", { user_id: profile.id, code: quota.error.code });
+    console.error("[ai] quota failed", {
+      user_id: profile.id,
+      entity_id: onPaidProperty ? counter.propertyId : undefined,
+      code: quota.error.code,
+    });
     return { ok: false, error: "unavailable" };
   }
   if (!quota.data[0]?.allowed) return { ok: false, error: "quota", limit: limit ?? 0 };
   return { ok: true };
+}
+
+/**
+ * The count of a message of the person (leenkey/ai/quota-counter.ts): their
+ * paid properties read with their session; null when they cannot be read,
+ * "choose" when the seller has several and chose none of them.
+ */
+export async function counterFor(
+  supabase: Supabase,
+  profile: SessionProfile,
+  input: { context: "seller" | "buyer"; about: string | null; chosen?: string | null },
+): Promise<QuotaCounter | "choose" | null> {
+  const admin = profile.roles.includes("admin");
+  if (admin || input.context === "buyer") return ACCOUNT_COUNTER;
+  const paid = await paidPropertyQuotas(supabase, profile);
+  if (!paid) return null;
+  return (
+    quotaCounter({ ...input, paid: paid.map((property) => property.propertyId), admin }) ?? "choose"
+  );
 }
 
 /** The last message of a history holds results of tools not answered yet. */
@@ -93,12 +122,11 @@ const endsWithResults = (messages: readonly Anthropic.MessageParam[]) => {
 };
 
 /**
- * The file of the person in the context of the turn: what counts for their
- * daily limit, the properties a conversation may be about, and the summary
- * given to the model with their message.
+ * The file of the person in the context of the turn: the properties a
+ * conversation may be about, and the summary given to the model with their
+ * message.
  */
 type TurnFile = {
-  hasPaidPlan: boolean;
   owns(propertyId: string): boolean;
   contextText(propertyId: string | null): string;
 };
@@ -106,14 +134,9 @@ type TurnFile = {
 async function turnFile(profile: SessionProfile, request: ChatRequest): Promise<TurnFile | null> {
   const now = new Date();
   if (request.context === "buyer") {
-    // An account that also sells keeps the limit of its plans (core/ai/quotas.ts).
-    const [file, paid] = await Promise.all([
-      buyerFile(profile.id, request.listingId ?? null),
-      profile.roles.includes("seller") ? sellerHasPaidPlan(profile.id) : false,
-    ]);
-    if (!file || paid === null) return null;
+    const file = await buyerFile(profile.id, request.listingId ?? null);
+    if (!file) return null;
     return {
-      hasPaidPlan: paid,
       // A conversation of a buyer is about no property of theirs.
       owns: () => false,
       contextText: () => buyerContextText({ firstName: profile.firstName, now, file }),
@@ -122,7 +145,6 @@ async function turnFile(profile: SessionProfile, request: ChatRequest): Promise<
   const file = await sellerFile(profile.id);
   if (!file) return null;
   return {
-    hasPaidPlan: file.hasPaidPlan,
     owns: (propertyId) => file.properties.some((property) => property.id === propertyId),
     contextText: (propertyId) =>
       sellerContextText({
@@ -169,6 +191,20 @@ export async function prepareTurn(
     },
   });
 
+  // The count of the message: the property of the conversation, or the one chosen.
+  const consumeOn = async (
+    property: string | null,
+  ): Promise<{ ok: true } | ({ ok: false } & PrepareError)> => {
+    const counter = await counterFor(supabase, profile, {
+      context,
+      about: property,
+      chosen: request.quotaPropertyId ?? null,
+    });
+    if (!counter) return { ok: false, error: "unavailable" };
+    if (counter === "choose") return { ok: false, error: "invalid" };
+    return consumeQuota(supabase, profile, counter);
+  };
+
   if ("resume" in request) {
     // Going on after confirmations: the history ends with their results, not yet answered.
     if (!conversationId) return { ok: false, error: "not_found" };
@@ -177,7 +213,7 @@ export async function prepareTurn(
     const history = buildHistory(log.data, { maxTurns: HISTORY_TURNS });
     if (history.pending.length > 0) return { ok: false, error: "pending" };
     if (!endsWithResults(history.messages)) return { ok: false, error: "nothing" };
-    const quota = await consumeQuota(supabase, profile, file.hasPaidPlan);
+    const quota = await consumeOn(about);
     return quota.ok ? ready(history) : quota;
   }
 
@@ -186,7 +222,7 @@ export async function prepareTurn(
     if (request.conversationId) about = null;
     else return { ok: false, error: "invalid" };
   }
-  const quota = await consumeQuota(supabase, profile, file.hasPaidPlan);
+  const quota = await consumeOn(about);
   if (!quota.ok) return quota;
 
   if (!conversationId) {

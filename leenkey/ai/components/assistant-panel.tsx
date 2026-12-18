@@ -15,6 +15,7 @@ import { ROUTES } from "@/leenkey/navigation/spaces";
 import { frAssistant } from "@/lib/i18n/sections/assistant";
 import { cn } from "@/lib/utils";
 import { loadAssistantConversation } from "../actions";
+import type { AssistantQuota } from "../quota-counter";
 import type { AssistantConversation } from "../types";
 import { AssistantChat } from "./assistant-chat";
 
@@ -53,7 +54,7 @@ export function AssistantPanel({ roles }: { roles: readonly string[] }) {
   const [loaded, setLoaded] = useState<Loaded>({ status: "idle" });
   const [chat, setChat] = useState(0);
   // The messages left today, kept for a new conversation (DECISIONS.md 2026-12-13).
-  const remaining = useRef<number | null | undefined>(undefined);
+  const quota = useRef<AssistantQuota | undefined>(undefined);
 
   // The assistant of the space, for an account that has its role.
   const context = space === "seller" || space === "buyer" ? space : null;
@@ -78,7 +79,7 @@ export function AssistantPanel({ roles }: { roles: readonly string[] }) {
   const startOver = () => {
     setLoaded({
       status: "ready",
-      conversation: { conversationId: null, items: [], remaining: remaining.current },
+      conversation: { conversationId: null, items: [], quota: quota.current },
     });
     setChat((current) => current + 1);
   };
@@ -134,8 +135,8 @@ export function AssistantPanel({ roles }: { roles: readonly string[] }) {
                 context === "seller" ? pageProperty(pathname, searchParams.get("bien")) : null
               }
               initial={loaded.conversation}
-              onRemainingChange={(left) => {
-                remaining.current = left;
+              onQuotaChange={(left) => {
+                quota.current = left;
               }}
             />
           ) : loaded.status === "error" ? (
