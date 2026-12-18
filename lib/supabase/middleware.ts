@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { assuranceOf, mfaStep } from "@/core/auth/mfa";
 import type { Database } from "@/types/database";
 import { sessionCookieOptions } from "./config";
 
@@ -15,16 +16,20 @@ export function hasAuthCookie(request: NextRequest): boolean {
 /**
  * Refreshes the session and returns the user id (null when signed out) with
  * the response to send on, which carries the refreshed cookies and the
- * forwarded request headers.
+ * forwarded request headers. `mfaPending`: the account has two-factor
+ * authentication and this session has not given its code yet (DECISIONS.md
+ * 2026-12-18); read from Supabase Auth only, never from the API.
  */
 export async function updateSession(
   request: NextRequest,
   forwardedHeaders: (request: NextRequest) => Headers,
-): Promise<{ response: NextResponse; userId: string | null }> {
+): Promise<{ response: NextResponse; userId: string | null; mfaPending: boolean }> {
   let response = NextResponse.next({ request: { headers: forwardedHeaders(request) } });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key || !hasAuthCookie(request)) return { response, userId: null };
+  if (!url || !key || !hasAuthCookie(request)) {
+    return { response, userId: null, mfaPending: false };
+  }
 
   const supabase = createServerClient<Database>(url, key, {
     cookieOptions: sessionCookieOptions(),
@@ -43,5 +48,13 @@ export async function updateSession(
   });
   // getUser() checks the token with Supabase Auth (getSession() would trust the cookie).
   const { data } = await supabase.auth.getUser();
-  return { response, userId: data.user?.id ?? null };
+  if (!data.user) return { response, userId: null, mfaPending: false };
+  // The token getUser() has just checked: only its level is read here.
+  const { data: stored } = await supabase.auth.getSession();
+  const assurance = assuranceOf(stored.session?.access_token, data.user.factors);
+  return {
+    response,
+    userId: data.user.id,
+    mfaPending: mfaStep(assurance, { mandatory: false }) === "verify",
+  };
 }

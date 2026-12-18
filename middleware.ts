@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAuthorized, isExemptPath } from "@/core/auth/basic-auth";
+import { mfaExemptPath, mfaVerifyPath } from "@/core/auth/mfa";
 import { loginPath } from "@/core/auth/next-path";
 import { isProtectedPath } from "@/leenkey/auth/routes";
 import { appEnv } from "@/lib/env";
@@ -44,10 +45,21 @@ export async function middleware(request: NextRequest) {
       return headers;
     });
     response = session.response;
-    if (!session.userId && isProtectedPath(pathname)) {
-      const redirect = NextResponse.redirect(
-        new URL(loginPath(`${pathname}${search}`), request.url),
-      );
+    // A session that owes the code of its authenticator app (DECISIONS.md
+    // 2026-12-18) opens no page but the verification step, public pages
+    // included: the API refuses it, they would show errors. Pages only: a
+    // server action (POST) is refused by the session helpers and the database.
+    const owesCode =
+      session.mfaPending &&
+      (request.method === "GET" || request.method === "HEAD") &&
+      !mfaExemptPath(pathname);
+    const target = owesCode
+      ? mfaVerifyPath(`${pathname}${search}`)
+      : !session.userId && isProtectedPath(pathname)
+        ? loginPath(`${pathname}${search}`)
+        : null;
+    if (target) {
+      const redirect = NextResponse.redirect(new URL(target, request.url));
       for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
       response = redirect;
     }

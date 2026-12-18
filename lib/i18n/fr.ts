@@ -7,6 +7,7 @@ import { frEnv } from "./sections/env";
 import { frFormat } from "./sections/format";
 import { frField } from "./sections/field";
 import { frAuth } from "./sections/auth";
+import { frTwoFactor } from "./sections/twoFactor";
 import { frSpaces } from "./sections/spaces";
 import { frAccount } from "./sections/account";
 import { frSaleDashboard } from "./sections/saleDashboard";
@@ -65,6 +66,7 @@ export const fr = {
   format: frFormat,
   field: frField,
   auth: frAuth,
+  twoFactor: frTwoFactor,
   spaces: frSpaces,
   account: frAccount,
   saleDashboard: frSaleDashboard,
