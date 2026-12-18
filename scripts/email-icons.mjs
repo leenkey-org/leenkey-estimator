@@ -1,11 +1,11 @@
-// The small icons of the email to the notary (Cédric, 2026-12-17): drawn as
-// PNG, since most mail clients (Gmail, Outlook) show no SVG. Twice the size
-// they are shown at (EMAIL_ICONS in emails/notary-file.tsx), in the indigo of
-// the brand (#4338CA), on a transparent background. Decorative: the email
-// shows them with alt="" and reads the same when images are blocked.
+// The small icons the email to the notary showed from 2026-12-17 to
+// 2026-12-18: drawn as PNG, since most mail clients (Gmail, Outlook) show no
+// SVG. Twice the size they were shown at (20 px), in the indigo of the brand
+// (#4338CA), on a transparent background. The email no longer shows them
+// (the layout of Cédric of 2026-12-18); the files stay in public/emails for
+// the emails already sent, which load them from the site.
 //
 // Regenerate after a change of an icon: npm run email:icons
-// (tests/unit/sale-file/notary-transmission.test.ts checks the files and their size).
 
 import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

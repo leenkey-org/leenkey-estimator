@@ -1,45 +1,49 @@
-import type { CSSProperties, ReactNode } from "react";
-import { Button, Img, Text } from "@react-email/components";
-import type { SummarySection } from "@/leenkey/sale-file/notary-summary";
-import { formatSurface } from "@/lib/format";
-import { frEmails } from "@/lib/i18n/sections/emails";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Button, Link, Text } from "@react-email/components";
+import type {
+  NotaryEmailColumn,
+  NotaryEmailParties,
+  NotaryEmailPerson,
+  NotaryEmailPiece,
+  NotaryEmailView,
+} from "@/leenkey/sale-file/notary-email";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import {
-  EmailFacts,
   EmailLayout,
-  EmailList,
   EmailSubheading,
   MsoCell,
   MsoEnd,
   MsoTable,
+  emailLink,
   emailSmallText,
   emailText,
 } from "./components/email-layout";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { emails: frEmails, notaryTransmission: frNotaryTransmission } as const;
+const fr = { notaryTransmission: frNotaryTransmission } as const;
 
 // The sale file a seller sends to their notary (DECISIONS.md 2026-12-10 and
 // 2026-12-13): who sends it, the property, the button to the secure page of
-// the link, its validity of 30 days, the summary of the sale (the model of
-// Cédric) and the names of the pieces (« 01-Offre-d-achat-acceptee-… »,
-// never a title typed by the seller), where to write when a piece is
-// missing. Never a file attached. Completed later (« Ajouter des pièces »):
-// « Votre dossier a été complété », the pieces added, the same link: the
-// token is never stored, so the email sends back to the first one. The
-// notary has no account: no link to notification settings. Sent from
+// the link, its validity of 30 days, the sale and its pieces, where to write
+// when a piece is missing. Never a file attached. Completed later (« Ajouter
+// des pièces »): « Votre dossier a été complété », the pieces added, the same
+// link: the token is never stored, so the email sends back to the first one.
+// The notary has no account: no link to notification settings. Sent from
 // Leenkey, answers to contact@leenkey.fr.
 //
-// The layout of Cédric (2026-12-17): the reference of the property in the
-// header, a card with its address, the button and its key facts, the
-// validity of the link under it; wider on a computer (680 px), in columns.
+// The layout of Cédric (2026-12-18), one block per category, nothing said
+// twice (leenkey/sale-file/notary-email.ts builds what each one says): the
+// reference in the header; the card of the property (its address, its key
+// facts, the accepted price, the button and the validity of the link); the
+// accepted offer and its financing; the parties; the pieces, by their number
+// and the label of their type. Blocks separated by a thin line, each under a
+// title of the same size. 680 px wide on a computer.
 // Hybrid columns: blocks side by side (inline-block, max-width) that wrap
 // one under the other when the screen is narrow, without media query; a
 // media query only lets them take the whole width once stacked, where a
 // client reads it. Outlook on Windows, which reads neither, gets fixed
-// tables in comments (MsoTable, written by withOutlookTables): the same two
-// columns. The icons are hosted PNG (public/emails, npm run email:icons),
-// decorative (alt=""): the email reads the same with images blocked.
+// tables in comments (MsoTable, written by withOutlookTables): the same
+// columns. No image but the logo.
 
 const t = fr.notaryTransmission.email;
 
@@ -47,72 +51,52 @@ const t = fr.notaryTransmission.email;
 const WIDTH = 680;
 const INNER = WIDTH - 2 * 28;
 /** The card of the property: 1 px of border and 20 px of padding on each side. */
-const CARD_COLUMN = (INNER - 2 * 21) / 2;
-const SUMMARY_COLUMN = INNER / 2;
+const CARD_INNER = INNER - 2 * 21;
 const INK = "#0F172A";
 const MUTED = "#5B6880";
 const LINE = "#E2E8F0";
 const PANEL = "#F8FAFC";
+const SUCCESS = "#047857";
 const BUTTON_BLUE = "#2563EB";
 const BUTTON_GRADIENT = "linear-gradient(90deg, #2563EB, #7C3AED)";
 const FONT = "Sora, Arial, Helvetica, sans-serif";
 
-/** The icons of the email (public/emails, drawn at twice this size by npm run email:icons). */
-export const EMAIL_ICONS = {
-  pin: "/emails/icon-pin.png",
-  home: "/emails/icon-home.png",
-  surface: "/emails/icon-surface.png",
-  rooms: "/emails/icon-rooms.png",
-  documents: "/emails/icon-documents.png",
-  lock: "/emails/icon-lock.png",
-} as const;
-export const EMAIL_ICON_SIZE = 20;
-
 /**
  * Once stacked (under 695 px: the card of 680 px and the margins of the
- * page, 2 × 8 px), the columns take the whole width, where a client reads
- * media queries. Written without spaces after the colons: CSS, not French.
+ * page, 2 × 8 px), the columns take the whole width, lose their gutters and
+ * read from the left, where a client reads media queries. Written without
+ * spaces after the colons: CSS, not French.
  */
 const HEAD_STYLE = [
   "@media only screen and (max-width:695px){",
   ".lk-col{max-width:100%!important}",
-  ".lk-col-start,.lk-col-end{padding-left:0!important;padding-right:0!important}",
+  ".lk-cell{padding-left:0!important;padding-right:0!important;border-left:0!important;text-align:left!important}",
+  ".lk-btn{display:block!important}",
   "}",
 ].join("");
-export type NotaryFileProperty = {
-  /** « 63 rue du Mauregard ». */
-  street: string | null;
-  /** « 91360 Épinay-sur-Orge ». */
-  place: string | null;
-  /** « Maison »; null when unknown. */
-  type: string | null;
-  surfaceM2: number | null;
-  rooms: number | null;
-  /** « LK-0015 », the reference of the listing. */
-  reference: string | null;
-};
+
+/** A piece of the list; `replaces` for one added in place of an earlier version. */
+export type NotaryFileEmailPiece = Omit<NotaryEmailPiece, "id"> & { replaces?: boolean };
 
 export type NotaryFileEmailProps = {
   /** « Maître Claire Durand », as the seller entered it. */
   notaryName: string | null;
   /** « Alice Martin ». */
   sellerName: string;
-  /** « 18 rue de la Gare, 91600 Savigny-sur-Orge »: the line of the inbox. */
+  /** « 18 rue de la Gare, 91600 Savigny-sur-Orge »: the line of the inbox, the card without a summary. */
   address: string;
-  /** The property of the card; without it, the address alone. */
-  property?: NotaryFileProperty | null;
+  /** What the email says of the sale (notaryEmailView). */
+  view: NotaryEmailView;
   count: number;
   /** « 9 janvier 2027 ». */
   validUntil: string;
   /** The page of the link; null for a file completed (the link of the first email). */
   url: string | null;
   siteUrl: string;
-  /** The summary of the sale, already safe for an email. */
-  summary?: readonly SummarySection[];
-  /** The names of the pieces, in the order of the file. */
-  pieces?: readonly string[];
-  /** The file completed: the names of the pieces added, the day of the first email. */
-  completed?: { added: readonly string[]; sentOn: string } | null;
+  /** The pieces, in the order of the file. */
+  pieces?: readonly NotaryFileEmailPiece[];
+  /** The file completed: the pieces added, the day of the first email. */
+  completed?: { added: readonly NotaryFileEmailPiece[]; sentOn: string } | null;
 };
 
 /** « Dossier de vente — 18 rue de la Gare, Savigny-sur-Orge ». */
@@ -121,146 +105,412 @@ export const notaryFileSubject = (shortAddress: string) => t.subject(shortAddres
 export const notaryFileCompletedSubject = (shortAddress: string) =>
   t.completed.subject(shortAddress);
 
-/**
- * The sections of the summary on the left on a computer (the property, the
- * price, the financing, the offer); the others (the parties, the notary) on
- * the right: two columns of about the same height.
- */
-const LEFT_SECTIONS = new Set(["property", "price", "financing", "conditions", "offer"]);
-
-function Icon({
-  siteUrl,
-  path,
-  size = EMAIL_ICON_SIZE,
-}: {
-  siteUrl: string;
-  path: string;
-  size?: number;
-}) {
-  return (
-    <Img
-      src={`${siteUrl}${path}`}
-      width={size}
-      height={size}
-      alt=""
-      style={{ display: "block", border: 0 }}
-    />
-  );
-}
+type Cell = { content: ReactNode; align?: "right" };
 
 /**
- * Two columns side by side on a computer, one under the other on a phone
+ * Columns side by side on a computer, one under the other on a phone
  * (hybrid: inline-block blocks of a max-width), in fixed tables for Outlook.
- * `column` is the width of each column on a computer.
+ * `widths` are those of the columns on a computer; `divider` draws a thin
+ * line between them.
  */
 function Columns({
-  column,
-  start,
-  end,
+  widths,
+  cells,
   block,
+  divider = false,
+  valign = "top",
 }: {
-  column: number;
-  start: ReactNode;
-  end: ReactNode;
+  widths: readonly number[];
+  cells: readonly Cell[];
   block: string;
+  divider?: boolean;
+  valign?: "top" | "middle";
 }) {
-  const box: CSSProperties = {
-    display: "inline-block",
-    width: "100%",
-    maxWidth: `${column}px`,
-    verticalAlign: "top",
-    fontSize: "15px",
-    textAlign: "left",
-  };
-  const cell = (side: "start" | "end", content: ReactNode) => (
-    <table
-      role="presentation"
-      width="100%"
-      cellPadding={0}
-      cellSpacing={0}
-      style={{ width: "100%" }}
-    >
-      <tbody>
-        <tr>
-          <td
-            className={`lk-col-${side}`}
-            style={{
-              padding: side === "start" ? "0 12px 0 0" : "0 0 0 12px",
-              fontFamily: FONT,
-              // A long name or address breaks rather than widen its column.
-              overflowWrap: "anywhere",
-              wordBreak: "break-word",
-            }}
-          >
-            {content}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  );
+  const gutter = divider ? 20 : 16;
+  const total = widths.reduce((sum, width) => sum + width, 0);
   return (
     <div data-block={block} style={{ fontSize: 0, lineHeight: 0, textAlign: "left" }}>
-      <MsoTable width={column * 2} first={column} />
-      <div className="lk-col" style={box}>
-        {cell("start", start)}
-      </div>
-      <MsoCell width={column} />
-      <div className="lk-col" style={box}>
-        {cell("end", end)}
-      </div>
+      <MsoTable width={total} first={widths[0] ?? total} />
+      {cells.map((cell, index) => {
+        const width = widths[index] ?? 0;
+        const last = index === cells.length - 1;
+        const style: CSSProperties = {
+          padding: `0 ${last ? 0 : gutter}px 0 ${divider && index > 0 ? gutter : 0}px`,
+          borderLeft: divider && index > 0 ? `1px solid ${LINE}` : undefined,
+          fontFamily: FONT,
+          textAlign: cell.align ?? "left",
+          // A long name or address breaks rather than widen its column.
+          overflowWrap: "anywhere",
+          wordBreak: "break-word",
+        };
+        return (
+          <Fragment key={index}>
+            {index > 0 ? <MsoCell width={width} /> : null}
+            <div
+              className="lk-col"
+              style={{
+                display: "inline-block",
+                width: "100%",
+                maxWidth: `${width}px`,
+                verticalAlign: valign,
+                fontSize: "15px",
+                textAlign: "left",
+              }}
+            >
+              <table
+                role="presentation"
+                width="100%"
+                cellPadding={0}
+                cellSpacing={0}
+                style={{ width: "100%" }}
+              >
+                <tbody>
+                  <tr>
+                    <td className="lk-cell" align={cell.align ?? "left"} style={style}>
+                      {cell.content}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </Fragment>
+        );
+      })}
       <MsoEnd />
     </div>
   );
 }
 
-type CardFact = { icon: string; label: string; value: string };
+const line = (size: number, height: number, more: CSSProperties = {}): CSSProperties => ({
+  margin: 0,
+  fontSize: `${size}px`,
+  lineHeight: `${height}px`,
+  color: INK,
+  ...more,
+});
 
-/** The key facts of the card: an icon, the label, the value on the right. */
-function CardFacts({ siteUrl, facts }: { siteUrl: string; facts: readonly CardFact[] }) {
+/** A label over its value; « Libellé : valeur » in the plain text. */
+function Pair({
+  label,
+  value,
+  size = 16,
+  color = INK,
+}: {
+  label: string;
+  value: string;
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <p style={{ margin: "0 0 14px" }}>
+      <span data-fact="label" style={{ display: "block", ...line(13, 18, { color: MUTED }) }}>
+        {label}
+      </span>
+      <span
+        data-fact="value"
+        style={{
+          display: "block",
+          ...line(size, Math.round(size * 1.35), { marginTop: "2px", fontWeight: 700, color }),
+        }}
+      >
+        {value}
+      </span>
+    </p>
+  );
+}
+
+/** A block of the email: a thin line, its title, what it says. */
+function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <div data-section={id} style={{ padding: "0 0 16px" }}>
+      <div style={{ borderTop: `1px solid ${LINE}`, margin: "0 0 16px" }} />
+      <EmailSubheading>{title}</EmailSubheading>
+      {children}
+    </div>
+  );
+}
+
+/** The button of the card: a compact pill; the whole width once stacked. */
+function CardButton({ href, label }: { href: string; label: string }) {
+  return (
+    <Button
+      href={href}
+      className="lk-btn"
+      style={{
+        display: "inline-block",
+        margin: "0 0 12px",
+        padding: "13px 24px",
+        borderRadius: "999px",
+        backgroundColor: BUTTON_BLUE,
+        backgroundImage: BUTTON_GRADIENT,
+        color: "#FFFFFF",
+        fontFamily: FONT,
+        fontSize: "15px",
+        fontWeight: 700,
+        lineHeight: "20px",
+        textAlign: "center",
+        textDecoration: "none",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {label}
+    </Button>
+  );
+}
+
+/** The card of the property: its address and facts, the accepted price, the button, the link. */
+function Card({
+  view,
+  address,
+  url,
+  access,
+  note,
+}: {
+  view: NotaryEmailView;
+  address: string;
+  url: string | null;
+  access: string;
+  note: string;
+}) {
+  const place = (
+    <div data-block="card-address" style={{ margin: "0 0 16px" }}>
+      <p style={line(20, 28, { fontWeight: 700 })}>{view.street ?? address}</p>
+      {view.street && view.place ? (
+        <p style={line(15, 22, { color: MUTED })}>{view.place}</p>
+      ) : null}
+      {view.facts ? (
+        <p style={line(14, 20, { marginTop: "6px", color: MUTED })}>{view.facts}</p>
+      ) : null}
+    </div>
+  );
+  const price = view.price ? (
+    <div data-block="card-price" style={{ margin: "0 0 16px" }}>
+      <p style={{ margin: 0 }}>
+        <span data-fact="label" style={{ display: "block", ...line(13, 18, { color: MUTED }) }}>
+          {t.acceptedPrice}
+        </span>
+        <span
+          data-fact="value"
+          style={{
+            display: "block",
+            ...line(26, 34, { fontWeight: 700, color: BUTTON_BLUE, whiteSpace: "nowrap" }),
+          }}
+        >
+          {view.price}
+        </span>
+      </p>
+    </div>
+  ) : null;
+  const validity = (
+    <div data-block="validity" style={{ margin: "0 0 4px" }}>
+      <p style={line(15, 22, { fontWeight: 700 })}>{access}</p>
+      <p style={line(13, 19, { marginTop: "2px", color: MUTED })}>{note}</p>
+    </div>
+  );
   return (
     <table
       role="presentation"
       width="100%"
       cellPadding={0}
       cellSpacing={0}
-      data-block="card-facts"
-      style={{ width: "100%", borderCollapse: "collapse" }}
+      data-block="card"
+      style={{
+        width: "100%",
+        margin: "4px 0 12px",
+        borderCollapse: "separate",
+        backgroundColor: PANEL,
+        border: `1px solid ${LINE}`,
+        borderRadius: "16px",
+      }}
     >
       <tbody>
-        {facts.map((fact, index) => {
+        <tr>
+          <td
+            style={{
+              padding: "20px 20px 16px",
+              backgroundColor: PANEL,
+              borderRadius: "16px",
+              fontFamily: FONT,
+            }}
+          >
+            {price ? (
+              <Columns
+                widths={[CARD_INNER - 200, 200]}
+                block="card-columns"
+                cells={[{ content: place }, { content: price, align: "right" }]}
+              />
+            ) : (
+              place
+            )}
+            {url ? (
+              <Columns
+                widths={[236, CARD_INNER - 236]}
+                block="card-action"
+                valign="middle"
+                cells={[
+                  { content: <CardButton href={url} label={t.action} /> },
+                  { content: validity },
+                ]}
+              />
+            ) : (
+              validity
+            )}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+/** The accepted offer: when, how it is financed, its conditions, what these words are worth. */
+function Offer({ offer }: { offer: NonNullable<NotaryEmailView["offer"]> }) {
+  const tone = (column: NotaryEmailColumn) => (column.tone === "success" ? SUCCESS : INK);
+  const third = INNER / 3;
+  return (
+    <Block id="offer" title={t.offer.title}>
+      <Text style={emailText}>{offer.sentence}</Text>
+      {offer.columns.length > 0 ? (
+        <Columns
+          widths={offer.columns.map(() => third)}
+          block="financing"
+          cells={offer.columns.map((column) => ({
+            content: <Pair label={column.label} value={column.value} color={tone(column)} />,
+          }))}
+        />
+      ) : null}
+      <Columns
+        widths={[third, INNER - third]}
+        block="conditions"
+        cells={[
+          {
+            content: (
+              <p style={line(13, 22, { margin: "0 0 2px", color: MUTED })}>
+                {offer.conditionsLabel}
+              </p>
+            ),
+          },
+          { content: <p style={line(15, 22, { margin: "0 0 14px" })}>{offer.conditions}</p> },
+        ]}
+      />
+      <Text style={{ ...emailSmallText, margin: "0 0 4px", color: MUTED }}>{t.offer.note}</Text>
+    </Block>
+  );
+}
+
+function Person({ person }: { person: NotaryEmailPerson }) {
+  return (
+    <div style={{ margin: "0 0 8px" }}>
+      {person.name ? <p style={line(16, 22, { fontWeight: 700 })}>{person.name}</p> : null}
+      {person.email ? (
+        <p style={line(14, 21)}>
+          <Link href={`mailto:${person.email}`} style={{ ...emailLink, fontSize: "14px" }}>
+            {person.email}
+          </Link>
+        </p>
+      ) : null}
+      {person.phone ? <p style={line(14, 21, { color: MUTED })}>{person.phone}</p> : null}
+    </div>
+  );
+}
+
+/** The seller on the left, the buyers on the right, a thin line between them. */
+function Parties({ parties }: { parties: NotaryEmailParties }) {
+  const heading = (text: string) => (
+    <p style={line(13, 18, { margin: "0 0 6px", color: MUTED })}>{text}</p>
+  );
+  const sellers = parties.sellers ? (
+    <div data-party="sellers">
+      {heading(parties.sellers.heading)}
+      {parties.sellers.people.map((person, index) => (
+        <Person key={index} person={person} />
+      ))}
+    </div>
+  ) : null;
+  const buyers = parties.buyers ? (
+    <div data-party="buyers">
+      {heading(parties.buyers.heading)}
+      {parties.buyers.mode ? (
+        <p style={line(14, 21, { margin: "0 0 8px" })}>{parties.buyers.mode}</p>
+      ) : null}
+      {parties.buyers.sci ? (
+        <div style={{ margin: "0 0 12px" }}>
+          {parties.buyers.sci.name ? (
+            <p style={line(16, 22, { fontWeight: 700 })}>{parties.buyers.sci.name}</p>
+          ) : null}
+          {parties.buyers.sci.lines.map((text) => (
+            <p key={text} style={line(14, 21, { color: MUTED })}>
+              {text}
+            </p>
+          ))}
+        </div>
+      ) : null}
+      {parties.buyers.people.map((person, index) => (
+        <Person key={index} person={person} />
+      ))}
+    </div>
+  ) : null;
+  return (
+    <Block id="parties" title={t.parties.title}>
+      {sellers && buyers ? (
+        <Columns
+          widths={[INNER / 2, INNER / 2]}
+          block="parties"
+          divider
+          cells={[{ content: sellers }, { content: buyers }]}
+        />
+      ) : (
+        (sellers ?? buyers)
+      )}
+    </Block>
+  );
+}
+
+/** The pieces: their number, the label of their type, their date on the right when known. */
+function Pieces({ pieces }: { pieces: readonly NotaryFileEmailPiece[] }) {
+  const cell: CSSProperties = { padding: "10px 0", fontFamily: FONT, verticalAlign: "top" };
+  return (
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      data-block="pieces"
+      style={{ width: "100%", margin: "0 0 8px", borderCollapse: "collapse" }}
+    >
+      <tbody>
+        {pieces.map((piece, index) => {
           const border = index > 0 ? `1px solid ${LINE}` : undefined;
-          const cell: CSSProperties = {
-            padding: "11px 0",
-            borderTop: border,
-            fontFamily: FONT,
-            verticalAlign: "middle",
-          };
           return (
-            <tr key={fact.label} data-fact="line">
-              <td width={32} style={{ ...cell, width: "32px" }}>
-                <Icon siteUrl={siteUrl} path={fact.icon} />
+            <tr key={`${piece.number}-${index}`} data-fact="line">
+              <td width={36} data-fact="cell" style={{ ...cell, width: "36px", borderTop: border }}>
+                <span style={line(14, 22, { fontWeight: 700, color: MUTED })}>{piece.number}</span>
               </td>
-              <td style={cell}>
-                <span
-                  data-fact="label"
-                  style={{ fontSize: "14px", lineHeight: "20px", color: MUTED }}
-                >
-                  {fact.label}
-                </span>
+              <td
+                data-fact="cell"
+                style={{
+                  ...cell,
+                  borderTop: border,
+                  overflowWrap: "anywhere",
+                  wordBreak: "break-word",
+                }}
+              >
+                <span style={line(15, 22, { fontWeight: 600 })}>{piece.label}</span>
+                {piece.replaces ? (
+                  <span style={line(13, 22, { color: MUTED })}>
+                    {" · "}
+                    {t.replaced}
+                  </span>
+                ) : null}
               </td>
-              <td align="right" style={{ ...cell, paddingLeft: "12px", textAlign: "right" }}>
-                <span
-                  data-fact="value"
-                  style={{
-                    fontSize: "15px",
-                    lineHeight: "20px",
-                    fontWeight: 700,
-                    color: INK,
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {fact.value}
-                </span>
+              <td
+                align="right"
+                style={{ ...cell, paddingLeft: "12px", borderTop: border, textAlign: "right" }}
+              >
+                {piece.date ? (
+                  <span style={line(14, 22, { color: MUTED, whiteSpace: "nowrap" })}>
+                    {piece.date}
+                  </span>
+                ) : null}
               </td>
             </tr>
           );
@@ -270,259 +520,65 @@ function CardFacts({ siteUrl, facts }: { siteUrl: string; facts: readonly CardFa
   );
 }
 
-/** The address of the card: the street in bold, the postcode and the town under it. */
-function CardAddress({ siteUrl, lines }: { siteUrl: string; lines: readonly string[] }) {
-  const [first, ...rest] = lines;
-  return (
-    <table
-      role="presentation"
-      width="100%"
-      cellPadding={0}
-      cellSpacing={0}
-      data-block="card-address"
-      style={{ width: "100%", margin: "0 0 16px" }}
-    >
-      <tbody>
-        <tr>
-          <td width={32} valign="top" style={{ width: "32px", paddingTop: "3px" }}>
-            <Icon siteUrl={siteUrl} path={EMAIL_ICONS.pin} />
-          </td>
-          <td style={{ fontFamily: FONT }}>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "18px",
-                lineHeight: "26px",
-                fontWeight: 700,
-                color: INK,
-              }}
-            >
-              {first}
-            </p>
-            {rest.map((line) => (
-              <p
-                key={line}
-                style={{ margin: 0, fontSize: "15px", lineHeight: "22px", color: MUTED }}
-              >
-                {line}
-              </p>
-            ))}
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  );
-}
-
-/** The button of the card: a pill of the whole width of its column, 48 px high. */
-function CardButton({ href, label }: { href: string; label: string }) {
-  return (
-    <Button
-      href={href}
-      style={{
-        display: "block",
-        margin: "0 0 16px",
-        padding: "14px 20px",
-        borderRadius: "999px",
-        backgroundColor: BUTTON_BLUE,
-        backgroundImage: BUTTON_GRADIENT,
-        color: "#FFFFFF",
-        fontSize: "16px",
-        fontWeight: 700,
-        lineHeight: "20px",
-        textAlign: "center",
-        textDecoration: "none",
-      }}
-    >
-      {label}
-    </Button>
-  );
-}
-
-/** The validity of the link: a lock, the date in bold, « Merci de ne pas le transférer. ». */
-function Validity({ siteUrl, line }: { siteUrl: string; line: string }) {
-  return (
-    <table
-      role="presentation"
-      width="100%"
-      cellPadding={0}
-      cellSpacing={0}
-      data-block="validity"
-      style={{ width: "100%", margin: "0 0 20px" }}
-    >
-      <tbody>
-        <tr>
-          <td width={32} valign="top" style={{ width: "32px", paddingTop: "2px" }}>
-            <Icon siteUrl={siteUrl} path={EMAIL_ICONS.lock} />
-          </td>
-          <td style={{ fontFamily: FONT }}>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "15px",
-                lineHeight: "22px",
-                fontWeight: 700,
-                color: INK,
-              }}
-            >
-              {line}
-            </p>
-            <p style={{ margin: "2px 0 0", fontSize: "14px", lineHeight: "20px", color: MUTED }}>
-              {t.personal}
-            </p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  );
-}
-
-function SummarySectionBlock({ section }: { section: SummarySection }) {
-  return (
-    <div data-section={section.id}>
-      <Text style={{ ...emailText, margin: "0 0 8px", fontWeight: 700 }}>{section.title}</Text>
-      {section.blocks.map((block, index) =>
-        block.kind === "rows" ? (
-          <EmailFacts key={index} items={block.rows} />
-        ) : block.kind === "list" ? (
-          <EmailList key={index} items={block.items} />
-        ) : block.kind === "subtitle" ? (
-          <Text key={index} style={{ ...emailText, margin: "0 0 8px", fontWeight: 600 }}>
-            {block.text}
-          </Text>
-        ) : (
-          <Text key={index} style={emailSmallText}>
-            {block.text}
-          </Text>
-        ),
-      )}
-    </div>
-  );
-}
-
-/** The summary in two columns on a computer (LEFT_SECTIONS), one under the other on a phone. */
-function Summary({ sections }: { sections: readonly SummarySection[] }) {
-  if (sections.length === 0) return null;
-  const left = sections.filter((section) => LEFT_SECTIONS.has(section.id));
-  const right = sections.filter((section) => !LEFT_SECTIONS.has(section.id));
-  const list = (items: readonly SummarySection[]) =>
-    items.map((section) => <SummarySectionBlock key={section.id} section={section} />);
-  return (
-    <>
-      <div style={{ borderTop: `1px solid ${LINE}`, margin: "4px 0 16px" }} />
-      <EmailSubheading>{t.summary}</EmailSubheading>
-      {left.length > 0 && right.length > 0 ? (
-        <Columns column={SUMMARY_COLUMN} block="summary" start={list(left)} end={list(right)} />
-      ) : (
-        list(sections)
-      )}
-    </>
-  );
-}
-
-/** The facts the card shows, those known only (no surface nor rooms for a plot of land). */
-function cardFacts(property: NotaryFileProperty | null, count: number): CardFact[] {
-  const facts: (CardFact | null)[] = [
-    property?.type ? { icon: EMAIL_ICONS.home, label: t.facts.type, value: property.type } : null,
-    property?.surfaceM2
-      ? {
-          icon: EMAIL_ICONS.surface,
-          label: t.facts.surface,
-          value: formatSurface(property.surfaceM2),
-        }
-      : null,
-    property?.rooms
-      ? { icon: EMAIL_ICONS.rooms, label: t.facts.rooms, value: String(property.rooms) }
-      : null,
-    { icon: EMAIL_ICONS.documents, label: t.facts.documents, value: String(count) },
-  ];
-  return facts.filter((fact): fact is CardFact => fact !== null);
-}
-
 export function NotaryFileEmail({
   notaryName,
   sellerName,
   address,
-  property = null,
+  view,
   count,
   validUntil,
   url,
   siteUrl,
-  summary = [],
   pieces = [],
   completed = null,
 }: NotaryFileEmailProps) {
   const preview = completed
     ? t.completed.text(sellerName, address, completed.added.length)
     : t.text(sellerName, address, count);
-  const lines = [property?.street, property?.place].filter((line): line is string => Boolean(line));
-  const reference = property?.reference?.trim();
-  const card = (
-    <table
-      role="presentation"
-      width="100%"
-      cellPadding={0}
-      cellSpacing={0}
-      data-block="card"
-      style={{
-        width: "100%",
-        margin: "4px 0 20px",
-        borderCollapse: "separate",
-        backgroundColor: PANEL,
-        border: `1px solid ${LINE}`,
-        borderRadius: "16px",
-      }}
-    >
-      <tbody>
-        <tr>
-          <td style={{ padding: "20px", backgroundColor: PANEL, borderRadius: "16px" }}>
-            <Columns
-              column={CARD_COLUMN}
-              block="card-columns"
-              start={
-                <>
-                  <CardAddress siteUrl={siteUrl} lines={lines.length > 0 ? lines : [address]} />
-                  {url ? <CardButton href={url} label={t.action} /> : null}
-                </>
-              }
-              end={<CardFacts siteUrl={siteUrl} facts={cardFacts(property, count)} />}
-            />
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  );
   return (
     <EmailLayout
       preview={preview}
-      title={completed ? t.completed.title : t.title}
+      title={completed ? t.completed.title : null}
       siteUrl={siteUrl}
       width={WIDTH}
-      headerAside={reference ? t.reference(reference) : undefined}
+      headerAside={t.header(view.reference)}
       headStyle={HEAD_STYLE}
       why={t.why(sellerName)}
       preferences={false}
+      signatureStrong
       more={
         <>
-          <Summary sections={summary} />
-          <EmailList title={t.piecesTitle} items={pieces} />
+          {view.offer ? <Offer offer={view.offer} /> : null}
+          {view.parties ? <Parties parties={view.parties} /> : null}
+          {pieces.length > 0 ? (
+            <Block id="pieces" title={t.piecesTitle}>
+              <Pieces pieces={pieces} />
+            </Block>
+          ) : null}
+          <div style={{ borderTop: `1px solid ${LINE}`, margin: "0 0 16px" }} />
+          <Text style={{ ...emailText, margin: "0 0 8px" }}>{t.missing}</Text>
         </>
       }
-      details={{
-        title: fr.emails.details.more,
-        content: <Text style={emailSmallText}>{t.missing}</Text>,
-      }}
     >
       <Text style={emailText}>{t.greeting(notaryName)}</Text>
       <Text style={emailText}>
-        {completed ? t.completed.intro(sellerName, completed.added.length) : t.intro(sellerName)}
+        {completed
+          ? t.completed.intro(sellerName, completed.added.length)
+          : t.intro(sellerName, view.noun)}
       </Text>
-      {completed ? <EmailList title={t.completed.added} items={completed.added} /> : null}
-      {card}
-      <Validity
-        siteUrl={siteUrl}
-        line={
-          completed ? t.completed.sameLink(completed.sentOn, validUntil) : t.validity(validUntil)
+      {completed && completed.added.length > 0 ? (
+        <div data-section="added">
+          <EmailSubheading>{t.completed.added}</EmailSubheading>
+          <Pieces pieces={completed.added} />
+        </div>
+      ) : null}
+      <Card
+        view={view}
+        address={address}
+        url={url}
+        access={t.access(count, validUntil)}
+        note={
+          completed ? `${t.completed.sameLink(completed.sentOn)} ${t.doNotForward}` : t.personal
         }
       />
     </EmailLayout>
