@@ -3,14 +3,24 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { splitFullName } from "@/core/auth/identity";
+import {
+  assuranceOf,
+  mfaNextPath,
+  mfaStep,
+  mfaVerifyPath,
+  MFA_RESET_PATH,
+  verifiedTotpFactorId,
+} from "@/core/auth/mfa";
 import { safeNextPath } from "@/core/auth/next-path";
-import { getUser, missingAcceptances } from "@/core/auth/session";
+import { getAuthSession, getUser, missingAcceptances, owesMfaCode } from "@/core/auth/session";
 import { forgetOtherPushDevices, forgetPushDevice } from "@/core/notifications/push-cookie";
 import { createClient } from "@/lib/supabase/server";
 import { createStatelessClient } from "@/lib/supabase/public";
 import { LEGAL_VERSIONS } from "@/lib/legal/versions";
-import { allowRequest } from "@/lib/rate-limit";
+import { allowAccount, allowRequest } from "@/lib/rate-limit";
 import { frAuth } from "@/lib/i18n/sections/auth";
+import { frTwoFactor } from "@/lib/i18n/sections/twoFactor";
+import { twoFactorCodeSchema } from "@/lib/validations/two-factor";
 import {
   acceptTermsSchema,
   fieldErrors,
@@ -32,7 +42,7 @@ import { ROUTES } from "@/leenkey/navigation/spaces";
 import { homePathForRoles } from "./routes";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { auth: frAuth } as const;
+const fr = { auth: frAuth, twoFactor: frTwoFactor } as const;
 
 const t = fr.auth.errors;
 
@@ -249,6 +259,14 @@ export async function signIn(
       unconfirmed: error.code === "email_not_confirmed",
     };
   }
+  // Two-factor authentication (DECISIONS.md 2026-12-18): the password is
+  // right, the code of the authenticator app is still owed. Decided from
+  // Supabase Auth alone, before any read of the tables: the API refuses this
+  // session until the code is verified (verifyTwoFactor below).
+  const assurance = assuranceOf(data.session.access_token, data.user.factors);
+  if (mfaStep(assurance, { mandatory: false }) === "verify") {
+    redirect(mfaVerifyPath(safeNextPath(parsed.data.next, "")));
+  }
   // A closed account (L2-10) does not sign in again: its session ends here.
   const account = await accountOf(data.user.id);
   if (account.closed) {
@@ -259,11 +277,78 @@ export async function signIn(
 }
 
 /**
+ * The code of the authenticator app, after the password (/connexion/
+ * verification): the session goes to aal2, then on to where the sign-in was
+ * going. 10 wrong codes a quarter of an hour per account (bucket « mfa »):
+ * checked first, counted only when the code is refused, as the sign-in.
+ */
+export async function verifyTwoFactor(
+  _previous: FormResult | null,
+  formData: FormData,
+): Promise<FormResult> {
+  const session = await getAuthSession();
+  if (!session) redirect("/connexion");
+  const { user, assurance } = session;
+  const parsed = twoFactorCodeSchema.safeParse(Object.fromEntries(formData));
+  const next = parsed.success ? parsed.data.next : undefined;
+  const supabase = await createClient();
+  if (mfaStep(assurance, { mandatory: false }) === "verify") {
+    if (!parsed.success) {
+      const errors = fieldErrors(parsed.error);
+      return { ok: false, error: t.summary(1), fieldErrors: errors };
+    }
+    const factorId = verifiedTotpFactorId(user.factors);
+    if (!factorId) {
+      console.error("[auth] two-factor: no authenticator app among the factors", {
+        user_id: user.id,
+      });
+      return { ok: false, error: fr.twoFactor.errors.unavailable };
+    }
+    if (!(await allowAccount("mfa", user.id, { count: false }))) {
+      return { ok: false, error: fr.twoFactor.errors.tooManyAttempts };
+    }
+    const { error } = await supabase.auth.mfa.challengeAndVerify({
+      factorId,
+      code: parsed.data.code,
+    });
+    if (error) {
+      if (error.code === "mfa_verification_failed") {
+        await allowAccount("mfa", user.id);
+        return {
+          ok: false,
+          error: t.summary(1),
+          fieldErrors: { code: fr.twoFactor.errors.codeWrong },
+        };
+      }
+      if (error.code === "over_request_rate_limit") {
+        return { ok: false, error: fr.twoFactor.errors.tooManyAttempts };
+      }
+      console.error("[auth] two-factor verification failed", {
+        user_id: user.id,
+        code: error.code,
+        status: error.status,
+      });
+      return { ok: false, error: fr.twoFactor.errors.unavailable };
+    }
+  }
+  // The session is at aal2 from here: the tables are readable.
+  const account = await accountOf(user.id);
+  // A closed account (L2-10) does not sign in again: its session ends here.
+  if (account.closed) {
+    await supabase.auth.signOut({ scope: "local" });
+    redirect("/connexion?compte=ferme");
+  }
+  redirect(mfaNextPath(next, homePathForRoles(account.roles)));
+}
+
+/**
  * This device only: the other sessions of the account stay open. In the
  * mobile application, this phone stops receiving the push notifications of
  * the account first (APP-01).
  */
 export async function signOut(): Promise<void> {
+  // Also from the verification step of the two-factor authentication: the
+  // session that owes its code is closed like any other.
   const supabase = await createClient();
   await forgetPushDevice(supabase);
   await supabase.auth.signOut({ scope: "local" });
@@ -304,6 +389,9 @@ export async function updatePassword(
   _previous: FormResult | null,
   formData: FormData,
 ): Promise<FormResult> {
+  // A reset link of an account with two-factor authentication: the code
+  // first (DECISIONS.md 2026-12-18), then back to the new password.
+  if (await owesMfaCode()) redirect(mfaVerifyPath(MFA_RESET_PATH));
   const user = await getUser();
   if (!user) return { ok: false, error: fr.auth.reset.expired };
   const parsed = resetPasswordSchema.safeParse(Object.fromEntries(formData));

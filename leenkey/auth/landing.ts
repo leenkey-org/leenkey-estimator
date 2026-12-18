@@ -1,5 +1,6 @@
 import "server-only";
 import type { EmailOtpType, SupabaseClient } from "@supabase/supabase-js";
+import { assuranceOf, MFA_RESET_PATH, mfaStep, mfaVerifyPath } from "@/core/auth/mfa";
 import { safeNextPath } from "@/core/auth/next-path";
 import { confirmLinkSchema } from "@/lib/validations/auth";
 import type { Database } from "@/types/database";
@@ -49,9 +50,18 @@ export async function pathAfterEmailLink(
   supabase: SupabaseClient<Database>,
   type: EmailOtpType | null,
 ): Promise<string> {
-  if (type === "recovery") return "/reinitialiser";
   const { data } = await supabase.auth.getUser();
   const user = data.user;
+  if (type === "recovery") {
+    // An account with two-factor authentication gives its code first
+    // (DECISIONS.md 2026-12-18): sent there directly, a second redirect from
+    // the page would leave the address of the form in the bar.
+    const { data: stored } = await supabase.auth.getSession();
+    const owesCode =
+      mfaStep(assuranceOf(stored.session?.access_token, user?.factors), { mandatory: false }) ===
+      "verify";
+    return owesCode ? mfaVerifyPath(MFA_RESET_PATH) : MFA_RESET_PATH;
+  }
   let roles: string[] = [];
   if (user) {
     const { data: profile } = await supabase

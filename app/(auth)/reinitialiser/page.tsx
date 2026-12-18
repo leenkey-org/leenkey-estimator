@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { getUser } from "@/core/auth/session";
+import { redirect } from "next/navigation";
+import { mfaVerifyPath, MFA_RESET_PATH } from "@/core/auth/mfa";
+import { getUser, owesMfaCode } from "@/core/auth/session";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { frAuth } from "@/lib/i18n/sections/auth";
 import { AuthLink, AuthShell } from "../_components/auth-shell";
@@ -13,7 +15,9 @@ export const metadata: Metadata = { title: fr.auth.reset.metaTitle };
 export const dynamic = "force-dynamic";
 
 // Reached from the reset email: /auth/confirm opened a recovery session.
+// An account with two-factor authentication gives its code first.
 export default async function ResetPasswordPage() {
+  if (await owesMfaCode()) redirect(mfaVerifyPath(MFA_RESET_PATH));
   const user = await getUser();
   return (
     <AuthShell title={fr.auth.reset.title}>

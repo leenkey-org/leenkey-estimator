@@ -448,3 +448,23 @@ export async function adminIdentityDocuments(
     return { ok: false, error: "unavailable" };
   }
 }
+
+/**
+ * Whether an account has two-factor authentication (admin_mfa_enrolled,
+ * DECISIONS.md 2026-12-18): for « Retirer la double authentification » on its
+ * sheet. Nothing else of its factors is read.
+ */
+export async function adminTwoFactor(profileId: string): Promise<QueryResult<boolean>> {
+  await requireAdmin();
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("admin_mfa_enrolled", {
+      p_profile_id: profileId,
+    });
+    if (error) throw new Error(`admin_mfa_enrolled: ${error.code}`);
+    return { ok: true, data: data === true };
+  } catch (error) {
+    logFailure("two-factor", error, { entity_id: profileId });
+    return { ok: false, error: "unavailable" };
+  }
+}

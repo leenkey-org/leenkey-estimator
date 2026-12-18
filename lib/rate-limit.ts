@@ -23,7 +23,9 @@ export type RateBucket =
   /** Per account, not per address (allowAccount): the PDFs of /vendeur/formule/document. */
   | "document"
   /** The page and the downloads of a sale file sent to a notary (DECISIONS.md 2026-12-10). */
-  | "notary";
+  | "notary"
+  /** Per account (allowAccount): the wrong codes of the two-factor authentication (DECISIONS.md 2026-12-18). */
+  | "mfa";
 
 /** The limits of rate_limit_hit, in requests per window (tests/unit/security). */
 export const RATE_LIMITS: Record<RateBucket, { limit: number; windowSeconds: number }> = {
@@ -35,6 +37,7 @@ export const RATE_LIMITS: Record<RateBucket, { limit: number; windowSeconds: num
   estimate: { limit: 20, windowSeconds: 3600 },
   document: { limit: 30, windowSeconds: 900 },
   notary: { limit: 60, windowSeconds: 900 },
+  mfa: { limit: 10, windowSeconds: 900 },
 };
 
 const hmac = (key: string, text: string) => createHmac("sha256", key).update(text).digest("hex");
@@ -90,17 +93,22 @@ export async function allowRequest(
 
 /**
  * Counts a request of a signed-in account in the bucket, whatever its
- * address; false once the limit is passed. As allowRequest: lets it through
- * without the secret or when the base does not answer.
+ * address; false once the limit is passed. With `count: false`, counts
+ * nothing and says whether the next one would pass. As allowRequest: lets it
+ * through without the secret or when the base does not answer.
  */
-export async function allowAccount(bucket: RateBucket, accountId: string): Promise<boolean> {
+export async function allowAccount(
+  bucket: RateBucket,
+  accountId: string,
+  { count = true }: { count?: boolean } = {},
+): Promise<boolean> {
   const keys = rateLimitKeys();
   if (!keys) return true;
   const { data, error } = await createPublicClient().rpc("rate_limit_hit", {
     p_server: keys.serverKey,
     p_bucket: bucket,
     p_key: hmac(keys.hashKey, `${bucket}:account:${accountId}`),
-    p_count: true,
+    p_count: count,
   });
   if (error) {
     console.error("[rate-limit] count failed", { bucket, code: error.code });

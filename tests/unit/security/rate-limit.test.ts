@@ -17,11 +17,13 @@ vi.mock("@/lib/supabase/server", () => ({
   },
 }));
 
-// The second one adds the bucket « document » (2026-11-26), the third « notary » (2026-12-10).
+// The second one adds the bucket « document » (2026-11-26), the third « notary » (2026-12-10),
+// the fourth « mfa » (2026-12-18).
 const migration = [
   "supabase/migrations/20261108160000_rate_limits.sql",
   "supabase/migrations/20261126150000_billing_documents.sql",
   "supabase/migrations/20261212110000_notary_transmissions.sql",
+  "supabase/migrations/20261218100000_two_factor.sql",
 ]
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");

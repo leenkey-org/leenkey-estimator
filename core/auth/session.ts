@@ -11,7 +11,8 @@ import {
   termsExempt,
   type LegalDocument,
 } from "@/lib/legal/versions";
-import { loginPath } from "./next-path";
+import { assuranceOf, mfaStep, mfaVerifyPath, staffMfaMandatory, type Assurance } from "./mfa";
+import { loginPath, safeNextPath } from "./next-path";
 
 /** Request header set by the middleware: path and query of the current page. */
 export const PATH_HEADER = "x-lk-path";
@@ -20,20 +21,62 @@ export async function currentPath(): Promise<string> {
   return (await headers()).get(PATH_HEADER) ?? "/";
 }
 
-/** Signed-in user of this request (one Supabase Auth call per request). */
-export const getUser = cache(async (): Promise<User | null> => {
+export type AuthSession = { user: User; assurance: Assurance };
+
+/**
+ * The session as Supabase Auth knows it (one Auth call per request), with
+ * its level of two-factor authentication (DECISIONS.md 2026-12-18), even
+ * when it still owes its code. For the verification step and what must work
+ * during it only; everything else reads getUser().
+ */
+export const getAuthSession = cache(async (): Promise<AuthSession | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  return data.user ?? null;
+  if (!data.user) return null;
+  // The token getUser() has just checked: only its level is read here.
+  const { data: stored } = await supabase.auth.getSession();
+  return {
+    user: data.user,
+    assurance: assuranceOf(stored.session?.access_token, data.user.factors),
+  };
 });
+
+/** True when the session of this request owes the code of its authenticator app. */
+export async function owesMfaCode(): Promise<boolean> {
+  const session = await getAuthSession();
+  return session !== null && mfaStep(session.assurance, { mandatory: false }) === "verify";
+}
+
+/**
+ * Signed-in user of this request. A session that owes the code of its
+ * authenticator app is nobody yet: every page, query and server action reads
+ * the user here (or the profile below), so none of them works with the
+ * password alone once the account is protected. The database refuses such a
+ * session too (mfa_pre_request).
+ */
+export const getUser = cache(async (): Promise<User | null> => {
+  const session = await getAuthSession();
+  if (!session || mfaStep(session.assurance, { mandatory: false }) === "verify") return null;
+  return session.user;
+});
+
+/** Where an account of the team sets its authenticator app up before the back office. */
+export const MFA_ENROLL_PATH = "/compte/double-authentification";
 
 export type SessionProfile = {
   id: string;
   firstName: string | null;
   /** Beside the first name on the card of the account (column of the signed-in areas). */
   lastName?: string | null;
+  /**
+   * The roles the session may use: an admin who has not set the mandatory
+   * two-factor authentication up yet is not an admin here (the guards of
+   * the back office and of its actions read this list).
+   */
   roles: string[];
+  /** An account of the team that must set its authenticator app up first. */
+  mfaEnrollmentRequired?: boolean;
 };
 
 export const getProfile = cache(async (): Promise<SessionProfile | null> => {
@@ -50,11 +93,17 @@ export const getProfile = cache(async (): Promise<SessionProfile | null> => {
     return null;
   }
   if (!data || data.deleted_at) return null;
+  const session = await getAuthSession();
+  const mustEnroll =
+    data.roles.includes("admin") &&
+    session !== null &&
+    mfaStep(session.assurance, { mandatory: staffMfaMandatory() }) === "enroll";
   return {
     id: data.id,
     firstName: data.first_name,
     lastName: data.last_name,
-    roles: data.roles,
+    roles: mustEnroll ? data.roles.filter((role) => role !== "admin") : data.roles,
+    ...(mustEnroll ? { mfaEnrollmentRequired: true } : {}),
   };
 });
 
@@ -88,10 +137,12 @@ const sessionAcceptances = cache(acceptanceStatus);
 /**
  * Signed-in area: a session, a profile and the current CGU and privacy
  * versions accepted (otherwise /conditions, then back here), except on the
- * pages of TERMS_EXEMPT_PATHS.
+ * pages of TERMS_EXEMPT_PATHS. A session that owes the code of its
+ * authenticator app goes to the verification step first.
  */
 export async function requireProfile(): Promise<SessionProfile> {
   const path = await currentPath();
+  if (await owesMfaCode()) redirect(mfaVerifyPath(path));
   const profile = await getProfile();
   if (!profile) redirect(loginPath(path));
   if (!termsExempt(path) && (await sessionAcceptances(profile.id)).missing.length > 0) {
@@ -101,12 +152,23 @@ export async function requireProfile(): Promise<SessionProfile> {
 }
 
 /**
- * Back office: an admin profile, otherwise a 404. Called by every admin page,
+ * Back office: an admin profile, otherwise a 404; an admin who has not set
+ * two-factor authentication up yet is sent to do it. Called by every admin page,
  * query and action, not only by the layout: a layout is not rendered again on
  * a client navigation, and can be skipped by a crafted router request.
  */
 export async function requireAdmin(): Promise<SessionProfile> {
   const profile = await requireProfile();
+  // Two-factor authentication is mandatory for the team (DECISIONS.md
+  // 2026-12-18): no page nor action of the back office before it is set up.
+  if (profile.mfaEnrollmentRequired) {
+    const next = safeNextPath(await currentPath(), "");
+    redirect(
+      next
+        ? `${MFA_ENROLL_PATH}?obligatoire=1&next=${encodeURIComponent(next)}`
+        : `${MFA_ENROLL_PATH}?obligatoire=1`,
+    );
+  }
   if (!profile.roles.includes("admin")) notFound();
   return profile;
 }

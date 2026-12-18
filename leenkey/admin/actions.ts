@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import type { EmailDelivery } from "@/core/notifications/email";
 import { getProfile } from "@/core/auth/session";
+import { emailTwoFactorChanged } from "@/leenkey/account/two-factor-emails";
 import { recordCreditNotes } from "@/leenkey/billing/credit-notes";
 import { emailCreditNotes, type RefundEmails } from "@/leenkey/billing/refund-emails";
 import { openWithdrawal } from "@/leenkey/billing/withdrawal-open";
@@ -20,6 +21,7 @@ import {
   type ListingEditField,
   type ModerationAction,
 } from "@/lib/validations/admin";
+import { twoFactorRemovalSchema } from "@/lib/validations/two-factor";
 import type { Database } from "@/types/database";
 import { emailSellerAboutDecision } from "./listing-emails";
 import { moderationError, type ModerationError } from "./moderation";
@@ -348,4 +350,101 @@ export async function resendRefundEmail(input: unknown): Promise<RefundEmailRese
   }
   revalidatePath("/admin/remboursements");
   return { ok: true, data: emails };
+}
+
+export type TwoFactorRemovalResult =
+  /** `email`: the notice to the holder of the account, and whether it left. */
+  | { ok: true; data: { removed: number; email: EmailDelivery | null } }
+  | { ok: false; error: "forbidden" | "invalid" | "self" | "none" | "unavailable" };
+
+/**
+ * « Retirer la double authentification » on the sheet of an account
+ * (DECISIONS.md 2026-12-18): for a person who lost or changed their phone,
+ * once the team has checked who they are. Never one's own account (an admin
+ * does not lift their own protection this way; the SQL refuses it too). The
+ * account is read with the admin's session (admin_user_contact checks
+ * is_admin(), which asks for a session at aal2); the factors are removed by
+ * the administration of Supabase Auth, which needs the service role (CLAUDE.md
+ * section 14: here only). Who removed it is written in audit_log
+ * (admin_mfa_removed), and the holder is told by email.
+ */
+export async function removeTwoFactor(input: unknown): Promise<TwoFactorRemovalResult> {
+  const profile = await getProfile();
+  if (!profile?.roles.includes("admin")) return { ok: false, error: "forbidden" };
+  const parsed = twoFactorRemovalSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "invalid" };
+  const { profileId } = parsed.data;
+  if (profileId === profile.id) return { ok: false, error: "self" };
+
+  const supabase = await createClient();
+  const [contact, holder] = await Promise.all([
+    supabase.rpc("admin_user_contact", { p_profile_id: profileId }),
+    supabase.from("profiles").select("first_name").eq("id", profileId).maybeSingle(),
+  ]);
+  if (contact.error || holder.error) {
+    console.error("[admin] two-factor removal read failed", {
+      user_id: profile.id,
+      entity_id: profileId,
+      code: contact.error?.code ?? holder.error?.code,
+    });
+    // 42501: no longer an admin for the database (session, role).
+    return { ok: false, error: contact.error?.code === "42501" ? "forbidden" : "unavailable" };
+  }
+  if (contact.data.length === 0) return { ok: false, error: "invalid" };
+
+  const admin = createAdminClient();
+  const factors = await admin.auth.admin.mfa.listFactors({ userId: profileId });
+  if (factors.error) {
+    console.error("[admin] two-factor factors not read", {
+      user_id: profile.id,
+      entity_id: profileId,
+      code: factors.error.code,
+    });
+    return { ok: false, error: "unavailable" };
+  }
+  const verified = factors.data.factors.filter((factor) => factor.status === "verified");
+  if (verified.length === 0) return { ok: false, error: "none" };
+  let removed = 0;
+  // Every factor, a setup never confirmed included: the account starts again from nothing.
+  for (const factor of factors.data.factors) {
+    const { error } = await admin.auth.admin.mfa.deleteFactor({
+      id: factor.id,
+      userId: profileId,
+    });
+    if (error) {
+      console.error("[admin] two-factor factor not removed", {
+        user_id: profile.id,
+        entity_id: profileId,
+        code: error.code,
+      });
+    } else if (factor.status === "verified") {
+      removed += 1;
+    }
+  }
+  if (removed > 0) {
+    const audit = await supabase.rpc("admin_mfa_removed", {
+      p_profile_id: profileId,
+      p_factors: removed,
+    });
+    if (audit.error) {
+      console.error("[admin] two-factor removal not written in the audit log", {
+        user_id: profile.id,
+        entity_id: profileId,
+        code: audit.error.code,
+      });
+    }
+  }
+  revalidatePath(`/admin/utilisateurs/${profileId}`);
+  if (removed < verified.length) return { ok: false, error: "unavailable" };
+
+  const to = contact.data[0]?.email;
+  const email = to
+    ? await emailTwoFactorChanged({
+        to,
+        firstName: holder.data?.first_name ?? null,
+        change: "removed",
+        accountId: profileId,
+      })
+    : null;
+  return { ok: true, data: { removed, email } };
 }

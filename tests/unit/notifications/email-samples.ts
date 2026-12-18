@@ -23,6 +23,7 @@ import { PlanEndingEmail } from "@/emails/plan-ending";
 import { PlanPurchasedEmail } from "@/emails/plan-purchased";
 import { PlanRefundedEmail } from "@/emails/plan-refunded";
 import { ReportsToReviewEmail } from "@/emails/reports-to-review";
+import { TwoFactorChangedEmail } from "@/emails/two-factor-changed";
 import { UserWarnedEmail } from "@/emails/user-warned";
 import { VisitBookedEmail } from "@/emails/visit-booked";
 import { VisitCancelledEmail } from "@/emails/visit-cancelled";
@@ -192,6 +193,15 @@ export function emailSamples(): EmailSample[] {
         siteUrl: site,
       }),
     },
+    ...(["enabled", "disabled", "removed"] as const).map((change) => ({
+      name: `two-factor-${change}`,
+      element: TwoFactorChangedEmail({
+        firstName: "Chloé",
+        change,
+        contactEmail: CONTACT,
+        siteUrl: site,
+      }),
+    })),
     {
       name: "accounts-created",
       element: AccountsCreatedEmail({

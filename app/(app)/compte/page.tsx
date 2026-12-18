@@ -17,11 +17,12 @@ import { ROUTES } from "@/leenkey/navigation/spaces";
 import { frAccount } from "@/lib/i18n/sections/account";
 import { frAuth } from "@/lib/i18n/sections/auth";
 import { frSpaces } from "@/lib/i18n/sections/spaces";
+import { frTwoFactor } from "@/lib/i18n/sections/twoFactor";
 import { createClient } from "@/lib/supabase/server";
 import { SpacePage } from "../_components/space-page";
 
 // The texts this module shows (lib/i18n/sections, P-06).
-const fr = { account: frAccount, auth: frAuth, spaces: frSpaces } as const;
+const fr = { account: frAccount, auth: frAuth, spaces: frSpaces, twoFactor: frTwoFactor } as const;
 
 const t = fr.account;
 
@@ -33,6 +34,8 @@ const SAVED: Record<string, string> = {
   informations: t.saved.identity,
   email: t.saved.email,
   "mot-de-passe": t.saved.password,
+  "double-authentification": fr.twoFactor.account.savedOn,
+  "double-authentification-retiree": fr.twoFactor.account.savedOff,
 };
 
 // « Mon compte » (L1-39, SPEC-V2 8.14, DESIGN.md 13.1 G9): what the account
@@ -91,6 +94,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
               href={ROUTES.accountPassword}
               label={t.rows.password}
               value={t.rows.passwordValue}
+            />
+            <AccountRow
+              href={ROUTES.accountTwoFactor}
+              label={fr.twoFactor.account.row}
+              value={
+                (user?.factors ?? []).some((factor) => factor.status === "verified")
+                  ? fr.twoFactor.account.rowOn
+                  : fr.twoFactor.account.rowOff
+              }
             />
           </AccountSection>
 
