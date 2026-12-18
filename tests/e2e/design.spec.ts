@@ -106,7 +106,11 @@ test.describe("catalogue /design", () => {
     await page.getByRole("link", { name: "Aperçu des emails" }).click();
     await expect(page).toHaveURL("/design/emails");
     await expect(page.getByRole("heading", { level: 1, name: "Emails" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(22);
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(23);
+    // 2026-12-18: the sale file sent to the notary, in the model of Cédric.
+    await expect(
+      page.getByText("Sujet : Dossier de vente — 63 rue du Mauregard, Épinay-sur-Orge"),
+    ).toBeVisible();
     // L3-06: the daily digest of the alerts, the similar listings after a sale.
     await expect(
       page.getByText("Sujet : 8\u00A0nouveaux biens correspondent à vos alertes"),
