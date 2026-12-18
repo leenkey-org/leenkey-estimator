@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { looksLikeLink } from "@/core/notifications/user-text";
 import { acceptanceConditions, formatNumericDateTime } from "@/leenkey/offers/document";
 import { formatPrice, formatSurface } from "@/lib/format";
 import { frFinancingStatus } from "@/lib/i18n/sections/financingStatus";
@@ -22,8 +21,8 @@ const t = fr.notaryTransmission.summary;
 // 2026-12-13), pure and unit-tested: the snapshot the database takes when the
 // file leaves, is sent again or is completed (notary_transmissions.summary,
 // notary_summary_build), read again here (a field of another kind reads as
-// absent) and written as sections of rows, the same on the page of the
-// notary and in their emails. The buyers are in it only through an accepted
+// absent) and written as sections of rows for the page of the notary (their
+// email says it in its own blocks: notary-email.ts). The buyers are in it only through an accepted
 // offer (the rule of offer_for_seller). The financing is the one the buyer
 // declared, its status in the words of SPEC-V2 4 (never « validé »).
 
@@ -276,29 +275,4 @@ export function summarySections(summary: NotarySummary): SummarySection[] {
     });
   }
   return sections.filter((section) => section.blocks.length > 0);
-}
-
-const EMAIL_ADDRESS = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
-
-/**
- * The sections as an email may carry them (L1-22): words typed by people
- * that a mail client would make a link of are left out, except an email
- * address alone, which is what it says (the contact details of a party).
- */
-export function emailSafeSections(sections: readonly SummarySection[]): SummarySection[] {
-  const safe = (value: string) => !looksLikeLink(value) || EMAIL_ADDRESS.test(value.trim());
-  return sections.map((section) => ({
-    ...section,
-    blocks: section.blocks.flatMap((block): SummaryBlock[] => {
-      if (block.kind === "rows") {
-        const kept = block.rows.filter((row) => safe(row.value));
-        return kept.length > 0 ? [{ kind: "rows", rows: kept }] : [];
-      }
-      if (block.kind === "list") {
-        const kept = block.items.filter(safe);
-        return kept.length > 0 ? [{ kind: "list", items: kept }] : [];
-      }
-      return [block];
-    }),
-  }));
 }

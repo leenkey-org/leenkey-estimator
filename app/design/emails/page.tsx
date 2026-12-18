@@ -20,6 +20,7 @@ import {
 } from "@/emails/listing-submitted";
 import { ListingsToReviewEmail, listingsToReviewSubject } from "@/emails/listings-to-review";
 import { NewMessagesEmail, newMessagesSubject } from "@/emails/new-messages";
+import { NotaryFileEmail, notaryFileSubject } from "@/emails/notary-file";
 import { PlanActivatedEmail, planActivatedSubject } from "@/emails/plan-activated";
 import { OffersAcceptedEmail, offersAcceptedSubject } from "@/emails/offers-accepted";
 import { PlanEndingEmail, planEndingSubject } from "@/emails/plan-ending";
@@ -34,6 +35,8 @@ import { ReportsToReviewEmail, reportsToReviewSubject } from "@/emails/reports-t
 import { AccountsCreatedEmail, accountsCreatedSubject } from "@/emails/accounts-created";
 import { UserWarnedEmail, userWarnedSubject } from "@/emails/user-warned";
 import { propertyLine } from "@/leenkey/properties/property-line";
+import { notaryEmailPieces, notaryEmailView } from "@/leenkey/sale-file/notary-email";
+import { readNotarySummary } from "@/leenkey/sale-file/notary-summary";
 import { formatPrice, formatSurface } from "@/lib/format";
 import { isProduction } from "@/lib/env";
 import { frEmails } from "@/lib/i18n/sections/emails";
@@ -68,6 +71,7 @@ function previews(): Preview[] {
     city: "Savigny-sur-Orge",
   });
   // L3-06: the listings of the emails of the alerts.
+  const notaryPieces = notaryEmailPieces(s.notary.offer, s.notary.documents);
   const alertListings = [
     { title: s.title, city: "Savigny-sur-Orge", priceCents: 48_900_000, surface: 124, rooms: 5 },
     {
@@ -400,6 +404,21 @@ function previews(): Preview[] {
         searchUrl: `${site}/acheter?ville=savigny-sur-orge`,
         alertsUrl: `${site}/acquereur/alertes`,
         siteUrl: site,
+      }),
+    },
+    {
+      name: t.names.notaryFile,
+      subject: notaryFileSubject("63 rue du Mauregard, Épinay-sur-Orge"),
+      element: NotaryFileEmail({
+        notaryName: s.notary.notaryName,
+        sellerName: s.notary.sellerName,
+        address: "63 rue du Mauregard, 91360 Épinay-sur-Orge",
+        view: notaryEmailView(readNotarySummary(s.notary.summary)),
+        count: notaryPieces.length,
+        validUntil: s.notary.validUntil,
+        url: `${site}/notaire/exemple`,
+        siteUrl: site,
+        pieces: notaryPieces,
       }),
     },
   ];

@@ -14,7 +14,6 @@ import {
 } from "@/emails/notary-file";
 import { legalDate } from "@/leenkey/billing/withdrawal";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
-import { frPropertyType } from "@/lib/i18n/sections/propertyType";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -23,9 +22,9 @@ import {
   notarySelectionSchema,
   notaryTransmissionSchema,
 } from "@/lib/validations/notary-transmission";
+import { notaryEmailPieces, notaryEmailView } from "./notary-email";
 import { notaryPagePath } from "./notary-link";
 import { orderForNotary } from "./notary-pieces";
-import { emailSafeSections, summarySections } from "./notary-summary";
 import { readNotaryDetails } from "./notary-transmission-queries";
 
 // The sale file sent to the notary (DECISIONS.md 2026-12-10), with the
@@ -132,24 +131,22 @@ async function emailNotary(
   const postal = property.data?.postal_code ?? "";
   const address = [street, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
   const shortAddress = [street, city].filter(Boolean).join(", ") || address;
-  // The facts of the card (Cédric, 2026-12-17): the snapshot of the summary
-  // (notary_summary_build), taken when the file left, was sent again or was
-  // completed; « autre » says nothing of the type. Nothing when unknown.
-  const facts = read.summary?.property;
-  const type = facts?.type && facts.type !== "autre" ? frPropertyType[facts.type] : null;
   const sellerName =
     emailSafeText([seller.firstName, seller.lastName].filter(Boolean).join(" ")) ?? t.someSeller;
-  const pieces = [...(read.offer ? [read.offer.name] : []), ...read.documents.map((d) => d.name)];
+  // The pieces by their number and the label of their type, as on the page
+  // of the notary; the sale from the snapshot of the summary
+  // (notary_summary_build), taken when the file left, was sent again or was
+  // completed.
+  const pieces = notaryEmailPieces(read.offer, read.documents);
   const completed =
     "completed" in link
       ? {
-          added: read.documents
-            .filter((document) => link.completed.addedIds.includes(document.id))
-            .map((document) =>
-              link.completed.replacing.includes(document.id)
-                ? t.completed.replaces(document.name)
-                : document.name,
-            ),
+          added: pieces
+            .filter((piece) => piece.id !== null && link.completed.addedIds.includes(piece.id))
+            .map((piece) => ({
+              ...piece,
+              replaces: piece.id !== null && link.completed.replacing.includes(piece.id),
+            })),
           sentOn: transmission.data?.sent_at ? legalDate(transmission.data.sent_at) : "",
         }
       : null;
@@ -157,19 +154,11 @@ async function emailNotary(
     notaryName: emailSafeText(read.notaryName),
     sellerName,
     address,
-    property: {
-      street,
-      place: [postal, city].filter(Boolean).join(" ") || null,
-      type,
-      surfaceM2: facts?.surface_m2 ?? null,
-      rooms: facts?.rooms ?? null,
-      reference: emailSafeText(facts?.reference),
-    },
+    view: notaryEmailView(read.summary),
     count: pieces.length,
     validUntil: legalDate(read.expiresAt),
     url: "token" in link ? absoluteUrl(notaryPagePath(link.token)) : null,
     siteUrl: siteUrl(),
-    summary: read.summary ? emailSafeSections(summarySections(read.summary)) : [],
     pieces,
     completed,
   });

@@ -1028,6 +1028,7 @@ export const emails = {
     messageLink: "Nouveau message avec un lien (vendeur)",
     alertDigest: "Nouveaux biens des alertes, envoi quotidien (acquéreur)",
     similarListings: "Biens similaires après une vente (acquéreur)",
+    notaryFile: "Dossier de vente envoyé au notaire (notaire du vendeur)",
   },
   sample: {
     seller: "Alice",
@@ -1055,5 +1056,67 @@ export const emails = {
         place: "Montlhéry (91310)",
       },
     ],
+    // The sale file sent to the notary: the snapshot of the sale as the base
+    // stores it (notary_transmissions.summary) and its pieces.
+    notary: {
+      notaryName: "Maître Durand",
+      sellerName: "Cédric Da Cunha",
+      validUntil: "17 janvier 2027",
+      summary: {
+        built_at: "2026-12-18T09:00:00Z",
+        property: {
+          type: "maison",
+          address_line: "63 rue du Mauregard",
+          postal_code: "91360",
+          city: "Épinay-sur-Orge",
+          surface_m2: 71,
+          carrez_m2: null,
+          rooms: 4,
+          is_coownership: false,
+          copro_lots: null,
+          reference: "LK-0015",
+        },
+        sellers: [
+          {
+            first_name: "Cédric",
+            last_name: "Da Cunha",
+            phone: "06 12 34 56 78",
+            email: "vendeur@exemple.fr",
+          },
+        ],
+        notary: null,
+        offer: {
+          reference: "LK-2026-00001",
+          price_cents: 22500000,
+          submitted_at: "2026-12-12T12:09:00Z",
+          signed_at: "2026-12-12T12:09:00Z",
+          accepted_at: "2026-12-12T12:15:00Z",
+          financing_mode: "loan",
+          loan_amount_cents: 20000000,
+          down_payment_cents: 2500000,
+          financing_status: "document_checked",
+          condition_prior_sale: false,
+          condition_authorization: false,
+          condition_other: false,
+          conditions_details: "",
+          acquisition_mode: "own_name",
+          acquisition_mode_other: "",
+          buyers: [
+            {
+              first_name: "Julie",
+              last_name: "Lefèvre",
+              phone: "06 98 76 54 32",
+              email: "acquereur@exemple.fr",
+            },
+          ],
+          sci: null,
+        },
+      },
+      offer: { acceptedAt: "2026-12-12T12:15:00Z" },
+      documents: [
+        { id: "d2", number: 2, type: "titre_propriete", date: "2019-06-21" },
+        { id: "d3", number: 3, type: "dpe", date: "2026-10-02" },
+      ] as const,
+    },
   },
 };
