@@ -3775,6 +3775,14 @@ export type Database = {
           plan: Database["public"]["Enums"]["plan_code"]
         }[]
       }
+      admin_mfa_enrolled: {
+        Args: { p_profile_id: string }
+        Returns: boolean
+      }
+      admin_mfa_removed: {
+        Args: { p_factors: number; p_profile_id: string }
+        Returns: undefined
+      }
       admin_notary_transmissions: {
         Args: { p_property?: string }
         Returns: {
@@ -5104,6 +5112,18 @@ export type Database = {
       listings_compliance_remind: {
         Args: { p_now?: string }
         Returns: number
+      }
+      mfa_enrolled: {
+        Args: { p_user: string }
+        Returns: boolean
+      }
+      mfa_pre_request: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      mfa_satisfied: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       notary_documents_kept: {
         Args: { p_document_ids: string[]; p_property: string }

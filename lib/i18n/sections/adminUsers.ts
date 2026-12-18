@@ -110,6 +110,7 @@ export const frAdminUsers = {
       "user.unsuspend": "Compte réactivé",
       "user.set_roles": "Rôles modifiés",
       "user.warn": "Averti après un signalement",
+      "user.two_factor_removed": "Double authentification retirée",
     } as Record<string, string>,
     other: "Modifié",
     by: (name: string) => `par ${name}`,

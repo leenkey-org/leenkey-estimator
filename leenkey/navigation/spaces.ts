@@ -44,6 +44,8 @@ export const ROUTES = {
   accountIdentity: "/compte/informations",
   accountEmail: "/compte/email",
   accountPassword: "/compte/mot-de-passe",
+  /** Two-factor authentication (DECISIONS.md 2026-12-18); MFA_ENROLL_PATH of core/auth/session.ts. */
+  accountTwoFactor: "/compte/double-authentification",
   notificationSettings: "/compte/notifications",
   /** The documents sellers shared with a buyer (L3-04). */
   buyerDocuments: "/acquereur/documents",

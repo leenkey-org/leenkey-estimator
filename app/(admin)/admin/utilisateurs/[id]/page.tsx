@@ -12,9 +12,11 @@ import { AccountStatusBadge, RoleBadges } from "@/leenkey/admin/components/accou
 import { FinancingCheck, FinancingFileDelete } from "@/leenkey/admin/components/financing-check";
 import { IdentityCheck, IdentityFileDelete } from "@/leenkey/admin/components/identity-check";
 import { ModerationFeedback } from "@/leenkey/admin/components/listing-moderation";
+import { TwoFactorRemoval } from "@/leenkey/admin/components/two-factor-removal";
 import {
   adminFinancingDocuments,
   adminIdentityDocuments,
+  adminTwoFactor,
   adminUser,
   fullName,
   type AdminUserDetail,
@@ -28,6 +30,7 @@ import { frFinancingStatus } from "@/lib/i18n/sections/financingStatus";
 import { frIdentityDocument } from "@/lib/i18n/sections/identityDocument";
 import { frListing } from "@/lib/i18n/sections/listing";
 import { frPropertyType } from "@/lib/i18n/sections/propertyType";
+import { frTwoFactor } from "@/lib/i18n/sections/twoFactor";
 import { adminOffersHref, adminUsersHref } from "@/lib/validations/admin";
 import { isFinancingDocumentOld } from "@/lib/validations/buyer";
 import { AdminPage } from "../../_components/admin-page";
@@ -41,12 +44,14 @@ const fr = {
   identityDocument: frIdentityDocument,
   listing: frListing,
   propertyType: frPropertyType,
+  twoFactor: frTwoFactor,
 } as const;
 
 const t = fr.adminUsers;
 const d = t.detail;
 const f = fr.financingDocument.admin;
 const idt = fr.identityDocument.admin;
+const tf = fr.twoFactor.admin;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -161,9 +166,10 @@ export default async function AdminUserPage({ params }: Props) {
   }
   if (!result.data) notFound();
   const user = result.data;
-  const [documents, identities] = await Promise.all([
+  const [documents, identities, twoFactor] = await Promise.all([
     user.buyer ? adminFinancingDocuments(user.id) : null,
     adminIdentityDocuments(user.id),
+    adminTwoFactor(user.id),
   ]);
   // Shown for a buyer, and for any account that deposited a document.
   const showIdentity = Boolean(user.buyer) || !identities.ok || identities.data.length > 0;
@@ -529,6 +535,25 @@ export default async function AdminUserPage({ params }: Props) {
               ))}
             </ul>
           )}
+        </Section>
+
+        <Section id="double-authentification" title={tf.title}>
+          <div className={`flex flex-col items-start gap-3 p-4 ${box}`}>
+            {!twoFactor.ok ? (
+              <p className={empty}>{tf.unknown}</p>
+            ) : !twoFactor.data ? (
+              <p className={empty}>{tf.off}</p>
+            ) : (
+              <>
+                <p className="text-lk-label font-semibold text-lk-ink">{tf.on}</p>
+                {user.id === admin.id ? (
+                  <p className={empty}>{tf.self}</p>
+                ) : (
+                  <TwoFactorRemoval profileId={user.id} name={name} />
+                )}
+              </>
+            )}
+          </div>
         </Section>
 
         <Section id="historique" title={d.history}>

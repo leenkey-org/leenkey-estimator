@@ -37,6 +37,8 @@ select is((select coalesce(string_agg(distinct p.proname, ', ' order by p.pronam
           -- Whether the free assistant is paused (a boolean, DECISIONS.md 2026-12-13).
           'ai_free_paused, ai_visitor_answer, ai_visitor_ask, ai_visitor_history, estimation_record, '
           || 'knowledge_cards_visitor, listing_view_increment, '
+          -- Run by PostgREST before each request, a visitor's included (DECISIONS.md 2026-12-18).
+          || 'mfa_pre_request, '
           -- The link of a sale file sent to a notary (DECISIONS.md 2026-12-10 and 2026-12-13,
           -- its accepted offer): the token is the key.
           || 'notary_transmission_by_token, notary_transmission_files, notary_transmission_offer, '

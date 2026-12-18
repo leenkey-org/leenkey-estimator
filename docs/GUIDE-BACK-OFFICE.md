@@ -35,6 +35,20 @@ Pour l'équipe Leenkey. Version du 27 novembre 2026.
 
 Seul un compte de l'équipe y entre. Un autre compte connecté voit une page introuvable.
 
+### La double authentification
+
+Elle est obligatoire pour l'équipe : en plus de votre mot de passe, Leenkey vous demande un code à 6 chiffres donné par une application d'authentification sur votre téléphone (Google Authenticator, Microsoft Authenticator, 1Password…).
+
+À votre première visite du back office, vous arrivez sur « Double authentification » :
+
+1. Cliquez sur « Activer la double authentification ».
+2. Scannez le QR code avec votre application (ou saisissez la clé affichée).
+3. Saisissez le code à 6 chiffres que l'application affiche, puis cliquez sur « Activer ».
+
+Ensuite, à chaque connexion : votre mot de passe, puis le code du moment.
+
+> À savoir : gardez votre téléphone à portée de main. Si vous le perdez ou le changez, un autre membre de l'équipe retire votre double authentification depuis votre fiche (section 4), et vous la configurez de nouveau. Si vous êtes le seul compte de l'équipe, écrivez à Nebula Creativ.
+
 ### Le menu
 
 Sur ordinateur, le menu est à gauche. Le back office est conçu d'abord pour l'ordinateur.
@@ -188,7 +202,7 @@ La suppression est refusée dans trois cas : des offres attendent la réponse du
 
 Ouvrez « Utilisateurs ». Les filtres : « Tous », « Vendeurs », « Acquéreurs », « Équipe », « Suspendus ». La recherche porte sur le nom, le prénom ou l'email.
 
-La fiche d'un compte montre : « Informations », « Biens », « Projet d'achat », « Justificatif de financement », « Pièce d'identité », « Conversations », « Offres », « Dossiers » et « Historique ».
+La fiche d'un compte montre : « Informations », « Biens », « Projet d'achat », « Justificatif de financement », « Pièce d'identité », « Conversations », « Offres », « Dossiers », « Double authentification » et « Historique ».
 
 Pour les conversations, vous voyez avec qui et quand, jamais le contenu. Le contenu ne se lit que depuis un signalement.
 
@@ -203,6 +217,16 @@ Pour les conversations, vous voyez avec qui et quand, jamais le contenu. Le cont
 Un compte suspendu se connecte encore et lit son espace. Il ne peut plus publier, écrire ni utiliser l'assistant. Ses annonces restent en ligne : suspendez-les une à une si nécessaire. Il peut toujours renoncer à une formule dans le délai légal.
 
 « Réactiver le compte » agit tout de suite, sans email. Un compte de l'équipe ne se suspend pas.
+
+### Retirer la double authentification
+
+Un vendeur ou un acquéreur peut protéger son compte par une double authentification (« Mon compte » > « Double authentification »). S'il perd son téléphone, il ne peut plus se connecter et vous écrit.
+
+1. Vérifiez d'abord son identité (rappel au numéro connu, question sur son dossier) : après le retrait, le mot de passe suffit pour entrer dans son compte.
+2. Sur sa fiche, section « Double authentification », cliquez sur « Retirer la double authentification ».
+3. Confirmez avec « Retirer ».
+
+> À savoir : le titulaire est prévenu par email, et le retrait est noté dans l'historique du compte. Vous ne pouvez pas retirer la vôtre depuis votre propre fiche.
 
 ### Avertir un utilisateur
 
