@@ -262,28 +262,85 @@ export const frNotaryTransmission = {
     subject: (address: string) => `Dossier de vente — ${address}`,
     // A name that cannot go in an email (it looks like a link).
     someSeller: "Le vendeur",
-    // The layout of Cédric (2026-12-17): the reference in the header, the
-    // card of the property (its address, the button, its key facts), the
-    // validity of the link under it.
-    title: "Dossier de vente",
-    reference: (reference: string) => `Réf.\u00A0${reference}`,
+    // The layout of Cédric (2026-12-18): one block per category, nothing said
+    // twice: the reference in the header, the card of the property (address,
+    // key facts, accepted price, button, validity of the link), the accepted
+    // offer and its financing, the parties, the pieces.
+    header: (reference: string | null) =>
+      reference ? `Dossier de vente\u00A0· ${reference}` : "Dossier de vente",
     greeting: (notary: string | null) => (notary ? `Bonjour ${notary},` : "Bonjour,"),
     // The line the inbox shows after the subject.
     text: (seller: string, address: string, count: number) =>
       `${seller} vous transmet, par Leenkey, le dossier de vente de son bien situé ${address}\u00A0: ${pieces(count)} à consulter et à télécharger.`,
-    intro: (seller: string) =>
-      `${seller} vous transmet le dossier de vente de son bien par l'intermédiaire de Leenkey.`,
-    facts: {
-      type: "Type de bien",
-      surface: "Surface habitable",
-      rooms: "Pièces",
-      documents: "Documents",
+    /** « Cédric Da Cunha vous transmet les documents et les conditions de vente de sa maison. » */
+    intro: (seller: string, property: string) =>
+      `${seller} vous transmet les documents et les conditions de vente de ${property}.`,
+    /** The property in the sentence, by its type. */
+    nouns: {
+      maison: "sa maison",
+      appartement: "son appartement",
+      terrain: "son terrain",
+      autre: "son bien",
     },
+    /** « 71 m² habitables » (a house, a flat). */
+    habitable: (surface: string) => `${surface} habitables`,
+    acceptedPrice: "Prix accepté",
     action: "Consulter le dossier\u00A0→",
-    validity: (date: string) => `Lien personnel valable 30 jours, jusqu'au ${date}.`,
-    personal: "Merci de ne pas le transférer.",
-    summary: "Récapitulatif de la vente",
-    piecesTitle: "Les pièces du dossier",
+    access: (count: number, date: string) =>
+      `${count === 1 ? "1 document" : `${count} documents`}\u00A0· Accès jusqu'au ${date}`,
+    personal: "Lien personnel valable 30 jours. Merci de ne pas le transférer.",
+    doNotForward: "Merci de ne pas le transférer.",
+    offer: {
+      title: "Offre acceptée et financement",
+      /** « Offre LK-2026-00001 », the moments it was sent and accepted at (Paris). */
+      sentence: (
+        reference: string,
+        sent: { day: string; hour: string } | null,
+        accepted: { day: string; hour: string } | null,
+      ) => {
+        const offer = reference ? `Offre ${reference}` : "Offre";
+        if (sent && accepted) {
+          return sent.day === accepted.day
+            ? `${offer} du ${sent.day}, envoyée à ${sent.hour} et acceptée à ${accepted.hour}.`
+            : `${offer} envoyée le ${sent.day} à ${sent.hour} et acceptée le ${accepted.day} à ${accepted.hour}.`;
+        }
+        if (accepted) return `${offer} acceptée le ${accepted.day} à ${accepted.hour}.`;
+        if (sent) return `${offer} envoyée le ${sent.day} à ${sent.hour}.`;
+        return `${offer} acceptée.`;
+      },
+      loan: "Prêt immobilier",
+      downPayment: "Apport personnel",
+      financing: "Financement",
+      proof: "Justificatif de financement",
+      // Under « Justificatif de financement »: the short words of the model
+      // of Cédric (2026-12-18), never « validé » (SPEC-V2 4).
+      proofStatus: {
+        not_provided: "Non renseigné",
+        declared: "Non fourni",
+        document_provided: "Fourni, non vérifié",
+        document_checked: "Vérifié",
+      },
+      condition: (count: number) => (count > 1 ? "Conditions suspensives" : "Condition suspensive"),
+      conditionLoan: "Obtention du prêt immobilier",
+      noCondition: "Aucune",
+      note: "L'acquéreur a déclaré ces montants dans son offre. Les déclarations de l'acquéreur et l'acceptation du vendeur ont été horodatées en ligne. Il ne s'agit pas d'une signature électronique qualifiée.",
+    },
+    parties: {
+      title: "Coordonnées des parties",
+      seller: (count: number) => (count > 1 ? "Vendeurs" : "Vendeur"),
+      /** The buyers, by the way they buy (the words of the offer). */
+      buyer: {
+        own_name: "Acquéreur en nom propre",
+        joint: "Acquéreurs à deux / indivision",
+        sci: "Acquéreur\u00A0: SCI",
+        other: "Acquéreur",
+        unknown: (count: number) => (count > 1 ? "Acquéreurs" : "Acquéreur"),
+      },
+      siren: (siren: string) => `SIREN ${siren}`,
+      representative: (name: string) => `Représentant\u00A0: ${name}`,
+    },
+    piecesTitle: "Documents transmis",
+    replaced: "Remplace la version précédente",
     // « Ajouter des pièces » (DECISIONS.md 2026-12-13): the same link.
     completed: {
       subject: (address: string) => `Votre dossier a été complété — ${address}`,
@@ -293,16 +350,14 @@ export const frNotaryTransmission = {
       intro: (seller: string, count: number) =>
         `${seller} a complété le dossier de vente de son bien par l'intermédiaire de Leenkey\u00A0: ${pieces(count)} ${count > 1 ? "ajoutées" : "ajoutée"}.`,
       added: "Pièces ajoutées",
-      replaces: (name: string) => `${name} (remplace la version précédente)`,
       // The token is never stored (DECISIONS.md 2026-12-10): the link of the first email.
-      sameLink: (sentOn: string, date: string) =>
+      sameLink: (sentOn: string) =>
         sentOn
-          ? `Retrouvez-les avec le lien personnel de notre email du ${sentOn}, désormais valable jusqu'au ${date}.`
-          : `Retrouvez-les avec le lien personnel de notre premier email, désormais valable jusqu'au ${date}.`,
+          ? `Retrouvez-les avec le lien personnel de notre email du ${sentOn}.`
+          : "Retrouvez-les avec le lien personnel de notre premier email.",
     },
-    missing: `Une pièce manque\u00A0? Écrivez à ${CONTACT}.`,
-    why: (seller: string) =>
-      `Vous recevez cet email parce que ${seller} vous a indiqué comme notaire pour la vente de son bien sur Leenkey.`,
+    missing: `Une pièce manque\u00A0? Écrivez-nous à ${CONTACT}.`,
+    why: (seller: string) => `${seller} vous a désigné comme notaire pour cette vente.`,
   },
   // The notifications (in the application and by email).
   notifications: {

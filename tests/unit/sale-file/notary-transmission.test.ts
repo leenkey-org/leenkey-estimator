@@ -1,14 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { render } from "@react-email/components";
-import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import { EMAIL_PLAIN_TEXT, withOutlookTables } from "@/emails/components/email-layout";
 import type { PlannedEmail, QueuedNotification } from "@/core/notifications/batch";
+import { emails as designEmails } from "@/app/design/_content";
 import {
-  EMAIL_ICON_SIZE,
-  EMAIL_ICONS,
   NotaryFileEmail,
   notaryFileCompletedSubject,
   notaryFileSubject,
@@ -24,11 +21,8 @@ import {
   zipAllowed,
 } from "@/leenkey/sale-file/notary-link";
 import { notaryPieceName, orderForNotary, parisDay } from "@/leenkey/sale-file/notary-pieces";
-import {
-  emailSafeSections,
-  readNotarySummary,
-  summarySections,
-} from "@/leenkey/sale-file/notary-summary";
+import { notaryEmailPieces, notaryEmailView } from "@/leenkey/sale-file/notary-email";
+import { readNotarySummary, summarySections } from "@/leenkey/sale-file/notary-summary";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
 import {
   notaryCompletionSchema,
@@ -307,145 +301,408 @@ describe("the summary of the sale", () => {
     expect(odd?.sellers).toEqual([]);
   });
 
-  it("in an email: no words a mail client would make a link of, the email addresses kept", () => {
-    const sections = summarySections(
-      readNotarySummary({
+  describe("what the email says of it (notaryEmailView)", () => {
+    /** Plain spaces (« 71 m² » and « 13 h 09 » carry non-breaking ones). */
+    const spaced = (value: string | null | undefined) =>
+      (value ?? "").replace(/[\u00A0\u202F]/g, " ");
+    const view = (value: unknown) => notaryEmailView(readNotarySummary(value));
+
+    it("the property, the accepted price, the offer, its financing and its conditions", () => {
+      const said = view(stored);
+      expect(said.reference).toBe("LK-0008");
+      expect(said.noun).toBe("son appartement");
+      expect(said.street).toBe("5 rue du Notaire");
+      expect(said.place).toBe("91600 Savigny-sur-Orge");
+      expect(spaced(said.facts)).toBe("Appartement · 62 m² habitables · 3 pièces");
+      expect(spaced(said.price)).toBe("338 000 €");
+      // Sent on a day, accepted on another: both dates, in Paris.
+      expect(spaced(said.offer?.sentence)).toBe(
+        "Offre LK-2026-00012 envoyée le 10 décembre 2026 à 10 h et acceptée le 11 décembre 2026 à 16 h 30.",
+      );
+      expect(
+        said.offer?.columns.map((column) => [column.label, spaced(column.value), column.tone]),
+      ).toEqual([
+        ["Prêt immobilier", "248 000 €", "plain"],
+        ["Apport personnel", "90 000 €", "plain"],
+        ["Justificatif de financement", "Vérifié", "success"],
+      ]);
+      expect(said.offer?.conditionsLabel).toBe("Conditions suspensives");
+      expect(said.offer?.conditions).toBe(
+        "Obtention du prêt immobilier. Vente préalable d'un autre bien.",
+      );
+      expect(JSON.stringify(said)).not.toMatch(/validé/i);
+    });
+
+    it("sent and accepted the same day: the date once", () => {
+      const said = view({
         ...stored,
+        offer: {
+          ...stored.offer,
+          reference: "LK-2026-00001",
+          submitted_at: "2026-12-12T12:09:00Z",
+          signed_at: "2026-12-12T12:09:00Z",
+          accepted_at: "2026-12-12T12:15:00Z",
+          condition_prior_sale: false,
+        },
+      });
+      expect(spaced(said.offer?.sentence)).toBe(
+        "Offre LK-2026-00001 du 12 décembre 2026, envoyée à 13 h 09 et acceptée à 13 h 15.",
+      );
+      expect(said.offer?.conditionsLabel).toBe("Condition suspensive");
+      expect(said.offer?.conditions).toBe("Obtention du prêt immobilier.");
+      // The same day in Paris, not in UTC: 23:30 and 00:10 the next day.
+      const night = view({
+        ...stored,
+        offer: {
+          ...stored.offer,
+          signed_at: "2026-12-12T22:30:00Z",
+          accepted_at: "2026-12-12T23:10:00Z",
+        },
+      });
+      expect(spaced(night.offer?.sentence)).toBe(
+        "Offre LK-2026-00012 envoyée le 12 décembre 2026 à 23 h 30 et acceptée le 13 décembre 2026 à 0 h 10.",
+      );
+    });
+
+    it("bought without a loan: « Sans prêt », no condition; a status other than checked is plain", () => {
+      const said = view({
+        ...stored,
+        offer: {
+          ...stored.offer,
+          financing_mode: "no_loan",
+          loan_amount_cents: null,
+          down_payment_cents: null,
+          financing_status: "document_provided",
+          condition_prior_sale: false,
+        },
+      });
+      expect(said.offer?.columns).toEqual([
+        { label: "Financement", value: "Sans prêt", tone: "plain" },
+        { label: "Justificatif de financement", value: "Fourni, non vérifié", tone: "plain" },
+      ]);
+      expect(said.offer?.conditionsLabel).toBe("Condition suspensive");
+      expect(said.offer?.conditions).toBe("Aucune");
+    });
+
+    it("the parties: the seller, two buyers one under the other, a SCI", () => {
+      const two = view(stored).parties;
+      expect(two?.sellers).toEqual({
+        heading: "Vendeur",
+        people: [{ name: "Alice Lenoir", email: "alice@exemple.fr", phone: "0611223344" }],
+      });
+      expect(two?.buyers?.heading).toBe("Acquéreurs à deux / indivision");
+      expect(two?.buyers?.people.map((person) => person.name)).toEqual([
+        "Chloé Martin",
+        "Paul Martin",
+      ]);
+      expect(two?.buyers?.sci).toBeNull();
+      const sci = view({
+        ...stored,
+        offer: {
+          ...stored.offer,
+          acquisition_mode: "sci",
+          buyers: [stored.offer.buyers[0]],
+          sci: { name: "SCI Les Tilleuls", siren: "123 456 789", representative: "Chloé Martin" },
+        },
+      }).parties;
+      expect(sci?.buyers?.heading).toBe("Acquéreur\u00A0: SCI");
+      expect(sci?.buyers?.sci).toEqual({
+        name: "SCI Les Tilleuls",
+        lines: ["SIREN 123 456 789", "Représentant\u00A0: Chloé Martin"],
+      });
+      expect(sci?.buyers?.people).toHaveLength(1);
+      const own = view({
+        ...stored,
+        offer: { ...stored.offer, acquisition_mode: "own_name", buyers: [stored.offer.buyers[0]] },
+      }).parties;
+      expect(own?.buyers?.heading).toBe("Acquéreur en nom propre");
+      const other = view({
+        ...stored,
+        offer: { ...stored.offer, acquisition_mode: "other", acquisition_mode_other: "Tontine" },
+      }).parties;
+      expect(other?.buyers?.heading).toBe("Acquéreur");
+      expect(other?.buyers?.mode).toBe("Autre\u00A0: Tontine");
+    });
+
+    it("without an accepted offer: the property and the seller alone, no price", () => {
+      const said = view({ ...stored, offer: null });
+      expect(said.price).toBeNull();
+      expect(said.offer).toBeNull();
+      expect(said.parties?.sellers?.people).toHaveLength(1);
+      expect(said.parties?.buyers).toBeNull();
+      expect(said.street).toBe("5 rue du Notaire");
+    });
+
+    it("without a summary (a file sent before 2026-12-13): « son bien », nothing else", () => {
+      expect(notaryEmailView(null)).toEqual({
+        reference: null,
+        noun: "son bien",
+        street: null,
+        place: null,
+        facts: null,
+        price: null,
+        offer: null,
+        parties: null,
+      });
+    });
+
+    it("a plot of land: its surface, no rooms; a type that says nothing is left out", () => {
+      const land = view({
+        ...stored,
+        property: { ...stored.property, type: "terrain", surface_m2: 600, rooms: null },
+      });
+      expect(land.noun).toBe("son terrain");
+      expect(spaced(land.facts)).toBe("Terrain · 600 m²");
+      const bare = view({
+        ...stored,
+        property: { ...stored.property, type: "terrain", surface_m2: null, rooms: null },
+      });
+      expect(bare.facts).toBe("Terrain");
+      const other = view({
+        ...stored,
+        property: { ...stored.property, type: "autre", surface_m2: null, rooms: null },
+      });
+      expect(other.noun).toBe("son bien");
+      expect(other.facts).toBeNull();
+      expect(view({ ...stored, property: { ...stored.property, type: "maison" } }).noun).toBe(
+        "sa maison",
+      );
+    });
+
+    it("no words a mail client would make a link of, the email addresses kept", () => {
+      const said = view({
+        ...stored,
+        property: { ...stored.property, address_line: "voir www.piege.fr" },
         sellers: [{ first_name: "www.piege.fr", last_name: "Lenoir", phone: "", email: "a@b.fr" }],
-      })!,
-    );
-    const words = all(emailSafeSections(sections));
-    expect(words).not.toContain("www.piege.fr");
-    expect(words).toContain("a@b.fr");
-    expect(words).toContain("Lenoir");
+        offer: {
+          ...stored.offer,
+          condition_other: true,
+          conditions_details: "détails sur https://piege.fr",
+        },
+      });
+      expect(said.street).toBeNull();
+      expect(said.parties?.sellers?.people).toEqual([
+        { name: "Lenoir", email: "a@b.fr", phone: null },
+      ]);
+      expect(JSON.stringify(said)).not.toContain("piege");
+      expect(said.offer?.conditions).toBe(
+        "Obtention du prêt immobilier. Vente préalable d'un autre bien. Autre situation à préciser.",
+      );
+    });
+
+    it("the pieces: their number, the label of their type, the date known", () => {
+      expect(
+        notaryEmailPieces({ acceptedAt: "2026-12-11T23:30:00Z" }, [
+          { id: a, number: 2, type: "dpe", date: "2025-03-14" },
+          { id: b, number: 3, type: "titre_propriete", date: null },
+          { id: "c", number: 12, type: "erp", date: "le 3 mars" },
+        ]),
+      ).toEqual([
+        // Accepted at 00:30 in Paris: the 12th.
+        { id: null, number: "01", label: "Offre d'achat acceptée", date: "12 décembre 2026" },
+        { id: a, number: "02", label: "DPE", date: "14 mars 2025" },
+        { id: b, number: "03", label: "Titre de propriété", date: null },
+        { id: "c", number: "12", label: "État des risques (ERP)", date: null },
+      ]);
+      // Without an accepted offer the documents keep their numbers.
+      expect(
+        notaryEmailPieces(null, [{ id: a, number: 1, type: "dpe", date: null }]).map(
+          (piece) => piece.number,
+        ),
+      ).toEqual(["01"]);
+    });
   });
 });
 
 describe("the email to the notary", () => {
+  const sample = designEmails.sample.notary;
+  const pieces = notaryEmailPieces(sample.offer, sample.documents);
   const props = {
-    notaryName: "Maître Claire Durand",
-    sellerName: "Alice Martin",
-    address: "18 rue de la Gare, 91600 Savigny-sur-Orge",
-    property: {
-      street: "18 rue de la Gare",
-      place: "91600 Savigny-sur-Orge",
-      type: "Maison",
-      surfaceM2: 71,
-      rooms: 4,
-      reference: "LK-0015",
-    },
-    count: 11,
-    validUntil: "9 janvier 2027",
+    notaryName: sample.notaryName,
+    sellerName: sample.sellerName,
+    address: "63 rue du Mauregard, 91360 Épinay-sur-Orge",
+    view: notaryEmailView(readNotarySummary(sample.summary)),
+    count: pieces.length,
+    validUntil: sample.validUntil,
     url: "https://leenkey-v2.vercel.app/notaire/abc",
     siteUrl: "https://leenkey-v2.vercel.app",
+    pieces,
   };
   const plain = (element: Parameters<typeof render>[0]) => render(element, EMAIL_PLAIN_TEXT);
   /** The plain text with plain spaces (« 71 m² » carries a narrow non-breaking one). */
   const spaced = (value: string) => value.replace(/[\u00A0\u202F]/g, " ");
+  const times = (text: string, words: string) => text.split(words).length - 1;
 
   it("who sends, the card of the property, the button, 30 days, where to write", async () => {
-    expect(notaryFileSubject("18 rue de la Gare, Savigny-sur-Orge")).toBe(
-      "Dossier de vente — 18 rue de la Gare, Savigny-sur-Orge",
+    expect(notaryFileSubject("63 rue du Mauregard, Épinay-sur-Orge")).toBe(
+      "Dossier de vente — 63 rue du Mauregard, Épinay-sur-Orge",
     );
     const html = await render(NotaryFileEmail(props));
     const text = spaced(await plain(NotaryFileEmail(props)));
-    expect(html).toContain("Bonjour Maître Claire Durand,");
-    expect(text).toContain("Dossier de vente");
+    // The reference in the header, no other title.
+    expect(text).toContain("Dossier de vente · LK-0015");
+    expect(html).not.toContain("<h1");
+    expect(text).toContain("Bonjour Maître Durand,");
     expect(text).toContain(
-      "Alice Martin vous transmet le dossier de vente de son bien par l'intermédiaire de Leenkey.",
+      "Cédric Da Cunha vous transmet les documents et les conditions de vente de sa maison.",
     );
-    // The reference in the header, the address on two lines, the four facts.
-    expect(text).toContain("Réf. LK-0015");
-    expect(text).toMatch(/18 rue de la Gare\s+91600 Savigny-sur-Orge/);
-    for (const line of [
-      "Type de bien : Maison",
-      "Surface habitable : 71 m²",
-      "Pièces : 4",
-      "Documents : 11",
-    ]) {
-      expect(text).toContain(line);
-    }
+    expect(text).toMatch(/63 rue du Mauregard\s+91360 Épinay-sur-Orge/);
+    expect(text).toContain("Maison · 71 m² habitables · 4 pièces");
+    expect(text).toContain("Prix accepté : 225 000 €");
     // The button, once, in the card.
     expect(html.match(/href="https:\/\/leenkey-v2\.vercel\.app\/notaire\/abc"/g)).toHaveLength(1);
     expect(text).toContain("Consulter le dossier →");
-    expect(text).toContain("Lien personnel valable 30 jours, jusqu'au 9 janvier 2027.");
-    expect(text).toContain("Merci de ne pas le transférer.");
-    expect(text).toContain("Une pièce manque ? Écrivez à contact@leenkey.fr.");
-    // No account: no link to notification settings.
-    expect(html).not.toContain("/compte/notifications");
-    // The preview line still names the property and the pieces.
-    expect(html).toContain("le dossier de vente de son bien situé 18 rue de la Gare");
-  });
-
-  it("leaves out the facts it does not know (a plot of land), the reference without one", async () => {
-    const land = {
-      ...props,
-      property: {
-        ...props.property,
-        type: "Terrain",
-        surfaceM2: null,
-        rooms: null,
-        reference: null,
-      },
-    };
-    const text = spaced(await plain(NotaryFileEmail(land)));
-    expect(text).toContain("Type de bien : Terrain");
-    expect(text).toContain("Documents : 11");
-    expect(text).not.toContain("Surface habitable");
-    expect(text).not.toMatch(/^Pièces :/m);
-    expect(text).not.toContain("Réf.");
-    // Without the property at all: the address alone, and the number of pieces.
-    const bare = spaced(await plain(NotaryFileEmail({ ...props, property: null })));
-    expect(bare).toContain("18 rue de la Gare, 91600 Savigny-sur-Orge");
-    expect(bare).toContain("Documents : 11");
-    expect(bare).not.toContain("Type de bien");
-  });
-
-  it("the summary in two columns and the names of the pieces; completed: no button", async () => {
-    const pieces = ["01-Offre-d-achat-acceptee-2026-12-11.pdf", "02-DPE-2025-03-14.pdf"];
-    const summary = [
-      {
-        id: "price",
-        title: "Le prix",
-        blocks: [{ kind: "rows" as const, rows: [{ label: "Prix accepté", value: "338 000 €" }] }],
-      },
-      {
-        id: "parties",
-        title: "Les parties",
-        blocks: [{ kind: "rows" as const, rows: [{ label: "Nom", value: "Martin" }] }],
-      },
-    ];
-    const sent = await render(NotaryFileEmail({ ...props, pieces, summary }));
-    const text = await plain(NotaryFileEmail({ ...props, pieces, summary }));
-    expect(text).toMatch(/Récapitulatif de la vente/i);
-    expect(text).toContain("Prix accepté");
-    for (const piece of pieces) expect(text).toContain(piece);
-    // The price on the left, the parties on the right, in columns.
-    expect(sent).toContain('data-block="summary"');
-    expect(sent.indexOf('data-section="price"')).toBeLessThan(
-      sent.indexOf('data-section="parties"'),
+    expect(text).toContain("3 documents · Accès jusqu'au 17 janvier 2027");
+    expect(text).toContain("Lien personnel valable 30 jours. Merci de ne pas le transférer.");
+    expect(text).toContain(
+      "Offre LK-2026-00001 du 12 décembre 2026, envoyée à 13 h 09 et acceptée à 13 h 15.",
     );
+    for (const line of [
+      "Prêt immobilier : 200 000 €",
+      "Apport personnel : 25 000 €",
+      "Justificatif de financement : Vérifié",
+      "Obtention du prêt immobilier.",
+      "L'acquéreur a déclaré ces montants dans son offre. Les déclarations de l'acquéreur et l'acceptation du vendeur ont été horodatées en ligne. Il ne s'agit pas d'une signature électronique qualifiée.",
+      "Acquéreur en nom propre",
+      "01 Offre d'achat acceptée 12 décembre 2026",
+      "02 Titre de propriété 21 juin 2019",
+      "03 DPE 2 octobre 2026",
+    ]) {
+      expect(text).toContain(line);
+    }
+    // The status checked in green, the email addresses as links.
+    expect(html).toMatch(/color:#047857[^>]*>Vérifié/);
+    expect(html).toContain('href="mailto:vendeur@exemple.fr"');
+    expect(html).toContain('href="mailto:acquereur@exemple.fr"');
+    expect(text).toContain("Une pièce manque ? Écrivez-nous à contact@leenkey.fr.");
+    expect(html).toMatch(/font-weight:700[^>]*>L(&#x27;|')équipe Leenkey/);
+    expect(text).toContain("Cédric Da Cunha vous a désigné comme notaire pour cette vente.");
+    // No account: no link to notification settings. No image but the logo.
+    expect(html).not.toContain("/compte/notifications");
+    expect(html.match(/<img/g)).toHaveLength(1);
+    expect(text).not.toMatch(/validé/i);
+    expect(text).not.toMatch(/\bon\b/i);
+    // The preview line still names the property and the pieces.
+    expect(html).toContain("le dossier de vente de son bien situé 63 rue du Mauregard");
+  });
+
+  it("one block per category, in the order of the model, nothing said twice", async () => {
+    const html = await render(NotaryFileEmail(props));
+    const order = [
+      'data-block="header"',
+      "Bonjour Maître Durand,",
+      'data-block="card"',
+      'data-block="card-address"',
+      'data-block="card-price"',
+      'data-block="card-action"',
+      'data-section="offer"',
+      'data-block="financing"',
+      'data-block="conditions"',
+      'data-section="parties"',
+      'data-party="sellers"',
+      'data-party="buyers"',
+      'data-section="pieces"',
+      "Une pièce manque",
+      "équipe Leenkey",
+      "vous a désigné comme notaire",
+    ].map((marker) => html.indexOf(marker));
+    expect(order.every((position) => position > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((x, y) => x - y));
+    // After the line of the inbox: the address, the price, the type, the
+    // surface and the names of the parties are each said once.
+    // (Up to the legal line of the footer: Leenkey is in Épinay-sur-Orge too.)
+    const body = html.slice(html.indexOf('data-block="essential"'), html.indexOf("SAS LEENKEY"));
+    const visible = spaced(body.replace(/<[^>]+>/g, ""));
+    for (const words of [
+      "63 rue du Mauregard",
+      "Épinay-sur-Orge",
+      "225 000 €",
+      "71 m²",
+      "Maison",
+      "Julie Lefèvre",
+      "LK-2026-00001",
+      "17 janvier 2027",
+    ]) {
+      expect(times(visible, words), words).toBe(1);
+    }
+    expect(body).toContain("vous a désigné comme notaire");
+    // The seller: who sends, in the parties, and why the notary reads this.
+    expect(times(visible, "Cédric Da Cunha")).toBe(3);
+  });
+
+  it("without an accepted offer: no price, no offer, the seller alone; a plot of land", async () => {
+    const view = notaryEmailView(
+      readNotarySummary({
+        ...sample.summary,
+        property: { ...sample.summary.property, type: "terrain", surface_m2: null, rooms: null },
+        offer: null,
+      }),
+    );
+    const element = NotaryFileEmail({ ...props, view, pieces: pieces.slice(1), count: 2 });
+    const html = await render(element);
+    const text = spaced(await plain(element));
+    expect(text).toContain("les conditions de vente de son terrain.");
+    expect(text).toMatch(/91360 Épinay-sur-Orge\s+Terrain\s/);
+    expect(text).not.toMatch(/m²|pièces\b/);
+    expect(text).toContain("2 documents · Accès jusqu'au 17 janvier 2027");
+    expect(html).not.toContain('data-block="card-price"');
+    expect(html).not.toContain('data-section="offer"');
+    expect(html).toContain('data-party="sellers"');
+    expect(html).not.toContain('data-party="buyers"');
+    expect(html).not.toContain('data-block="parties"');
+    expect(text).not.toMatch(/Prix accepté|Acquéreur|Julie/);
+    expect(text).toContain("02 Titre de propriété 21 juin 2019");
+  });
+
+  it("without a summary: the address of the file, no offer nor parties", async () => {
+    const element = NotaryFileEmail({ ...props, view: notaryEmailView(null) });
+    const html = await render(element);
+    const text = spaced(await plain(element));
+    expect(text).toContain("Dossier de vente\n");
+    expect(text).not.toContain("LK-0015");
+    expect(text).toContain("les conditions de vente de son bien.");
+    expect(text).toContain("63 rue du Mauregard, 91360 Épinay-sur-Orge");
+    expect(html).not.toContain('data-section="offer"');
+    expect(html).not.toContain('data-section="parties"');
+    expect(html).toContain('data-section="pieces"');
+    expect(text).toContain("3 documents · Accès jusqu'au 17 janvier 2027");
+  });
+
+  it("completed: its own title and intro, the pieces added, the same blocks, no button", async () => {
     expect(notaryFileCompletedSubject("18 rue de la Gare, Savigny-sur-Orge")).toBe(
       "Votre dossier a été complété — 18 rue de la Gare, Savigny-sur-Orge",
     );
     const completed = NotaryFileEmail({
       ...props,
       url: null,
-      pieces,
-      completed: { added: ["03-ERP.pdf"], sentOn: "12 décembre 2026" },
+      completed: {
+        added: [{ number: "03", label: "DPE", date: "2 octobre 2026", replaces: true }],
+        sentOn: "12 décembre 2026",
+      },
     });
     const html = await render(completed);
-    const completedText = spaced(await plain(completed));
-    expect(completedText).toMatch(/Votre dossier a été complété/i);
-    expect(completedText).toContain("1 pièce ajoutée");
-    expect(completedText).toContain("03-ERP.pdf");
-    expect(completedText).toContain("le lien personnel de notre email du 12 décembre 2026");
-    expect(completedText).toContain("Merci de ne pas le transférer.");
-    // The same card, its facts, but no button: the token is never stored.
-    expect(completedText).toContain("Surface habitable : 71 m²");
-    expect(html).toContain('data-block="card"');
+    const text = spaced(await plain(completed));
+    expect(html).toMatch(/<h1[^>]*>Votre dossier a été complété<\/h1>/);
+    expect(text).toContain("1 pièce ajoutée");
+    expect(text).toContain("Pièces ajoutées");
+    expect(text).toContain("03 DPE · Remplace la version précédente 2 octobre 2026");
+    expect(text).toContain(
+      "Retrouvez-les avec le lien personnel de notre email du 12 décembre 2026. Merci de ne pas le transférer.",
+    );
+    expect(text).toContain("3 documents · Accès jusqu'au 17 janvier 2027");
+    // The same card and blocks, but no button: the token is never stored.
+    const order = [
+      'data-section="added"',
+      'data-block="card"',
+      'data-section="offer"',
+      'data-section="parties"',
+      'data-section="pieces"',
+    ].map((marker) => html.indexOf(marker));
+    expect(order.every((position) => position > -1)).toBe(true);
+    expect(order).toEqual([...order].sort((x, y) => x - y));
     expect(html).not.toContain("/notaire/");
-    expect(completedText).not.toContain("Consulter le dossier");
+    expect(html).not.toContain('data-block="card-action"');
+    expect(text).not.toContain("Consulter le dossier");
   });
 
   it("is 680 px wide in columns that stack on a phone, held in tables for Outlook", async () => {
@@ -453,14 +710,11 @@ describe("the email to the notary", () => {
     expect(html).toContain("max-width:680px");
     expect(html).toContain("display:inline-block");
     expect(html).toContain("@media only screen and (max-width:695px)");
-    // Layout tables say so; the icons are decorative and of a fixed size.
+    // Layout tables say so; nothing a mail client drops.
     expect(html).not.toMatch(/<table(?![^>]*role="presentation")/);
-    const icons = html.match(/<img[^>]*\/emails\/icon-[^>]*>/g) ?? [];
-    expect(icons.length).toBeGreaterThan(0);
-    for (const icon of icons) {
-      expect(icon).toContain('alt=""');
-      expect(icon).toContain(`width="${EMAIL_ICON_SIZE}"`);
-    }
+    expect(html).not.toMatch(/display:\s*(flex|grid)/);
+    // A long name or email breaks rather than widen its column.
+    expect(html).toContain("overflow-wrap:anywhere");
     // Outlook on Windows: the marks become conditional tables, balanced.
     expect(html).toContain('data-mso="table-680-680-center"');
     const outlook = withOutlookTables(html);
@@ -468,21 +722,30 @@ describe("the email to the notary", () => {
     expect(outlook).toContain(
       '<!--[if mso]><table role="presentation" width="680" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td width="680" valign="top"><![endif]-->',
     );
-    expect(outlook).toContain('<!--[if mso]></td><td width="291" valign="top"><![endif]-->');
+    // The card (address and price, button and link), the three columns of
+    // the financing, the conditions, the two parties.
+    for (const cells of [
+      [382, 200],
+      [236, 346],
+      [208, 208, 208],
+      [208, 416],
+      [312, 312],
+    ]) {
+      const [first, ...others] = cells;
+      const total = cells.reduce((sum, width) => sum + width, 0);
+      expect(outlook).toContain(
+        `<table role="presentation" width="${total}" cellpadding="0" cellspacing="0" border="0"><tr><td width="${first}" valign="top">`,
+      );
+      for (const width of others) {
+        expect(outlook).toContain(
+          `<!--[if mso]></td><td width="${width}" valign="top"><![endif]-->`,
+        );
+      }
+    }
     const opened = outlook.match(/<!--\[if mso\]><table /g)?.length ?? 0;
     const closed = outlook.match(/<!--\[if mso\]><\/td><\/tr><\/table><!\[endif\]-->/g)?.length;
-    expect(opened).toBeGreaterThan(1);
+    expect(opened).toBe(6);
     expect(closed).toBe(opened);
-  });
-
-  it("its icons are PNG twice the size they are shown at (npm run email:icons)", async () => {
-    for (const path of Object.values(EMAIL_ICONS)) {
-      const meta = await sharp(readFileSync(join(process.cwd(), "public", path))).metadata();
-      expect(meta.format).toBe("png");
-      expect(meta.width).toBe(EMAIL_ICON_SIZE * 2);
-      expect(meta.height).toBe(EMAIL_ICON_SIZE * 2);
-      expect(meta.hasAlpha).toBe(true);
-    }
   });
 });
 

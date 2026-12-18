@@ -88,6 +88,15 @@ export const EMAIL_PLAIN_TEXT = {
         walk(elem.children, builder);
         builder.addInline("\u00A0: ", { noWordTransform: true });
       },
+      // A cell of a row read on one line: a space after it.
+      lkFactCell: (
+        elem: { children: unknown[] },
+        walk: (nodes: unknown[], builder: unknown) => void,
+        builder: { addInline: (text: string, options?: { noWordTransform?: boolean }) => void },
+      ) => {
+        walk(elem.children, builder);
+        builder.addInline(" ", { noWordTransform: true });
+      },
     },
     selectors: [
       ...["h1", "h2", "h3"].map((selector) => ({ selector, options: { uppercase: false } })),
@@ -96,6 +105,7 @@ export const EMAIL_PLAIN_TEXT = {
       { selector: "[data-fact=note]", format: "block" },
       // A fact on a row of cells (the card of the email to the notary): one line.
       { selector: "[data-fact=line]", format: "block" },
+      { selector: "[data-fact=cell]", format: "lkFactCell" },
     ],
   },
 } as const;
@@ -111,7 +121,8 @@ export const emailQuote = {
 export type EmailLayoutProps = {
   /** Line shown by the inbox after the subject. */
   preview: string;
-  title: string;
+  /** The title of the email; null when the band of the header says it (`headerAside`). */
+  title: string | null;
   /** Address of the site, for the logo and the links of the footer. */
   siteUrl: string;
   action?: { href: string; label: string };
@@ -137,7 +148,9 @@ export type EmailLayoutProps = {
    * written by withOutlookTables).
    */
   width?: number;
-  /** A short text on the right of the band of the header (« Réf. LK-0015 »). */
+  /** The signature in bold (the email to the notary). */
+  signatureStrong?: boolean;
+  /** A short text on the right of the band of the header (« Dossier de vente · LK-0015 »). */
   headerAside?: string;
   /** Styles for the clients that read them (media queries); none by default. */
   headStyle?: string;
@@ -155,6 +168,7 @@ export function EmailLayout({
   more,
   details,
   width = 600,
+  signatureStrong = false,
   headerAside,
   headStyle,
 }: EmailLayoutProps) {
@@ -250,18 +264,20 @@ export function EmailLayout({
             data-block="essential"
             style={{ padding: `28px ${GUTTER} 8px`, backgroundColor: WHITE }}
           >
-            <Heading
-              as="h1"
-              style={{
-                margin: "0 0 16px",
-                fontSize: "24px",
-                lineHeight: "1.25",
-                fontWeight: 700,
-                color: INK,
-              }}
-            >
-              {title}
-            </Heading>
+            {title !== null ? (
+              <Heading
+                as="h1"
+                style={{
+                  margin: "0 0 16px",
+                  fontSize: "24px",
+                  lineHeight: "1.25",
+                  fontWeight: 700,
+                  color: INK,
+                }}
+              >
+                {title}
+              </Heading>
+            ) : null}
             {children}
             {action ? <EmailButton href={action.href} label={action.label} /> : null}
           </Section>
@@ -274,7 +290,15 @@ export function EmailLayout({
             </Section>
           ) : null}
           <Section style={{ padding: `8px ${GUTTER} 28px`, backgroundColor: WHITE }}>
-            <Text style={{ ...emailText, margin: 0 }}>{t.signature}</Text>
+            <Text
+              style={
+                signatureStrong
+                  ? { ...emailText, margin: 0, fontWeight: 700 }
+                  : { ...emailText, margin: 0 }
+              }
+            >
+              {t.signature}
+            </Text>
           </Section>
           {details ? (
             <Section
