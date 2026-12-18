@@ -90,6 +90,10 @@ test("un admin sans double authentification la configure avant le back office", 
   test.slow();
   const page = await newPage(browser);
   await typePassword(page, "/admin");
+  // /admin is only passed through on the way to the setup screen: the
+  // address is read once the page that answers it is shown.
+  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  await page.waitForLoadState("networkidle");
   if (new URL(page.url()).pathname === "/admin") {
     optional = true;
     test.skip(
