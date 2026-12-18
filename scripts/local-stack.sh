@@ -63,6 +63,8 @@ case "${1:-}" in
     sleep 1
     kill -0 "$(cat $DIR/gateway.pid)" 2>/dev/null || { echo "Gateway not started (port $GATEWAY taken?): $DIR/gateway.log"; exit 1; }
 
+    # GOTRUE_MFA_TOTP_*: two-factor authentication by authenticator app
+    # (DECISIONS.md 2026-12-18), on by default in Supabase Auth, said here.
     docker run -d --name lk-stack-auth -p 127.0.0.1:$AUTH:9999 \
       -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL="http://localhost:$GATEWAY/auth/v1" \
       -e GOTRUE_DB_DRIVER=postgres \
@@ -82,6 +84,7 @@ case "${1:-}" in
       -e "GOTRUE_MAILER_SUBJECTS_RECOVERY=Choisissez un nouveau mot de passe" \
       -e "GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE=Confirmez le changement d'adresse email" \
       -e GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 -e GOTRUE_SMTP_MAX_FREQUENCY=1s \
+      -e GOTRUE_MFA_TOTP_ENROLL_ENABLED=true -e GOTRUE_MFA_TOTP_VERIFY_ENABLED=true \
       supabase/gotrue:v2.177.0 >/dev/null
     # As on the platform, the storage service brings its schema up to date
     # (bucket limits, L1-12) before our migrations.
@@ -175,6 +178,10 @@ SQL
     # plans table, the webhook signed by the tests with this secret.
     echo "export STRIPE_MOCK=1 STRIPE_WEBHOOK_SECRET=$(cat $DIR/stripe_webhook_secret 2>/dev/null)"
     echo "export STRIPE_PRICE_ACCOMPAGNE=price_mock_99000 STRIPE_PRICE_SERENITE=price_mock_150000 STRIPE_PRICE_UPGRADE=price_mock_51000"
+    # The admin of the seed has no authenticator app: the back office opens
+    # without the mandatory enrollment (core/auth/mfa.ts, local stack only).
+    # tests/e2e/two-factor-admin-live.spec.ts wants a server started without it.
+    echo "export ADMIN_2FA_OPTIONAL=1"
     ;;
   down)
     docker rm -f $CONTAINERS >/dev/null 2>&1 || true
