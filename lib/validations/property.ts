@@ -121,6 +121,19 @@ const wholeEuros = z
   .refine((euros) => Number.isInteger(euros), "wholeEuros")
   .nullable();
 
+/**
+ * The charges of a co-ownership, per year (DECISIONS.md 2026-12-20): the
+ * yearly amount of the share of the provisional budget, in whole euros. Its
+ * maximum is the 100 000 € a month the field took before.
+ */
+export const CHARGES_YEARLY_MAX_EUROS = 1_200_000;
+const yearlyCharges = z
+  .number()
+  .min(0)
+  .max(CHARGES_YEARLY_MAX_EUROS)
+  .refine((euros) => Number.isInteger(euros), "wholeEuros")
+  .nullable();
+
 /** « 2024-03-18 »: a day of the calendar, as the date input gives it. */
 const isoDate = z
   .string()
@@ -161,7 +174,8 @@ const characteristicsFields = z.object({
   // « Ce bien est-il en copropriété ? » (DECISIONS.md 2026-11-26): asked for
   // a house or another property; a flat always is, land never (forType).
   coOwnership: z.boolean(),
-  chargesMonthlyEuros: money(100_000),
+  // Per year since DECISIONS.md 2026-12-20; stored per month (leenkey/properties/charges.ts).
+  chargesYearlyEuros: yearlyCharges,
   propertyTaxYearlyEuros: money(1_000_000),
   coproLots: whole(0, 10_000),
   // « Un litige est-il en cours dans la copropriété ? » (DECISIONS.md
@@ -257,7 +271,7 @@ export function leaseState(
 
 export const CO_OWNERSHIP_FIELDS: readonly CharacteristicsField[] = [
   "carrezM2",
-  "chargesMonthlyEuros",
+  "chargesYearlyEuros",
   "coproLots",
   "coproDispute",
 ];
@@ -289,7 +303,7 @@ export const NOT_FOR_TYPE: Partial<Record<PropertyType, NotForType>> = {
       "ges",
       "heating",
       "orientation",
-      "chargesMonthlyEuros",
+      "chargesYearlyEuros",
       "coproLots",
       "dpeExemptionReason",
       "dpeDate",

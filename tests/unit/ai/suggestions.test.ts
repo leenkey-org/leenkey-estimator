@@ -46,6 +46,7 @@ afterEach(() => {
 const property: Property = {
   id: "11111111-1111-4111-8111-111111111111",
   address: { line: "12 rue de la Gare", postalCode: "91600", city: "Savigny-sur-Orge" },
+  chargesMonthlyCents: 12_000,
   characteristics: {
     type: "appartement",
     surfaceM2: 68,
@@ -72,7 +73,7 @@ const property: Property = {
     rentPayments: null,
     features: ["balcony", "cellar"],
     coOwnership: true,
-    chargesMonthlyEuros: 120,
+    chargesYearlyEuros: 1440,
     propertyTaxYearlyEuros: 900,
     coproLots: 40,
     dpeExempt: false,
@@ -133,7 +134,8 @@ describe("what the model reads", () => {
     expect(facts).toContain("Étage : 2 sur 4");
     expect(facts).toContain("DPE : classe D");
     expect(facts).toContain("Atouts : Balcon, Cave");
-    expect(facts).toContain("Charges : 120 € par mois");
+    // The year first, then its month (DECISIONS.md 2026-12-20).
+    expect(facts).toMatch(/Charges de copropriété : 1\s440 € par an \(soit 120 € par mois\)/);
     // Thousands separated as in French (a narrow no-break space).
     expect(facts).toMatch(/Prix affiché : 350\s000 €/);
     // What the seller typed, as data: no tag.

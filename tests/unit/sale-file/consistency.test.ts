@@ -37,7 +37,7 @@ const LK1: Declarations = {
   ges: "D",
   energyKwhM2Year: 215,
   gesKgM2Year: 40,
-  chargesMonthlyEuros: 210,
+  chargesYearlyEuros: 2520,
   propertyTaxYearlyEuros: 1150,
   coOwnership: true,
   coproDispute: null,
@@ -204,7 +204,8 @@ describe("the Carrez surface, the charges, the property tax", () => {
     const points = consistencyPoints(LK1, [quarter(900)]);
     expect(points.map((point) => point.kind)).toEqual(["charges"]);
     expect(points[0]).toMatchObject({
-      declared: "210 € par mois",
+      // Declared per year since DECISIONS.md 2026-12-20, compared as a month.
+      declared: "2 520 € par an (soit 210 € par mois)",
       found: "900 € par trimestre, soit 300 € par mois",
     });
     const yearly = doc("appel_charges", { public: { charges: { montant: 3000, periode: "an" } } });
@@ -213,7 +214,7 @@ describe("the Carrez surface, the charges, the property tax", () => {
       public: { charges: { montant: 230, periode: "mois" } },
     });
     expect(kinds(LK1, [monthly])).toEqual([]);
-    expect(kinds({ ...LK1, chargesMonthlyEuros: null }, [quarter(900)])).toEqual([]);
+    expect(kinds({ ...LK1, chargesYearlyEuros: null }, [quarter(900)])).toEqual([]);
   });
 
   it("property tax: 10 %", () => {

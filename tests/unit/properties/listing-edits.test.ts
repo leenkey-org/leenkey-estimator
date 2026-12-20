@@ -137,7 +137,7 @@ const complete: Characteristics = {
   rentPayments: null,
   features: ["balcony", "elevator"],
   coOwnership: true,
-  chargesMonthlyEuros: 210,
+  chargesYearlyEuros: 2520,
   propertyTaxYearlyEuros: 1150,
   coproLots: 48,
   dpeExempt: false,

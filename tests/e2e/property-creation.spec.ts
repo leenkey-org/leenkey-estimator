@@ -138,8 +138,12 @@ test("créer un bien en mobile : adresse, caractéristiques, reprise depuis Ma v
   await page.getByLabel("Étage", { exact: true }).fill("3");
   await page.getByRole("radio", { name: "DPE classe C" }).click();
   await page.getByRole("button", { name: "Balcon" }).click();
-  const charges = page.getByLabel("Charges", { exact: true });
-  await charges.fill("180");
+  const charges = page.getByLabel("Charges courantes de copropriété, par an");
+  // Per year, in whole euros (DECISIONS.md 2026-12-20): cents are refused before the save.
+  await charges.fill("2160,50");
+  await charges.press("Enter");
+  await expect(charges).toHaveAccessibleDescription(/En euros, sans centimes\./);
+  await charges.fill("2160");
   // Enter in a field means « Continuer », never the back button of the header.
   await charges.press("Enter");
   await expect(page).toHaveURL(`/vendeur/biens/${id}/prix`);
@@ -160,7 +164,7 @@ test("créer un bien en mobile : adresse, caractéristiques, reprise depuis Ma v
     "aria-pressed",
     "true",
   );
-  await expect(page.getByLabel("Charges", { exact: true })).toHaveValue("180");
+  await expect(page.getByLabel("Charges courantes de copropriété, par an")).toHaveValue("2160");
 
   // A house has levels, not a floor: the field goes, and is saved empty.
   await page.getByLabel("Type de bien").selectOption("maison");
@@ -173,13 +177,13 @@ test("créer un bien en mobile : adresse, caractéristiques, reprise depuis Ma v
     "aria-checked",
     "true",
   );
-  await expect(page.getByLabel("Charges", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Charges courantes de copropriété, par an")).toHaveCount(0);
   await expect(page.getByLabel("Lots de copropriété")).toHaveCount(0);
   await expect(page.getByLabel("Surface Carrez")).toHaveCount(0);
   await expect(page.getByLabel("Taxe foncière")).toBeVisible();
   // « Oui » (a house in a managed estate): they come back, what was typed too.
   await coOwnership.getByRole("radio", { name: "Oui" }).click();
-  await expect(page.getByLabel("Charges", { exact: true })).toHaveValue("180");
+  await expect(page.getByLabel("Charges courantes de copropriété, par an")).toHaveValue("2160");
   await expect(page.getByLabel("Lots de copropriété")).toBeVisible();
   await coOwnership.getByRole("radio", { name: "Non" }).click();
 
@@ -209,7 +213,7 @@ test("créer un bien en mobile : adresse, caractéristiques, reprise depuis Ma v
     "true",
   );
   await coOwnership.getByRole("radio", { name: "Oui" }).click();
-  await expect(page.getByLabel("Charges", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("Charges courantes de copropriété, par an")).toHaveValue("");
   await coOwnership.getByRole("radio", { name: "Non" }).click();
   // Another property may be business premises: their DPE has no cost range (L1-66).
   await page.getByLabel("Type de bien").selectOption("autre");

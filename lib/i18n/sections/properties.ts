@@ -85,7 +85,11 @@ export const frProperties = {
       no: "Non",
       help: "Par exemple une maison en copropriété horizontale, avec un règlement de copropriété et un syndic. Un lotissement géré par une association syndicale (ASL) n'est pas une copropriété.",
     },
-    charges: "Charges",
+    // Per year (code de la construction L.721-1; DECISIONS.md 2026-12-20):
+    // stored per month, shown per year with the monthly equivalent.
+    charges: "Charges courantes de copropriété, par an",
+    chargesHelp:
+      "Montant moyen annuel de votre quote-part du budget prévisionnel (charges courantes), indiqué sur vos appels de charges. Nous affichons aussi l'équivalent par mois.",
     perMonth: "€ / mois",
     tax: "Taxe foncière",
     perYear: "€ / an",

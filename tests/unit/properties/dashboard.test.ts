@@ -122,7 +122,7 @@ const characteristics: SellerProperty["characteristics"] = {
   rentPayments: null,
   features: [],
   coOwnership: true,
-  chargesMonthlyEuros: null,
+  chargesYearlyEuros: null,
   propertyTaxYearlyEuros: null,
   coproLots: null,
   dpeExempt: false,

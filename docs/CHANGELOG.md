@@ -12,6 +12,9 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-20 · Charges de copropriété par an (demande de Cédric, DECISIONS.md 2026-12-20)
+- Modifié : le vendeur saisit les charges courantes de copropriété par an, en euros entiers ; l'annonce et les fiches affichent « 1 800 € / an (soit 150 € / mois) » ; l'assistant, « Mes données » et les « Points à vérifier » disent l'année puis le mois. Colonne `charges_monthly_cents` conservée (conversions dans `leenkey/properties/charges.ts`). Sans migration.
+
 ### 2026-12-20 · Échelles DPE et GES sur l'annonce (demande de Cédric, DECISIONS.md 2026-12-20)
 - Ajouté : bloc « Performance énergétique » sur la page annonce, l'aperçu du vendeur et la fiche de relecture du back office : les deux échelles A à G aux couleurs officielles (`EnergyScales`), la classe du bien agrandie, le chiffre du DPE quand il est public, puis les informations réglementaires. Jetons `lk-energy-*` et `lk-ges-*` (`docs/DESIGN.md` 2.1, 10.2, 12.7), catalogue `/design`. Sans migration.
 

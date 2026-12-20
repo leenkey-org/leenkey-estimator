@@ -23,6 +23,7 @@ import {
   Trees,
   type LucideIcon,
 } from "lucide-react";
+import { chargesValue } from "@/leenkey/properties/charges";
 import { occupancyValue } from "./occupancy";
 import type { PublicListing } from "./queries";
 import type { KeyFact } from "@/components/shared/key-facts-table";
@@ -238,7 +239,13 @@ export function listingKeyFacts(
   // A house in a co-ownership also has charges, lots, votes and procedures.
   const coOwnership = flat || listing.coproLots !== null || listing.chargesMonthlyCents !== null;
   const facts: Array<KeyFact | null> = [
-    coOwnership ? fact(t.charges, money(listing.chargesMonthlyCents, t.chargesValue)) : null,
+    // Per year, with the monthly equivalent (DECISIONS.md 2026-12-20).
+    coOwnership
+      ? fact(
+          t.charges,
+          listing.chargesMonthlyCents === null ? null : chargesValue(listing.chargesMonthlyCents),
+        )
+      : null,
     taxes,
     // As on the label of the DPE: the class, then its figure when the DPE gives it (L1-66).
     fact(

@@ -180,7 +180,7 @@ const property = {
     heating: "Pompe à chaleur",
     features: ["garden"],
     coOwnership: false,
-    chargesMonthlyEuros: null,
+    chargesYearlyEuros: null,
     propertyTaxYearlyEuros: null,
     coproLots: null,
     dpeExempt: false,

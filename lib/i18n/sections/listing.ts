@@ -118,7 +118,9 @@ export const frListing = {
     no: "Non",
     none: "Aucun",
     charges: "Charges de copropriété",
-    chargesValue: (amount: string) => `${amount} / mois`,
+    // The yearly amount first (code de la construction L.721-1), then its
+    // monthly equivalent (DECISIONS.md 2026-12-20).
+    chargesValue: (yearly: string, monthly: string) => `${yearly} / an (soit ${monthly} / mois)`,
     propertyTax: "Taxe foncière",
     propertyTaxValue: (amount: string) => `${amount} / an`,
     dpe: "Classe énergie (DPE)",

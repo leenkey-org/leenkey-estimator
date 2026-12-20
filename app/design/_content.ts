@@ -3,6 +3,7 @@ import type { GalleryPhoto } from "@/components/shared/gallery";
 import type { KeyFact } from "@/components/shared/key-facts-table";
 import type { PropertyCardData } from "@/components/shared/property-card";
 import type { KeyFigure } from "@/components/shared/key-figures";
+import { chargesValue } from "@/leenkey/properties/charges";
 import { bySection, listingKeyFacts, type FactsInput } from "@/leenkey/listings/key-facts";
 import { formatPrice, formatPriceShort, formatSurface } from "@/lib/format";
 import { frListing } from "@/lib/i18n/sections/listing";
@@ -314,7 +315,7 @@ export const fields = {
       { value: "terrain", label: "Terrain" },
     ],
   },
-  charges: { label: "Charges de copropriété", value: "180", unit: "€ / mois" },
+  charges: { label: "Charges courantes de copropriété, par an", value: "2160", unit: "€ / an" },
   disabled: { label: "Référence", value: "LK-2026-0042" },
 };
 
@@ -733,7 +734,7 @@ export const keyFacts: {
   gridCaption: string;
 } = {
   items: [
-    { label: "Charges de copropriété", value: `${formatPrice(18_000)} / mois` },
+    { label: "Charges de copropriété", value: chargesValue(18_000) },
     { label: "Taxe foncière", value: `${formatPrice(115_000)} / an` },
     { label: "Classe énergie (DPE)", value: "C" },
     { label: "Diagnostics", value: "Complets", tone: "success" },

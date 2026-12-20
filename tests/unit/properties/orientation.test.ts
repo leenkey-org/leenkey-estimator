@@ -22,7 +22,7 @@ const base = {
   orientation: "Sud-ouest",
   features: [],
   coOwnership: true,
-  chargesMonthlyEuros: 210,
+  chargesYearlyEuros: 2520,
   propertyTaxYearlyEuros: 1150,
   coproLots: 48,
   coproDispute: null,

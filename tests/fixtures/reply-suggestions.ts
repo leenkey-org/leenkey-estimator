@@ -19,6 +19,7 @@ export const EVAL_BUYER_ID = "e7a10000-0000-4000-8000-0000000000bb";
 export const EVAL_PROPERTY: SellerProperty = {
   id: EVAL_PROPERTY_ID,
   address: { line: "12 rue de la Gare", postalCode: "91600", city: "Savigny-sur-Orge" },
+  chargesMonthlyCents: 12_000,
   characteristics: {
     type: "appartement",
     surfaceM2: 68,
@@ -45,7 +46,7 @@ export const EVAL_PROPERTY: SellerProperty = {
     rentPayments: null,
     features: ["balcony", "cellar"],
     coOwnership: true,
-    chargesMonthlyEuros: 120,
+    chargesYearlyEuros: 1440,
     propertyTaxYearlyEuros: 900,
     coproLots: 40,
     dpeExempt: false,

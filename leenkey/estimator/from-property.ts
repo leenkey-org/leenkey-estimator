@@ -10,7 +10,10 @@ import type { DpeLetter, LeenkeyForm } from "./types";
 // own. What the property does not say stays empty, for the seller to answer.
 // Pure.
 
-export type PropertyForValuation = Pick<SellerProperty, "address" | "characteristics">;
+export type PropertyForValuation = Pick<
+  SellerProperty,
+  "address" | "characteristics" | "chargesMonthlyCents"
+>;
 
 /** The seller's own contact, the contact step of the wizard filled in. */
 export type ValuationContact = {
@@ -82,7 +85,11 @@ export function estimatorAnswersFromProperty(
     chauffage_mode: heating?.mode ?? null,
     annee_construction:
       c.isNewBuild && c.buildYear === null ? "Après 2020" : constructionPeriod(c.buildYear),
-    charges_copro: c.coOwnership || flat ? c.chargesMonthlyEuros : null,
+    // The month as stored, as before the charges were entered per year (DECISIONS.md 2026-12-20).
+    charges_copro:
+      (c.coOwnership || flat) && property.chargesMonthlyCents !== null
+        ? property.chargesMonthlyCents / 100
+        : null,
     prenom: contact.firstName ?? "",
     nom: contact.lastName ?? "",
     email: contact.email ?? "",

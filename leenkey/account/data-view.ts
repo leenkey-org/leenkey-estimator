@@ -4,6 +4,7 @@ import { alertSummary } from "@/leenkey/alerts/presentation";
 import { describeNotification } from "@/leenkey/notifications/catalog";
 import { answersFromEstimation } from "@/leenkey/properties/from-estimation";
 import { formatAmount, formatDay, formatHour, formatPrice, formatSurface } from "@/lib/format";
+import { chargesValue } from "@/leenkey/properties/charges";
 import { frAccount } from "@/lib/i18n/sections/account";
 import { frAdminAssistant } from "@/lib/i18n/sections/adminAssistant";
 import { frAdminCases } from "@/lib/i18n/sections/adminCases";
@@ -13,6 +14,7 @@ import { frFinancingDocument } from "@/lib/i18n/sections/financingDocument";
 import { frFinancingStatus } from "@/lib/i18n/sections/financingStatus";
 import { frIdentityDocument } from "@/lib/i18n/sections/identityDocument";
 import { frLegal } from "@/lib/i18n/sections/legal";
+import { frListing } from "@/lib/i18n/sections/listing";
 import { frListingStatus } from "@/lib/i18n/sections/listingStatus";
 import { frOffer } from "@/lib/i18n/sections/offer";
 import { frPlan } from "@/lib/i18n/sections/plan";
@@ -440,6 +442,7 @@ const describe: Record<ExportKey, Describe> = {
     const type = str(row, "type");
     const surface = num(row, "surface_m2");
     const occupancy = str(row, "occupancy");
+    const chargesCents = num(row, "charges_monthly_cents");
     const low = num(row, "estimation_low_cents");
     const high = num(row, "estimation_high_cents");
     const address = [str(row, "address_line"), [str(row, "postal_code"), str(row, "city")]]
@@ -467,7 +470,11 @@ const describe: Record<ExportKey, Describe> = {
         ...field(characteristics.ges, str(row, "ges_class")),
         ...field(characteristics.heating, str(row, "heating")),
         ...field(characteristics.orientation, str(row, "orientation")),
-        ...field(characteristics.charges, priceOf(row, "charges_monthly_cents")),
+        // Per year with the monthly equivalent, as on the listing (DECISIONS.md 2026-12-20).
+        ...field(
+          frListing.facts.charges,
+          chargesCents === null ? null : chargesValue(chargesCents),
+        ),
         ...field(characteristics.tax, priceOf(row, "property_tax_yearly_cents")),
         ...field(f.occupancy, occupancy ? enumLabel(characteristics.occupancy, occupancy) : null),
         ...field(f.valuation, priceOf(row, "estimation_value_cents")),

@@ -1,3 +1,4 @@
+import { chargesMonthlyCents } from "./charges";
 import type { KeyFact } from "@/components/shared/key-facts-table";
 import type { KeyFigure } from "@/components/shared/key-figures";
 import type { NavIconName } from "@/components/shared/nav-items";
@@ -279,7 +280,8 @@ export function sellerFacts(
       },
       ges: c.ges,
       heating: c.heating,
-      chargesMonthlyCents: cents(c.chargesMonthlyEuros),
+      chargesMonthlyCents:
+        c.chargesYearlyEuros === null ? null : chargesMonthlyCents(c.chargesYearlyEuros),
       propertyTaxYearlyCents: cents(c.propertyTaxYearlyEuros),
       coproLots: c.coproLots,
       occupancy: c.occupancy
