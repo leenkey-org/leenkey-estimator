@@ -1,4 +1,5 @@
 import "server-only";
+import { chargesYearlyEuros } from "@/leenkey/properties/charges";
 import { buyerProfile } from "@/leenkey/buyers/queries";
 import { listingOccupancyOf } from "@/leenkey/listings/occupancy";
 import { buyerOffers } from "@/leenkey/offers/queries";
@@ -72,7 +73,9 @@ export type ListingFacts = {
   dpeClass: string | null;
   gesClass: string | null;
   heating: string | null;
-  chargesMonthlyEuros: number | null;
+  /** Charges of the co-ownership per year, as the listing shows them, and their monthly equivalent. */
+  chargesYearlyEuros: number | null;
+  chargesMonthlyEquivalentEuros: number | null;
   propertyTaxYearlyEuros: number | null;
   coproLots: number | null;
   sellerFirstName: string | null;
@@ -190,7 +193,9 @@ export async function listingFacts(
       dpeClass: energy(row.dpe_class),
       gesClass: energy(row.ges_class),
       heating: row.heating,
-      chargesMonthlyEuros: euros(row.charges_monthly_cents),
+      chargesYearlyEuros:
+        row.charges_monthly_cents === null ? null : chargesYearlyEuros(row.charges_monthly_cents),
+      chargesMonthlyEquivalentEuros: euros(row.charges_monthly_cents),
       propertyTaxYearlyEuros: euros(row.property_tax_yearly_cents),
       coproLots: row.copro_lots,
       sellerFirstName: row.seller_first_name,

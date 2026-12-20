@@ -45,6 +45,7 @@ import {
   DataTableRowHeader,
 } from "@/components/shared/data-table";
 import { DPE_CLASSES, DpeBadge } from "@/components/shared/dpe-badge";
+import { EnergyScales } from "@/components/shared/energy-scales";
 import { EmptyState } from "@/components/shared/empty-state";
 import { EndOfFlow } from "@/components/shared/end-of-flow";
 import { FacadeDrawing } from "@/components/shared/facade-drawing";
@@ -717,6 +718,27 @@ export default function DesignPage() {
               className="max-w-lk-prose"
             />
             <Caption>{content.keyFacts.gridCaption}</Caption>
+          </Section>
+
+          <Section id="echelles-dpe" title={content.sections.energyScales} level="h3">
+            <div className="flex max-w-lk-heading flex-col gap-8">
+              {DPE_CLASSES.map((letter) => (
+                <EnergyScales
+                  key={letter}
+                  dpe={letter}
+                  ges={letter}
+                  energyFigure={content.energyScales.figures[letter].energy}
+                  gesFigure={content.energyScales.figures[letter].ges}
+                />
+              ))}
+            </div>
+            <Caption>{content.energyScales.caption}</Caption>
+            <div className="flex max-w-lk-heading flex-col gap-8">
+              <EnergyScales dpe="D" ges="B" />
+              <EnergyScales dpe="E" ges={null} energyFigure="262 kWh/m²/an" />
+              <EnergyScales dpe={null} ges="C" />
+            </div>
+            <Caption>{content.energyScales.partialCaption}</Caption>
           </Section>
 
           <Section id="cartes" title={content.sections.cards} level="h3">

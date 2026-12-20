@@ -529,6 +529,39 @@ html {
   --color-lk-dpe-f-fg: #0f172a;
   --color-lk-dpe-g-bg: #f4b8b5;
   --color-lk-dpe-g-fg: #0f172a;
+  /* Scales of the listing page (EnergyScales, DESIGN.md 2.1): the colours of
+     the official labels, never softened, since the scale is the label a
+     listing must show. Energy (DPE) from green to red, climate (GES) from
+     light blue to dark violet; the letter of the class in the ink or in
+     white, whichever reaches 4.5:1 on its segment. */
+  --color-lk-energy-a-bg: #00a06d;
+  --color-lk-energy-a-fg: #0f172a;
+  --color-lk-energy-b-bg: #52b153;
+  --color-lk-energy-b-fg: #0f172a;
+  --color-lk-energy-c-bg: #a5cc74;
+  --color-lk-energy-c-fg: #0f172a;
+  --color-lk-energy-d-bg: #f4e70f;
+  --color-lk-energy-d-fg: #0f172a;
+  --color-lk-energy-e-bg: #f0b50f;
+  --color-lk-energy-e-fg: #0f172a;
+  --color-lk-energy-f-bg: #eb8235;
+  --color-lk-energy-f-fg: #0f172a;
+  --color-lk-energy-g-bg: #d7221f;
+  --color-lk-energy-g-fg: #ffffff;
+  --color-lk-ges-a-bg: #a3dbfc;
+  --color-lk-ges-a-fg: #0f172a;
+  --color-lk-ges-b-bg: #8cb4d3;
+  --color-lk-ges-b-fg: #0f172a;
+  --color-lk-ges-c-bg: #7792b1;
+  --color-lk-ges-c-fg: #0f172a;
+  --color-lk-ges-d-bg: #606f8f;
+  --color-lk-ges-d-fg: #ffffff;
+  --color-lk-ges-e-bg: #4d5271;
+  --color-lk-ges-e-fg: #ffffff;
+  --color-lk-ges-f-bg: #393551;
+  --color-lk-ges-f-fg: #ffffff;
+  --color-lk-ges-g-bg: #291b35;
+  --color-lk-ges-g-fg: #ffffff;
   /* Charte of the redesign D (docs/design-handoff-d/SPECS.md 1, L1-57): the
      night of the bands, the blue and violet of the brand for gradients,
      halos and orbs; their darker tones carry white text (AA); the indigo of

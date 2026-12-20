@@ -262,7 +262,7 @@ describe("Ce que vous savez avant de visiter", () => {
 
   it("lists the characteristics of a flat, « Non renseigné » for the rest", () => {
     expect(facts(flat)).toEqual({
-      "Charges de copropriété": "210 € / mois",
+      "Charges de copropriété": "2 520 € / an (soit 210 € / mois)",
       "Taxe foncière": "1 150 € / an",
       // With the figures of the label (L1-66), when the DPE gives them.
       "Classe énergie (DPE)": "D · 215 kWh/m²/an",

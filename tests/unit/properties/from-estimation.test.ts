@@ -70,7 +70,8 @@ describe("answers of the estimator", () => {
       rentPayments: null,
       features: ["balcony", "parking", "cellar", "elevator"],
       coOwnership: true,
-      chargesMonthlyEuros: 180.5,
+      // 180,50 € a month in the V1: 2 166 € a year (DECISIONS.md 2026-12-20).
+      chargesYearlyEuros: 2166,
       propertyTaxYearlyEuros: null,
       coproLots: null,
       // The analysis has no DPE date nor costs (L1-65): asked at step 2.

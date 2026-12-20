@@ -44,7 +44,7 @@ const characteristics: SellerProperty["characteristics"] = {
   rentPayments: null,
   features: ["balcony", "elevator", "cellar"],
   coOwnership: true,
-  chargesMonthlyEuros: 180,
+  chargesYearlyEuros: 2160,
   propertyTaxYearlyEuros: 1150,
   coproLots: 40,
   dpeExempt: false,

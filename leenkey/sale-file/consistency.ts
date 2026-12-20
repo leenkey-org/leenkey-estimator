@@ -1,3 +1,4 @@
+import { chargesMonthlyCents } from "@/leenkey/properties/charges";
 import type { DocumentType } from "@/lib/config/documents";
 import { formatAmount, formatDay, formatSurface } from "@/lib/format";
 import { frSaleFile } from "@/lib/i18n/sections/saleFile";
@@ -36,7 +37,7 @@ export type Declarations = Pick<
   | "ges"
   | "energyKwhM2Year"
   | "gesKgM2Year"
-  | "chargesMonthlyEuros"
+  | "chargesYearlyEuros"
   | "propertyTaxYearlyEuros"
   | "coOwnership"
   | "coproDispute"
@@ -307,15 +308,21 @@ export function consistencyPoints(
     );
   }
 
-  // The charges of the co-ownership, as a month.
+  // The charges of the co-ownership, compared as a month (stored so).
   const charges = latestPublic(read, "appel_charges", "charges");
-  if (declarations.chargesMonthlyEuros !== null && charges) {
+  if (declarations.chargesYearlyEuros !== null && charges) {
     const monthly = monthlyOf(charges.value);
-    if (beyond(declarations.chargesMonthlyEuros, monthly, TOLERANCES.charges)) {
+    // Declared per year (DECISIONS.md 2026-12-20); its month, as it is stored.
+    const declaredMonthly = chargesMonthlyCents(declarations.chargesYearlyEuros) / 100;
+    if (beyond(declaredMonthly, monthly, TOLERANCES.charges)) {
       points.push(
         point(
           "charges",
-          t.values.monthly(euros(declarations.chargesMonthlyEuros)),
+          // As the seller declared them: the year, then its month.
+          t.values.chargesDeclared(
+            euros(declarations.chargesYearlyEuros),
+            euros(Math.round(declaredMonthly)),
+          ),
           charges.value.periode === "mois"
             ? t.values.monthly(euros(charges.value.montant))
             : t.values.recurring(

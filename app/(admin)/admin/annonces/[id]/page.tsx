@@ -27,6 +27,7 @@ import { OutOfZoneFlag } from "@/leenkey/admin/components/listing-place";
 import { ReviewPanel } from "@/leenkey/admin/components/listing-review";
 import { adminListing } from "@/leenkey/admin/queries";
 import { RegulatoryMentions } from "@/leenkey/listings/components/listing-body";
+import { ListingEnergyScales } from "@/leenkey/listings/components/listing-energy-scales";
 import { NotaryReview, type NotaryReviewItem } from "@/leenkey/admin/components/notary-review";
 import { adminNotaryTransmissions } from "@/leenkey/sale-file/notary-transmission-queries";
 import { ConsistencyPoints } from "@/leenkey/sale-file/components/consistency-points";
@@ -324,6 +325,7 @@ export default async function AdminListingPage({ params }: Props) {
               <AssistantNote title={t.detail.summary}>{listing.summary}</AssistantNote>
             ) : null}
             <KeyFactsTable items={listingKeyFacts(listing)} />
+            <ListingEnergyScales listing={listing} />
             <RegulatoryMentions listing={listing} className="mt-0" />
           </div>
         </section>

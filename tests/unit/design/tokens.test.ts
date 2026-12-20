@@ -76,6 +76,13 @@ describe("palette (DESIGN.md 2.1)", () => {
       `dpe-${letter}-fg`,
       `dpe-${letter}-bg`,
     ]) as Array<[string, string]>),
+    // The scales of the listing page: the letter of the class on the official colour of its segment.
+    ...(["energy", "ges"].flatMap((scale) =>
+      ["a", "b", "c", "d", "e", "f", "g"].map((letter) => [
+        `${scale}-${letter}-fg`,
+        `${scale}-${letter}-bg`,
+      ]),
+    ) as Array<[string, string]>),
   ];
 
   it.each(textPairs)("%s on %s reaches 4.5:1", (foreground, background) => {

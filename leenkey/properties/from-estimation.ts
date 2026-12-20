@@ -1,3 +1,4 @@
+import { chargesYearlyEuros } from "./charges";
 import { z } from "zod";
 import {
   characteristicsSchema,
@@ -69,6 +70,9 @@ function heatingOf(kind: string | null, mode: string | null): Characteristics["h
 
 const letter = (value: string | null) => DPE_CLASSES.find((dpe) => dpe === value) ?? null;
 const whole = (value: number | null) => (value !== null && Number.isInteger(value) ? value : null);
+/** The year, in whole euros, of the monthly charges the V1 asks for. */
+const yearlyCharges = (monthlyEuros: number | null) =>
+  monthlyEuros === null ? null : chargesYearlyEuros(Math.round(monthlyEuros * 100));
 
 /** Placeholder of the check: the property does not exist yet. */
 const NO_PROPERTY = "00000000-0000-4000-8000-000000000000";
@@ -136,7 +140,8 @@ export function answersFromEstimation(input: unknown): EstimationAnswers {
     // The V1 asks for the charges of a co-ownership only: given, the property is in one.
     coOwnership:
       v1Type === "appartement" || number.parse(situation.charges_copro_mensuelles) !== null,
-    chargesMonthlyEuros: number.parse(situation.charges_copro_mensuelles),
+    // The V1 asks for a month; the property keeps a year, in whole euros (DECISIONS.md 2026-12-20).
+    chargesYearlyEuros: yearlyCharges(number.parse(situation.charges_copro_mensuelles)),
     propertyTaxYearlyEuros: tax,
     coproLots: null,
     dpeExempt: false,
@@ -190,7 +195,7 @@ const FIELDS: readonly CharacteristicsField[] = [
   "dpe",
   "ges",
   "heating",
-  "chargesMonthlyEuros",
+  "chargesYearlyEuros",
   "propertyTaxYearlyEuros",
   "coproLots",
 ];
@@ -212,7 +217,7 @@ const EMPTY: Omit<Characteristics, "propertyId"> = {
   coproDispute: null,
   features: [],
   coOwnership: false,
-  chargesMonthlyEuros: null,
+  chargesYearlyEuros: null,
   propertyTaxYearlyEuros: null,
   coproLots: null,
   dpeExempt: false,

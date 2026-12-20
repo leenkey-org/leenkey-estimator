@@ -42,7 +42,7 @@ const empty: Omit<Characteristics, "propertyId"> = {
   rentPayments: null,
   features: [],
   coOwnership: false,
-  chargesMonthlyEuros: null,
+  chargesYearlyEuros: null,
   propertyTaxYearlyEuros: null,
   coproLots: null,
   dpeExempt: false,
@@ -87,8 +87,10 @@ const flat: PropertyForValuation = {
     rentPayments: null,
     features: ["balcony", "cellar", "elevator"],
     coOwnership: true,
-    chargesMonthlyEuros: 180,
+    chargesYearlyEuros: 2160,
   },
+  // As stored: the month the estimator reads (DECISIONS.md 2026-12-20).
+  chargesMonthlyCents: 18_000,
 };
 
 const contact = {
@@ -131,6 +133,7 @@ describe("the answers of the estimator from the property", () => {
     const house = estimatorAnswersFromProperty(
       {
         address,
+        chargesMonthlyCents: null,
         characteristics: {
           ...empty,
           type: "maison",
@@ -159,7 +162,11 @@ describe("the answers of the estimator from the property", () => {
     expect(house.exterieur).toEqual(["jardin", "parking"]);
     expect(house.chauffage).toBe("Pompe à chaleur");
     const land = estimatorAnswersFromProperty(
-      { address, characteristics: { ...empty, type: "terrain", surfaceM2: 800, dpe: "B" } },
+      {
+        address,
+        chargesMonthlyCents: null,
+        characteristics: { ...empty, type: "terrain", surfaceM2: 800, dpe: "B" },
+      },
       contact,
     );
     expect(land).toMatchObject({ type: "terrain", surface_terrain: 800, dpe: null });
@@ -169,7 +176,11 @@ describe("the answers of the estimator from the property", () => {
 
   it("what the property does not say stays for the seller to answer", () => {
     const other = estimatorAnswersFromProperty(
-      { address, characteristics: { ...empty, type: "autre", dpeExempt: true, dpe: "C" } },
+      {
+        address,
+        chargesMonthlyCents: null,
+        characteristics: { ...empty, type: "autre", dpeExempt: true, dpe: "C" },
+      },
       { firstName: null, lastName: null, email: null, phone: null },
     );
     // « Autre » is a local, a building or an atypical property in the wizard: asked.
@@ -228,7 +239,7 @@ describe("the answers of the estimator from the property", () => {
       leaseChargesMonthlyEuros: null,
       depositEuros: null,
       rentPayments: null,
-      chargesMonthlyEuros: 180,
+      chargesYearlyEuros: 2160,
     });
     expect([...back.characteristics.features].sort()).toEqual(["balcony", "cellar", "elevator"]);
   });

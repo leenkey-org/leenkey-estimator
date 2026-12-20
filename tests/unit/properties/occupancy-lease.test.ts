@@ -53,7 +53,7 @@ const flat: Characteristics = {
   rentPayments: "a_jour",
   features: [],
   coOwnership: true,
-  chargesMonthlyEuros: 90,
+  chargesYearlyEuros: 1080,
   propertyTaxYearlyEuros: 620,
   coproLots: 40,
   dpeExempt: false,

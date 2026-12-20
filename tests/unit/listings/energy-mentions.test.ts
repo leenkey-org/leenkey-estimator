@@ -1,4 +1,7 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { ListingEnergyScales } from "@/leenkey/listings/components/listing-energy-scales";
 import { energyMentions, NO_ENERGY } from "@/leenkey/listings/energy-mentions";
 import type { PublicListing } from "@/leenkey/listings/queries";
 
@@ -56,5 +59,40 @@ describe("energyMentions", () => {
   it("invents nothing: no line for land, nor for what a listing does not give", () => {
     expect(energyMentions({ ...flat, type: "terrain" })).toEqual([]);
     expect(energyMentions({ ...flat, energy: NO_ENERGY })).toEqual([]);
+  });
+});
+
+// DECISIONS.md 2026-12-20: the two scales of the DPE on the listing page.
+describe("ListingEnergyScales", () => {
+  const render = (listing: Parameters<typeof ListingEnergyScales>[0]["listing"]) =>
+    renderToStaticMarkup(createElement(ListingEnergyScales, { listing })).replace(
+      /[\u00A0\u202F]/g,
+      " ",
+    );
+
+  it("les classes de l'annonce, et les chiffres que l'annonce porte", () => {
+    const html = render({ ...flat, dpe: "D", ges: "C" });
+    expect(html).toContain('aria-label="Classe énergie D sur une échelle de A à G"');
+    expect(html).toContain('aria-label="Classe climat C sur une échelle de A à G"');
+    expect(html).toContain("215 kWh/m²/an");
+    expect(html).toContain("40 kg CO₂/m²/an");
+  });
+
+  it("sans chiffre public : les classes seules", () => {
+    const html = render({
+      ...flat,
+      dpe: "D",
+      ges: "C",
+      energy: { ...flat.energy, kwhM2Year: null, gesKgM2Year: null },
+    });
+    expect(html).toContain("Classe énergie D");
+    expect(html).not.toContain("kWh");
+  });
+
+  it("rien pour un bien non soumis au DPE, ni pour un terrain", () => {
+    expect(render({ ...flat, dpe: null, ges: null, energy: { ...NO_ENERGY, exempt: true } })).toBe(
+      "",
+    );
+    expect(render({ ...flat, type: "terrain", dpe: "D", ges: "C" })).toBe("");
   });
 });

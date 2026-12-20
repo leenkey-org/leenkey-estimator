@@ -3,6 +3,7 @@ import type { GalleryPhoto } from "@/components/shared/gallery";
 import type { KeyFact } from "@/components/shared/key-facts-table";
 import type { PropertyCardData } from "@/components/shared/property-card";
 import type { KeyFigure } from "@/components/shared/key-figures";
+import { chargesValue } from "@/leenkey/properties/charges";
 import { bySection, listingKeyFacts, type FactsInput } from "@/leenkey/listings/key-facts";
 import { formatPrice, formatPriceShort, formatSurface } from "@/lib/format";
 import { frListing } from "@/lib/i18n/sections/listing";
@@ -48,6 +49,7 @@ export const sections = {
   price: "Prix",
   contact: "Vendeur",
   keyFacts: "Tableau des caractéristiques",
+  energyScales: "Échelles DPE et GES",
   cards: "Cartes de bien",
   logo: "Logo",
   brandPanel: "Aplat de marque",
@@ -313,7 +315,7 @@ export const fields = {
       { value: "terrain", label: "Terrain" },
     ],
   },
-  charges: { label: "Charges de copropriété", value: "180", unit: "€ / mois" },
+  charges: { label: "Charges courantes de copropriété, par an", value: "2160", unit: "€ / an" },
   disabled: { label: "Référence", value: "LK-2026-0042" },
 };
 
@@ -732,7 +734,7 @@ export const keyFacts: {
   gridCaption: string;
 } = {
   items: [
-    { label: "Charges de copropriété", value: `${formatPrice(18_000)} / mois` },
+    { label: "Charges de copropriété", value: chargesValue(18_000) },
     { label: "Taxe foncière", value: `${formatPrice(115_000)} / an` },
     { label: "Classe énergie (DPE)", value: "C" },
     { label: "Diagnostics", value: "Complets", tone: "success" },
@@ -1120,3 +1122,20 @@ export const emails = {
     },
   },
 };
+
+// EnergyScales: the seven classes, with example figures of a label.
+export const energyScales = {
+  figures: {
+    A: { energy: "48 kWh/m²/an", ges: "4 kg CO₂/m²/an" },
+    B: { energy: "92 kWh/m²/an", ges: "9 kg CO₂/m²/an" },
+    C: { energy: "148 kWh/m²/an", ges: "22 kg CO₂/m²/an" },
+    D: { energy: "182 kWh/m²/an", ges: "38 kg CO₂/m²/an" },
+    E: { energy: "262 kWh/m²/an", ges: "58 kg CO₂/m²/an" },
+    F: { energy: "368 kWh/m²/an", ges: "84 kg CO₂/m²/an" },
+    G: { energy: "455 kWh/m²/an", ges: "112 kg CO₂/m²/an" },
+  },
+  caption:
+    "Sur l'annonce\u00A0: les couleurs des étiquettes officielles, la classe du bien agrandie avec sa lettre, le chiffre du DPE dessous quand il est public",
+  partialCaption:
+    "Sans chiffre\u00A0; une classe connue sur les deux\u00A0: «\u00A0Non renseigné\u00A0» pour l'autre, jamais d'échelle sans classe",
+} as const;
