@@ -48,6 +48,7 @@ export const sections = {
   price: "Prix",
   contact: "Vendeur",
   keyFacts: "Tableau des caractéristiques",
+  energyScales: "Échelles DPE et GES",
   cards: "Cartes de bien",
   logo: "Logo",
   brandPanel: "Aplat de marque",
@@ -1120,3 +1121,20 @@ export const emails = {
     },
   },
 };
+
+// EnergyScales: the seven classes, with example figures of a label.
+export const energyScales = {
+  figures: {
+    A: { energy: "48 kWh/m²/an", ges: "4 kg CO₂/m²/an" },
+    B: { energy: "92 kWh/m²/an", ges: "9 kg CO₂/m²/an" },
+    C: { energy: "148 kWh/m²/an", ges: "22 kg CO₂/m²/an" },
+    D: { energy: "182 kWh/m²/an", ges: "38 kg CO₂/m²/an" },
+    E: { energy: "262 kWh/m²/an", ges: "58 kg CO₂/m²/an" },
+    F: { energy: "368 kWh/m²/an", ges: "84 kg CO₂/m²/an" },
+    G: { energy: "455 kWh/m²/an", ges: "112 kg CO₂/m²/an" },
+  },
+  caption:
+    "Sur l'annonce\u00A0: les couleurs des étiquettes officielles, la classe du bien agrandie avec sa lettre, le chiffre du DPE dessous quand il est public",
+  partialCaption:
+    "Sans chiffre\u00A0; une classe connue sur les deux\u00A0: «\u00A0Non renseigné\u00A0» pour l'autre, jamais d'échelle sans classe",
+} as const;
