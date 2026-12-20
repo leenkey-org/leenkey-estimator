@@ -382,7 +382,12 @@ export function accountInitial(firstName: string | null | undefined): string | n
  * the site. An admin who also sells or buys (a property created, a seller
  * written to) has those spaces too, after the back office (L1-64).
  */
-export function accountMenu(profile: { firstName: string | null; roles: readonly string[] }): {
+export function accountMenu(profile: {
+  firstName: string | null;
+  roles: readonly string[];
+  /** An account of the team before its mandatory two-factor setup (core/auth/session.ts). */
+  mfaEnrollmentRequired?: boolean;
+}): {
   initial: string | null;
   homeHref: string;
   homeLabel: string;
@@ -394,12 +399,21 @@ export function accountMenu(profile: { firstName: string | null; roles: readonly
   plans?: { href: string; label: string };
   accountHref: string;
 } {
-  const admin = profile.roles.includes("admin");
+  // An admin who has not set the mandatory two-factor authentication up yet
+  // has no admin role in the session (DECISIONS.md 2026-12-18): the back
+  // office stays in the menu, and opening it leads to the setup (requireAdmin).
+  const admin = profile.roles.includes("admin") || profile.mfaEnrollmentRequired === true;
   const switcher = spaceSwitcher(profile.roles);
   const owned = (switcher?.spaces ?? []).map(({ href, label }) => ({ href, label }));
   // Without a role of its own, the buyer space (spaceFor): every account may buy.
   const [home, ...others] = admin
-    ? [{ href: homePathForRoles(profile.roles), label: fr.nav.backOffice }, ...owned]
+    ? [
+        {
+          href: profile.mfaEnrollmentRequired ? ROUTES.admin : homePathForRoles(profile.roles),
+          label: fr.nav.backOffice,
+        },
+        ...owned,
+      ]
     : owned.length > 0
       ? owned
       : [{ href: ROUTES.buyer, label: fr.nav.spaces.buyer }];
