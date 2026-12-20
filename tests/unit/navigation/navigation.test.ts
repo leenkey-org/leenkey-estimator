@@ -609,6 +609,11 @@ describe("bell and account menu", () => {
       homeLabel: "Back office",
       accountHref: "/compte",
     });
+    // Before the mandatory two-factor setup, the session has no admin role
+    // (DECISIONS.md 2026-12-18): the back office stays in the menu.
+    expect(
+      accountMenu({ firstName: "Cédric", roles: [], mfaEnrollmentRequired: true }),
+    ).toMatchObject({ homeHref: "/admin", homeLabel: "Back office" });
     expect(accountMenu({ firstName: "Alice", roles: ["seller"] })).toEqual({
       initial: "A",
       homeHref: "/vendeur",
