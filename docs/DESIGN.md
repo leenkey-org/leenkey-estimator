@@ -116,6 +116,18 @@ Valeurs de la charte D depuis L1-58 (`docs/design-handoff-d/SPECS.md` 1). Les no
 
 Badges DPE (fond / texte : les pastels de la charte, texte `--lk-ink`, 10:1 au moins) : A `#B8E2CB` · B `#C9E8B0` · C `#E3F0C2` · D `#FBF0A8` · E `#FBDDA6` · F `#F8CBA6` · G `#F4B8B5`.
 
+Échelles DPE et GES de la page annonce (`EnergyScales`, 10.2 ; `DECISIONS.md` 2026-12-20) : les couleurs des étiquettes officielles, jamais adoucies (les pastels ci-dessus restent ceux du `DpeBadge`). Un jeton de fond et un jeton de texte par classe (`--color-lk-energy-a-bg` / `-fg` … `--color-lk-ges-g-bg` / `-fg`) ; la lettre de la classe est en `--lk-ink` ou en blanc, selon ce qui atteint 4,5:1 sur son segment (contrôlé par `tests/unit/design/tokens.test.ts`).
+
+| Classe | Énergie (DPE) | Lettre | Climat (GES) | Lettre |
+|---|---|---|---|---|
+| A | `#00A06D` | `--lk-ink` 5,31:1 | `#A3DBFC` | `--lk-ink` 11,98:1 |
+| B | `#52B153` | `--lk-ink` 6,61:1 | `#8CB4D3` | `--lk-ink` 8,15:1 |
+| C | `#A5CC74` | `--lk-ink` 9,77:1 | `#7792B1` | `--lk-ink` 5,55:1 |
+| D | `#F4E70F` | `--lk-ink` 13,84:1 | `#606F8F` | blanc 5,04:1 |
+| E | `#F0B50F` | `--lk-ink` 9,62:1 | `#4D5271` | blanc 7,61:1 |
+| F | `#EB8235` | `--lk-ink` 6,61:1 | `#393551` | blanc 11,65:1 |
+| G | `#D7221F` | blanc 5,07:1 | `#291B35` | blanc 16,12:1 |
+
 Règles :
 - Le bleu n'est jamais utilisé pour du texte de plus de 2 lignes.
 - Sur aplat bleu : texte principal blanc, secondaire `--lk-on-blue-2`, jamais de gris.
@@ -598,6 +610,8 @@ Pour chaque composant : anatomie, dimensions, variantes, états. Les composants 
 
 **DpeBadge** : pastille, 11–12 px 600, couleurs de la section 2.1. Texte « DPE C » en annonce ; « C » seul dans les cartes compactes.
 
+**EnergyScales** (`components/shared/energy-scales.tsx`, page annonce seulement ; `DECISIONS.md` 2026-12-20) : les deux échelles du DPE, « Diagnostic de performance énergétique (DPE) » et « Émissions de gaz à effet de serre (GES) » (titres 14 px 600 `--lk-ink`), l'une sous l'autre, côte à côte à partir de 768 px (écart 40). Une échelle : sept segments de A à G, écart 4, dans les couleurs officielles (2.1) ; les autres classes en barres de 10 px, rayon plein, leur lettre dessous en 11 px 600 `--lk-ink-3` ; la classe du bien en bloc de 48 px de haut, 1,75 fois plus large, rayon 12, sa lettre 15 px 700 dans le jeton de texte de sa classe. Sous l'échelle, le chiffre du DPE en 14 px 600 tabulaire (« 182 kWh/m²/an », « 38 kg CO₂/m²/an ») quand l'annonce le porte. Chaque échelle est une image (`role="img"`) nommée « Classe énergie D sur une échelle de A à G » (« Classe climat » pour la GES) : la couleur n'est jamais seule, les lettres sont écrites. Une classe connue sur les deux : l'autre garde son titre et « Non renseigné » en `--lk-ink-3`, jamais d'échelle sans classe. Rien sans classe ni chiffre. Les cartes (recherche, favoris) gardent le `DpeBadge`.
+
 **FinancingBadge** : libellés exacts (`SPEC-V2` section 13) et couleurs :
 
 | Statut | Libellé | Fond | Texte |
@@ -911,6 +925,8 @@ Fond `--lk-bg`. `AppHeader` « Mon bien » + « Enregistrer » + `ProgressBar` �
 
 > **Copropriété (`DECISIONS.md` 2026-11-26).** Pour une maison ou un autre bien, après « Atouts » : un `SegmentedPicker` « Ce bien est-il en copropriété ? » (Oui / Non, « Non » par défaut) et son aide en 12 px `--lk-ink-3`. « Non » : ni « Surface Carrez », ni le bloc « Charges et copropriété » ; « Taxe foncière » rejoint la grille des détails (niveaux, année, chauffage). « Oui », et toujours pour un appartement (sans la question) : l'écran d'avant. Un terrain n'a pas la question.
 >
+> **Charges par an (`DECISIONS.md` 2026-12-20).** Dans « Charges et copropriété », « Charges courantes de copropriété, par an » (`UnitInput` « € / an », clavier numérique, euros entiers) prend toute la largeur, avec son aide dessous (12 px `--lk-ink-3`) ; la taxe foncière et les lots restent côte à côte en dessous.
+>
 > **DPE (L1-65).** À la place du `SegmentedPicker` DPE de `Bien.png`, un bloc titré « Diagnostic de performance énergétique (DPE) » (légende 17 px 600 comme « Charges et copropriété ») : `InfoNote` (le DPE est demandé pour l'envoi, pas pour enregistrer ; absente une fois l'annonce envoyée), case « Mon bien n'est pas soumis au DPE » (en modification d'une annonce envoyée : seulement si le bien l'est déjà, le motif grisé et « écrivez-nous » ; « Terrain » n'est plus proposé), puis soit le motif (`Select`, « Autre motif » ouvre un champ) et une phrase sur la relecture, soit « Classe énergie (DPE) » et « Classe climat (GES) » (deux `SegmentedPicker` ensemble : la GES quitte sa place sous le chauffage), la date du DPE et l'année des prix côte à côte, l'`InlineAlert` `warning` d'un DPE qui n'est plus valable dès la date saisie, puis « Dépenses annuelles d'énergie » (sous-groupe : minimum et maximum en « € / an », côte à côte). Libellés courts : à 390 px, deux champs côte à côte gardent leur libellé sur une ligne. **Depuis L1-66**, dans cet ordre : pour un « Autre bien », `Select` « Type de DPE » (logement, ou tertiaire) ; « Numéro du DPE » (aide : où le trouver, un exemple) et le bouton `secondary` pleine largeur « Récupérer les informations de mon DPE » ; sa réponse en `InlineAlert` (`success` : ce qui est repris ; `warning` : numéro inconnu, autre code postal, numéro d'un DPE tertiaire pour un logement ; `info` : registre injoignable), dans une zone annoncée aux lecteurs d'écran ; Entrée dans le numéro lance la reprise ; puis les classes, la date et l'année des prix, « Consommation » (kWh/m²/an) et « Émissions » (kg CO₂/m²/an) côte à côte, les dépenses. Un DPE tertiaire n'a ni année des prix ni dépenses. Pas de bloc pour un terrain. À l'aperçu (étape 4), un `InlineAlert` `warning` « Il manque le DPE… » avec « Compléter le DPE », au-dessus de l'annonce.
 
 ### 12.3 Ma vente `/vendeur` (`Dashboard.png`, G4)
@@ -950,7 +966,8 @@ En-tête blanc padding 18 × 20 × 12 : `SearchBar` + puces (Appartement, ≤ 40
 >   - « Le bien », replié à six lignes avec « Lire la suite » à toutes les largeurs ;
 >   - « Ce que vous savez avant de visiter » : dix caractéristiques au plus, toutes en ligne et groupées ; au-delà, les dix premières renseignées (l'énergie, DPE et GES, et les coûts d'abord ; le type, la surface, les pièces et les chambres de la ligne du haut en dernier), en deux colonnes à partir de 768 px, puis « Afficher les N caractéristiques » (`outline-ink`), qui ouvre toute la grille groupée dans une fenêtre (plein écran sur téléphone, boîte de 780 px à partir de 768 px) ;
 >   - parmi les caractéristiques, les classes énergie et climat ; avec leur chiffre, comme sur l'étiquette (« D · 215 kWh/m²/an », « D · 40 kg CO₂/m²/an »), seulement si la règle du DPE les rend publics (L1-66, désactivé : Q78) ; jamais la date ni le numéro du DPE ;
->   - sous les caractéristiques, « Informations réglementaires » (L1-65) : 13 px `--lk-ink-2`, le titre en 600 `--lk-ink` ; les mentions du DPE, puis le lien Géorisques (`--lk-blue`, souligné, nouvel onglet) sur toutes les annonces ;
+>   - « Performance énergétique » (`DECISIONS.md` 2026-12-20), un bloc à lui après les caractéristiques, pour un bien qui a un DPE ou en est dispensé : les deux échelles A à G en couleur (`EnergyScales`, 10.2), la classe du bien agrandie, puis « Informations réglementaires » dessous ; un bien non soumis au DPE n'a pas d'échelle, sa mention le dit ; l'aperçu du vendeur montre le même bloc ;
+>   - « Informations réglementaires » (L1-65) : 13 px `--lk-ink-2`, le titre en 600 `--lk-ink` ; les mentions du DPE, puis le lien Géorisques (`--lk-blue`, souligné, nouvel onglet) sur toutes les annonces ; sous les échelles, ou sous les caractéristiques quand l'annonce n'a pas ce bloc (terrain, annonce sans DPE renseigné) ;
 >   - « Où se situe le bien », la carte.
 > - **Barre du bas** : le prix et son prix au m² à gauche, la visite (calendrier) et « Contacter » (`cta`, nommé « Contacter le vendeur ») à droite. L'aperçu du vendeur (L1-13), sans cette barre, montre le prix sous la ligne des chiffres.
 > - **À partir de 1 024 px** :

@@ -85,6 +85,9 @@ export const frSaleFile = {
       kg: (value: string) => `${value} kg CO₂/m²/an`,
       monthly: (value: string) => `${value} par mois`,
       yearly: (value: string) => `${value} par an`,
+      // The charges declared: per year first (DECISIONS.md 2026-12-20).
+      chargesDeclared: (yearly: string, monthly: string) =>
+        `${yearly} par an (soit ${monthly} par mois)`,
       taxYear: (value: string, year: number) => `${value} pour ${year}`,
       recurring: (value: string, period: "trimestre" | "an", monthly: string) =>
         `${value} par ${period}, soit ${monthly} par mois`,

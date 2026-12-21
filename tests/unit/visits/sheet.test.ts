@@ -189,7 +189,8 @@ describe("what the technical sheet says", () => {
     expect(text).toMatch(/68 m²/);
     expect(text).toMatch(/1998/);
     expect(text).toMatch(/42/);
-    expect(text).toMatch(/180 € \/ mois/);
+    // Per year, with the monthly equivalent (DECISIONS.md 2026-12-20).
+    expect(text).toMatch(/2 160 € \/ an \(soit 180 € \/ mois\)/);
     // The figures of the DPE as the listing gives them, beside the classes.
     expect(text).toMatch(/D · 215 kWh/);
     expect(text).toMatch(/C · 28 kg/);

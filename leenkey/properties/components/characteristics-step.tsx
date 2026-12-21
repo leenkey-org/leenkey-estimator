@@ -114,7 +114,7 @@ const NUMBER_FIELDS: readonly NumberField[] = [
   "floor",
   "floorsTotal",
   "buildYear",
-  "chargesMonthlyEuros",
+  "chargesYearlyEuros",
   "propertyTaxYearlyEuros",
   "coproLots",
   "energyCostMinEuros",
@@ -131,7 +131,6 @@ const text = (value: number | null) => (value === null ? "" : String(value).repl
 const amountText = (value: number | null) =>
   value === null || Number.isInteger(value) ? text(value) : value.toFixed(2).replace(".", ",");
 const AMOUNT_FIELDS: readonly NumberField[] = [
-  "chargesMonthlyEuros",
   "propertyTaxYearlyEuros",
   "rentMonthlyEuros",
   "leaseChargesMonthlyEuros",
@@ -143,6 +142,8 @@ const LEASE_NUMBER_FIELDS: readonly NumberField[] = [
   "depositEuros",
 ];
 const COST_FIELDS: readonly NumberField[] = ["energyCostMinEuros", "energyCostMaxEuros"];
+/** In whole euros: the charges of a co-ownership, per year (DECISIONS.md 2026-12-20). */
+const WHOLE_FIELDS: readonly NumberField[] = ["chargesYearlyEuros"];
 const FIGURE_FIELDS: readonly NumberField[] = ["energyKwhM2Year", "gesKgM2Year"];
 
 /** What the register of ADEME answered for the number typed. */
@@ -346,6 +347,9 @@ export function CharacteristicsStep({
         (!rented && LEASE_NUMBER_FIELDS.includes(field));
       const value = shows(field) && !unread ? parseFrenchNumber(numbers[field]) : null;
       if (Number.isNaN(value)) invalid[field] = errors.number;
+      // Said before the save: the server refuses cents too (characteristicsSchema).
+      else if (value !== null && WHOLE_FIELDS.includes(field) && !Number.isInteger(value))
+        invalid[field] = errors.wholeEuros;
       // The label of a DPE shows whole figures; some reports give a decimal (« 57,8 »).
       else
         typed[field] = value !== null && FIGURE_FIELDS.includes(field) ? Math.round(value) : value;
@@ -374,7 +378,7 @@ export function CharacteristicsStep({
       coproDispute,
       features,
       coOwnership: inCoOwnership,
-      chargesMonthlyEuros: typed.chargesMonthlyEuros ?? null,
+      chargesYearlyEuros: typed.chargesYearlyEuros ?? null,
       propertyTaxYearlyEuros: typed.propertyTaxYearlyEuros ?? null,
       coproLots: typed.coproLots ?? null,
       dpeExempt,
@@ -468,13 +472,16 @@ export function CharacteristicsStep({
       onChange={(event) => setNumber(field, event.target.value)}
     />
   );
-  const unitInput = (field: NumberField, label: string, unit: string) => (
+  const unitInput = (field: NumberField, label: string, unit: string, help?: string) => (
     <UnitInput
       label={label}
       unit={unit}
-      // The range and the figures of a DPE are whole; the other amounts may have cents.
+      help={help}
+      // The range and the figures of a DPE and the yearly charges are whole; the other amounts may have cents.
       inputMode={
-        COST_FIELDS.includes(field) || FIGURE_FIELDS.includes(field) ? "numeric" : "decimal"
+        COST_FIELDS.includes(field) || FIGURE_FIELDS.includes(field) || WHOLE_FIELDS.includes(field)
+          ? "numeric"
+          : "decimal"
       }
       value={numbers[field]}
       error={fieldErrors[field]}
@@ -801,7 +808,7 @@ export function CharacteristicsStep({
               setFieldErrors((current) => ({
                 ...current,
                 carrezM2: undefined,
-                chargesMonthlyEuros: undefined,
+                chargesYearlyEuros: undefined,
                 coproLots: undefined,
               }));
             }}
@@ -866,8 +873,9 @@ export function CharacteristicsStep({
       {land || !inCoOwnership ? null : (
         <fieldset className="flex flex-col gap-4">
           <legend className="mb-1 text-lk-h3 font-semibold text-lk-ink">{t.details}</legend>
+          {/* Per year, on its own line: its label and its help are long (DECISIONS.md 2026-12-20). */}
+          {unitInput("chargesYearlyEuros", t.charges, t.perYear, t.chargesHelp)}
           <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-            {unitInput("chargesMonthlyEuros", t.charges, t.perMonth)}
             {unitInput("propertyTaxYearlyEuros", t.tax, t.perYear)}
             {numberInput("coproLots", t.lots)}
           </div>

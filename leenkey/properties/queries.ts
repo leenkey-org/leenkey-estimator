@@ -1,4 +1,5 @@
 import "server-only";
+import { chargesYearlyEuros } from "./charges";
 import { cache } from "react";
 import { requireProfile } from "@/core/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -59,6 +60,12 @@ export type SellerProperty = {
   address: { line: string; postalCode: string; city: string };
   /** Values of the form of step 2 (amounts in euros). */
   characteristics: Omit<Characteristics, "propertyId">;
+  /**
+   * The charges of the co-ownership as stored, per month: what computes on
+   * the month reads it (the analysis of value); the form and the texts show
+   * `characteristics.chargesYearlyEuros` (DECISIONS.md 2026-12-20).
+   */
+  chargesMonthlyCents: number | null;
   /** Exposure, not asked at step 2 (seed, V1 analysis): shown as on the listing. */
   orientation: string | null;
   listingStatus: ListingStatus | null;
@@ -125,7 +132,8 @@ function toSellerProperty(row: Row): SellerProperty {
       orientation: oneOf(ORIENTATION_OPTIONS, row.orientation),
       coproDispute: row.coownership_dispute,
       features: PROPERTY_FEATURES.filter((feature) => row[FEATURE_COLUMNS[feature]] === true),
-      chargesMonthlyEuros: euros(row.charges_monthly_cents),
+      chargesYearlyEuros:
+        row.charges_monthly_cents === null ? null : chargesYearlyEuros(row.charges_monthly_cents),
       propertyTaxYearlyEuros: euros(row.property_tax_yearly_cents),
       coproLots: row.copro_lots,
       coOwnership: row.is_coownership,
@@ -149,6 +157,7 @@ function toSellerProperty(row: Row): SellerProperty {
       depositEuros: euros(lease?.deposit_cents ?? null),
       rentPayments: oneOf(RENT_PAYMENTS, lease?.payments ?? null),
     },
+    chargesMonthlyCents: row.charges_monthly_cents,
     orientation: row.orientation,
     listingStatus: listing?.status ?? null,
     listing: listing

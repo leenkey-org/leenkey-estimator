@@ -1,4 +1,5 @@
 import "server-only";
+import { chargesMonthlyCents } from "@/leenkey/properties/charges";
 import type { AiTool } from "@/core/ai/tools/types";
 import { consistencySentence } from "@/leenkey/sale-file/consistency";
 import { propertyFileReview } from "@/leenkey/sale-file/consistency-data";
@@ -61,7 +62,10 @@ export const getPropertyDetailsTool: AiTool<PropertyInput, unknown> = {
         heating: c.heating,
         features: c.features,
         orientation: property.orientation,
-        chargesMonthlyEuros: c.chargesMonthlyEuros,
+        // Per year, as the listing shows them; the month is its equivalent.
+        chargesYearlyEuros: c.chargesYearlyEuros,
+        chargesMonthlyEquivalentEuros:
+          c.chargesYearlyEuros === null ? null : chargesMonthlyCents(c.chargesYearlyEuros) / 100,
         propertyTaxYearlyEuros: c.propertyTaxYearlyEuros,
         coproLots: c.coproLots,
         inCoOwnership: c.coOwnership,

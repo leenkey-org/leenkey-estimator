@@ -1,4 +1,5 @@
 import "server-only";
+import { chargesMonthlyCents } from "@/leenkey/properties/charges";
 import { createModelMessage, isAiConfigured, isAiMock } from "@/core/ai/client";
 import { toStoredBlocks } from "@/core/ai/conversation";
 import { generateText, textRequest } from "@/core/ai/generate";
@@ -126,8 +127,13 @@ export function propertyFacts(property: SellerProperty, { withPrice }: { withPri
   // Said by the seller for a house or another property (DECISIONS.md 2026-11-26).
   if (asksCoOwnership(c.type)) lines.push(`Copropriété : ${c.coOwnership ? "oui" : "non"}`);
   add(
-    labels.charges,
-    c.chargesMonthlyEuros === null ? null : `${euros(c.chargesMonthlyEuros)} par mois`,
+    fr.listing.facts.charges,
+    // The year first, as the listing says it (DECISIONS.md 2026-12-20).
+    c.chargesYearlyEuros === null
+      ? null
+      : `${euros(c.chargesYearlyEuros)} par an (soit ${euros(
+          Math.round(chargesMonthlyCents(c.chargesYearlyEuros) / 100),
+        )} par mois)`,
   );
   add(
     labels.tax,

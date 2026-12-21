@@ -128,7 +128,8 @@ test("une analyse de valeur devient une annonce en validation", async ({ page })
   );
   await expect(page.getByRole("button", { name: "Cave" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Chauffage")).toHaveValue("Individuel gaz");
-  await expect(page.getByLabel("Charges", { exact: true })).toHaveValue("180");
+  // 180 € a month in the analysis: 2 160 € a year in the form (DECISIONS.md 2026-12-20).
+  await expect(page.getByLabel("Charges courantes de copropriété, par an")).toHaveValue("2160");
   await expectNoSeriousViolation(page);
   // Not subject to the DPE (L1-65): its classes go, a motive is asked.
   await page.getByLabel("Mon bien n'est pas soumis au DPE").check();

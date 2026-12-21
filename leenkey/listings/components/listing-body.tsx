@@ -17,6 +17,7 @@ import {
 import type { PublicListing } from "../queries";
 import { FactsDialog } from "./facts-dialog";
 import { ListingDescription } from "./listing-description";
+import { ListingEnergyScales, hasEnergyBlock } from "./listing-energy-scales";
 
 // The texts this module shows (lib/i18n/sections, P-06).
 const fr = { listing: frListing } as const;
@@ -94,7 +95,8 @@ function Block({
  * photos from 1024 px (under them on a phone, at the top of the sheet that
  * covers their bottom); then, a line between each block: the type, the place
  * and the facts in one line, the seller, the strong points, the description,
- * the first facts and all of them in a dialog, the map; the price column on
+ * the first facts and all of them in a dialog, the two scales of the DPE
+ * and the regulatory mentions, the map; the price column on
  * the right from 1024 px. The public page (L1-17) and the preview of the
  * seller before sending (L1-13) show the same one: what the seller checks is
  * what buyers will see. Under 1024 px the public page gives the price in its
@@ -144,6 +146,9 @@ export function ListingBody({
   const preview = facts.length > FACTS_PREVIEW ? factsPreview(facts, FACTS_PREVIEW) : null;
   const firstName = listing.sellerFirstName?.trim();
   const factsHeading = level === 1 ? "h3" : "h5";
+  // Its own block with the scales; without a DPE (land, a listing not
+  // completed yet), the mentions stay under the facts.
+  const energyBlock = hasEnergyBlock(listing);
 
   return (
     <div className={cn("flex flex-col", className)}>
@@ -254,9 +259,16 @@ export function ListingBody({
             ) : (
               <KeyFactsGrid items={facts} headingLevel={factsHeading} />
             )}
-            <RegulatoryMentions listing={listing} />
+            {energyBlock ? null : <RegulatoryMentions listing={listing} />}
             {documentFacts}
           </Block>
+
+          {energyBlock ? (
+            <Block id="performance-energetique" title={t.energy.title} level={section}>
+              <ListingEnergyScales listing={listing} />
+              <RegulatoryMentions listing={listing} className="mt-2" />
+            </Block>
+          ) : null}
 
           {map ? (
             <Block id="localisation" title={t.map.title} level={section}>

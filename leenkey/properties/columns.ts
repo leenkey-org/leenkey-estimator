@@ -1,3 +1,4 @@
+import { chargesMonthlyCents } from "./charges";
 import { leaseState, type Characteristics, type PropertyFeature } from "@/lib/validations/property";
 
 // The columns of properties that hold the characteristics of step 2, written
@@ -31,7 +32,9 @@ export function characteristicsColumns(value: Omit<Characteristics, "propertyId"
     heating: value.heating,
     orientation: value.orientation,
     coownership_dispute: value.coproDispute,
-    charges_monthly_cents: cents(value.chargesMonthlyEuros),
+    // Entered per year, stored per month (DECISIONS.md 2026-12-20).
+    charges_monthly_cents:
+      value.chargesYearlyEuros === null ? null : chargesMonthlyCents(value.chargesYearlyEuros),
     property_tax_yearly_cents: cents(value.propertyTaxYearlyEuros),
     copro_lots: value.coproLots,
     is_coownership: value.coOwnership,

@@ -1,4 +1,5 @@
 import "server-only";
+import { chargesYearlyEuros } from "@/leenkey/properties/charges";
 import { LEASE_KINDS, OCCUPANCY_OPTIONS } from "@/lib/validations/property";
 import { DPE_CLASSES } from "@/lib/validations/search";
 import { createClient } from "@/lib/supabase/server";
@@ -268,7 +269,8 @@ export async function teamPropertyFileReview(propertyId: string): Promise<QueryR
       ges: oneOf(DPE_CLASSES, row.ges_class),
       energyKwhM2Year: row.energy_kwh_m2_year,
       gesKgM2Year: row.ges_kg_m2_year,
-      chargesMonthlyEuros: euros(row.charges_monthly_cents),
+      chargesYearlyEuros:
+        row.charges_monthly_cents === null ? null : chargesYearlyEuros(row.charges_monthly_cents),
       propertyTaxYearlyEuros: euros(row.property_tax_yearly_cents),
       coOwnership: row.is_coownership,
       coproDispute: row.coownership_dispute,

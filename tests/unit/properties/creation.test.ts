@@ -60,7 +60,7 @@ const empty: Characteristics = {
   rentPayments: null,
   features: [],
   coOwnership: false,
-  chargesMonthlyEuros: null,
+  chargesYearlyEuros: null,
   propertyTaxYearlyEuros: null,
   coproLots: null,
   dpeExempt: false,
@@ -121,7 +121,7 @@ describe("characteristicsSchema", () => {
       rentPayments: null,
       features: ["balcony" as const, "elevator" as const],
       coOwnership: true,
-      chargesMonthlyEuros: 180,
+      chargesYearlyEuros: 2160,
     };
     expect(characteristicsSchema.parse(complete)).toEqual(complete);
     expect(missingCharacteristics(complete)).toEqual([]);
@@ -167,18 +167,35 @@ describe("characteristicsSchema", () => {
   });
 
   it("takes amounts in euros with cents at most", () => {
-    const amount = (chargesMonthlyEuros: number) =>
-      characteristicsSchema.safeParse({ ...empty, chargesMonthlyEuros });
+    const amount = (propertyTaxYearlyEuros: number) =>
+      characteristicsSchema.safeParse({ ...empty, propertyTaxYearlyEuros });
     expect(amount(120.5).success).toBe(true);
     expect(amount(0.07).success).toBe(true);
     expect(amount(1234.56).success).toBe(true);
     const result = amount(120.505);
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]).toMatchObject({
-      path: ["chargesMonthlyEuros"],
+      path: ["propertyTaxYearlyEuros"],
       message: "cents",
     });
     expect(amount(-1).success).toBe(false);
+  });
+
+  // DECISIONS.md 2026-12-20: the charges of a co-ownership, per year.
+  it("takes the yearly charges of a co-ownership in whole euros only", () => {
+    const charges = (chargesYearlyEuros: number) =>
+      characteristicsSchema.safeParse({ ...empty, chargesYearlyEuros });
+    expect(charges(1800).success).toBe(true);
+    expect(charges(0).success).toBe(true);
+    expect(charges(1_200_000).success).toBe(true);
+    const cents = charges(1800.5);
+    expect(cents.success).toBe(false);
+    expect(cents.error?.issues[0]).toMatchObject({
+      path: ["chargesYearlyEuros"],
+      message: "wholeEuros",
+    });
+    expect(charges(-1).success).toBe(false);
+    expect(charges(1_200_001).success).toBe(false);
   });
 
   it("knows the intents of a save of the step", () => {
@@ -225,7 +242,7 @@ describe("fields of a type", () => {
     depositEuros: null,
     rentPayments: null,
     features: ["garden", "elevator", "parking"],
-    chargesMonthlyEuros: 40,
+    chargesYearlyEuros: 480,
     propertyTaxYearlyEuros: 1500,
     coproLots: 12,
     dpeExempt: false,
@@ -262,7 +279,7 @@ describe("fields of a type", () => {
         floor: null,
         features: ["garden", "parking"],
         carrezM2: null,
-        chargesMonthlyEuros: null,
+        chargesYearlyEuros: null,
         coproLots: null,
         coproDispute: null,
         occupancy: null,
@@ -279,7 +296,7 @@ describe("fields of a type", () => {
     }
     expect(CO_OWNERSHIP_FIELDS).toEqual([
       "carrezM2",
-      "chargesMonthlyEuros",
+      "chargesYearlyEuros",
       "coproLots",
       "coproDispute",
     ]);
@@ -289,7 +306,7 @@ describe("fields of a type", () => {
     expect(forType({ ...filled, type: "appartement", coOwnership: false })).toMatchObject({
       coOwnership: true,
       carrezM2: 110,
-      chargesMonthlyEuros: 40,
+      chargesYearlyEuros: 480,
       coproLots: 12,
     });
     expect(forType({ ...filled, type: "terrain", coOwnership: true }).coOwnership).toBe(false);
