@@ -4,6 +4,7 @@ import { describeError, isAiConfigured } from "@/core/ai/client";
 import { logAnswer, logResult } from "@/core/ai/log";
 import { getProfile, missingAcceptances } from "@/core/auth/session";
 import { prepareTurn } from "@/leenkey/ai/assistant";
+import { isAppUserAgent } from "@/lib/native-app";
 import { chatRequestSchema } from "@/lib/validations/assistant";
 
 // The assistant (L1-28, SPEC-V2 section 12): a message of the person, or the
@@ -51,7 +52,12 @@ export async function POST(request: Request): Promise<Response> {
   if (!profile.roles.includes(parsed.data.context)) return json({ error: "forbidden" }, 403);
   if (!isAiConfigured()) return json({ error: "unavailable" }, 503);
 
-  const prepared = await prepareTurn(profile, parsed.data);
+  const prepared = await prepareTurn(
+    profile,
+    parsed.data,
+    // In the mobile application, the assistant never says how to buy a plan.
+    isAppUserAgent(request.headers.get("user-agent")),
+  );
   if (!prepared.ok) {
     const { ok: _ok, ...error } = prepared;
     return json(error, STATUS[prepared.error]);

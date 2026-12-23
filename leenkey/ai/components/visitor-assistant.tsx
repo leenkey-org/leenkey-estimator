@@ -245,7 +245,13 @@ async function send(text: string) {
 }
 
 /** The conversation of a visitor with the assistant of the site, its field at the bottom. */
-function VisitorChat({ field }: { field: RefObject<HTMLTextAreaElement | null> }) {
+function VisitorChat({
+  field,
+  inApp,
+}: {
+  field: RefObject<HTMLTextAreaElement | null>;
+  inApp: boolean;
+}) {
   const { items, streaming, error, draft } = useChat();
   const end = useRef<HTMLDivElement>(null);
   const errorId = `${useId()}-error`;
@@ -332,9 +338,12 @@ function VisitorChat({ field }: { field: RefObject<HTMLTextAreaElement | null> }
             <Button asChild variant="secondary" size="sm">
               <Link href={ROUTES.valuation}>{t.next.valuation}</Link>
             </Button>
-            <Button asChild variant="secondary" size="sm">
-              <Link href={ROUTES.pricing}>{t.next.plans}</Link>
-            </Button>
+            {/* Never a way to the plans in the mobile application (DECISIONS.md 2026-12-23). */}
+            {inApp ? null : (
+              <Button asChild variant="secondary" size="sm">
+                <Link href={ROUTES.pricing}>{t.next.plans}</Link>
+              </Button>
+            )}
             <Button asChild variant="secondary" size="sm">
               <Link href={ROUTES.sellerSignUp}>{t.next.signUp}</Link>
             </Button>
@@ -373,9 +382,16 @@ function VisitorChat({ field }: { field: RefObject<HTMLTextAreaElement | null> }
  * right of the pages that show it (`fab`). A panel on the right from 768 px,
  * the whole screen below; the conversation kept from page to page in the tab
  * (sessionStorage), and its answer going on when the panel is closed. Closed,
- * the focus goes back to what opened it, the tab included.
+ * the focus goes back to what opened it, the tab included. `inApp`: the page
+ * is shown in the mobile application (read by the server from the request).
  */
-export function VisitorAssistant({ fab = false }: { fab?: boolean }) {
+export function VisitorAssistant({
+  fab = false,
+  inApp = false,
+}: {
+  fab?: boolean;
+  inApp?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const empty = useEmptyChat();
   const field = useRef<HTMLTextAreaElement>(null);
@@ -449,7 +465,7 @@ export function VisitorAssistant({ fab = false }: { fab?: boolean }) {
               {t.newConversation}
             </Button>
           </div>
-          <VisitorChat field={field} />
+          <VisitorChat field={field} inApp={inApp} />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

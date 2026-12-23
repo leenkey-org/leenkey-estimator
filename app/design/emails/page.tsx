@@ -318,7 +318,8 @@ function previews(): Preview[] {
         property: s.reference,
         propertyLine: line,
         endsOn: "2 décembre 2026",
-        planUrl: `${site}/vendeur/formule`,
+        // Through « /souscrire », which the mobile application never opens (DECISIONS.md 2026-12-23).
+        planUrl: `${site}/souscrire`,
         siteUrl: site,
       }),
     },

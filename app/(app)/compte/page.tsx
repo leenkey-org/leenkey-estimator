@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { Metadata } from "next";
 import { Button } from "@/components/shared/button";
 import { CookieSettingsButton } from "@/components/shared/cookie-settings-button";
@@ -123,7 +124,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
 
           {account.roles.includes("seller") ? (
             <AccountSection id="compte-formule" title={t.sections.plan}>
-              <AccountRow href={ROUTES.plan} label={t.rows.plan} value={t.rows.planValue} />
+              <AccountRow
+                href={ROUTES.plan}
+                label={t.rows.plan}
+                // Nothing is changed in the mobile application (DECISIONS.md 2026-12-23).
+                value={(await isAppRequest()) ? t.rows.planValueInApp : t.rows.planValue}
+              />
               <AccountRow
                 href={`${ROUTES.plan}#${PAYMENTS_ANCHOR}`}
                 label={t.rows.invoices}

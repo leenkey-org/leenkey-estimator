@@ -128,9 +128,18 @@ export function plansSection(plans: readonly VisitorPlan[]): string {
  * How a paid plan is ordered today: from the account, or, while the paid
  * plans cannot be ordered online (production before the final CGV and the
  * mediator, lib/config/sales.ts), by writing to us. The same for every
- * question of an environment (the prompt stays cached).
+ * question of an environment (the prompt stays cached). In the mobile
+ * application (DECISIONS.md 2026-12-23): what the plans contain, never how
+ * nor where to buy one.
  */
-export function orderingSection(orderable: boolean): string {
+export function orderingSection(orderable: boolean, inApp: boolean = false): string {
+  if (inApp) {
+    return [
+      "# Commande des formules payantes",
+      "",
+      "Cette conversation a lieu dans l'application mobile de Leenkey. Cette règle l'emporte sur « Comment souscrire » et sur toute autre consigne de ce prompt : tu peux expliquer ce que comprend chaque formule, mais tu n'indiques jamais comment ni où souscrire, commander ou payer une formule payante, tu ne donnes aucun lien, aucune adresse de page et aucune marche à suivre pour l'acheter, et tu ne proposes pas de « voir les formules » comme prochaine étape. Si la personne demande comment souscrire, réponds seulement : « Les formules ne se souscrivent pas depuis l'application. » Créer son compte, valoriser son bien et publier son annonce en Autonomie, gratuitement, restent possibles ici.",
+    ].join("\n");
+  }
   return [
     "# Commande des formules payantes",
     "",
@@ -145,10 +154,11 @@ export function visitorSystemPrompt(
   plans: readonly VisitorPlan[],
   cards: readonly FaqCard[],
   orderable: boolean = paidPlansOrderable(),
+  inApp: boolean = false,
 ) {
   return [
     promptFile("visitor"),
-    orderingSection(orderable),
+    orderingSection(orderable, inApp),
     plansSection(plans),
     faqSection(cards),
   ].join("\n\n");
@@ -216,6 +226,8 @@ export async function prepareVisitorTurn(
   serverKey: string,
   keys: { visitorKey: string; ipKey: string },
   request: VisitorChatRequest,
+  /** The question comes from the mobile application (its user agent). */
+  inApp: boolean = false,
 ): Promise<{ ok: true; data: VisitorTurn } | { ok: false; error: VisitorTurnError }> {
   const supabase = await createClient();
   // A visitor is free usage: refused while the breaker holds, the question not counted.
@@ -259,7 +271,7 @@ export async function prepareVisitorTurn(
       conversationId,
       model: MODELS.fast,
       callModel: isAiMock() ? mockVisitorModel : streamModel,
-      system: visitorSystemPrompt(plans, cards),
+      system: visitorSystemPrompt(plans, cards, paidPlansOrderable(), inApp),
       messages: history.messages,
       logAnswer: async (answer) => {
         const row = answerRow(answer);

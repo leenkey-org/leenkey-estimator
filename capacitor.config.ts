@@ -29,8 +29,9 @@ const config: CapacitorConfig = {
   server: {
     url: serverUrl,
     // Pages opened inside the application; any other address opens in the
-    // browser of the phone. Stripe Checkout stays in the application.
-    allowNavigation: ["leenkey.fr", "checkout.stripe.com"],
+    // browser of the phone. No payment page among them: a plan is never
+    // bought in the application (DECISIONS.md 2026-12-23).
+    allowNavigation: ["leenkey.fr"],
     errorPath: "index.html",
     // A test build on a local server in http (Android refuses it otherwise).
     cleartext: serverUrl.startsWith("http://"),

@@ -15,13 +15,22 @@ import { isNativeApp } from "./platform";
 
 type Handle = { remove: () => Promise<void> };
 
-export function NativeLinks({ hosts }: { hosts: readonly string[] }) {
+export function NativeLinks({
+  hosts,
+  webOnly = [],
+}: {
+  hosts: readonly string[];
+  /** Pages kept for the browser: never opened here (lib/native-app.ts). */
+  webOnly?: readonly string[];
+}) {
   const router = useRouter();
   const hostList = hosts.join(",");
+  const webOnlyList = webOnly.join(",");
 
   useEffect(() => {
     if (!isNativeApp()) return;
     const allowed = hostList.split(",");
+    const kept = webOnlyList ? webOnlyList.split(",") : [];
     let cancelled = false;
     const handles: Handle[] = [];
     const open = (path: string | null) => {
@@ -35,10 +44,10 @@ export function NativeLinks({ hosts }: { hosts: readonly string[] }) {
         ]);
         if (cancelled) return;
         handles.push(
-          await App.addListener("appUrlOpen", ({ url }) => open(appLinkPath(url, allowed))),
+          await App.addListener("appUrlOpen", ({ url }) => open(appLinkPath(url, allowed, kept))),
           await PushNotifications.addListener(
             "pushNotificationActionPerformed",
-            ({ notification }) => open(pushLinkPath(notification.data)),
+            ({ notification }) => open(pushLinkPath(notification.data, kept)),
           ),
         );
         if (cancelled) for (const handle of handles) void handle.remove();
@@ -50,7 +59,7 @@ export function NativeLinks({ hosts }: { hosts: readonly string[] }) {
       cancelled = true;
       for (const handle of handles) void handle.remove();
     };
-  }, [router, hostList]);
+  }, [router, hostList, webOnlyList]);
 
   return null;
 }

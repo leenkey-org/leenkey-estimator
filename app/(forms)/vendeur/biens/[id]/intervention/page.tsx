@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -131,7 +132,8 @@ export default async function InterventionPage({ params }: Props) {
   ]);
   // Back to « Conseiller Leenkey » of « Ma vente » (DECISIONS.md 2026-12-08).
   const backHref = sheetHref(id, "conseiller");
-  const plansHref = `${ROUTES.plan}?bien=${id}`;
+  // No way to the plans in the mobile application (DECISIONS.md 2026-12-23).
+  const plansHref = (await isAppRequest()) ? null : `${ROUTES.plan}?bien=${id}`;
   const header = (
     <AppHeader
       title={t.header}
@@ -190,9 +192,11 @@ export default async function InterventionPage({ params }: Props) {
             title={t.none.title}
             description={t.none.text}
             action={
-              <Button asChild>
-                <Link href={plansHref}>{t.none.action}</Link>
-              </Button>
+              plansHref ? (
+                <Button asChild>
+                  <Link href={plansHref}>{t.none.action}</Link>
+                </Button>
+              ) : undefined
             }
           />
           {/* What was asked under a plan that ended stays readable. */}
@@ -260,7 +264,7 @@ export default async function InterventionPage({ params }: Props) {
               tone="info"
               live={false}
               action={
-                availability === "used" && counter.upgrade ? (
+                availability === "used" && counter.upgrade && plansHref ? (
                   <Link href={plansHref} className={link}>
                     {t.used.plans}
                   </Link>
@@ -272,7 +276,7 @@ export default async function InterventionPage({ params }: Props) {
                 : [
                     t.used.text(counter.quota),
                     t.used.write,
-                    counter.upgrade
+                    counter.upgrade && plansHref
                       ? t.used.upgrade(counter.upgrade.name, counter.upgrade.quota)
                       : null,
                   ]

@@ -6,6 +6,9 @@
 const N = " ";
 
 export const frSitePricing = {
+  // In the mobile application, under the plans (the same sentence as on the
+  // plans page of a seller, lib/i18n/sections/billing.ts; DECISIONS.md 2026-12-23).
+  notInApp: "Les formules ne se souscrivent pas depuis l'application.",
   metaTitle: "Tarifs · Leenkey",
   metaDescription:
     "Trois formules à forfait fixe, jamais de commission : Autonomie gratuite, Accompagné et Sérénité payées à la souscription.",

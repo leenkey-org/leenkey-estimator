@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { allPlans, planFeatures } from "@/core/billing/plans";
 import { createCheckoutSession, retrievePrice, stripeConfigured } from "@/core/billing/stripe";
 import { getProfile, getUser } from "@/core/auth/session";
+import { isAppRequest } from "@/core/native/request";
 import {
   INVOICE_PAID_FIELD,
   paidPlansOrderable,
@@ -35,10 +36,13 @@ type PlanCode = Database["public"]["Enums"]["plan_code"];
 // then the Checkout Session of Stripe, where the browser goes. Nothing is
 // activated here: the webhook does it once Stripe confirms the payment
 // (leenkey/billing/webhook.ts). No revalidatePath: the page goes to Stripe,
-// and comes back with its own request.
+// and comes back with its own request. Never from the mobile application
+// (DECISIONS.md 2026-12-23): its pages show no order, and this action refuses
+// one all the same.
 
 export type StartCheckoutError =
   | "session"
+  | "in_app"
   | "suspended"
   | "invalid"
   | "terms_changed"
@@ -65,6 +69,8 @@ function refuse(
 export async function startCheckout(input: unknown): Promise<StartCheckoutResult> {
   const [user, profile] = await Promise.all([getUser(), getProfile()]);
   if (!user || !profile) return refuse("session");
+  // A plan is bought on the website, never in the application.
+  if (await isAppRequest()) return refuse("in_app");
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return refuse("invalid");
   const { propertyId, plan, earlyStart, cguVersion, cgvVersion } = parsed.data;

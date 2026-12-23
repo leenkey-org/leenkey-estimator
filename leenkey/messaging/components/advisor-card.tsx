@@ -25,8 +25,9 @@ const cardClass =
  * last message of the conversation and « Écrire à mon conseiller ». Without
  * the right (Autonomie, SPEC 8.6), the same card greyed (decision of
  * 2026-11-11): the adviser is there, « Accessible avec la formule
- * Accompagné », with the way to the plans; never a step of the sale held
- * back, never a disabled button (the text stays readable). With a plan that
+ * Accompagné », with the way to the plans (none in the mobile application,
+ * where no plan is proposed: `plansHref` null, DECISIONS.md 2026-12-23);
+ * never a step of the sale held back, never a disabled button (the text stays readable). With a plan that
  * sells interventions (DECISIONS.md 2026-11-23): their counter, the initial
  * appointment apart, and « Demander une intervention ».
  */
@@ -38,7 +39,8 @@ export function AdvisorCard({
 }: {
   /** The open conversation with the adviser; null: the plan has no adviser. */
   conversation: ConversationSummary | null;
-  plansHref: string;
+  /** The plans of the property; null: no way to them (the mobile application). */
+  plansHref: string | null;
   /** The counter of the interventions of the plan and where they are asked for. */
   interventions?: { summary: InterventionSummary; href: string } | null;
   now: Date;
@@ -60,9 +62,11 @@ export function AdvisorCard({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Button asChild variant="secondary">
-            <Link href={plansHref}>{t.invite.action}</Link>
-          </Button>
+          {plansHref ? (
+            <Button asChild variant="secondary">
+              <Link href={plansHref}>{t.invite.action}</Link>
+            </Button>
+          ) : null}
           <span className="flex items-center gap-1.5 text-lk-label text-lk-ink-3">
             <Lock aria-hidden="true" className="size-3.5 shrink-0" />
             {t.write}

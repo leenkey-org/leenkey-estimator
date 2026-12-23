@@ -1,5 +1,6 @@
 "use server";
 
+import { isAppRequest } from "@/core/native/request";
 import { revalidatePath } from "next/cache";
 import { describeError } from "@/core/ai/client";
 import { buildHistory, type StoredToolResult } from "@/core/ai/conversation";
@@ -171,8 +172,11 @@ async function advisorHref(propertyId: string): Promise<string | null> {
 export type AssistantHelp = {
   /** The conversation with the adviser of the property; null: the plan has none. */
   advisorHref: string | null;
-  /** The plans of the property (or of the seller, without a property). */
-  plansHref: string;
+  /**
+   * The plans of the property (or of the seller, without a property); null in
+   * the mobile application, where no plan is proposed (DECISIONS.md 2026-12-23).
+   */
+  plansHref: string | null;
 };
 
 /**
@@ -196,11 +200,12 @@ export async function assistantHelp(
     if (!conversation.ok) return { ok: false, error: "unavailable" };
     propertyId = conversation.data?.entityId ?? null;
   }
+  const plansHref = propertyId ? `${ROUTES.plan}?bien=${propertyId}` : ROUTES.plan;
   return {
     ok: true,
     data: {
       advisorHref: propertyId ? await advisorHref(propertyId) : null,
-      plansHref: propertyId ? `${ROUTES.plan}?bien=${propertyId}` : ROUTES.plan,
+      plansHref: (await isAppRequest()) ? null : plansHref,
     },
   };
 }

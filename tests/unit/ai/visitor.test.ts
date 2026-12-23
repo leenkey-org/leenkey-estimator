@@ -179,6 +179,26 @@ describe("the prompt of the assistant of the site", () => {
     expect(visitorSystemPrompt([], [], false)).toContain(closed);
   });
 
+  // DECISIONS.md 2026-12-23: what the plans contain, never how to buy one.
+  it("in the mobile application: no way to order, whatever the environment", async () => {
+    const { orderingSection, visitorSystemPrompt } = await import("@/leenkey/ai/visitor");
+    for (const orderable of [true, false]) {
+      const section = orderingSection(orderable, true);
+      expect(section).toContain("application mobile de Leenkey");
+      expect(section).toContain("Les formules ne se souscrivent pas depuis l'application.");
+      expect(section).not.toMatch(/Stripe|Choisir ma formule|carte bancaire|page « Contact »/);
+      expect(section).not.toMatch(/https?:|leenkey\.fr|\/tarifs|\/souscrire|\/vendeur/);
+      expect(section).not.toMatch(/\bon\b/i);
+      expect(visitorSystemPrompt([], [], orderable, true)).toContain(section);
+    }
+    // The website is unchanged.
+    expect(orderingSection(true, false)).toBe(orderingSection(true));
+    expect(visitorSystemPrompt([], [], true)).not.toContain("Cette conversation a lieu dans");
+    expect(readFileSync("core/ai/prompts/visitor.md", "utf8")).toContain(
+      "ne jamais dire comment ni où souscrire une formule payante",
+    );
+  });
+
   it("keeps the rules of Leenkey: « nous », no value, no legal advice, no pressure", () => {
     const prompt = readFileSync("core/ai/prompts/visitor.md", "utf8");
     expect(prompt).toContain("jamais « on »");

@@ -28,9 +28,11 @@ const mocks = vi.hoisted(() => ({
     | { ok: true; data: { id: string; context: "seller"; entityId: string | null } | null }
     | { ok: false },
   conversations: [] as { id: string; kind: string; propertyId: string }[],
+  inApp: false,
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/core/native/request", () => ({ isAppRequest: async () => mocks.inApp }));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("@/core/auth/session", () => ({
   getProfile: async () => mocks.profile,
@@ -371,6 +373,25 @@ describe("assistantHelp, who a seller can write to at the daily limit (2026-11-1
       ok: true,
       data: { advisorHref: null, plansHref: "/vendeur/formule" },
     });
+  });
+
+  // DECISIONS.md 2026-12-23: no way to the plans in the mobile application.
+  it("in the mobile application: no way to the plans, the adviser as elsewhere", async () => {
+    mocks.inApp = true;
+    try {
+      expect(await assistantHelp({ propertyId: PROPERTY })).toEqual({
+        ok: true,
+        data: { advisorHref: null, plansHref: null },
+      });
+      mocks.advisor = true;
+      mocks.conversations = [{ id: "conv-advisor", kind: "advisor", propertyId: PROPERTY }];
+      expect(await assistantHelp({ propertyId: PROPERTY })).toEqual({
+        ok: true,
+        data: { advisorHref: "/messages/conv-advisor", plansHref: null },
+      });
+    } finally {
+      mocks.inApp = false;
+    }
   });
 
   it("an adviser in the plan: their conversation, in the messaging", async () => {
