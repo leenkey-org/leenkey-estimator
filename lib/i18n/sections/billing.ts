@@ -18,6 +18,16 @@ export const frBilling = {
     total > 2 ? `Choisir un autre de vos ${total}\u00A0biens` : "Choisir votre autre bien",
   otherPropertiesLabel: "Vos autres biens",
   free: "Gratuit",
+  // In the mobile application (DECISIONS.md 2026-12-23): the plan in force,
+  // its invoices and the withdrawal; nothing is ordered there, and the one
+  // sentence that says so carries no link and no call to action.
+  inApp: {
+    metaTitle: "Ma formule · Leenkey",
+    header: "Ma formule",
+    title: "Ma formule",
+    includes: "Ce que comprend votre formule",
+    notice: "Les formules ne se souscrivent pas depuis l'application.",
+  },
   // The comparison table of the plans (SPEC-V2 11 bis, wording of the plans
   // of 2026-11-06, Cédric's wording of 2026-12-13): a row without a feature is in every plan (the steps of
   // a sale never depend on a plan); a row with one is ticked for the plans

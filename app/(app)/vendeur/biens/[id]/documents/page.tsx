@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { Metadata } from "next";
 import { FilterPills } from "@/components/shared/filter-pills";
 import { FinancingBadge, FinancingMention } from "@/components/shared/financing-badge";
@@ -125,6 +126,8 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
   const [{ id }, { etape, piece }] = await Promise.all([params, searchParams]);
   const property = await propertyForSheet(id);
   if (!property) return null;
+  // No plan proposed in the mobile application (DECISIONS.md 2026-12-23).
+  const inApp = await isAppRequest();
   const [result, notary, notaryFile, extendedAi] = await Promise.all([
     sellerSaleFile(
       property.id,
@@ -347,6 +350,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
           <SellerDocumentAnalysis
             propertyId={property.id}
             document={analysisOf.get(document.id) ?? { ...document, analysis: null }}
+            inApp={inApp}
           />
         </div>
       ))}
@@ -445,7 +449,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
       {/* Without the full analysis, once a document has its quick read: an
           example of what it gives, never one of the seller's documents
           (DECISIONS.md 2026-12-10). */}
-      {!extendedAi && documents.some((document) => document.analysis?.quick) ? (
+      {!extendedAi && !inApp && documents.some((document) => document.analysis?.quick) ? (
         <AnalysisExample propertyId={property.id} />
       ) : null}
 
@@ -562,6 +566,7 @@ export default async function PropertyDocumentsPage({ params, searchParams }: Pr
                         <SellerDocumentAnalysis
                           propertyId={property.id}
                           document={analysisOf.get(document.id) ?? { ...document, analysis: null }}
+                          inApp={inApp}
                         />
                       </div>
                     ))

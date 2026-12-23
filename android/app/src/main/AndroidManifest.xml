@@ -23,12 +23,56 @@
             </intent-filter>
 
             <!-- App Links (APP-01): the links of leenkey.fr open the application,
-                 verified by https://leenkey.fr/.well-known/assetlinks.json. -->
+                 verified by https://leenkey.fr/.well-known/assetlinks.json.
+                 An intent filter cannot leave a path out, so the pages are
+                 listed: the home page and each first segment of the site
+                 (the folders of app/). Not listed, they stay in the browser:
+                 /souscrire (a plan is ordered on the website, never in the
+                 application, DECISIONS.md 2026-12-23), /api and /img. A new
+                 first segment of the site is added here
+                 (tests/unit/platform/native-app.test.ts compares the two). -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="leenkey.fr" />
+                <data android:scheme="https" />
+                <data android:host="leenkey.fr" />
+                <data android:path="/" />
+                <data android:pathPrefix="/acheter" />
+                <data android:pathPrefix="/acquereur" />
+                <data android:pathPrefix="/admin" />
+                <data android:pathPrefix="/annonce" />
+                <data android:pathPrefix="/assistant" />
+                <data android:pathPrefix="/auth" />
+                <data android:pathPrefix="/cgu" />
+                <data android:pathPrefix="/cgv" />
+                <data android:pathPrefix="/compte" />
+                <data android:pathPrefix="/concept" />
+                <data android:pathPrefix="/conditions" />
+                <data android:pathPrefix="/confidentialite" />
+                <data android:pathPrefix="/confirmation" />
+                <data android:pathPrefix="/connexion" />
+                <data android:pathPrefix="/contact" />
+                <data android:pathPrefix="/cookies" />
+                <data android:pathPrefix="/design" />
+                <data android:pathPrefix="/documents" />
+                <data android:pathPrefix="/estimer" />
+                <data android:pathPrefix="/faq" />
+                <data android:pathPrefix="/inscription" />
+                <data android:pathPrefix="/intelligence-artificielle" />
+                <data android:pathPrefix="/investir" />
+                <data android:pathPrefix="/mentions-legales" />
+                <data android:pathPrefix="/messages" />
+                <data android:pathPrefix="/mot-de-passe-oublie" />
+                <data android:pathPrefix="/notaire" />
+                <data android:pathPrefix="/offres" />
+                <data android:pathPrefix="/qui-sommes-nous" />
+                <data android:pathPrefix="/reinitialiser" />
+                <data android:pathPrefix="/signalement" />
+                <data android:pathPrefix="/tarifs" />
+                <data android:pathPrefix="/vendeur" />
+                <data android:pathPrefix="/vendre" />
+                <data android:pathPrefix="/visites" />
             </intent-filter>
 
         </activity>

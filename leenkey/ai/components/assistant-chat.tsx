@@ -775,7 +775,11 @@ export function AssistantChat({
             </InlineAlert>
           ) : null}
           {/* Without an adviser in the plan: shown greyed, with the plans that have one. */}
-          {!buyer && advisor && !advisor.advisorHref && request === "closed" ? (
+          {!buyer &&
+          advisor &&
+          !advisor.advisorHref &&
+          advisor.plansHref &&
+          request === "closed" ? (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1 text-lk-caption text-lk-ink-3">
               <Lock aria-hidden="true" className="size-3.5 shrink-0" />
               <span>{t.errors.quotaAdvisor}</span>

@@ -1,5 +1,6 @@
 import "server-only";
 import { allPlans } from "@/core/billing/plans";
+import { isAppRequest } from "@/core/native/request";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { propertyOffers } from "@/leenkey/offers/seller";
 import { buildChecklist } from "@/leenkey/sale-file/checklist";
@@ -19,6 +20,9 @@ import {
 // The upgrade prompt of a page (L2-09, SPEC-V2 11 bis), read with the
 // session of the seller (RLS: their property, its listing, its offers, its
 // prompts). Any failure reads no prompt: a proposal never blocks a page.
+// Never in the mobile application (DECISIONS.md 2026-12-23): a plan is not
+// proposed where it cannot be bought; every page that shows a prompt reads
+// it here.
 
 const t = frUpgrade;
 
@@ -78,6 +82,8 @@ export async function propertyUpgradePrompt(
 ): Promise<UpgradePromptView | null> {
   if (!paidPlansOrderable()) return null;
   try {
+    const inApp = await isAppRequest();
+    if (inApp) return null;
     const supabase = await createClient();
     const withOffers = place.kind === "dashboard" || place.kind === "offer";
     const [plans, current, listing, sale, contacts, dismissed, offers, visits, missing] =
@@ -139,7 +145,7 @@ export async function propertyUpgradePrompt(
         priceCents: plan.priceCents,
         active: plan.active,
       })),
-      orderable: true,
+      orderable: !inApp,
       listingStatus: listing.data?.status ?? null,
       publishedAt: listing.data?.published_at ?? null,
       contacts: contacts.count ?? 0,

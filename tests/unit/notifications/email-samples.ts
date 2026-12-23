@@ -422,7 +422,7 @@ export function emailSamples(): EmailSample[] {
         property: "LK-0009",
         propertyLine: PROPERTY_LINE,
         endsOn: "2 décembre 2026",
-        planUrl: `${site}/vendeur/formule`,
+        planUrl: `${site}/souscrire`,
         siteUrl: site,
       }),
     },

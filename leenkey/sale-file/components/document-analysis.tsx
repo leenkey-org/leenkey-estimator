@@ -145,16 +145,19 @@ function QualityAlert({
  * The quick read of a document (DECISIONS.md 2026-12-10): its type, its
  * date, its validity when it writes one; the full analysis included with
  * the paid plans (the example, once on the tab: AnalysisExample), or on its
- * way after an upgrade.
+ * way after an upgrade. In the mobile application, neither that sentence nor
+ * the example: no plan is proposed there (DECISIONS.md 2026-12-23).
  */
 function QuickReadBox({
   read,
   type,
   upgrading,
+  inApp,
 }: {
   read: QuickRead;
   type: DocumentType;
   upgrading: boolean;
+  inApp: boolean;
 }) {
   const facts = [
     read.type_detected !== type && read.type_detected !== "autre"
@@ -180,7 +183,7 @@ function QuickReadBox({
       ) : null}
       {upgrading ? (
         <p className={caption}>{t.quick.upgrading}</p>
-      ) : (
+      ) : inApp ? null : (
         <p className={caption}>
           {t.quick.included}{" "}
           <a
@@ -271,9 +274,12 @@ export function AnalysisExample({ propertyId }: { propertyId: string }) {
 export function SellerDocumentAnalysis({
   propertyId,
   document,
+  inApp = false,
 }: {
   propertyId: string;
   document: { id: string; type: DocumentType; title: string; analysis: SellerAnalysis | null };
+  /** The page is shown in the mobile application: no plan proposed. */
+  inApp?: boolean;
 }) {
   const state = document.analysis;
   if (!state) return null;
@@ -283,7 +289,14 @@ export function SellerDocumentAnalysis({
     return <p className={caption}>{state.delayed ? t.delayed : t.pending}</p>;
   }
   if (state.status === "done" && state.quick) {
-    return <QuickReadBox read={state.quick} type={document.type} upgrading={state.upgrading} />;
+    return (
+      <QuickReadBox
+        read={state.quick}
+        type={document.type}
+        upgrading={state.upgrading}
+        inApp={inApp}
+      />
+    );
   }
   if (state.status === "failed" || !state.analysis) {
     return (

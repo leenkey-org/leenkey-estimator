@@ -40,6 +40,7 @@ import { VisitInvitedEmail, visitInvitedSubject } from "@/emails/visit-invited";
 import { VisitReminderEmail, visitReminderSubject } from "@/emails/visit-reminder";
 import { formatAmount, formatHour, formatPrice } from "@/lib/format";
 import { PlanEndingEmail, planEndingSubject } from "@/emails/plan-ending";
+import { subscribeHrefFromPlanLink } from "@/leenkey/billing/subscribe";
 import {
   WithdrawalsToProcessEmail,
   withdrawalsToProcessSubject,
@@ -891,7 +892,9 @@ async function planEnding(
       property: text(last.data.reference) ?? "",
       propertyLine: lineOf(last, properties),
       endsOn,
-      planUrl: absoluteUrl(last.link ?? "/vendeur/formule"),
+      // The way to renew: through « /souscrire », which the mobile application
+      // never opens (a plan is bought on the website, DECISIONS.md 2026-12-23).
+      planUrl: absoluteUrl(subscribeHrefFromPlanLink(last.link)),
       siteUrl: siteUrl(),
     }),
     fr.legal.contactEmail,

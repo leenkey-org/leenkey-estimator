@@ -17,6 +17,15 @@ export const APP_PUSH_USER_AGENT = "LeenkeyPush";
  */
 export const APP_LINK_HOSTS = ["leenkey.fr"] as const;
 
+/**
+ * Pages of the site that never open in the application: a link to them (an
+ * email) stays in the browser of the phone. « /souscrire » is where a plan
+ * is ordered from outside the application (DECISIONS.md 2026-12-23): left
+ * out of apple-app-site-association and of the intent filter of
+ * AndroidManifest.xml, and never opened by the shell (core/native/links.ts).
+ */
+export const APP_WEB_ONLY_PATHS = ["/souscrire"] as const;
+
 const word = (name: string) => new RegExp(`(?:^|\\s)${name}(?:\\s|$|/)`);
 
 export function isAppUserAgent(userAgent: string | null | undefined): boolean {

@@ -190,7 +190,7 @@ FCM ◄───────────── /api/cron/send-push ◄── pg_
 
 ### Application mobile (APP-01, `DECISIONS.md` 2026-11-29)
 
-Une seule application iOS et Android, pour les vendeurs et les acquéreurs (mêmes comptes et mêmes rôles que le site) : le site `https://leenkey.fr` dans une coque Capacitor 8 (`capacitor.config.ts`, projets natifs `android/` et `ios/`, identifiant `fr.leenkey.app`), avec les fonctions du téléphone qu'Apple demande (règle 4.2) : notifications push (section 10), appareil photo et photos pour les champs de fichier existants, session conservée, liens de `leenkey.fr` (emails) qui ouvrent l'application (liens universels et App Links, fichiers de `/.well-known/`). `leenkey.fr` et Stripe Checkout restent dans l'application ; toute autre adresse s'ouvre dans le navigateur du téléphone. Le user agent de l'application finit par `LeenkeyApp` : Google Analytics ne s'y charge pas et le bandeau des cookies n'y paraît pas. Construction, signature, publication et réglages Firebase : `docs/APPLICATION-MOBILE.md`.
+Une seule application iOS et Android, pour les vendeurs et les acquéreurs (mêmes comptes et mêmes rôles que le site) : le site `https://leenkey.fr` dans une coque Capacitor 8 (`capacitor.config.ts`, projets natifs `android/` et `ios/`, identifiant `fr.leenkey.app`), avec les fonctions du téléphone qu'Apple demande (règle 4.2) : notifications push (section 10), appareil photo et photos pour les champs de fichier existants, session conservée, liens de `leenkey.fr` (emails) qui ouvrent l'application (liens universels et App Links, fichiers de `/.well-known/`). `leenkey.fr` reste dans l'application ; toute autre adresse s'ouvre dans le navigateur du téléphone. **Une formule s'achète sur le site, jamais dans l'application** (`DECISIONS.md` 2026-12-23) : l'application montre la formule en vigueur, ses factures et la rétractation, sans prix d'une formule non achetée, sans bouton d'achat et sans proposition de formule ; une formule achetée sur le site y est active comme partout ; les emails qui mènent à une commande passent par `/souscrire`, que l'application n'ouvre pas. Le user agent de l'application finit par `LeenkeyApp` : Google Analytics ne s'y charge pas et le bandeau des cookies n'y paraît pas. Construction, signature, publication et réglages Firebase : `docs/APPLICATION-MOBILE.md`.
 
 ### Routes applicatives
 
@@ -1994,6 +1994,8 @@ Règles :
 - Mesure : `shown_at`, `clicked_at`, `dismissed_at` et la conversion (subscription créée dans les 7 jours suivant `clicked_at`) sont visibles dans le tableau de bord admin.
 
 Mise en œuvre (L2-09, `DECISIONS.md` 2026-11-16) : module dans `leenkey/billing/upgrade-prompts.ts` (ses conditions connaissent offres et contacts), seuils dans `lib/config/upgrade.ts`. Une proposition par offre pour `offer_received` et `offer_accepted` (`upgrade_prompts.subject_id`). `contacts_no_visit`, `visits_no_offer` et `file_incomplete` attendent que visites et dossier soient comptés (lot 3) ; `low_contacts` et `contacts_no_visit` s'éteignent dès qu'une offre est reçue ; aucune proposition tant qu'une formule payante n'est pas commandable (Q32). Emplacements : tableau de bord, aperçu avant envoi (`listing_ready`), étape du prix (`valuation_done`), page de l'offre.
+
+Dans l'application mobile (`DECISIONS.md` 2026-12-23) : aucune proposition n'est affichée (`propertyUpgradePrompt` ne rend rien quand la demande vient de l'application), une formule ne s'y achetant pas ; le site dans un navigateur est inchangé.
 
 ## 12. Assistant IA
 

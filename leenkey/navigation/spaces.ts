@@ -38,6 +38,11 @@ export const ROUTES = {
   messages: "/messages",
   /** The plans of a seller's property: order, passage, withdrawal (L1-26). */
   plan: "/vendeur/formule",
+  /**
+   * Where an email leads to order a plan: a page of the website only, never
+   * opened by the mobile application (DECISIONS.md 2026-12-23).
+   */
+  subscribe: "/souscrire",
   account: "/compte",
   /** « Mes espaces » of « Mon compte », where « Je vends » or « J'achète » is added. */
   accountSpaces: "/compte#compte-espaces",

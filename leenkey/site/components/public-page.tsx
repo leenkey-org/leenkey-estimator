@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { ReactNode } from "react";
 import { BottomNav } from "@/components/shared/bottom-nav";
 import { FacadeRoot } from "@/components/shared/facade-root";
@@ -40,7 +41,7 @@ export async function PublicPage({
   header?: "light" | "night";
   assistant?: boolean;
 }) {
-  const profile = await getProfile();
+  const [profile, inApp] = await Promise.all([getProfile(), isAppRequest()]);
   return (
     <FacadeRoot className={cn("flex min-h-dvh flex-col bg-lk-bg", BOTTOM_NAV_OFFSET)}>
       <SiteTopNav tone={header} />
@@ -54,7 +55,7 @@ export async function PublicPage({
       )}
       <RevealOnScroll />
       {/* A visitor's « Assistant » tab opens it on every page; its button from 768 px where `assistant`. */}
-      {profile ? null : <VisitorAssistant fab={assistant} />}
+      {profile ? null : <VisitorAssistant fab={assistant} inApp={inApp} />}
     </FacadeRoot>
   );
 }

@@ -52,6 +52,7 @@ export type PlanChooserProps = {
 
 const ERRORS: Record<StartCheckoutError, string> = {
   session: t.errors.session,
+  in_app: t.inApp.notice,
   suspended: t.errors.suspended,
   invalid: t.errors.invalid,
   terms_changed: t.errors.termsChanged,
