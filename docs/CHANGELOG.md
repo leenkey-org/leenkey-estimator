@@ -12,6 +12,9 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-23 · Application mobile : une formule s'achète sur le site, jamais dans l'application (décision de Younes, DECISIONS.md 2026-12-23)
+- Modifié : dans l'application (user agent `LeenkeyApp`, lu par le serveur : `isAppRequest()`), « Ma formule » montre la formule en vigueur, son contenu, ses dates, les factures et la rétractation, sans formule à choisir ni commande (« Les formules ne se souscrivent pas depuis l'application. ») ; propositions de formule, « Voir les formules » et boutons « Choisir … » de `/tarifs` non affichés ; `startCheckout` refuse (`in_app`) ; l'assistant n'indique plus comment acheter ; `checkout.stripe.com` retiré de la coque. Ajouté : `/souscrire`, entrée d'une commande depuis un email, exclue des liens universels (iOS) et du filtre Android (désormais une liste des premiers segments du site) ; l'email « Votre formule se termine » y mène. Le site dans un navigateur est inchangé. Tests : `tests/unit/billing/subscribe.test.ts`, `tests/unit/platform/native-app.test.ts`, `tests/e2e/native-app-plans.spec.ts`. Sans migration.
+
 ### 2026-12-20 · Charges de copropriété par an (demande de Cédric, DECISIONS.md 2026-12-20)
 - Modifié : le vendeur saisit les charges courantes de copropriété par an, en euros entiers ; l'annonce et les fiches affichent « 1 800 € / an (soit 150 € / mois) » ; l'assistant, « Mes données » et les « Points à vérifier » disent l'année puis le mois. Colonne `charges_monthly_cents` conservée (conversions dans `leenkey/properties/charges.ts`). Sans migration.
 

@@ -389,6 +389,7 @@ Sauvegarde : GitHub Action nocturne qui exécute `npm run backup` sur le projet 
 - Créer une route API là où une server action suffit.
 - Ajouter un statut, un rôle, un plan ou une valeur d'enum qui n'est pas dans SPEC-V2 section 4.
 - Tester un droit en comparant un nom de formule : toujours `hasEntitlement(propertyId, feature)` ; le nombre d'interventions du conseiller se lit en base (`advisor_intervention_summary`), jamais d'après le nom de la formule.
+- Vendre dans l'application mobile : jamais de bouton d'achat, de prix d'une formule non achetée ni de lien vers une commande quand la demande vient de l'application (`isAppRequest()`, `core/native/request.ts`) ; une formule s'achète sur le site (`/souscrire` pour les emails), et elle est active partout (`DECISIONS.md` 2026-12-23).
 - Bloquer une étape essentielle de la vente (publier, échanger, visiter, recevoir, accepter ou refuser une offre, finaliser) selon la formule : règle freemium du client, voir SPEC-V2 section 11 bis.
 - Implémenter quelque chose qui n'est ni dans `docs/SPEC-V2.md` ni dans `docs/DECISIONS.md` : le noter dans `docs/BACKLOG-V3.md` et le signaler.
 - Modifier le chiffre produit par le moteur d'estimation (`estimation.ts`) sans que les tests de non-régression soient mis à jour dans la même PR et la différence expliquée.
