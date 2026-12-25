@@ -139,6 +139,17 @@ Le numéro de version (`version` de `app.config.ts`, « 1.0.0 ») se change à l
 
 Le workflow GitHub **Mobile** (automatique, à chaque changement de `mobile-app/` ou des fichiers partagés) ne construit aucun binaire : il installe, vérifie les fichiers partagés, les types (`tsc`), la configuration (`npm run check:config`) et exporte les bundles JavaScript d'iOS et d'Android (`expo export`).
 
+### Suivi des versions de test
+
+| Date | Plateforme | Résultat | Lien |
+|---|---|---|---|
+| 2026-12-25 | Android, profil `preview` | Compilation réussie (première version, lancée par Younes) ; pas encore installée sur un téléphone | https://expo.dev/accounts/leenkey/projects/leenkey/builds/e139eb25-d8b8-443d-ae32-dfa38de9c629 |
+| 2026-12-25 | iPhone, Expo Go (`npx expo start --go --tunnel`) | Le site s'affiche dans la coque ; calage de l'écran à reprendre (barre du bas, glissement latéral) | — |
+
+### Calage de l'écran
+
+La vue web descend jusqu'au bord bas de l'écran. La coque donne à la page, avant qu'elle se dessine, l'espace que le téléphone garde en bas (`--lk-safe-bottom`, `mobile-app/src/layout.ts`) : les barres du site (onglets, zone de saisie, actions d'un formulaire) s'en servent pour leur marge, leur fond touche donc le bord. Dans un navigateur, la même variable vaut `env(safe-area-inset-bottom)` (`app/globals.css`). L'effet élastique est coupé (`bounces`, `overscroll-behavior`), sans quoi une page tirée au-delà de sa fin emporte les barres fixes et montre une marge sur les côtés.
+
 ## 7. Vérifier sur de vrais téléphones
 
 Rien de ce qui suit n'a pu être vérifié sans compte Expo, compte Apple ni téléphone : c'est la recette de la coque, à dérouler sur un iPhone **et** un Android.

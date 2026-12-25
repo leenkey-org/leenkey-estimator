@@ -855,7 +855,7 @@ export function EstimationDashboard({
                           <span aria-hidden="true" className="size-11 md:hidden" />
                         </div>
 
-                        <div className="flex flex-col gap-4 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:px-6 md:pb-6">
+                        <div className="flex flex-col gap-4 px-5 pt-4 pb-[max(1.25rem,var(--lk-safe-bottom))] md:px-6 md:pb-6">
                           <DialogPrimitive.Description className="text-lk-secondary text-pretty text-lk-ink-2">
                             {form.contact_conseiller
                               ? "Vous avez demandé à être rappelé. Confirmez et un conseiller vous contactera sous 1 jour ouvré."

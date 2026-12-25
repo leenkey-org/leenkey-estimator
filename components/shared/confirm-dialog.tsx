@@ -104,7 +104,7 @@ export function ConfirmDialog({
           <form
             onSubmit={submit}
             noValidate
-            className="flex flex-col gap-4 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:px-6 md:pb-6"
+            className="flex flex-col gap-4 px-5 pt-4 pb-[max(1.25rem,var(--lk-safe-bottom))] md:px-6 md:pb-6"
           >
             <DialogPrimitive.Description className="text-lk-secondary text-pretty text-lk-ink-2">
               {description}

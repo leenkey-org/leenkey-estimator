@@ -17,7 +17,7 @@ export function FormActionBar({
   return (
     <div
       className={cn(
-        "sticky bottom-0 z-20 -mx-5 mt-auto flex gap-2.5 border-t border-lk-line bg-lk-surface px-5 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+        "sticky bottom-0 z-20 -mx-5 mt-auto flex gap-2.5 border-t border-lk-line bg-lk-surface px-5 pt-3.5 pb-[max(1.5rem,var(--lk-safe-bottom))]",
         "md:static md:mx-0 md:mt-8 md:border-0 md:bg-transparent md:px-0 md:pb-0",
         "[&>*]:flex-1 [&>*:last-child]:flex-[1.4]",
         className,

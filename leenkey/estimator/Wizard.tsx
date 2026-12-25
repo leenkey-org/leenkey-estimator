@@ -666,7 +666,7 @@ export function LeenkeyWizard({
       {/* Footer nav: at the bottom of the screen on every width, then above the site footer */}
       <footer
         data-wizard-bar
-        className="sticky bottom-0 z-30 mt-auto border-t border-lk-line bg-lk-surface pb-[env(safe-area-inset-bottom)]"
+        className="sticky bottom-0 z-30 mt-auto border-t border-lk-line bg-lk-surface pb-[var(--lk-safe-bottom)]"
       >
         <div className={cn(frame, columns)}>
           <div className="flex min-w-0 items-center justify-between gap-3 py-3.5">
