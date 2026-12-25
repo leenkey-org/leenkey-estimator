@@ -1,0 +1,115 @@
+name: Mobile build
+
+# Builds the mobile application with EAS, Expo's build service (APP-02,
+# docs/APPLICATION-MOBILE.md): nobody on the project has a Mac, the iOS
+# binary is built and signed on Expo's machines. On demand only (Actions →
+# Mobile build → Run workflow): each run uses builds of the Expo plan.
+#
+# Secrets of the repository (Settings → Secrets and variables → Actions),
+# never in the repository nor in a conversation:
+#   EXPO_TOKEN            access token of the Expo account (expo.dev → Access tokens)
+# and, for iOS only (a team key of App Store Connect, role « App Manager »):
+#   ASC_API_KEY_P8        the content of the AuthKey_XXXXXXXXXX.p8 file
+#   ASC_API_KEY_ID        its Key ID
+#   ASC_API_ISSUER_ID     its Issuer ID
+#   APPLE_TEAM_ID         the Team ID of the Apple Developer account
+# Everything else (Android keystore, iOS certificates, the Firebase file, the
+# Google Play service account) is kept by the Expo project.
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Platform
+        type: choice
+        options: [android, ios, all]
+        default: android
+      profile:
+        description: Profile of eas.json
+        type: choice
+        options: [preview, production, development]
+        default: preview
+      auto_submit:
+        description: Send the build to the store (production only; TestFlight / internal track)
+        type: boolean
+        default: false
+
+concurrency:
+  group: mobile-build-${{ inputs.platform }}-${{ inputs.profile }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mobile-app
+    env:
+      PLATFORM: ${{ inputs.platform }}
+      PROFILE: ${{ inputs.profile }}
+      AUTO_SUBMIT: ${{ inputs.auto_submit }}
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      ASC_API_KEY_P8: ${{ secrets.ASC_API_KEY_P8 }}
+      EXPO_ASC_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+      EXPO_ASC_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+      EXPO_APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      EXPO_APPLE_TEAM_TYPE: COMPANY_OR_ORGANIZATION
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secrets and inputs
+        run: |
+          missing=()
+          [ -n "$EXPO_TOKEN" ] || missing+=("EXPO_TOKEN")
+          if [ "$PLATFORM" = "ios" ] || [ "$PLATFORM" = "all" ]; then
+            [ -n "$ASC_API_KEY_P8" ] || missing+=("ASC_API_KEY_P8")
+            [ -n "$EXPO_ASC_KEY_ID" ] || missing+=("ASC_API_KEY_ID")
+            [ -n "$EXPO_ASC_ISSUER_ID" ] || missing+=("ASC_API_ISSUER_ID")
+            [ -n "$EXPO_APPLE_TEAM_ID" ] || missing+=("APPLE_TEAM_ID")
+          fi
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error title=Missing repository secrets::${missing[*]} — add them in Settings → Secrets and variables → Actions (docs/APPLICATION-MOBILE.md, section 5). Nothing was built."
+            exit 1
+          fi
+          if [ "$AUTO_SUBMIT" = "true" ] && [ "$PROFILE" != "production" ]; then
+            echo "::error title=Auto-submit::Only a production build is sent to a store. Choose the production profile, or leave auto-submit off."
+            exit 1
+          fi
+          if ! grep -q 'COMMITTED_PROJECT_ID = "[0-9a-f-]\{36\}"' app.config.ts && [ -z "${EAS_PROJECT_ID:-}" ]; then
+            echo "::error title=Expo project::mobile-app/app.config.ts has no Expo project id yet: run « eas init » once and commit the id it prints (docs/APPLICATION-MOBILE.md, section 5)."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile-app/package-lock.json
+
+      - name: Shared files are those of the site
+        run: node scripts/sync-mobile-shared.mjs --check
+        working-directory: .
+
+      - run: npm ci
+
+      - run: npm run typecheck
+
+      # The key of App Store Connect: a file outside the checkout, removed at
+      # the end; its path is what eas.json and EAS read.
+      - name: App Store Connect key
+        if: inputs.platform == 'ios' || inputs.platform == 'all'
+        run: |
+          umask 077
+          printf '%s\n' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc-api-key.p8"
+          echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc-api-key.p8" >> "$GITHUB_ENV"
+
+      - name: EAS build
+        run: |
+          args=(--platform "$PLATFORM" --profile "$PROFILE" --non-interactive --no-wait)
+          if [ "$AUTO_SUBMIT" = "true" ]; then args+=(--auto-submit); fi
+          npx --yes eas-cli@latest build "${args[@]}"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc-api-key.p8"

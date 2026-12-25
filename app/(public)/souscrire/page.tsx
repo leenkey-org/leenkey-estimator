@@ -22,7 +22,7 @@ type Props = {
 
 // Where the emails lead to order a plan (DECISIONS.md 2026-12-23): a page of
 // the website only. Universal links and App Links leave « /souscrire » out
-// (lib/native-app.ts APP_WEB_ONLY_PATHS, AndroidManifest.xml), so the browser
+// (lib/native-app.ts APP_WEB_ONLY_PATHS, mobile-app/app.config.ts), so the browser
 // of the phone opens it, not the mobile application: sign-in, then the plans
 // page of the site for the property and the plan the address carries (read
 // again and checked there, never trusted here). Reached in the application

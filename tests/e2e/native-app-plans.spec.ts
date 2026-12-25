@@ -4,7 +4,7 @@ import { devices, expect, test, type Page } from "@playwright/test";
 // mobile application (App Store Review Guidelines 3.1.1 and 3.1.3, Google
 // Play Payments policy), and a plan bought is active there as everywhere.
 // The site knows the application by its user agent, which ends with
-// « LeenkeyApp » (capacitor.config.ts): the tests of « dans l'application »
+// « LeenkeyApp » (mobile-app/App.tsx): the tests of « dans l'application »
 // browse with it; the same pages in a browser are unchanged. Read-only on the
 // seed (LK-0001: a paid plan with its adviser; LK-0003: Autonomie, both of
 // seller_a): nothing is ordered, nothing is changed. Universal links and App

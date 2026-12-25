@@ -8,7 +8,12 @@ import { sendNotificationPush } from "@/leenkey/notifications/send-push";
 
 vi.mock("server-only", () => ({}));
 const sendPush = vi.hoisted(() => vi.fn());
+const expo = vi.hoisted(() => ({ send: vi.fn(), receipts: vi.fn() }));
 vi.mock("@/core/notifications/push", () => ({ sendPush }));
+vi.mock("@/core/notifications/expo-push", () => ({
+  sendExpoPushes: expo.send,
+  expoReceipts: expo.receipts,
+}));
 
 // APP-01: what the lock screen shows of a notification. The title of the
 // bell, from its type; never the content of a message, an amount, an address
@@ -227,6 +232,82 @@ describe("sendNotificationPush", () => {
       data: { link: "/messages/c1" },
     });
     expect(updates.find((update) => update.table === "push_devices")?.ids).toEqual(["d2"]);
+  });
+
+  // DECISIONS.md 2026-12-25: the phones of the Expo shell (tokens stored
+  // « expo:… ») go through the Expo Push Service in one request; the others
+  // keep the Firebase path.
+  it("the phones of the Expo shell go to Expo, the other tokens to Firebase", async () => {
+    sendPush.mockReset();
+    expo.send.mockReset();
+    expo.receipts.mockReset();
+    sendPush.mockResolvedValueOnce("sent");
+    expo.send.mockResolvedValueOnce([
+      { delivery: "sent", ticketId: "t1" },
+      { delivery: "invalid_token", ticketId: null },
+      { delivery: "sent", ticketId: "t3" },
+      { delivery: "failed", ticketId: null },
+    ]);
+    // What Apple or Google answered: one phone is gone, one receipt is not ready.
+    expo.receipts.mockResolvedValueOnce(new Map([["t3", "invalid_token"]]));
+    const { client: supabase, updates } = client(
+      [row],
+      [
+        { id: "d1", token: "expo:abcdefghijklmnopqrstu1" },
+        { id: "d2", token: "expo:abcdefghijklmnopqrstu2" },
+        { id: "d3", token: "token-fcm-0123456789" },
+        { id: "d4", token: "expo-alt:abcdefghijklmnopqrstu4" },
+        { id: "d5", token: "expo:abcdefghijklmnopqrstu5" },
+      ],
+    );
+    // @ts-expect-error: only the methods used are given.
+    const summary = await sendNotificationPush(supabase, "n1", now, 0);
+    expect(summary).toEqual({ sent: 2, failed: 1, disabled: 2 });
+    expect(sendPush).toHaveBeenCalledTimes(1);
+    expect(sendPush).toHaveBeenCalledWith({
+      token: "token-fcm-0123456789",
+      title: "Nouveau message de Chloé",
+      data: { link: "/messages/c1" },
+    });
+    expect(expo.send).toHaveBeenCalledTimes(1);
+    const sent = expo.send.mock.calls[0][0];
+    expect(sent.map((message: { token: string }) => message.token)).toEqual([
+      "expo:abcdefghijklmnopqrstu1",
+      "expo:abcdefghijklmnopqrstu2",
+      "expo-alt:abcdefghijklmnopqrstu4",
+      "expo:abcdefghijklmnopqrstu5",
+    ]);
+    // The title of the bell and the link, never the text of the message.
+    for (const message of sent) {
+      expect(message).toMatchObject({
+        title: "Nouveau message de Chloé",
+        data: { link: "/messages/c1" },
+      });
+      expect(JSON.stringify(message)).not.toContain("Bonjour");
+      expect(message).not.toHaveProperty("body");
+    }
+    // Only the tickets Expo accepted have a receipt to read.
+    expect(expo.receipts).toHaveBeenCalledWith(["t1", "t3"]);
+    expect(updates.find((update) => update.table === "push_devices")?.ids).toEqual(["d2", "d4"]);
+  });
+
+  it("no ticket to read (mocked, or all refused): the receipts are not asked", async () => {
+    sendPush.mockReset();
+    expo.send.mockReset();
+    expo.receipts.mockReset();
+    expo.send.mockResolvedValueOnce([{ delivery: "sent", ticketId: null }]);
+    const { client: supabase } = client(
+      [row],
+      [{ id: "d1", token: "expo:abcdefghijklmnopqrstu1" }],
+    );
+    // @ts-expect-error: only the methods used are given.
+    expect(await sendNotificationPush(supabase, "n1", now, 0)).toEqual({
+      sent: 1,
+      failed: 0,
+      disabled: 0,
+    });
+    expect(expo.receipts).not.toHaveBeenCalled();
+    expect(sendPush).not.toHaveBeenCalled();
   });
 
   it("claimed already (another call), too old, of the team, account closed: nothing", async () => {

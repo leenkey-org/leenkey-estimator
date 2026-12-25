@@ -1,30 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { createRegistrationGate, setUpPush, type PushPlugin } from "@/core/native/push-setup";
+import { NATIVE_EVENT, shellMessageScript } from "@/core/native/bridge";
+import { createRegistrationGate, listenToShell, setUpPush } from "@/core/native/push-setup";
 
-// APP-01: the permission and the token of the phone, and when the token is
-// given again (another account, the same account signed in again).
-
-type Handler = ((token: { value: string }) => void) | ((failure: { error: string }) => void);
-
-function plugin(receive: string, afterRequest = receive) {
-  const handlers = new Map<string, Handler>();
-  const fake = {
-    checkPermissions: vi.fn(async () => ({ receive })),
-    requestPermissions: vi.fn(async () => ({ receive: afterRequest })),
-    addListener: vi.fn(async (event: "registration" | "registrationError", handler: Handler) => {
-      handlers.set(event, handler);
-      return { remove: async () => {} };
-    }),
-    register: vi.fn(async () => {
-      const handler = handlers.get("registration") as
-        | ((token: { value: string }) => void)
-        | undefined;
-      handler?.({ value: "fcm-token-0123456789" });
-    }),
-  };
-  const typed: PushPlugin = fake;
-  return { fake, typed };
-}
+// APP-01: when the page asks the shell for the push token of the phone
+// (another account, the same account signed in again), and what it keeps of
+// the answers of the shell.
 
 describe("createRegistrationGate", () => {
   it("once per account while the signed-in layout stays; again after a sign-out", () => {
@@ -42,31 +22,116 @@ describe("createRegistrationGate", () => {
   });
 });
 
+/** A window of the bare minimum: listeners, and events dispatched by hand. */
+function fakeWindow() {
+  const listeners = new Set<(event: Event) => void>();
+  return {
+    target: {
+      addEventListener: (type: string, listener: (event: Event) => void) => {
+        if (type === NATIVE_EVENT) listeners.add(listener);
+      },
+      removeEventListener: (_type: string, listener: (event: Event) => void) => {
+        listeners.delete(listener);
+      },
+    },
+    listeners,
+    /** Dispatches a detail as the shell does; true when a listener cancelled the event. */
+    dispatch(detail: unknown): boolean {
+      let prevented = false;
+      const event = { detail, preventDefault: () => (prevented = true) };
+      // @ts-expect-error: only what the listener reads of an event.
+      for (const listener of listeners) listener(event);
+      return prevented;
+    },
+  };
+}
+
+const TOKEN = "ExponentPushToken[abcdefghijklmnopqrstuv]";
+
 describe("setUpPush", () => {
-  it("asks the permission when the phone has not been asked, then gives the token", async () => {
-    const { fake, typed } = plugin("prompt", "granted");
+  it("announces the sign-in, then keeps each token the shell answers with", () => {
+    const page = fakeWindow();
+    const announce = vi.fn(() => true);
     const tokens: string[] = [];
-    expect(await setUpPush(typed, { listening: false }, (t) => tokens.push(t), vi.fn())).toBe(true);
-    expect(fake.requestPermissions).toHaveBeenCalledTimes(1);
-    expect(tokens).toEqual(["fcm-token-0123456789"]);
+    const stop = setUpPush(page.target, announce, (token) => tokens.push(token));
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(page.dispatch(JSON.stringify({ type: "push-token", token: TOKEN }))).toBe(true);
+    // The same token again (the shell answered twice): given once.
+    page.dispatch(JSON.stringify({ type: "push-token", token: TOKEN }));
+    page.dispatch(JSON.stringify({ type: "push-token", token: TOKEN.replace("abc", "xyz") }));
+    expect(tokens).toEqual([TOKEN, TOKEN.replace("abc", "xyz")]);
+    stop?.();
+    expect(page.listeners.size).toBe(0);
   });
 
-  it("refused: neither listener nor registration", async () => {
-    const { fake, typed } = plugin("prompt", "denied");
-    expect(await setUpPush(typed, { listening: false }, vi.fn(), vi.fn())).toBe(false);
-    expect(fake.addListener).not.toHaveBeenCalled();
-    expect(fake.register).not.toHaveBeenCalled();
+  it("the shell cannot be reached: nothing listens, the gate can open again", () => {
+    const page = fakeWindow();
+    expect(setUpPush(page.target, () => false, vi.fn())).toBeNull();
+    expect(page.listeners.size).toBe(0);
   });
 
-  it("already granted: no question; the listeners once, the token at each registration", async () => {
-    const { fake, typed } = plugin("granted");
-    const state = { listening: false };
-    const tokens: string[] = [];
-    await setUpPush(typed, state, (t) => tokens.push(t), vi.fn());
-    await setUpPush(typed, state, (t) => tokens.push(t), vi.fn());
-    expect(fake.requestPermissions).not.toHaveBeenCalled();
-    expect(fake.addListener).toHaveBeenCalledTimes(2);
-    expect(fake.register).toHaveBeenCalledTimes(2);
-    expect(tokens).toHaveLength(2);
+  it("anything that is not a push token of the contract is ignored", () => {
+    const page = fakeWindow();
+    const onToken = vi.fn();
+    setUpPush(page.target, () => true, onToken);
+    for (const detail of [
+      JSON.stringify({ type: "push-token", token: "fcm-token-0123456789" }),
+      JSON.stringify({ type: "push-token", token: `${TOKEN}<script>` }),
+      JSON.stringify({ type: "push-token" }),
+      JSON.stringify({ type: "open", path: "/messages" }),
+      { type: "push-token", token: TOKEN },
+      "pas du JSON",
+      null,
+    ]) {
+      expect(page.dispatch(detail)).toBe(false);
+    }
+    expect(onToken).not.toHaveBeenCalled();
+  });
+});
+
+describe("listenToShell", () => {
+  it("cancels the event only when the page handled the message", () => {
+    const page = fakeWindow();
+    const seen: string[] = [];
+    listenToShell(page.target, (message) => {
+      seen.push(message.type);
+      return message.type === "open";
+    });
+    expect(page.dispatch(JSON.stringify({ type: "open", path: "/messages/c1" }))).toBe(true);
+    expect(page.dispatch(JSON.stringify({ type: "push-token", token: TOKEN }))).toBe(false);
+    expect(page.dispatch(JSON.stringify({ type: "open", path: "//evil.example" }))).toBe(false);
+    expect(seen).toEqual(["open", "push-token"]);
+  });
+
+  it("the script of the shell reaches the listener, and loads the page itself when nobody handles it", () => {
+    const run = (handled: boolean) => {
+      const assigned: string[] = [];
+      const fake = {
+        dispatchEvent: (event: { detail: string; defaultPrevented: boolean }) => {
+          expect(JSON.parse(event.detail)).toEqual({
+            type: "open",
+            path: "/messages/c1?x=</script>",
+          });
+          return !handled;
+        },
+        location: { assign: (path: string) => assigned.push(path) },
+      };
+      class FakeEvent {
+        detail: string;
+        constructor(
+          public type: string,
+          init: { detail: string },
+        ) {
+          this.detail = init.detail;
+        }
+      }
+      const script = shellMessageScript({ type: "open", path: "/messages/c1?x=</script>" });
+      // Never a closing tag in what the shell injects.
+      expect(script).not.toContain("</script>");
+      new Function("window", "CustomEvent", script)(fake, FakeEvent);
+      return assigned;
+    };
+    expect(run(true)).toEqual([]);
+    expect(run(false)).toEqual(["/messages/c1?x=</script>"]);
   });
 });

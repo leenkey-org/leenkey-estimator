@@ -9,7 +9,7 @@ import { SpaceProvider } from "@/leenkey/navigation/components/space-context";
 import { consentHeadScript } from "@/lib/consent";
 import { isProduction } from "@/lib/env";
 import { sora } from "@/lib/fonts";
-import { APP_LINK_HOSTS, APP_WEB_ONLY_PATHS } from "@/lib/native-app";
+import { APP_WEB_ONLY_PATHS } from "@/lib/native-app";
 import "./globals.css";
 
 const GA_ID = "G-27N3E3WP2D";
@@ -68,7 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <VercelAnalytics />
         <ConsentManager analyticsEnabled={analytics} gaId={GA_ID} />
         {/* The mobile application (APP-01): links of emails and push notifications tapped. */}
-        <NativeLinks hosts={APP_LINK_HOSTS} webOnly={APP_WEB_ONLY_PATHS} />
+        <NativeLinks webOnly={APP_WEB_ONLY_PATHS} />
       </body>
     </html>
   );
