@@ -21,8 +21,8 @@ const APP_WEB_ONLY_PATHS: string[] = shared.webOnlyPaths;
 // id: write it here, with the account or organisation that owns it, and
 // commit (docs/APPLICATION-MOBILE.md, section 5). Until then the application
 // builds locally but asks no push token, and EAS refuses to build it.
-const COMMITTED_PROJECT_ID = "";
-const COMMITTED_OWNER = "";
+const COMMITTED_PROJECT_ID = "51bc540d-a948-4569-bb69-ba8225af8c3e";
+const COMMITTED_OWNER = "leenkey";
 
 // Read at build time, never committed with a value:
 // - GOOGLE_SERVICES_JSON: the path of google-services.json (Firebase, for the
