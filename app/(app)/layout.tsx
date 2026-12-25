@@ -14,7 +14,6 @@ import { SpaceSwitcher } from "@/leenkey/navigation/components/space-switcher";
 import { accountInitial } from "@/leenkey/navigation/config";
 import { frNav } from "@/lib/i18n/sections/nav";
 import { frTwoFactor } from "@/lib/i18n/sections/twoFactor";
-import { APP_PUSH_USER_AGENT } from "@/lib/native-app";
 import { cn } from "@/lib/utils";
 
 // The texts this module shows (lib/i18n/sections, P-06).
@@ -81,7 +80,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <AssistantPanel roles={profile.roles} />
       </Suspense>
       {/* The mobile application (APP-01): its push notifications, after sign-in. */}
-      <PushRegistration profileId={profile.id} userAgentMarker={APP_PUSH_USER_AGENT} />
+      <PushRegistration profileId={profile.id} />
     </FacadeRoot>
   );
 }

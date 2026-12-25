@@ -40,7 +40,7 @@ test("les textes légaux sont publiés, datés, avec l'adresse légale", async (
   // buyer does since L2-06: dated of that day.
   for (const [path, date] of [
     ["/cgv", "17 décembre 2026"],
-    ["/confidentialite", "17 décembre 2026"],
+    ["/confidentialite", "25 décembre 2026"],
     ["/signalement", "9 novembre 2026"],
     ["/intelligence-artificielle", "17 décembre 2026"],
   ]) {

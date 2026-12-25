@@ -1,0 +1,46 @@
+{
+  "appId": "fr.leenkey.app",
+  "linkHosts": [
+    "leenkey.fr"
+  ],
+  "linkPathPrefixes": [
+    "/acheter",
+    "/acquereur",
+    "/admin",
+    "/annonce",
+    "/assistant",
+    "/auth",
+    "/cgu",
+    "/cgv",
+    "/compte",
+    "/concept",
+    "/conditions",
+    "/confidentialite",
+    "/confirmation",
+    "/connexion",
+    "/contact",
+    "/cookies",
+    "/design",
+    "/documents",
+    "/estimer",
+    "/faq",
+    "/inscription",
+    "/intelligence-artificielle",
+    "/investir",
+    "/mentions-legales",
+    "/messages",
+    "/mot-de-passe-oublie",
+    "/notaire",
+    "/offres",
+    "/qui-sommes-nous",
+    "/reinitialiser",
+    "/signalement",
+    "/tarifs",
+    "/vendeur",
+    "/vendre",
+    "/visites"
+  ],
+  "webOnlyPaths": [
+    "/souscrire"
+  ]
+}

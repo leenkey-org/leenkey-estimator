@@ -813,6 +813,8 @@ const privacySections: readonly LegalSection[] = [
         "Google (Google Maps Platform)\u00A0: affichage des cartes, qui reçoit l'adresse IP du visiteur et la zone affichée, jamais l'adresse exacte d'un bien.",
         "IGN, Géoplateforme (France)\u00A0: suggestion et localisation des adresses saisies par les vendeurs, sans nom, email ni adresse IP.",
         "Google (Google Analytics)\u00A0: mesure d'audience, seulement après votre accord.",
+        // The mobile application (DECISIONS.md 2026-12-25, to be confirmed by Cédric).
+        "Expo (650 Industries Inc., États-Unis), Google (Firebase Cloud Messaging) et Apple (Apple Push Notification service)\u00A0: acheminement des notifications de l'application mobile, si vous les avez autorisées. Ils reçoivent l'identifiant de notification de votre téléphone, le titre de la notification (par exemple «\u00A0Nouveau message de Chloé\u00A0») et la page à ouvrir, jamais le texte d'un message, un montant ni une adresse.",
       ),
       sub("Le notaire choisi par le vendeur"),
       para(
@@ -933,11 +935,15 @@ const privacySections: readonly LegalSection[] = [
 ];
 
 export const privacyText = {
+  // 2026-12-25: the push notifications of the mobile application (Expo,
+  // Google, Apple) among the providers (DECISIONS.md 2026-12-25). The version
+  // accepted (lib/legal/versions.ts) is unchanged: a provider added, as on
+  // 2026-12-17.
   // 2026-12-17: hosting in France (Paris), the backups (GitHub), the accepted
   // offer joined to the notary file (DECISIONS.md 2026-12-17).
   // 2026-12-14: the analysis of the documents, the team's access to them, the
   // sending to the notary (DECISIONS.md 2026-12-13).
-  updated: "En vigueur depuis le 17 décembre 2026",
+  updated: "En vigueur depuis le 25 décembre 2026",
   toc: "Sommaire",
   sections: privacySections,
 } as const;

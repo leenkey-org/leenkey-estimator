@@ -4,7 +4,7 @@
 // /.well-known/assetlinks.json). Every page of the site, never its API
 // routes nor the pages kept for the browser (`webOnly`: each path and what is
 // under it). Android reads no path here: its intent filter lists them
-// (AndroidManifest.xml). Null when the identifiers of the application are not configured:
+// (mobile-app/app.config.ts, from APP_LINK_PATH_PREFIXES). Null when the identifiers of the application are not configured:
 // the route answers 404 and the links stay in the browser.
 
 const TEAM_ID = /^[A-Z0-9]{10}$/;
