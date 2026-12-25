@@ -1,69 +1,57 @@
 name: Mobile
 
-# The mobile application (APP-01, docs/APPLICATION-MOBILE.md). Separate from
-# the required checks of ci.yml. Android: a debug APK, without signing nor
-# Firebase file, at each change of the native project or of its dependencies.
-# iOS: a simulator build without signing, on demand only (macOS minutes cost
-# ten times those of Linux).
+# The mobile application (APP-01, docs/APPLICATION-MOBILE.md): the Expo shell
+# of mobile-app/, a separate npm project. Separate from the required checks of
+# ci.yml. At each change of the application or of what the site shares with
+# it: installs, checks the shared copies, the types and the configuration,
+# and exports the JavaScript bundles of both platforms. No native build here:
+# the binaries are built by EAS (workflow « Mobile build », on demand).
 
 on:
   pull_request:
     branches: [v2]
     paths:
-      - "android/**"
-      - "capacitor.config.ts"
-      - "package.json"
-      - "package-lock.json"
+      - "mobile-app/**"
+      - "lib/native-app.ts"
+      - "core/native/links.ts"
+      - "core/native/bridge.ts"
+      - "scripts/sync-mobile-shared.mjs"
       - ".github/workflows/mobile.yml"
   push:
     branches: [v2]
     paths:
-      - "android/**"
-      - "capacitor.config.ts"
-      - "package.json"
-      - "package-lock.json"
+      - "mobile-app/**"
+      - "lib/native-app.ts"
+      - "core/native/links.ts"
+      - "core/native/bridge.ts"
+      - "scripts/sync-mobile-shared.mjs"
       - ".github/workflows/mobile.yml"
   workflow_dispatch:
 
 jobs:
-  android:
+  bundle:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-          cache: gradle
+          cache-dependency-path: mobile-app/package-lock.json
+      # mobile-app/shared/ is a copy of files of the site: never stale.
+      - name: Shared files are those of the site
+        run: node scripts/sync-mobile-shared.mjs --check
       - run: npm ci
-      - run: npx cap sync android
-      - run: ./gradlew assembleDebug --no-daemon
-        working-directory: android
-      - uses: actions/upload-artifact@v4
-        with:
-          name: leenkey-debug-apk
-          path: android/app/build/outputs/apk/debug/*.apk
-          retention-days: 7
-
-  ios:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npx cap sync ios
-      - name: Simulator build, without signing
-        run: |
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath ios/DerivedData CODE_SIGNING_ALLOWED=NO build
+        working-directory: mobile-app
+      - name: Dependencies match the Expo SDK
+        run: npx expo install --check
+        working-directory: mobile-app
+      - run: npm run typecheck
+        working-directory: mobile-app
+      - name: Identity, links and permissions of the application
+        run: npm run check:config
+        working-directory: mobile-app
+      - name: JavaScript bundles (iOS and Android)
+        run: npm run export
+        working-directory: mobile-app
