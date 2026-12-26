@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Headset } from "lucide-react";
@@ -57,7 +58,7 @@ export default async function SaleAdvisorPage({ params }: Props) {
       ) : advisor || !right ? (
         <AdvisorCard
           conversation={advisor}
-          plansHref={planHref(property.id)}
+          plansHref={(await isAppRequest()) ? null : planHref(property.id)}
           interventions={summary ? { summary, href: interventionsHref(property.id) } : null}
           now={now}
         />

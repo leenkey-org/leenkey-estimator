@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { AppHeader } from "@/components/shared/app-header";
 import { Button } from "@/components/shared/button";
@@ -7,7 +8,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { iconButtonVariants } from "@/components/shared/icon-button";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { getUser, requireProfile } from "@/core/auth/session";
+import { isAppRequest } from "@/core/native/request";
 import { ActivePlan } from "@/leenkey/billing/components/active-plan";
+import { AppPlan } from "@/leenkey/billing/components/app-plan";
 import { Payments } from "@/leenkey/billing/components/payments";
 import { PaymentConfirmation } from "@/leenkey/billing/components/payment-confirmation";
 import { planFeatures } from "@/core/billing/plans";
@@ -17,6 +20,7 @@ import { WithdrawalPanel } from "@/leenkey/billing/components/withdrawal-panel";
 import { withdrawalView } from "@/leenkey/billing/withdrawal-view";
 import { parisDay } from "@/leenkey/billing/orders";
 import { planPage } from "@/leenkey/billing/queries";
+import { appPlanRedirect } from "@/leenkey/billing/subscribe";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { sheetHref } from "@/leenkey/properties/sheet";
 import { paidPlansOrderable, SALES_TERMS } from "@/lib/config/sales";
@@ -31,7 +35,10 @@ const fr = { billing: frBilling } as const;
 
 const t = fr.billing;
 
-export const metadata: Metadata = { title: t.metaTitle };
+// « Ma formule » in the mobile application, where nothing is ordered.
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await isAppRequest()) ? t.inApp.metaTitle : t.metaTitle };
+}
 
 type Props = {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -62,16 +69,26 @@ function Body({ children }: { children: React.ReactNode }) {
 // Under the plans, « Mes factures et paiements » (DECISIONS.md 2026-11-26):
 // every payment of the seller, its invoice and the credit notes of its
 // refunds (?document=indisponible: a download that could not be served).
+//
+// In the mobile application (DECISIONS.md 2026-12-23, CLAUDE.md section 14):
+// the plan in force, what it includes, its dates, the invoices and « Renoncer
+// au contrat »; no plan to choose, no price of a plan not bought, no order
+// (an address that opens one, ?formule=, goes back to the page itself). The
+// return from Stripe stays: a payment made on the website is confirmed
+// wherever its page opens.
 export default async function PlanPage({ searchParams }: Props) {
   const profile = await requireProfile();
   const query = await searchParams;
+  const inApp = await isAppRequest();
+  const withoutOrder = inApp ? appPlanRedirect(query) : null;
+  if (withoutOrder) redirect(withoutOrder);
   const requested = first(query.bien) ?? null;
   const [result, features] = await Promise.all([planPage(profile.id, requested), planFeatures()]);
   const data = result.ok ? result.data : null;
   const backHref = data ? sheetHref(data.property.id) : ROUTES.seller;
   const header = (
     <AppHeader
-      title={t.header}
+      title={inApp ? t.inApp.header : t.header}
       titleAs="p"
       back={
         <Link
@@ -93,7 +110,9 @@ export default async function PlanPage({ searchParams }: Props) {
       <>
         {header}
         <Body>
-          <h1 className="text-lk-h2 font-bold text-wide text-lk-ink md:text-lk-h2-lg">{t.title}</h1>
+          <h1 className="text-lk-h2 font-bold text-wide text-lk-ink md:text-lk-h2-lg">
+            {inApp ? t.inApp.title : t.title}
+          </h1>
           <InlineAlert
             tone="danger"
             action={
@@ -120,7 +139,7 @@ export default async function PlanPage({ searchParams }: Props) {
       <>
         {header}
         <Body>
-          <h1 className="sr-only">{t.title}</h1>
+          <h1 className="sr-only">{inApp ? t.inApp.title : t.title}</h1>
           <EmptyState
             className="py-10"
             title={t.noProperty.title}
@@ -144,7 +163,7 @@ export default async function PlanPage({ searchParams }: Props) {
       <>
         {header}
         <Body>
-          <h1 className="sr-only">{t.title}</h1>
+          <h1 className="sr-only">{inApp ? t.inApp.title : t.title}</h1>
           <PaymentConfirmation
             sessionId={session.data}
             planNames={Object.fromEntries(data.prices.map((plan) => [plan.code, plan.name]))}
@@ -164,6 +183,8 @@ export default async function PlanPage({ searchParams }: Props) {
   const user = withdrawal.current ? await getUser() : null;
   // Nothing else is ordered while a plan is being renounced (L1-40).
   const orderable = paidPlansOrderable() && !sold && !withdrawn;
+  // What the plans table says of the plan in force (its features).
+  const currentView = data.plans.find((plan) => plan.code === data.current) ?? null;
   const currentPlan = data.prices.find((plan) => plan.code === data.current) ?? null;
   const activeNote = data.active?.endsAt
     ? t.activeSince(
@@ -175,10 +196,16 @@ export default async function PlanPage({ searchParams }: Props) {
     <>
       {header}
       <Body>
-        {payment === "annule" ? <InlineAlert tone="info">{t.cancelled}</InlineAlert> : null}
+        {payment === "annule" && !inApp ? (
+          <InlineAlert tone="info">{t.cancelled}</InlineAlert>
+        ) : null}
         <div className="flex flex-col gap-2">
-          <h1 className="text-lk-h2 font-bold text-wide text-lk-ink md:text-lk-h2-lg">{t.title}</h1>
-          <p className="text-lk-secondary text-lk-ink-2 md:text-lk-body">{t.lead}</p>
+          <h1 className="text-lk-h2 font-bold text-wide text-lk-ink md:text-lk-h2-lg">
+            {inApp ? t.inApp.title : t.title}
+          </h1>
+          {inApp ? null : (
+            <p className="text-lk-secondary text-lk-ink-2 md:text-lk-body">{t.lead}</p>
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <p className="text-lk-label font-semibold text-lk-ink">
@@ -225,7 +252,7 @@ export default async function PlanPage({ searchParams }: Props) {
             free={currentPlan.priceCents === 0}
           />
         ) : null}
-        {!sold && !paidPlansOrderable() ? (
+        {!inApp && !sold && !paidPlansOrderable() ? (
           <InlineAlert
             tone="info"
             action={
@@ -241,35 +268,39 @@ export default async function PlanPage({ searchParams }: Props) {
             {t.closed.text}
           </InlineAlert>
         ) : null}
-        <PlanChooser
-          propertyId={data.property.id}
-          propertyName={
-            data.property.reference
-              ? `${data.property.name} · ${data.property.reference}`
-              : data.property.name
-          }
-          plans={data.plans}
-          prices={data.prices}
-          current={data.current}
-          // From « Choisir Accompagné » of /tarifs (?formule=): that order open.
-          initialPlan={planCode.safeParse(first(query.formule)).data ?? null}
-          activeNote={activeNote}
-          orderable={orderable}
-          versions={{
-            cgu: { id: LEGAL_VERSIONS.cgu, date: versionDate(LEGAL_VERSIONS.cgu) },
-            cgv: { id: SALES_TERMS.cgvVersion, date: versionDate(SALES_TERMS.cgvVersion) },
-          }}
-          mediator={
-            SALES_TERMS.mediator
-              ? `${SALES_TERMS.mediator.name}, ${SALES_TERMS.mediator.url}`
-              : null
-          }
-        />
+        {inApp ? (
+          <AppPlan plan={sold ? null : currentView} activeNote={sold ? null : activeNote} />
+        ) : (
+          <PlanChooser
+            propertyId={data.property.id}
+            propertyName={
+              data.property.reference
+                ? `${data.property.name} · ${data.property.reference}`
+                : data.property.name
+            }
+            plans={data.plans}
+            prices={data.prices}
+            current={data.current}
+            // From « Choisir Accompagné » of /tarifs (?formule=): that order open.
+            initialPlan={planCode.safeParse(first(query.formule)).data ?? null}
+            activeNote={activeNote}
+            orderable={orderable}
+            versions={{
+              cgu: { id: LEGAL_VERSIONS.cgu, date: versionDate(LEGAL_VERSIONS.cgu) },
+              cgv: { id: SALES_TERMS.cgvVersion, date: versionDate(SALES_TERMS.cgvVersion) },
+            }}
+            mediator={
+              SALES_TERMS.mediator
+                ? `${SALES_TERMS.mediator.name}, ${SALES_TERMS.mediator.url}`
+                : null
+            }
+          />
+        )}
         <Payments
           payments={data.payments}
           documentUnavailable={first(query.document) === "indisponible"}
         />
-        {features ? <PlanComparison plans={data.plans} features={features} /> : null}
+        {features && !inApp ? <PlanComparison plans={data.plans} features={features} /> : null}
       </Body>
     </>
   );

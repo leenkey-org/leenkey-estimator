@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as MenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Menu, User } from "lucide-react";
 import { facadeScope } from "./facade-root";
+import { postToShell } from "@/core/native/platform";
 import { frNav } from "@/lib/i18n/sections/nav";
 import { cn } from "@/lib/utils";
 
@@ -200,7 +201,13 @@ export function AccountMenu({
             disabled={signingOut}
             // The action redirects: Next.js turns the redirect it throws into
             // a navigation (RedirectBoundary), as for a form action.
-            onSelect={() => startSignOut(() => signOut())}
+            // In the mobile application, its shell is told first: it clears
+            // what the lock screen still shows of this account (nothing
+            // happens on the website).
+            onSelect={() => {
+              postToShell({ type: "signed-out" });
+              startSignOut(() => signOut());
+            }}
           >
             {t.signOut}
           </MenuPrimitive.Item>

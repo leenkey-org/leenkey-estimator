@@ -27,9 +27,18 @@ type View = "price" | "savings";
  * with its arrow, the paid plans in a white outline. « Commencer
  * gratuitement » leads to the two ways to start a sale (/vendre); a paid plan
  * to its order on the page of the plans, chosen already (sign-in or sign-up
- * first, then back there).
+ * first, then back there). In the mobile application (`inApp`, DECISIONS.md
+ * 2026-12-23): the same contents, no button on a paid plan, and one sentence
+ * without a link under the plans; « Commencer gratuitement » stays.
  */
-export function PricingPlans({ plans }: { plans: readonly PlanView[] }) {
+export function PricingPlans({
+  plans,
+  inApp = false,
+}: {
+  plans: readonly PlanView[];
+  /** The page is shown in the mobile application (read by the server from the request). */
+  inApp?: boolean;
+}) {
   const [view, setView] = useState<View>("price");
   return (
     <div className="flex flex-col gap-10">
@@ -83,7 +92,7 @@ export function PricingPlans({ plans }: { plans: readonly PlanView[] }) {
                     >
                       <Link href={ROUTES.sell}>{texts.action}</Link>
                     </Button>
-                  ) : (
+                  ) : inApp ? undefined : (
                     <Button
                       asChild
                       size="lg"
@@ -99,6 +108,14 @@ export function PricingPlans({ plans }: { plans: readonly PlanView[] }) {
           );
         })}
       </ul>
+      {inApp ? (
+        <p
+          data-testid="plans-not-in-app"
+          className="mx-auto max-w-lk-form text-center text-lk-secondary text-white/80"
+        >
+          {t.notInApp}
+        </p>
+      ) : null}
     </div>
   );
 }

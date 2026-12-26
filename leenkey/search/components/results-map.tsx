@@ -167,7 +167,7 @@ export function ResultsMapDialog(props: Props) {
           aria-haspopup="dialog"
           className={cn(
             FLOATING,
-            "fixed bottom-[calc(4.625rem+max(1.375rem,env(safe-area-inset-bottom)))] left-1/2 z-20 -translate-x-1/2 md:bottom-6 lg:hidden",
+            "fixed bottom-[calc(4.625rem+max(1.375rem,var(--lk-safe-bottom)))] left-1/2 z-20 -translate-x-1/2 md:bottom-6 lg:hidden",
           )}
         >
           <MapIcon aria-hidden="true" />
@@ -204,11 +204,11 @@ export function ResultsMapDialog(props: Props) {
             padding={{ top: 48, right: 40, bottom: 120, left: 40 }}
             // Above « Liste », across the screen up to 480 px, narrower on a
             // low screen (a phone on its side) for the whole card to show.
-            previewClassName="inset-x-4 bottom-[calc(max(1.5rem,env(safe-area-inset-bottom))+3.75rem)] mx-auto max-w-[min(30rem,calc((100dvh-14rem)*1.5))]"
+            previewClassName="inset-x-4 bottom-[calc(max(1.5rem,var(--lk-safe-bottom))+3.75rem)] mx-auto max-w-[min(30rem,calc((100dvh-14rem)*1.5))]"
             previewSizes="min(480px, calc(100vw - 2rem))"
             className="absolute inset-0"
           />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center px-4 pb-[max(1.5rem,var(--lk-safe-bottom))]">
             <DialogPrimitive.Close asChild>
               <button type="button" className={cn(FLOATING, "pointer-events-auto")}>
                 <List aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -212,7 +213,7 @@ export default async function SearchPage({ searchParams }: Props) {
         items={bottomTabs("buyer", Boolean(profile), profile?.roles)}
       />
       {/* The « Assistant » tab of a visitor opens it (DECISIONS.md 2026-12-10); no button over the map. */}
-      {profile ? null : <VisitorAssistant />}
+      {profile ? null : <VisitorAssistant inApp={await isAppRequest()} />}
     </FacadeRoot>
   );
 }

@@ -321,7 +321,7 @@ function FiltersPanel() {
         </Section>
       </form>
 
-      <div className="flex items-center justify-between gap-4 border-t border-lk-line px-5 pt-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:px-8 lg:pb-4.5">
+      <div className="flex items-center justify-between gap-4 border-t border-lk-line px-5 pt-3.5 pb-[max(1.25rem,var(--lk-safe-bottom))] lg:px-8 lg:pb-4.5">
         {/* « Tout effacer », underlined on the left (Airbnb). */}
         <button
           type="button"

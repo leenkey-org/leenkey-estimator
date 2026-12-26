@@ -24,6 +24,7 @@ import { InlineAlert } from "@/components/shared/inline-alert";
 import { NextActionCard } from "@/components/shared/next-action-card";
 import { StatTile } from "@/components/shared/stat-tile";
 import { TaskList } from "@/components/shared/task-list";
+import { isAppRequest } from "@/core/native/request";
 import { currentStep } from "@/core/steps/progress";
 import { ROUTES } from "@/leenkey/navigation/spaces";
 import { interventionsHref } from "@/leenkey/advisor/interventions";
@@ -224,6 +225,8 @@ export default async function SaleDashboardPage({ params }: Props) {
   const mode = dashboardMode(property);
   const now = new Date();
   const listing = property.listing;
+  // No way to the plans in the mobile application (DECISIONS.md 2026-12-23).
+  const inApp = await isAppRequest();
   // The frame read it already (one read per request).
   const [overview, views, prompt, deletion] = await Promise.all([
     propertySaleOverview(property),
@@ -478,7 +481,7 @@ export default async function SaleDashboardPage({ params }: Props) {
         advisor || !advisorRight ? (
           <AdvisorCard
             conversation={advisor}
-            plansHref={`${ROUTES.plan}?bien=${property.id}`}
+            plansHref={inApp ? null : `${ROUTES.plan}?bien=${property.id}`}
             interventions={
               interventionSummary
                 ? { summary: interventionSummary, href: interventionsHref(property.id) }

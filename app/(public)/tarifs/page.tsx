@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { Metadata } from "next";
 import { InlineAlert } from "@/components/shared/inline-alert";
 import { MarketingSection } from "@/components/shared/marketing-section";
@@ -24,7 +25,11 @@ export const metadata: Metadata = {
 // table, so that this page says what is sold (SPEC-V2 11 bis); on the navy
 // of the V1 page, its label above the title, since L1-50.
 export default async function PricingPage() {
-  const [plans, features] = await Promise.all([activePlans(), planFeatures()]);
+  const [plans, features, inApp] = await Promise.all([
+    activePlans(),
+    planFeatures(),
+    isAppRequest(),
+  ]);
   return (
     <PublicPage assistant header="night">
       <MarketingSection
@@ -37,7 +42,7 @@ export default async function PricingPage() {
         lead={t.lead}
       >
         {plans && plans.length > 0 ? (
-          <PricingPlans plans={plans} />
+          <PricingPlans plans={plans} inApp={inApp} />
         ) : (
           <InlineAlert tone="danger" className="mx-auto max-w-lk-form">
             {t.unavailable}

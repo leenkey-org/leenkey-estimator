@@ -41,6 +41,7 @@ Trois lots contractuels. **Le périmètre à construire est celui de `docs/SPEC-
 | Emails | Resend + React Email | Templates dans `emails/` |
 | DPE | Registre de l'ADEME (données ouvertes, `leenkey/properties/dpe-registry.ts`, L1-66) | Sans clé, appelé côté serveur par le numéro du DPE ; jamais bloquant ; le numéro et la date d'un DPE ne sont jamais publics (ils donnent l'adresse), ses chiffres seulement si `dpe_rules.figures_public` |
 | Cartes et géocodage | Google Maps, Maps JavaScript API (cartes, `core/maps/`, sans paquet npm ; `docs/DECISIONS.md` 2026-10-26) ; adresses et géocodage : Base Adresse Nationale (Géoplateforme de l'IGN, `core/geo/`) | Clé Google Maps publique côté client restreinte par domaine ; la carte se charge sans clic, seulement quand elle est montrée (L1-63, `docs/DECISIONS.md` 2026-10-28). Géocodage sans clé, appelé côté serveur, résultats stockables (provisoire, `docs/DECISIONS.md` Q46) |
+| Application mobile | Coque Expo (`mobile-app/`, projet npm séparé, construit par EAS ; `docs/DECISIONS.md` 2026-12-25) | Le site dans une vue web ; push par le service de push d'Expo. Ses dépendances ne vont jamais dans le `package.json` du site ; ce que le site partage avec elle (`lib/native-app.ts`, `core/native/links.ts`, `core/native/bridge.ts`) n'importe rien et se recopie par `npm run mobile:sync`. Voir `docs/APPLICATION-MOBILE.md` |
 | Images | `sharp` côté serveur | Redimensionnement à l'upload, jamais d'image brute servie |
 | Validation | Zod | Tout input utilisateur passe par un schéma Zod, côté serveur |
 | Hébergement | Vercel Pro (compte Nebula Creativ) | Preview par PR (build seulement), préprod sur la branche `v2` (projet `leenkey-v2`), prod sur `main` (projet `leenkey-estimator-main`) |
@@ -100,6 +101,7 @@ leenkey/
 ├── components/
 │   ├── ui/                    ← shadcn, ne pas éditer (sauf rayons à l'installation, DESIGN.md 2.2)
 │   └── shared/                ← composants du design system Leenkey
+├── mobile-app/                ← application mobile : coque Expo, projet npm séparé (docs/APPLICATION-MOBILE.md) ; `shared/` y est généré par `npm run mobile:sync`
 ├── emails/                    ← templates React Email
 ├── supabase/
 │   ├── migrations/            ← SQL horodaté, une fonctionnalité par migration
@@ -178,6 +180,10 @@ GEOCODER=                       # facultatif : fixtures = adresses de démonstra
 GEOCODER_URL=                   # facultatif, surcharge du service de géocodage (core/geo/address-search.ts)
 DPE_REGISTRY=                   # facultatif : fixtures = DPE de démonstration (tests E2E, environnement sans accès au registre de l'ADEME)
 DPE_REGISTRY_URL=               # facultatif, surcharge du registre des DPE (leenkey/properties/dpe-registry.ts)
+EXPO_ACCESS_TOKEN=              # facultatif : jeton d'accès Expo pour le service de push d'Expo (application mobile, docs/APPLICATION-MOBILE.md) ; seulement si la sécurité renforcée des push est activée sur le projet Expo
+PUSH_MOCK=                      # 1 en tests : aucun push ne part (jamais en prod)
+APPLE_TEAM_ID=                  # Team ID Apple : /.well-known/apple-app-site-association (404 sans)
+ANDROID_CERT_SHA256=            # empreintes SHA-256 des certificats de signature Android : /.well-known/assetlinks.json (404 sans)
 E2E_SEED=                       # 1 : tests E2E sur une base chargée par npm run db:seed (local, préprod)
 E2E_MUTATE=                     # 1 : aussi les tests E2E qui changent le seed pour de bon (pile locale seulement, jamais la préprod)
 SEED_PASSWORD=                  # mot de passe commun des comptes de seed (local et staging uniquement)
@@ -365,6 +371,7 @@ npm run a11y             # contrôle d'accessibilité axe sur les parcours E2E (
 npm run stripe:listen    # Stripe CLI vers /api/webhooks/stripe en local
 npm run backup           # pg_dump du projet lié vers ./backups/ (utilisé par la GitHub Action nocturne)
 npm run restore -- <fichier> # restaure une sauvegarde dans un projet vide ($RESTORE_DATABASE_URL ; docs/RECETTE.md, P-03)
+npm run mobile:sync      # recopie dans mobile-app/shared/ ce que le site partage avec la coque Expo (lib/native-app.ts, core/native/links.ts, core/native/bridge.ts) ; un test échoue si la copie est en retard
 npm run guide:pdf        # régénère docs/GUIDE-BACK-OFFICE.pdf depuis docs/GUIDE-BACK-OFFICE.md (Chromium de Playwright, P-04)
 ```
 
@@ -389,6 +396,7 @@ Sauvegarde : GitHub Action nocturne qui exécute `npm run backup` sur le projet 
 - Créer une route API là où une server action suffit.
 - Ajouter un statut, un rôle, un plan ou une valeur d'enum qui n'est pas dans SPEC-V2 section 4.
 - Tester un droit en comparant un nom de formule : toujours `hasEntitlement(propertyId, feature)` ; le nombre d'interventions du conseiller se lit en base (`advisor_intervention_summary`), jamais d'après le nom de la formule.
+- Vendre dans l'application mobile : jamais de bouton d'achat, de prix d'une formule non achetée ni de lien vers une commande quand la demande vient de l'application (`isAppRequest()`, `core/native/request.ts`) ; une formule s'achète sur le site (`/souscrire` pour les emails), et elle est active partout (`DECISIONS.md` 2026-12-23).
 - Bloquer une étape essentielle de la vente (publier, échanger, visiter, recevoir, accepter ou refuser une offre, finaliser) selon la formule : règle freemium du client, voir SPEC-V2 section 11 bis.
 - Implémenter quelque chose qui n'est ni dans `docs/SPEC-V2.md` ni dans `docs/DECISIONS.md` : le noter dans `docs/BACKLOG-V3.md` et le signaler.
 - Modifier le chiffre produit par le moteur d'estimation (`estimation.ts`) sans que les tests de non-régression soient mis à jour dans la même PR et la différence expliquée.

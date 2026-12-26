@@ -429,7 +429,7 @@ export function ConversationView({
 
       <div className="sticky bottom-0 z-20">
         {isClosed ? (
-          <div className="border-t border-lk-line bg-lk-surface px-3 pt-2.5 pb-[max(1.375rem,env(safe-area-inset-bottom))]">
+          <div className="border-t border-lk-line bg-lk-surface px-3 pt-2.5 pb-[max(1.375rem,var(--lk-safe-bottom))]">
             <InlineAlert tone="info">{closedText}</InlineAlert>
           </div>
         ) : (

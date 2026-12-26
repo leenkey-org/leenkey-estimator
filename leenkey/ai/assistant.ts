@@ -131,7 +131,11 @@ type TurnFile = {
   contextText(propertyId: string | null): string;
 };
 
-async function turnFile(profile: SessionProfile, request: ChatRequest): Promise<TurnFile | null> {
+async function turnFile(
+  profile: SessionProfile,
+  request: ChatRequest,
+  inApp: boolean,
+): Promise<TurnFile | null> {
   const now = new Date();
   if (request.context === "buyer") {
     const file = await buyerFile(profile.id, request.listingId ?? null);
@@ -139,7 +143,7 @@ async function turnFile(profile: SessionProfile, request: ChatRequest): Promise<
     return {
       // A conversation of a buyer is about no property of theirs.
       owns: () => false,
-      contextText: () => buyerContextText({ firstName: profile.firstName, now, file }),
+      contextText: () => buyerContextText({ firstName: profile.firstName, now, file, inApp }),
     };
   }
   const file = await sellerFile(profile.id);
@@ -153,6 +157,7 @@ async function turnFile(profile: SessionProfile, request: ChatRequest): Promise<
         overview: file.overview,
         total: file.properties.length,
         propertyId,
+        inApp,
       }),
   };
 }
@@ -160,6 +165,8 @@ async function turnFile(profile: SessionProfile, request: ChatRequest): Promise<
 export async function prepareTurn(
   profile: SessionProfile,
   request: ChatRequest,
+  /** The message comes from the mobile application: said in the file (base.md). */
+  inApp: boolean = false,
 ): Promise<Prepared> {
   const supabase = await createClient();
   const context = request.context;
@@ -174,7 +181,10 @@ export async function prepareTurn(
     about = found.data.entityId;
   }
 
-  const [cards, file] = await Promise.all([knowledgeCards(context), turnFile(profile, request)]);
+  const [cards, file] = await Promise.all([
+    knowledgeCards(context),
+    turnFile(profile, request, inApp),
+  ]);
   if (!cards.ok || !file) return { ok: false, error: "unavailable" };
 
   const ready = (history: ReturnType<typeof buildHistory>): Prepared => ({

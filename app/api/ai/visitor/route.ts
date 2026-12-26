@@ -12,6 +12,7 @@ import {
   visitorKeys,
   visitorSecrets,
 } from "@/leenkey/ai/visitor";
+import { isAppUserAgent } from "@/lib/native-app";
 import { visitorChatSchema } from "@/lib/validations/assistant";
 
 // The assistant of the public site (DECISIONS.md 2026-11-07): a question of
@@ -77,7 +78,13 @@ export async function POST(request: Request): Promise<Response> {
   if (!isAiConfigured() || !secrets) return json({ error: "unavailable" }, 503);
 
   const keys = visitorKeys(secrets.hashKey, cookie.value, clientAddress(request.headers));
-  const prepared = await prepareVisitorTurn(secrets.serverKey, keys, parsed.data);
+  const prepared = await prepareVisitorTurn(
+    secrets.serverKey,
+    keys,
+    parsed.data,
+    // In the mobile application, the assistant never says how to buy a plan.
+    isAppUserAgent(request.headers.get("user-agent")),
+  );
   if (!prepared.ok) {
     const status = prepared.error === "unavailable" || prepared.error === "paused" ? 503 : 429;
     return json({ error: prepared.error }, status);

@@ -25,6 +25,8 @@ export const frAccount = {
     notificationsValue: "Choisir les emails que vous recevez",
     plan: "Ma formule",
     planValue: "Voir ou changer la formule de vos biens",
+    // In the mobile application, where no plan is ordered (DECISIONS.md 2026-12-23).
+    planValueInApp: "Voir la formule de vos biens",
     invoices: "Mes factures et paiements",
     invoicesValue: "Télécharger vos factures et vos avoirs",
     // DECISIONS.md 2026-12-10: the data, readable on a page first.

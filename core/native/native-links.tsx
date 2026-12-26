@@ -2,55 +2,38 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { appLinkPath, pushLinkPath } from "./links";
+import { pushLinkPath } from "./links";
 import { isNativeApp } from "./platform";
+import { listenToShell } from "./push-setup";
 
 // The links the native shell opens in the site (APP-01), mounted once for
-// every page (root layout): an address of the site that opened the
-// application (universal link, App Link: the link of an email), and the
-// push notification tapped. Outside the application, nothing: its plugins are
-// loaded only there (dynamic import), the website downloads none of them.
-// A push tapped while the application was closed is kept by the plugin until
-// this listener is there.
+// every page (root layout): the shell gives the page of the site to show
+// (« open » of the contract, core/native/bridge.ts) for a link of an email
+// that opened the application or a push notification tapped, and the router
+// goes there without loading the site again. The shell has already checked
+// the address; it is checked again here (a page of the site, never /api/*
+// nor a page kept for the browser). Outside the application, nothing.
 
-type Handle = { remove: () => Promise<void> };
-
-export function NativeLinks({ hosts }: { hosts: readonly string[] }) {
+export function NativeLinks({
+  webOnly = [],
+}: {
+  /** Pages kept for the browser: never opened here (lib/native-app.ts). */
+  webOnly?: readonly string[];
+}) {
   const router = useRouter();
-  const hostList = hosts.join(",");
+  const webOnlyList = webOnly.join(",");
 
   useEffect(() => {
     if (!isNativeApp()) return;
-    const allowed = hostList.split(",");
-    let cancelled = false;
-    const handles: Handle[] = [];
-    const open = (path: string | null) => {
+    const kept = webOnlyList ? webOnlyList.split(",") : [];
+    return listenToShell(window, (message) => {
+      if (message.type !== "open") return false;
+      const path = pushLinkPath({ link: message.path }, kept);
       if (path) router.push(path);
-    };
-    void (async () => {
-      try {
-        const [{ App }, { PushNotifications }] = await Promise.all([
-          import("@capacitor/app"),
-          import("@capacitor/push-notifications"),
-        ]);
-        if (cancelled) return;
-        handles.push(
-          await App.addListener("appUrlOpen", ({ url }) => open(appLinkPath(url, allowed))),
-          await PushNotifications.addListener(
-            "pushNotificationActionPerformed",
-            ({ notification }) => open(pushLinkPath(notification.data)),
-          ),
-        );
-        if (cancelled) for (const handle of handles) void handle.remove();
-      } catch (error) {
-        console.error("[native] links not listened", error);
-      }
-    })();
-    return () => {
-      cancelled = true;
-      for (const handle of handles) void handle.remove();
-    };
-  }, [router, hostList]);
+      // Handled either way: a path refused here is not loaded by the shell.
+      return true;
+    });
+  }, [router, webOnlyList]);
 
   return null;
 }

@@ -67,13 +67,13 @@ export function ConsentBanner({
           ? "rounded-lk-md border border-lk-line"
           : [
               "fixed inset-x-0 bottom-0 z-50 rounded-t-lk-md border-t border-lk-line shadow-sheet",
-              "pb-[calc(1.25rem+env(safe-area-inset-bottom))]",
+              "pb-[calc(1.25rem+var(--lk-safe-bottom))]",
               "md:inset-x-auto md:bottom-6 md:left-6 md:w-105 md:rounded-lk-md md:border md:pb-5 md:shadow-float",
               // The banner is there from the first paint; only the panel, opened later, slides in.
               view === "panel" &&
                 "duration-220 ease-out-lk motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-4",
               bar &&
-                "lg:inset-x-0 lg:bottom-0 lg:w-auto lg:flex-row lg:items-center lg:gap-6 lg:rounded-none lg:border-x-0 lg:border-b-0 lg:px-8 lg:py-3 lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:shadow-sheet",
+                "lg:inset-x-0 lg:bottom-0 lg:w-auto lg:flex-row lg:items-center lg:gap-6 lg:rounded-none lg:border-x-0 lg:border-b-0 lg:px-8 lg:py-3 lg:pb-[calc(0.75rem+var(--lk-safe-bottom))] lg:shadow-sheet",
             ],
         className,
       )}

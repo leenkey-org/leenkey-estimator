@@ -446,7 +446,7 @@ describe("« Rétractation à rembourser » and « Votre formule se termine » (
         queued({
           type: "plan.ending",
           groupKey: "plan-ending:s3",
-          link: "/vendeur/formule?bien=p3",
+          link: "/vendeur/formule?bien=5eed1000-0000-4000-8000-000000000003",
           data: {
             entity_id: "s3",
             plan_name: "Sérénité",
@@ -461,6 +461,12 @@ describe("« Rétractation à rembourser » and « Votre formule se termine » (
     expect(email?.text).toContain("votre bien repasse en Autonomie");
     expect(email?.replyTo).toBe("contact@leenkey.fr");
     for (const text of [email?.text ?? ""]) expect(text).not.toMatch(/\bon\b/i);
+    // DECISIONS.md 2026-12-23: the way to renew goes through « /souscrire »,
+    // which the mobile application never opens (a plan is bought on the website).
+    const link = "/souscrire?bien=5eed1000-0000-4000-8000-000000000003";
+    expect(email?.html).toContain(link);
+    expect(email?.text).toContain(link);
+    expect(email?.html).not.toContain("/vendeur/formule");
   });
 });
 

@@ -69,7 +69,7 @@ export function ActionBar({
   surfaceM2: number | null;
 }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2.5 border-t border-lk-line bg-lk-surface px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2.5 border-t border-lk-line bg-lk-surface px-5 pt-3 pb-[max(1.25rem,var(--lk-safe-bottom))] lg:hidden">
       <PriceBlock
         priceCents={priceCents}
         surfaceM2={surfaceM2}

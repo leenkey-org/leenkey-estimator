@@ -1,3 +1,4 @@
+import { isAppRequest } from "@/core/native/request";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -39,6 +40,9 @@ export default async function OfferAcceptPage({ params }: Props) {
   const { offer } = found.data;
   if (offer.status !== "submitted" && offer.status !== "viewed") redirect(offerPath(id));
   const advisor = await advisorLink(found.data.propertyId);
+  // Without an adviser, the way to the plans: never in the mobile application
+  // (DECISIONS.md 2026-12-23). Accepting never depends on it.
+  const advisorAction = advisor.advisor || !(await isAppRequest());
   const buyers = [offer.buyer, ...offer.coBuyers].map(fullName).join(", ");
   const conditions = acceptanceConditions(offer);
   return (
@@ -102,12 +106,14 @@ export default async function OfferAcceptPage({ params }: Props) {
             tone="warning"
             live={false}
             action={
-              <Link
-                href={advisor.href}
-                className="font-semibold underline underline-offset-2 hover:no-underline"
-              >
-                {advisor.advisor ? t.advisor : t.plans}
-              </Link>
+              advisorAction ? (
+                <Link
+                  href={advisor.href}
+                  className="font-semibold underline underline-offset-2 hover:no-underline"
+                >
+                  {advisor.advisor ? t.advisor : t.plans}
+                </Link>
+              ) : undefined
             }
           >
             {t.warning.join(" ")}

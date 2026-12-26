@@ -18,6 +18,14 @@ const day = (now: Date) =>
     year: "numeric",
   }).format(now);
 
+/**
+ * Said in the file when the message comes from the mobile application
+ * (DECISIONS.md 2026-12-23): base.md forbids then any link or instruction to
+ * buy a plan. The words « Application mobile » are the ones the prompt reads.
+ */
+export const APP_CONTEXT_LINE =
+  "- Application mobile : la conversation a lieu dans l'application mobile de Leenkey.";
+
 /** A value typed by the seller: one line, 120 characters at most, no tag. */
 export function typed(value: string): string {
   return value.replace(/[<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 120);
@@ -57,9 +65,12 @@ export function sellerContextText({
   overview,
   total,
   propertyId,
+  inApp = false,
 }: {
   firstName: string | null;
   now: Date;
+  /** The message comes from the mobile application. */
+  inApp?: boolean;
   overview: readonly PropertyOverview[];
   /** All the properties of the seller (the overview shows 10 at most). */
   total: number;
@@ -72,6 +83,7 @@ export function sellerContextText({
     `- Date : ${day(now)}.`,
     `- Prénom : ${firstName ? typed(firstName) : "non renseigné"}.`,
   ];
+  if (inApp) lines.push(APP_CONTEXT_LINE);
   if (overview.length === 0) {
     lines.push("- Aucun bien pour l'instant : il peut en créer un depuis « Ma vente ».");
   } else {
@@ -124,10 +136,13 @@ export function buyerContextText({
   firstName,
   now,
   file,
+  inApp = false,
 }: {
   firstName: string | null;
   now: Date;
   file: BuyerFile;
+  /** The message comes from the mobile application. */
+  inApp?: boolean;
 }): string {
   const lines = [
     "<dossier>",
@@ -135,6 +150,7 @@ export function buyerContextText({
     `- Date : ${day(now)}.`,
     `- Prénom : ${firstName ? typed(firstName) : "non renseigné"}.`,
   ];
+  if (inApp) lines.push(APP_CONTEXT_LINE);
   const project = file.project;
   if (!project || !project.declared) {
     lines.push(

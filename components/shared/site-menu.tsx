@@ -169,7 +169,7 @@ export function SiteMenu({
                 })}
               </ul>
             </nav>
-            <div className="mt-auto flex flex-col gap-2.5 px-5 pt-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <div className="mt-auto flex flex-col gap-2.5 px-5 pt-8 pb-[max(1.5rem,var(--lk-safe-bottom))]">
               <Button asChild size="lg" icon={Plus}>
                 <Link href={cta.href} onClick={close}>
                   {cta.label}

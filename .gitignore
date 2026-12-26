@@ -51,7 +51,11 @@ test-results
 .local-stack/
 backups/
 
-# Mobile application (APP-01, docs/APPLICATION-MOBILE.md): the Firebase files
-# of each platform come from the Firebase console, never committed.
-android/app/google-services.json
-ios/App/App/GoogleService-Info.plist
+# Mobile application (APP-01, docs/APPLICATION-MOBILE.md): the Firebase file
+# of Android, the keys and the keystores are never committed (they live in
+# the Expo credentials, see also mobile-app/.gitignore).
+google-services.json
+GoogleService-Info.plist
+*.p8
+*.jks
+*.keystore

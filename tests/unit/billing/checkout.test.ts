@@ -18,9 +18,11 @@ const mocks = vi.hoisted(() => ({
   configured: true,
   accompagneOnSale: true,
   renounced: false,
+  inApp: false,
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/core/native/request", () => ({ isAppRequest: async () => mocks.inApp }));
 vi.mock("@/core/auth/session", () => ({
   getUser: async () => mocks.user,
   getProfile: async () => mocks.profile,
@@ -110,6 +112,7 @@ beforeEach(() => {
   mocks.configured = true;
   mocks.accompagneOnSale = true;
   mocks.renounced = false;
+  mocks.inApp = false;
   vi.stubEnv("NEXT_PUBLIC_ENV", "staging");
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://leenkey-v2.vercel.app");
   vi.stubEnv("STRIPE_PRICE_ACCOMPAGNE", "price_a");
@@ -196,6 +199,18 @@ describe("startCheckout", () => {
     mocks.renounced = true;
     expect(await start({ ...input, plan: "serenite" })).toEqual({ ok: false, error: "withdrawn" });
     expect(mocks.sessions).toHaveLength(0);
+  });
+
+  // DECISIONS.md 2026-12-23: a plan is bought on the website, never in the
+  // mobile application; its pages show no order, the action refuses one too.
+  it("refuses any order made from the mobile application, before anything is read", async () => {
+    mocks.inApp = true;
+    expect(await start()).toEqual({ ok: false, error: "in_app" });
+    expect(await start({ ...input, plan: "serenite" })).toEqual({ ok: false, error: "in_app" });
+    expect(mocks.sessions).toEqual([]);
+    // Not signed in: the session first, as for every order.
+    mocks.user = null;
+    expect(await start()).toEqual({ ok: false, error: "session" });
   });
 
   it("refuses a visitor, a suspended account, a property of another or sold", async () => {

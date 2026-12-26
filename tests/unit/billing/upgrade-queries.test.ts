@@ -14,9 +14,11 @@ const mocks = vi.hoisted(() => ({
   plan: "autonomie" as string,
   failing: null as string | null,
   offers: [] as unknown[],
+  inApp: false,
 }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/core/native/request", () => ({ isAppRequest: async () => mocks.inApp }));
 vi.mock("@/lib/config/sales", () => ({ paidPlansOrderable: () => mocks.orderable }));
 vi.mock("@/core/billing/plans", () => ({
   allPlans: async () => [
@@ -73,10 +75,28 @@ beforeEach(() => {
   mocks.plan = "autonomie";
   mocks.failing = null;
   mocks.offers = [];
+  mocks.inApp = false;
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("propertyUpgradePrompt", () => {
+  // DECISIONS.md 2026-12-23: no plan proposed where it cannot be bought.
+  it("no prompt on any page in the mobile application", async () => {
+    mocks.inApp = true;
+    mocks.offers = [sellerOffer("submitted")];
+    const { propertyUpgradePrompt } = await import("@/leenkey/billing/upgrade-queries");
+    for (const place of [
+      { kind: "dashboard" },
+      { kind: "submit" },
+      { kind: "price", fromValuation: true },
+      { kind: "offer", offerId: OFFER },
+    ] as const) {
+      expect(await propertyUpgradePrompt(PROPERTY, place)).toBeNull();
+    }
+    mocks.inApp = false;
+    expect(await propertyUpgradePrompt(PROPERTY, { kind: "dashboard" })).not.toBeNull();
+  });
+
   it("the offer received, its two prices, the link to Accompagné", async () => {
     mocks.offers = [sellerOffer("submitted")];
     const { propertyUpgradePrompt } = await import("@/leenkey/billing/upgrade-queries");

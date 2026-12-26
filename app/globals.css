@@ -50,6 +50,10 @@
 }
 
 :root {
+  /* The space the phone keeps at the bottom of the screen (home indicator).
+     The mobile application sets it itself: its web view has no safe area of
+     its own (mobile-app/src/layout.ts, docs/APPLICATION-MOBILE.md). */
+  --lk-safe-bottom: env(safe-area-inset-bottom, 0px);
   --radius: 14px;
   --background: oklch(1 0 0);
   --foreground: oklch(0.24 0.04 256);

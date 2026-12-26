@@ -155,7 +155,7 @@ Lot 2 :
 ## Applications mobiles · ajout du 13 nov. · dates à fixer (Q81)
 
 - [x] **APP-01** Cadrage de l'application iOS et Android avec Younes : forme, écrans, échéance, comptes des stores au nom de SAS LEENKEY ; SPEC mise à jour · PR : (application mobile : coque Capacitor, notifications push, liens universels) · Testé en préprod : ☐ Cadrage du 2026-11-29 (`DECISIONS.md`) ; restent l'échéance et les comptes des stores (Q81), les builds signés (APP-02).
-- [ ] **APP-02** Construction et publication sur l'App Store et Google Play (inscription Apple relancée après la bascule de leenkey.fr) · PR : · Testé en préprod : ☐
+- [ ] **APP-02** Construction et publication sur l'App Store et Google Play (inscription Apple relancée après la bascule de leenkey.fr) · PR : · Testé en préprod : ☐ **2026-12-25** : la coque est une application Expo construite par EAS (décision de Younes, `DECISIONS.md` ; personne n'a de Mac), la coque Capacitor est retirée. Prêt côté code : `mobile-app/`, pont avec le site, push par Expo, workflows **Mobile** et **Mobile build**. Reste, par le propriétaire des comptes : `docs/APPLICATION-MOBILE.md` section 5 (compte Expo et `eas init`, Firebase pour Android, clé App Store Connect, premier build), puis la recette sur de vrais téléphones (section 7) et les fiches des stores.
 
 ## Fin du projet
 

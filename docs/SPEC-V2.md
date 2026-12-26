@@ -190,7 +190,7 @@ FCM ◄───────────── /api/cron/send-push ◄── pg_
 
 ### Application mobile (APP-01, `DECISIONS.md` 2026-11-29)
 
-Une seule application iOS et Android, pour les vendeurs et les acquéreurs (mêmes comptes et mêmes rôles que le site) : le site `https://leenkey.fr` dans une coque Capacitor 8 (`capacitor.config.ts`, projets natifs `android/` et `ios/`, identifiant `fr.leenkey.app`), avec les fonctions du téléphone qu'Apple demande (règle 4.2) : notifications push (section 10), appareil photo et photos pour les champs de fichier existants, session conservée, liens de `leenkey.fr` (emails) qui ouvrent l'application (liens universels et App Links, fichiers de `/.well-known/`). `leenkey.fr` et Stripe Checkout restent dans l'application ; toute autre adresse s'ouvre dans le navigateur du téléphone. Le user agent de l'application finit par `LeenkeyApp` : Google Analytics ne s'y charge pas et le bandeau des cookies n'y paraît pas. Construction, signature, publication et réglages Firebase : `docs/APPLICATION-MOBILE.md`.
+Une seule application iOS et Android, pour les vendeurs et les acquéreurs (mêmes comptes et mêmes rôles que le site) : le site `https://leenkey.fr` dans une coque Expo (`mobile-app/`, projet npm séparé construit par EAS, identifiant `fr.leenkey.app` ; `DECISIONS.md` 2026-12-25, à la place de la coque Capacitor du 2026-11-29), avec les fonctions du téléphone qu'Apple demande (règle 4.2) : notifications push (section 10), appareil photo et photos pour les champs de fichier existants, session conservée, liens de `leenkey.fr` (emails) qui ouvrent l'application (liens universels et App Links, fichiers de `/.well-known/`). `leenkey.fr` reste dans l'application ; toute autre adresse s'ouvre dans le navigateur du téléphone. **Une formule s'achète sur le site, jamais dans l'application** (`DECISIONS.md` 2026-12-23) : l'application montre la formule en vigueur, ses factures et la rétractation, sans prix d'une formule non achetée, sans bouton d'achat et sans proposition de formule ; une formule achetée sur le site y est active comme partout ; les emails qui mènent à une commande passent par `/souscrire`, que l'application n'ouvre pas. Le user agent de l'application finit par `LeenkeyApp` : Google Analytics ne s'y charge pas et le bandeau des cookies n'y paraît pas. Le site et la coque se parlent par le contrat de `core/native/bridge.ts`. Construction par EAS, publication, réglages Expo, Firebase et Apple : `docs/APPLICATION-MOBILE.md`.
 
 ### Routes applicatives
 
@@ -1238,12 +1238,14 @@ create table notifications (
 -- notification est traité une fois (envoyé, ou rien à envoyer), par /api/cron/send-push.
 alter table notifications add column pushed_at timestamptz;
 
--- Appareils qui reçoivent les notifications push d'un compte : un jeton
--- Firebase Cloud Messaging par ligne. Écrits seulement par push_device_register
+-- Appareils qui reçoivent les notifications push d'un compte : un jeton par
+-- ligne, le jeton push Expo du téléphone rangé « expo:xxxx » (DECISIONS.md
+-- 2026-12-25 : les crochets de « ExponentPushToken[xxxx] » ne passent pas la
+-- contrainte, et aucune migration n'a été jouée). Écrits seulement par push_device_register
 -- (un jeton repris par un autre compte passe à ce compte ; 10 par compte au
 -- plus), push_device_unregister et push_devices_forget_others (mot de passe
 -- changé : les autres téléphones) ; disabled_at posé par le serveur quand
--- Firebase ne connaît plus le jeton (UNREGISTERED, SENDER_ID_MISMATCH) ;
+-- le service de push ne connaît plus le jeton (DeviceNotRegistered d'Expo) ;
 -- supprimés à la fermeture du compte ; exportés sans le jeton.
 create table push_devices (
   id uuid primary key default gen_random_uuid(),
@@ -1843,7 +1845,7 @@ Fonction unique `notify(profileId, type, payload)` dans `core/notifications/`. E
 | `alert.match` | non | oui | Digest quotidien |
 | `step.advanced` | oui | non | — |
 
-**Notifications push (application mobile, APP-01, `DECISIONS.md` 2026-11-29).** À chaque notification non lue de moins d'une heure d'un compte qui a un appareil (`push_devices`), le déclencheur `notifications_push` appelle `/api/cron/send-push` (pg_net, `site_url` et `cron_secret` du Vault, comme les tâches de la section 19) ; la route réclame la notification (`pushed_at`), puis l'envoie par Firebase Cloud Messaging HTTP v1 à chaque appareil actif de son destinataire (`core/notifications/push.ts`), et désactive les jetons que Firebase ne connaît plus (`UNREGISTERED`, `SENDER_ID_MISMATCH`) ; tout autre refus est journalisé, l'appareil gardé. Contenu : le titre de la cloche, écrit depuis le type (« Nouveau message de Chloé »), jamais le détail (ni le texte d'un message, ni un montant, ni une adresse, ni le titre d'une annonce) ; données : le lien de la notification, ouvert par l'application. Pas de push pour les notifications de l'équipe (types « (admin) » du tableau ci-dessus). Pas de nouvel essai : la cloche et l'email restent.
+**Notifications push (application mobile, APP-01, `DECISIONS.md` 2026-11-29).** À chaque notification non lue de moins d'une heure d'un compte qui a un appareil (`push_devices`), le déclencheur `notifications_push` appelle `/api/cron/send-push` (pg_net, `site_url` et `cron_secret` du Vault, comme les tâches de la section 19) ; la route réclame la notification (`pushed_at`), puis l'envoie en une demande au service de push d'Expo pour tous les appareils actifs de son destinataire (`core/notifications/expo-push.ts`, `DECISIONS.md` 2026-12-25 ; Expo la remet à Firebase et à APNs), lit une fois les reçus d'Expo, et désactive les jetons qu'Expo dit ne plus être joignables (`DeviceNotRegistered`) ; tout autre refus est journalisé, l'appareil gardé. Contenu : le titre de la cloche, écrit depuis le type (« Nouveau message de Chloé »), jamais le détail (ni le texte d'un message, ni un montant, ni une adresse, ni le titre d'une annonce) ; données : le lien de la notification, ouvert par l'application. Pas de push pour les notifications de l'équipe (types « (admin) » du tableau ci-dessus). Pas de nouvel essai : la cloche et l'email restent.
 
 Cloche de notifications dans `TopNav` (desktop) et en haut du dashboard (mobile), avec compteur de non lues (Realtime). Au clic : panneau `NotificationPanel` (maquette `Notifications.dc.html`, `docs/DESIGN.md` 10.7), latéral droit de 420 px en desktop, plein écran en mobile, regroupé par « Aujourd'hui » / « Cette semaine » / « Plus ancien », filtres par catégorie, « Tout marquer comme lu », état vide qui invite à créer une alerte (acquéreur) ou à compléter l'annonce (vendeur).
 
@@ -1994,6 +1996,8 @@ Règles :
 - Mesure : `shown_at`, `clicked_at`, `dismissed_at` et la conversion (subscription créée dans les 7 jours suivant `clicked_at`) sont visibles dans le tableau de bord admin.
 
 Mise en œuvre (L2-09, `DECISIONS.md` 2026-11-16) : module dans `leenkey/billing/upgrade-prompts.ts` (ses conditions connaissent offres et contacts), seuils dans `lib/config/upgrade.ts`. Une proposition par offre pour `offer_received` et `offer_accepted` (`upgrade_prompts.subject_id`). `contacts_no_visit`, `visits_no_offer` et `file_incomplete` attendent que visites et dossier soient comptés (lot 3) ; `low_contacts` et `contacts_no_visit` s'éteignent dès qu'une offre est reçue ; aucune proposition tant qu'une formule payante n'est pas commandable (Q32). Emplacements : tableau de bord, aperçu avant envoi (`listing_ready`), étape du prix (`valuation_done`), page de l'offre.
+
+Dans l'application mobile (`DECISIONS.md` 2026-12-23) : aucune proposition n'est affichée (`propertyUpgradePrompt` ne rend rien quand la demande vient de l'application), une formule ne s'y achetant pas ; le site dans un navigateur est inchangé.
 
 ## 12. Assistant IA
 
@@ -2751,7 +2755,7 @@ Chaque placeholder est tracé dans `docs/DECISIONS.md` et remplacé dès récept
 - Diffusion sur les portails externes (choix stratégique : exclusivité Leenkey).
 - Signature électronique (option Yousign chiffrée à part).
 - Contre-offre structurée (la contre-proposition passe par la messagerie en V2).
-- ~~Application mobile native.~~ Incluse aux livrables le 2026-11-13 (décision de Younes, `DECISIONS.md`) ; forme décidée le 2026-11-29 : le site dans une coque Capacitor avec des fonctions natives (section 3, « Application mobile » ; APP-01). Une application entièrement native reste hors périmètre.
+- ~~Application mobile native.~~ Incluse aux livrables le 2026-11-13 (décision de Younes, `DECISIONS.md`) ; forme décidée le 2026-11-29 : le site dans une coque avec des fonctions natives (section 3, « Application mobile » ; APP-01), coque Expo depuis le 2026-12-25. Une application entièrement native reste hors périmètre.
 - Édition de la base de connaissances depuis le back office.
 - Services additionnels vendus à l'unité, portail client Stripe, abonnements.
 - Multi-langue.
