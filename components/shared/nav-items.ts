@@ -109,4 +109,4 @@ export function currentHref(
  * 768 px.
  */
 export const BOTTOM_NAV_OFFSET =
-  "pb-[calc(3.625rem_+_max(1.375rem,env(safe-area-inset-bottom)))] md:pb-0";
+  "pb-[calc(3.625rem_+_max(1.375rem,var(--lk-safe-bottom)))] md:pb-0";

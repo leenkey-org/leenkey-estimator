@@ -86,7 +86,7 @@ export function Composer({
       onSubmit={submit}
       noValidate
       className={cn(
-        "flex items-end gap-2 border-t border-lk-line bg-lk-surface px-3 pt-2.5 pb-[max(1.375rem,env(safe-area-inset-bottom))]",
+        "flex items-end gap-2 border-t border-lk-line bg-lk-surface px-3 pt-2.5 pb-[max(1.375rem,var(--lk-safe-bottom))]",
         className,
       )}
     >

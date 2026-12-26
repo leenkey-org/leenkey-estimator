@@ -158,7 +158,7 @@ function SheetBody({
   return (
     <div
       ref={root}
-      className="flex flex-col gap-5 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:px-6 md:pb-6"
+      className="flex flex-col gap-5 px-5 pt-4 pb-[max(1.25rem,var(--lk-safe-bottom))] md:px-6 md:pb-6"
     >
       <div className="relative aspect-[4/3] overflow-hidden rounded-lk-sm bg-lk-stone-2">
         <Photo

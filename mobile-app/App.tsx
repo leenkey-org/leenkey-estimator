@@ -18,6 +18,7 @@ import {
 } from "./shared/bridge";
 import { NATIVE_INFO, USER_AGENT_SUFFIX } from "./src/config";
 import { downloadAndShare } from "./src/downloads";
+import { layoutScript } from "./src/layout";
 import { addressOf, pathOfLink, staysInWebView, targetOf } from "./src/navigation";
 import { OfflineScreen } from "./src/OfflineScreen";
 import {
@@ -190,7 +191,8 @@ function Shell() {
         styles.screen,
         {
           paddingTop: insets.top,
-          paddingBottom: insets.bottom,
+          // No padding at the bottom: the bars of the site reach the edge of
+          // the screen and keep the space of the phone themselves (layoutScript).
           paddingLeft: insets.left,
           paddingRight: insets.right,
         },
@@ -212,7 +214,13 @@ function Shell() {
             applicationNameForUserAgent={USER_AGENT_SUFFIX}
             // window.LeenkeyNative, before the scripts of the page; the same
             // object is also readable from the web view itself (Android).
-            injectedJavaScriptBeforeContentLoaded={NATIVE_INFO_SCRIPT}
+            injectedJavaScriptBeforeContentLoaded={NATIVE_INFO_SCRIPT + layoutScript(insets.bottom)}
+            // No rubber band (a page dragged past its edges), no side scroll.
+            bounces={false}
+            overScrollMode="never"
+            directionalLockEnabled
+            automaticallyAdjustContentInsets={false}
+            contentInsetAdjustmentBehavior="never"
             injectedJavaScriptObject={NATIVE_INFO}
             onMessage={onMessage}
             onShouldStartLoadWithRequest={onShouldStart}
