@@ -1711,6 +1711,33 @@ export type Database = {
           },
         ]
       }
+      mfa_verification_failures: {
+        Row: {
+          created_at: string
+          factor_id: string
+          failures: number
+          updated_at: string
+          user_id: string
+          window_start: string
+        }
+        Insert: {
+          created_at?: string
+          factor_id: string
+          failures?: number
+          updated_at?: string
+          user_id: string
+          window_start?: string
+        }
+        Update: {
+          created_at?: string
+          factor_id?: string
+          failures?: number
+          updated_at?: string
+          user_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       notary_transmission_emails: {
         Row: {
           created_at: string
@@ -4799,6 +4826,10 @@ export type Database = {
         Args: { b: string; p: string }
         Returns: boolean
       }
+      hook_mfa_verification_attempt: {
+        Args: { event: Json }
+        Returns: Json
+      }
       notary_offer_current: {
         Args: { p_property: string }
         Returns: string
@@ -5707,6 +5738,10 @@ export type Database = {
           p_server: string
         }
         Returns: boolean
+      }
+      rate_limit_refund: {
+        Args: { p_bucket: string; p_key: string; p_server: string }
+        Returns: undefined
       }
       rate_limit_server: {
         Args: { p_key: string }

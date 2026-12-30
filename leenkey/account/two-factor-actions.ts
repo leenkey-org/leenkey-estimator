@@ -11,7 +11,7 @@ import { ROUTES } from "@/leenkey/navigation/spaces";
 import { frAccount } from "@/lib/i18n/sections/account";
 import { frAuth } from "@/lib/i18n/sections/auth";
 import { frTwoFactor } from "@/lib/i18n/sections/twoFactor";
-import { allowAccount } from "@/lib/rate-limit";
+import { allowAccount, refundAccount } from "@/lib/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors } from "@/lib/validations/auth";
 import { twoFactorCodeSchema, twoFactorEnrollSchema } from "@/lib/validations/two-factor";
@@ -49,8 +49,12 @@ async function notify(supabase: ServerClient, user: User, change: TwoFactorChang
 }
 
 /**
- * A wrong code is counted (bucket « mfa », 10 a quarter of an hour per
- * account), a right one is not: checked first, as the sign-in.
+ * 10 wrong codes a quarter of an hour per account (bucket « mfa »). Every
+ * attempt is counted BEFORE it is verified (S-18, docs/SECURITE.md
+ * 2026-12-27: counted afterwards, requests sent together all passed), and a
+ * right code gives its count back. A count that fails refuses the attempt
+ * (lib/rate-limit.ts, failClosed). Supabase Auth counts too, whatever calls
+ * it (hook_mfa_verification_attempt): its refusal reads the same.
  */
 async function verifyCode(
   supabase: ServerClient,
@@ -59,16 +63,20 @@ async function verifyCode(
   code: string,
   context: string,
 ): Promise<"ok" | FormResult> {
-  if (!(await allowAccount("mfa", userId, { count: false }))) {
+  if (!(await allowAccount("mfa", userId, { failClosed: true }))) {
     return { ok: false, error: t.tooManyAttempts };
   }
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId, code });
-  if (!error) return "ok";
+  if (!error) {
+    await refundAccount(supabase, "mfa", userId);
+    return "ok";
+  }
   if (error.code === "mfa_verification_failed") {
-    await allowAccount("mfa", userId);
     return { ok: false, error: fr.auth.errors.summary(1), fieldErrors: { code: t.codeWrong } };
   }
-  if (error.code === "over_request_rate_limit") return { ok: false, error: t.tooManyAttempts };
+  if (error.code === "over_request_rate_limit" || error.code === "mfa_verification_rejected") {
+    return { ok: false, error: t.tooManyAttempts };
+  }
   if (error.code === "mfa_factor_not_found") return { ok: false, error: t.setupExpired };
   console.error(`[account] two-factor ${context} failed`, {
     user_id: userId,

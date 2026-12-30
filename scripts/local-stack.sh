@@ -65,6 +65,12 @@ case "${1:-}" in
 
     # GOTRUE_MFA_TOTP_*: two-factor authentication by authenticator app
     # (DECISIONS.md 2026-12-18), on by default in Supabase Auth, said here.
+    # GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_*: Supabase Auth asks the base
+    # before it answers a code (S-18, hook_mfa_verification_attempt of
+    # 20261230130000_mfa_attempt_hook.sql: 10 wrong codes per factor in 15
+    # minutes). The function is called at the first code only: the
+    # migrations, played after this container starts, create it in time.
+    # On a hosted project: Authentication > Hooks (docs/SECURITE.md).
     docker run -d --name lk-stack-auth -p 127.0.0.1:$AUTH:9999 \
       -e GOTRUE_API_HOST=0.0.0.0 -e GOTRUE_API_PORT=9999 -e API_EXTERNAL_URL="http://localhost:$GATEWAY/auth/v1" \
       -e GOTRUE_DB_DRIVER=postgres \
@@ -85,6 +91,8 @@ case "${1:-}" in
       -e "GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE=Confirmez le changement d'adresse email" \
       -e GOTRUE_RATE_LIMIT_EMAIL_SENT=1000 -e GOTRUE_SMTP_MAX_FREQUENCY=1s \
       -e GOTRUE_MFA_TOTP_ENROLL_ENABLED=true -e GOTRUE_MFA_TOTP_VERIFY_ENABLED=true \
+      -e GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_ENABLED=true \
+      -e GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_URI=pg-functions://postgres/public/hook_mfa_verification_attempt \
       supabase/gotrue:v2.177.0 >/dev/null
     # As on the platform, the storage service brings its schema up to date
     # (bucket limits, L1-12) before our migrations.

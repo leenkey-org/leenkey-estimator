@@ -17,7 +17,7 @@ import { forgetOtherPushDevices, forgetPushDevice } from "@/core/notifications/p
 import { createClient } from "@/lib/supabase/server";
 import { createStatelessClient } from "@/lib/supabase/public";
 import { LEGAL_VERSIONS } from "@/lib/legal/versions";
-import { allowAccount, allowRequest } from "@/lib/rate-limit";
+import { allowAccount, allowRequest, refundAccount } from "@/lib/rate-limit";
 import { frAuth } from "@/lib/i18n/sections/auth";
 import { frTwoFactor } from "@/lib/i18n/sections/twoFactor";
 import { twoFactorCodeSchema } from "@/lib/validations/two-factor";
@@ -280,7 +280,8 @@ export async function signIn(
  * The code of the authenticator app, after the password (/connexion/
  * verification): the session goes to aal2, then on to where the sign-in was
  * going. 10 wrong codes a quarter of an hour per account (bucket « mfa »):
- * checked first, counted only when the code is refused, as the sign-in.
+ * every attempt is counted before it is verified, a right code gives its
+ * count back (S-18, docs/SECURITE.md 2026-12-27).
  */
 export async function verifyTwoFactor(
   _previous: FormResult | null,
@@ -304,7 +305,8 @@ export async function verifyTwoFactor(
       });
       return { ok: false, error: fr.twoFactor.errors.unavailable };
     }
-    if (!(await allowAccount("mfa", user.id, { count: false }))) {
+    // Counted before it is verified; a count that fails refuses (S-18).
+    if (!(await allowAccount("mfa", user.id, { failClosed: true }))) {
       return { ok: false, error: fr.twoFactor.errors.tooManyAttempts };
     }
     const { error } = await supabase.auth.mfa.challengeAndVerify({
@@ -313,14 +315,15 @@ export async function verifyTwoFactor(
     });
     if (error) {
       if (error.code === "mfa_verification_failed") {
-        await allowAccount("mfa", user.id);
         return {
           ok: false,
           error: t.summary(1),
           fieldErrors: { code: fr.twoFactor.errors.codeWrong },
         };
       }
-      if (error.code === "over_request_rate_limit") {
+      // The limit of the site's own account of Supabase Auth, or the one of
+      // hook_mfa_verification_attempt (which also closed every session).
+      if (error.code === "over_request_rate_limit" || error.code === "mfa_verification_rejected") {
         return { ok: false, error: fr.twoFactor.errors.tooManyAttempts };
       }
       console.error("[auth] two-factor verification failed", {
@@ -330,6 +333,8 @@ export async function verifyTwoFactor(
       });
       return { ok: false, error: fr.twoFactor.errors.unavailable };
     }
+    // The code was right: its count is given back (the limit is on the wrong ones).
+    await refundAccount(supabase, "mfa", user.id);
   }
   // The session is at aal2 from here: the tables are readable.
   const account = await accountOf(user.id);
