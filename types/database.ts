@@ -4106,6 +4106,18 @@ export type Database = {
         }
         Returns: undefined
       }
+      ai_message_log: {
+        Args: {
+          p_content: Json
+          p_conversation: string
+          p_input_tokens?: number
+          p_model?: string
+          p_output_tokens?: number
+          p_role: string
+          p_server: string
+        }
+        Returns: undefined
+      }
       ai_paid_property_quotas: {
         Args: Record<PropertyKey, never>
         Returns: {

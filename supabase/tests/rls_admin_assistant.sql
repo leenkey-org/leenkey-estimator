@@ -14,8 +14,10 @@ insert into ai_conversations (profile_id, context) values (tests.uid('seller_a')
 returning id as chat \gset
 insert into ai_messages (conversation_id, role, content)
 values (:'chat', 'user', '{"type":"user","text":"Comment fixer mon prix ?","context":null}');
-insert into ai_messages (conversation_id, role, content, model, input_tokens, output_tokens)
-values (:'chat', 'assistant', '{"type":"assistant","blocks":[]}', 'test-model', 1200, 300);
+-- An answer is logged by the site (S-15, rls_ai_message_log.sql).
+\o /dev/null
+select ai_message_log(:'server_key', :'chat', 'assistant', '{"type":"assistant","blocks":[]}', 'test-model', 1200, 300);
+\o
 select throws_ok('select * from admin_ai_usage()', '42501', null, 'seller_a: never the tokens');
 select throws_ok('select * from admin_ai_conversations()', '42501', null, 'seller_a: never the log');
 select throws_ok($$select * from admin_knowledge_import('faq-test.md',

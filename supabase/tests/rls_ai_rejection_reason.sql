@@ -11,9 +11,12 @@ select plan(8);
 select lives_ok($$insert into ai_conversations (profile_id, context, kind)
                   values (tests.uid('admin'), 'admin', 'rejection_reason')$$,
                 'admin: logs a motive drafted by the assistant');
-select lives_ok($$insert into ai_messages (conversation_id, role, content, model, input_tokens, output_tokens)
-                  select id, 'assistant', '{"type":"suggestion","text":"Photos à reprendre."}', 'test-model', 300, 40
-                    from ai_conversations where kind = 'rejection_reason'$$,
+-- Through the site (S-15, rls_ai_message_log.sql): never a direct insert.
+select lives_ok(format($$select ai_message_log(%L, c.id, 'assistant',
+                                  '{"type":"assistant","blocks":[{"type":"text","text":"Photos à reprendre."}]}',
+                                  'test-model', 300, 40)
+                           from ai_conversations c
+                          where c.kind = 'rejection_reason' and c.profile_id = tests.uid('admin')$$, :'server_key'),
                 'admin: logs the motive and its tokens');
 select throws_ok($$insert into ai_conversations (profile_id, context, kind)
                    values (tests.uid('admin'), 'seller', 'rejection_reason')$$,

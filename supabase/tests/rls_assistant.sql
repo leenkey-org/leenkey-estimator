@@ -61,11 +61,14 @@ select is((select count(*) from knowledge_base)::int, 0, 'seller_a: still no dir
 -- One result per call of a tool.
 insert into ai_conversations (profile_id, context) values (tests.uid('seller_a'), 'seller')
 returning id as ai_conv \gset
-select lives_ok(format($$insert into ai_messages (conversation_id, role, content)
-                        values (%L, 'tool', '{"tool_use_id":"toolu_1","status":"confirmed"}')$$, :'ai_conv'),
-                'seller_a: logs the result of a tool');
-select throws_ok(format($$insert into ai_messages (conversation_id, role, content)
-                          values (%L, 'tool', '{"tool_use_id":"toolu_1","status":"declined"}')$$, :'ai_conv'),
+-- Written by the site (S-15, rls_ai_message_log.sql): never a direct insert.
+select lives_ok(format($$select ai_message_log(%L, %L, 'tool',
+                           '{"type":"tool_result","tool_use_id":"toolu_1","name":"get_my_properties","status":"done"}')$$,
+                       :'server_key', :'ai_conv'),
+                'seller_a: the site logs the result of a tool');
+select throws_ok(format($$select ai_message_log(%L, %L, 'tool',
+                            '{"type":"tool_result","tool_use_id":"toolu_1","name":"get_my_properties","status":"declined"}')$$,
+                        :'server_key', :'ai_conv'),
                  '23505', null, 'seller_a: a second result for the same call is refused');
 
 -- A change of a listing confirmed, logged with it, once.
