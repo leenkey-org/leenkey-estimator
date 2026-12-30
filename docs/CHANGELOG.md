@@ -12,6 +12,15 @@ Format : une entrée par PR fusionnée dans `v2`, la plus récente en haut. Les 
 - Migration : 20261012_profiles.sql
 -->
 
+### 2026-12-30 · Sécurité : corrections des constats moyens de l'audit du 2026-12-27 (S-15 à S-19)
+- Corrigé (S-15) : les réponses du modèle et les résultats des outils entrent dans le journal de l'assistant par `ai_message_log` seulement (clé du serveur, propriétaire de la conversation) ; un compte n'insère plus que ses propres messages, sans modèle ni jetons ; jetons bornés ; le budget du mois ne compte que des nombres. **Politique RLS modifiée** : `ai_messages_insert_own` ; fonctions remplacées : `ai_month_usage`, `admin_ai_usage`.
+- Corrigé (S-16) : emails au notaire limités, 10 par heure et par compte dans les actions, et en base 5 par bien et par heure, 10 par bien et 20 par compte par 24 h (`LKN04`, déclencheur sur `notary_transmissions`). Fonction remplacée : `rate_limit_hit` (seau `notary_send`).
+- Corrigé (S-17, S-19) : **`is_admin()` exige une session `aal2`** (fonction des politiques de l'équipe modifiée) ; levée possible par le seul propriétaire de la base (`staff_mfa_settings`), posée sur la pile locale et la CI seulement ; le retrait d'un facteur par l'équipe refuse un compte de l'équipe, s'écrit dans `audit_log` avant d'être fait, se confirme une fois fait et ferme les sessions du compte. Fonction remplacée : `admin_mfa_removed`.
+- Corrigé (S-18) : fonction `hook_mfa_verification_attempt` pour le hook « MFA verification attempt » de Supabase Auth (10 codes incorrects par facteur en 15 minutes), **à activer dans chaque projet** ; le site compte un code avant de le vérifier, le rend quand il est bon, refuse si le compteur ne répond pas ; la pile locale active le hook.
+- Migrations : `20261230100000_ai_messages_server_log.sql`, `20261230110000_notary_email_throttle.sql`, `20261230120000_admin_requires_aal2.sql`, `20261230130000_mfa_attempt_hook.sql`. **Le code se déploie avant les migrations** (`docs/SECURITE.md`, actions du 2026-12-30). `types/database.ts` complété à la main (pas de projet lié dans cet environnement) : à régénérer par `npm run db:types`.
+- Tests : `supabase/tests/rls_ai_message_log.sql`, `rls_notary_email_throttle.sql`, `rls_mfa_attempt_hook.sql`, `rls_two_factor.sql` (réécrit pour `aal2`), cinq fichiers existants adaptés ; `tests/unit/ai/log.test.ts`, `tests/unit/sale-file/notary-send-limit.test.ts`, `tests/unit/admin/two-factor-removal.test.ts`, `tests/unit/account/two-factor-attempts.test.ts`, `tests/unit/security/rate-limit.test.ts`. Ni `npm run db:rls-test` ni les E2E n'ont été lancés sur la pile locale.
+- Documentation : `docs/SECURITE.md` (statuts et actions de Younes), `docs/DECISIONS.md` (2026-12-30, limite (d) du 2026-12-18), `CLAUDE.md` sections 4, 7, 8 et 11.
+
 ### 2026-12-27 · Audit de sécurité (demande de Younes)
 - Ajouté : `docs/SECURITE.md`, « Audit du 2026-12-27 » : revue de tout ce qui a été fusionné depuis le 2026-12-10 et contrôles sur la production ; aucune faille critique ni haute, constats S-15 à S-31 (4 moyens, 10 faibles, 3 pour information), aucune correction dans cette PR.
 
