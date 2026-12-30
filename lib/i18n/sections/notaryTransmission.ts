@@ -126,6 +126,8 @@ export const frNotaryTransmission = {
         "Cette sélection n'a pas encore été vérifiée par notre équipe\u00A0: demandez la vérification avant l'envoi.",
       invalid: "Une pièce choisie n'est plus dans votre dossier. Rechargez la page.",
       not_found: "Ce bien ne peut plus être modifié.",
+      too_many:
+        "Plusieurs emails sont déjà partis à votre notaire. Pour le protéger des envois répétés, nous limitons leur nombre\u00A0: réessayez dans une heure.",
       unavailable: "L'action n'a pas abouti. Réessayez dans un instant.",
     },
   },

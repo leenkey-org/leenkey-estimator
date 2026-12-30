@@ -25,7 +25,9 @@ export type RateBucket =
   /** The page and the downloads of a sale file sent to a notary (DECISIONS.md 2026-12-10). */
   | "notary"
   /** Per account (allowAccount): the wrong codes of the two-factor authentication (DECISIONS.md 2026-12-18). */
-  | "mfa";
+  | "mfa"
+  /** Per account (allowAccount): the emails to a notary (S-16, docs/SECURITE.md 2026-12-27). */
+  | "notary_send";
 
 /** The limits of rate_limit_hit, in requests per window (tests/unit/security). */
 export const RATE_LIMITS: Record<RateBucket, { limit: number; windowSeconds: number }> = {
@@ -38,6 +40,7 @@ export const RATE_LIMITS: Record<RateBucket, { limit: number; windowSeconds: num
   document: { limit: 30, windowSeconds: 900 },
   notary: { limit: 60, windowSeconds: 900 },
   mfa: { limit: 10, windowSeconds: 900 },
+  notary_send: { limit: 10, windowSeconds: 3600 },
 };
 
 const hmac = (key: string, text: string) => createHmac("sha256", key).update(text).digest("hex");
