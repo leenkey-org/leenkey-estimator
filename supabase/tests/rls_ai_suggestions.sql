@@ -56,10 +56,12 @@ select lives_ok(format($$insert into ai_conversations (profile_id, context, prop
 select throws_ok($$insert into ai_conversations (profile_id, context, kind)
                    values (tests.uid('seller_a'), 'seller', 'autre')$$,
                  '23514', null, 'seller_a: an unknown kind is refused');
-select lives_ok(format($$insert into ai_messages (conversation_id, role, content, model, input_tokens, output_tokens)
-                         select id, 'assistant', '{"type":"suggestion","text":"Oui, la cave est comprise."}',
-                                'test-model', 120, 30
-                           from ai_conversations where kind = 'reply_suggestion' and property_id = %L$$, :'prop_a'),
+-- Through the site (S-15, rls_ai_message_log.sql): never a direct insert.
+select lives_ok(format($$select ai_message_log(%L, c.id, 'assistant',
+                                  '{"type":"assistant","blocks":[{"type":"text","text":"Oui, la cave est comprise."}]}',
+                                  'test-model', 120, 30)
+                           from ai_conversations c
+                          where c.kind = 'reply_suggestion' and c.property_id = %L$$, :'server_key', :'prop_a'),
                 'seller_a: logs the suggestion and its tokens');
 select lives_ok(format($$insert into messages (conversation_id, sender_id, body, ai_suggested)
                          values (%L, tests.uid('seller_a'), 'Oui, la cave est comprise.', true)$$, :'conv'),

@@ -9,8 +9,9 @@ import { z } from "zod";
 // tokens) and per result of a tool. The log only grows: the history is
 // rebuilt the same way at each call, so that the model reads the same bytes
 // again (prompt caching) and its thinking blocks stay valid (they are tied to
-// an unchanged history). The person may write their own log (RLS, L1-05):
-// every row is read as data, checked and bounded in size.
+// an unchanged history). The person writes their own messages in it (RLS,
+// L1-05; the answers and the results come from the server, S-15): every row
+// is read as data, checked and bounded in size.
 
 export type ToolStatus = "done" | "confirmed" | "declined" | "superseded" | "error";
 

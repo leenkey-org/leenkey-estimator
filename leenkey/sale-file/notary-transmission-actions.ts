@@ -14,6 +14,7 @@ import {
 } from "@/emails/notary-file";
 import { legalDate } from "@/leenkey/billing/withdrawal";
 import { frNotaryTransmission } from "@/lib/i18n/sections/notaryTransmission";
+import { allowAccount } from "@/lib/rate-limit";
 import { absoluteUrl, siteUrl } from "@/lib/site";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -37,6 +38,10 @@ import { readNotaryDetails } from "./notary-transmission-queries";
 // 2026-12-13 (DECISIONS.md): the pieces in the order of the file, the
 // accepted offer and the summary of the sale (taken by the database), the
 // file completed after its sending (« Ajouter des pièces », the same link).
+// The emails to the notary are counted (S-16, docs/SECURITE.md 2026-12-27):
+// per account here (bucket « notary_send », before anything is written), per
+// property and per account by the database (LKN04), which is also called
+// without this site.
 
 type SellerError =
   | "auth"
@@ -45,6 +50,7 @@ type SellerError =
   | "no_notary"
   | "review_needed"
   | "closed"
+  | "too_many"
   | "unavailable";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -64,6 +70,7 @@ function sellerError(error: PostgrestError, context: { userId: string; entityId:
   if (error.code === "LKN01") return "no_notary" as const;
   if (error.code === "LKN02") return "review_needed" as const;
   if (error.code === "LKN03") return "closed" as const;
+  if (error.code === "LKN04") return "too_many" as const;
   if (error.code === "22023") return "invalid" as const;
   console.error("[sale-file] notary transmission refused", {
     user_id: context.userId,
@@ -190,6 +197,7 @@ export async function sendNotaryFile(input: unknown): Promise<NotarySendResult> 
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { propertyId, documentIds } = parsed.data;
   const context = { userId: profile.id, entityId: propertyId };
+  if (!(await allowAccount("notary_send", profile.id))) return { ok: false, error: "too_many" };
   const supabase = await createClient();
   const prepared = await supabase.rpc("notary_transmission_prepare", {
     p_property: propertyId,
@@ -259,6 +267,7 @@ export async function resendNotaryFile(input: unknown): Promise<NotarySendResult
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { propertyId, transmissionId } = parsed.data;
   const context = { userId: profile.id, entityId: transmissionId };
+  if (!(await allowAccount("notary_send", profile.id))) return { ok: false, error: "too_many" };
   const supabase = await createClient();
   const sent = await supabase.rpc("notary_transmission_resend", { p_id: transmissionId });
   if (sent.error) return { ok: false, error: sellerError(sent.error, context) };
@@ -295,6 +304,7 @@ export async function completeNotaryFile(input: unknown): Promise<NotarySendResu
   if (!parsed.success) return { ok: false, error: "invalid" };
   const { propertyId, transmissionId, documentIds, replacedIds } = parsed.data;
   const context = { userId: profile.id, entityId: transmissionId };
+  if (!(await allowAccount("notary_send", profile.id))) return { ok: false, error: "too_many" };
   const supabase = await createClient();
   const ordered = await inFileOrder(supabase, propertyId, documentIds);
   const added = await supabase.rpc("notary_transmission_add_documents", {

@@ -92,6 +92,7 @@ export const frTwoFactor = {
       invalid: "Cette demande n'est pas valide.",
       self: "Vous ne pouvez pas retirer la double authentification de votre propre compte ici.",
       none: "Ce compte n'a pas de double authentification à retirer.",
+      team: "La double authentification d'un membre de l'équipe ne se retire pas ici\u00A0: elle se retire depuis le tableau de bord Supabase (Authentication, Users, le compte, ses facteurs MFA).",
       unavailable: "La double authentification n'a pas pu être retirée. Réessayez dans un instant.",
       noAnswer: "Pas de réponse du serveur. Rechargez la page pour voir si le retrait est fait.",
     },

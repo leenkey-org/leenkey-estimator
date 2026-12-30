@@ -217,7 +217,7 @@ insert into ai_messages (conversation_id, role, content, model, input_tokens, ou
   (:'conversation', 'assistant', '{"usage": {"cacheReadInputTokens": 100, "cacheCreationInputTokens": 10}}',
    'model-budget-test', 76000, 2600),
   (:'conversation', 'assistant', '{}', 'model-budget-test', 1000, 100),
-  (:'conversation', 'user', '{}', 'model-budget-test', 999999, 999999);
+  (:'conversation', 'user', '{}', 'model-budget-test', 999999, 199999);
 insert into ai_messages (conversation_id, role, content, model, input_tokens, output_tokens, created_at)
 values (:'conversation', 'assistant', '{}', 'model-budget-test', 500000, 50000, now() - interval '40 days');
 

@@ -1,4 +1,5 @@
 import "server-only";
+import { rateLimitKeys } from "@/lib/rate-limit";
 import type { createClient } from "@/lib/supabase/server";
 import type { Json } from "@/types/database";
 import type { AnswerLog } from "./chat";
@@ -11,6 +12,12 @@ import type { AiContext } from "./tools/types";
 // reads them all, so the owner is checked here too). The tokens of each
 // answer are kept with it: those read from the cache and written to it in
 // its content (usage), the columns hold the tokens billed in full.
+//
+// A person inserts only their own messages (S-15, docs/SECURITE.md,
+// 2026-12-27): the answers of the model and the results of the tools, which
+// feed the budget of the month, go through ai_message_log, which checks that
+// the caller is this server (the key derived from CRON_SECRET, as
+// rate_limit_hit) and that the conversation is the person's.
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -111,18 +118,18 @@ export async function readLog(
   return { ok: true, data: data.reverse() };
 }
 
-async function insert(
-  supabase: Supabase,
-  row: {
-    conversation_id: string;
-    role: "user" | "assistant" | "tool";
-    content: Json;
-    model?: string;
-    input_tokens?: number;
-    output_tokens?: number;
-  },
-): Promise<"ok" | "duplicate" | "failed"> {
-  const { error } = await supabase.from("ai_messages").insert(row);
+type Row = {
+  conversation_id: string;
+  role: "user" | "assistant" | "tool";
+  content: Json;
+  model?: string;
+  input_tokens?: number;
+  output_tokens?: number;
+};
+
+type Written = "ok" | "duplicate" | "failed";
+
+function written(row: Row, error: { code: string } | null): Written {
   if (!error) return "ok";
   if (error.code === "23505") return "duplicate";
   console.error("[ai] log write failed", {
@@ -131,6 +138,41 @@ async function insert(
     code: error.code,
   });
   return "failed";
+}
+
+/** A message of the person: theirs to insert (RLS). */
+async function insert(supabase: Supabase, row: Row): Promise<Written> {
+  const { error } = await supabase.from("ai_messages").insert(row);
+  return written(row, error);
+}
+
+/** PostgREST: no such function (a base that has not received ai_message_log yet). */
+const NO_SUCH_FUNCTION = "PGRST202";
+
+/**
+ * An answer of the model or a result of a tool: through ai_message_log, with
+ * the key of this server. Two cases fall back on the direct insert of before
+ * the migration, which a base that has the migration refuses (42501, logged
+ * as a failure: the caller then says the assistant is unavailable, as the
+ * assistant of the site without its key): no CRON_SECRET (a bare local run),
+ * and a base that does not have the function yet (the code deployed before
+ * the migration). Nothing is gained by forcing the fallback: the policy
+ * decides.
+ */
+async function insertAsServer(supabase: Supabase, row: Row): Promise<Written> {
+  const keys = rateLimitKeys();
+  if (!keys) return insert(supabase, row);
+  const { error } = await supabase.rpc("ai_message_log", {
+    p_server: keys.serverKey,
+    p_conversation: row.conversation_id,
+    p_role: row.role,
+    p_content: row.content,
+    ...(row.role === "assistant"
+      ? { p_model: row.model, p_input_tokens: row.input_tokens, p_output_tokens: row.output_tokens }
+      : {}),
+  });
+  if (error?.code === NO_SUCH_FUNCTION) return insert(supabase, row);
+  return written(row, error);
 }
 
 export function logUser(supabase: Supabase, conversationId: string, content: StoredUser) {
@@ -169,7 +211,7 @@ export function answerRow(answer: AnswerLog) {
 }
 
 export function logAnswer(supabase: Supabase, conversationId: string, answer: AnswerLog) {
-  return insert(supabase, {
+  return insertAsServer(supabase, {
     conversation_id: conversationId,
     role: "assistant",
     ...answerRow(answer),
@@ -178,7 +220,7 @@ export function logAnswer(supabase: Supabase, conversationId: string, answer: An
 
 /** A result of a tool: once per call (unique index), a second one is "duplicate". */
 export function logResult(supabase: Supabase, conversationId: string, result: StoredToolResult) {
-  return insert(supabase, {
+  return insertAsServer(supabase, {
     conversation_id: conversationId,
     role: "tool",
     content: { ...result, result: (result.result ?? null) as Json },

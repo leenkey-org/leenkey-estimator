@@ -18,12 +18,13 @@ vi.mock("@/lib/supabase/server", () => ({
 }));
 
 // The second one adds the bucket « document » (2026-11-26), the third « notary » (2026-12-10),
-// the fourth « mfa » (2026-12-18).
+// the fourth « mfa » (2026-12-18), the fifth « notary_send » (2026-12-30).
 const migration = [
   "supabase/migrations/20261108160000_rate_limits.sql",
   "supabase/migrations/20261126150000_billing_documents.sql",
   "supabase/migrations/20261212110000_notary_transmissions.sql",
   "supabase/migrations/20261218100000_two_factor.sql",
+  "supabase/migrations/20261230110000_notary_email_throttle.sql",
 ]
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
@@ -109,6 +110,63 @@ describe("limits of requests", () => {
       });
       log.mockRestore();
     });
+
+    // S-18 (docs/SECURITE.md, 2026-12-27): the codes of the two-factor authentication.
+    it("an account: lets through when the base does not answer, unless the bucket fails closed", async () => {
+      const { allowAccount } = await import("@/lib/rate-limit");
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      rpc.mockResolvedValue({ data: null, error: { code: "PGRST301", message: "x" } });
+      await expect(allowAccount("document", "account-1")).resolves.toBe(true);
+      await expect(allowAccount("mfa", "account-1", { failClosed: true })).resolves.toBe(false);
+      expect(log).toHaveBeenLastCalledWith("[rate-limit] count failed", {
+        bucket: "mfa",
+        code: "PGRST301",
+        closed: true,
+      });
+      rpc.mockResolvedValue({ data: true, error: null });
+      await expect(allowAccount("mfa", "account-1", { failClosed: true })).resolves.toBe(true);
+      expect(rpc.mock.calls.at(-1)?.[1]).toMatchObject({ p_bucket: "mfa", p_count: true });
+      log.mockRestore();
+    });
+
+    it("a right code gives its count back, with the session of the account and the key of the server", async () => {
+      const { allowAccount, refundAccount, rateLimitKeys } = await import("@/lib/rate-limit");
+      rpc.mockResolvedValueOnce({ data: true, error: null });
+      await allowAccount("mfa", "account-1", { failClosed: true });
+      const counted = rpc.mock.calls[0]?.[1] as { p_key: string };
+      const session = { rpc: vi.fn().mockResolvedValue({ error: null }) };
+      await refundAccount(session as never, "mfa", "account-1");
+      expect(session.rpc).toHaveBeenCalledWith("rate_limit_refund", {
+        p_server: rateLimitKeys("a-secret")?.serverKey,
+        p_bucket: "mfa",
+        // The same key as the count.
+        p_key: counted.p_key,
+      });
+      // Never through the public client: the function is not open to a visitor.
+      expect(rpc).toHaveBeenCalledTimes(1);
+    });
+
+    it("a refund that fails never throws; a base without the function yet says nothing", async () => {
+      const { refundAccount } = await import("@/lib/rate-limit");
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      const session = { rpc: vi.fn().mockResolvedValue({ error: { code: "PGRST202" } }) };
+      await expect(refundAccount(session as never, "mfa", "account-1")).resolves.toBeUndefined();
+      expect(log).not.toHaveBeenCalled();
+      session.rpc.mockResolvedValue({ error: { code: "42501" } });
+      await expect(refundAccount(session as never, "mfa", "account-1")).resolves.toBeUndefined();
+      expect(log).toHaveBeenCalledWith("[rate-limit] refund failed", {
+        bucket: "mfa",
+        code: "42501",
+      });
+      log.mockRestore();
+    });
+  });
+
+  it("without the secret, nothing is refunded (nothing was counted)", async () => {
+    const { refundAccount } = await import("@/lib/rate-limit");
+    const session = { rpc: vi.fn() };
+    await refundAccount(session as never, "mfa", "account-1");
+    expect(session.rpc).not.toHaveBeenCalled();
   });
 });
 

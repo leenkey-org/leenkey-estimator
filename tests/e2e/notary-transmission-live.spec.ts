@@ -76,6 +76,8 @@ function sql(statement: string): string {
 function clear() {
   sql(`select set_config('storage.allow_delete_query', 'true', false);
        delete from public.notary_transmissions where property_id in (${PROPERTIES});
+       delete from public.notary_transmission_emails where property_id in (${PROPERTIES});
+       delete from public.rate_limits where bucket = 'notary_send';
        delete from public.notifications where type like 'notary.%';
        delete from public.audit_log where entity = 'notary_transmission';
        with gone as (
