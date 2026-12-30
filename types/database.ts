@@ -1711,6 +1711,52 @@ export type Database = {
           },
         ]
       }
+      notary_transmission_emails: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          property_id: string
+          sender_id: string
+          transmission_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          property_id: string
+          sender_id: string
+          transmission_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          property_id?: string
+          sender_id?: string
+          transmission_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notary_transmission_emails_property_id_fkey"
+            columns: ["property_id"]
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notary_transmission_emails_sender_id_fkey"
+            columns: ["sender_id"]
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notary_transmission_emails_transmission_id_fkey"
+            columns: ["transmission_id"]
+            referencedRelation: "notary_transmissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notary_transmission_openings: {
         Row: {
           created_at: string
@@ -2879,6 +2925,24 @@ export type Database = {
           },
         ]
       }
+      staff_mfa_settings: {
+        Row: {
+          id: boolean
+          required: boolean
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          required?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          required?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       stripe_events: {
         Row: {
           fully_refunded: boolean | null
@@ -3778,6 +3842,10 @@ export type Database = {
       admin_mfa_enrolled: {
         Args: { p_profile_id: string }
         Returns: boolean
+      }
+      admin_mfa_removal_begin: {
+        Args: { p_profile_id: string }
+        Returns: number
       }
       admin_mfa_removed: {
         Args: { p_factors: number; p_profile_id: string }
@@ -5835,6 +5903,10 @@ export type Database = {
       slugify: {
         Args: { p: string }
         Returns: string
+      }
+      staff_mfa_required: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       stripe_charge_refunded: {
         Args: {

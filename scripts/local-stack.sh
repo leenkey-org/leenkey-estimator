@@ -109,6 +109,9 @@ case "${1:-}" in
 select vault.create_secret(:'secret', 'cron_secret', 'CRON_SECRET of the local stack')
  where not exists (select 1 from vault.secrets where name = 'cron_secret');
 SQL
+    # The seed also lifts, on this local database only, the session at aal2
+    # that is_admin() asks of the team (S-17, staff_mfa_settings): the admin
+    # of the seed has no authenticator app (see ADMIN_2FA_OPTIONAL below).
     # The photos of the demo properties are sent by their owners, through the gateway.
     SEED_PASSWORD="$(cat $DIR/seed_password)" DATABASE_URL="$DB_URL" \
       SEED_SUPABASE_URL="http://127.0.0.1:$GATEWAY" SEED_SUPABASE_ANON_KEY="$(cat $DIR/anon_key)" \
@@ -179,7 +182,9 @@ SQL
     echo "export STRIPE_MOCK=1 STRIPE_WEBHOOK_SECRET=$(cat $DIR/stripe_webhook_secret 2>/dev/null)"
     echo "export STRIPE_PRICE_ACCOMPAGNE=price_mock_99000 STRIPE_PRICE_SERENITE=price_mock_150000 STRIPE_PRICE_UPGRADE=price_mock_51000"
     # The admin of the seed has no authenticator app: the back office opens
-    # without the mandatory enrollment (core/auth/mfa.ts, local stack only).
+    # without the mandatory enrollment (core/auth/mfa.ts, local stack only);
+    # the database of the stack does not ask for it either (staff_mfa_settings,
+    # set by scripts/db-seed.sh local).
     # tests/e2e/two-factor-admin-live.spec.ts wants a server started without it.
     echo "export ADMIN_2FA_OPTIONAL=1"
     ;;

@@ -19,6 +19,12 @@ done
 
 DATABASE_URL="$url" scripts/db-migrate.sh local
 
+# The admin of the tests has no authenticator app: is_admin() does not ask
+# for a session at aal2 on this local database (S-17, docs/SECURITE.md;
+# never on the preprod nor in production). rls_two_factor.sql sets it back
+# for its own assertions.
+psql "$url" -v ON_ERROR_STOP=1 -q -c "update public.staff_mfa_settings set required = false, updated_at = now() where id"
+
 failed=0
 for file in supabase/tests/rls_*.sql; do
   echo "== $file"

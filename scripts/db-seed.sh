@@ -44,6 +44,19 @@ export PGOPTIONS="${PGOPTIONS:--c client_min_messages=warning}"
   echo "commit;"
 } | psql "$url" -v ON_ERROR_STOP=1 -q -At
 
+# The admin of the seed has no authenticator app: on a local database only
+# (the local stack, the CI), is_admin() does not ask for a session at aal2
+# (S-17, docs/SECURITE.md, staff_mfa_settings). Never on staging: there the
+# admin of the seed sets an app up at their first visit of the back office.
+if [ "$target" = local ]; then
+  case "$url" in
+    *@127.0.0.1*|*@localhost*|*@postgres:*)
+      psql "$url" -v ON_ERROR_STOP=1 -q \
+        -c "update public.staff_mfa_settings set required = false, updated_at = now() where id" ;;
+    *) echo "Not a local database: is_admin() keeps asking for a session at aal2." ;;
+  esac
+fi
+
 # Photos of the demo properties: their files in the bucket photos, then their
 # rows, for the demo properties without any photo (the others are left as the
 # recette made them) whose owner may still add one (photo_file_writable: not
