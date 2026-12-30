@@ -42,9 +42,8 @@ beforeEach(() => {
 describe("the emails to the notary, counted per account", () => {
   it("refused by the limit of the site: nothing is prepared, sent again or added", async () => {
     allowAccount.mockResolvedValue(false);
-    const { sendNotaryFile, resendNotaryFile, completeNotaryFile } = await import(
-      "@/leenkey/sale-file/notary-transmission-actions"
-    );
+    const { sendNotaryFile, resendNotaryFile, completeNotaryFile } =
+      await import("@/leenkey/sale-file/notary-transmission-actions");
     expect(await sendNotaryFile({ propertyId, documentIds: [documentId] })).toEqual({
       ok: false,
       error: "too_many",
@@ -87,9 +86,8 @@ describe("the emails to the notary, counted per account", () => {
         ? { data: transmissionId, error: null }
         : { data: null, error: { code: "LKN04" } },
     );
-    const { sendNotaryFile, resendNotaryFile, completeNotaryFile } = await import(
-      "@/leenkey/sale-file/notary-transmission-actions"
-    );
+    const { sendNotaryFile, resendNotaryFile, completeNotaryFile } =
+      await import("@/leenkey/sale-file/notary-transmission-actions");
     expect(await sendNotaryFile({ propertyId, documentIds: [documentId] })).toEqual({
       ok: false,
       error: "too_many",
